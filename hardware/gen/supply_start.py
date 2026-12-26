@@ -3,6 +3,7 @@
 
     python3 hardware/gen/supply_start.py            # start-up, by pack voltage and load
     python3 hardware/gen/supply_start.py --dips     # +5V0 pulled down for a while, then let go
+    python3 hardware/gen/supply_start.py --random   # a dip at any moment; --packs: the least pack that starts the hub
     python3 hardware/gen/supply_start.py --ripple   # the peaks of current in U110 against its fast trip
 
 A second model, written by the board's checker from the data sheets, apart from breaker_start.py, which its builder wrote. Averages
@@ -44,7 +45,7 @@ def grid(**more) -> dict[str, np.ndarray]:
     return dict(zip(axes, rows.T))
 
 
-def run(p: dict[str, np.ndarray], end: float = 0.045, dt: float = 1e-6, dip: tuple[float, float, float] | None = None, joined: bool = True, trace=None) -> dict[str, np.ndarray]:
+def run(p: dict[str, np.ndarray], end: float = 0.045, dt: float = 1e-6, dip: tuple | None = None, joined: bool = True, trace=None) -> dict[str, np.ndarray]:
     """`p`: grid() with `pack` (V), `ohm`, `other` (A). `dip`: +5V0 held at this voltage, from, to. `joined` False: the supervisor away,
     boost and inverter let go together. Returns per corner: up (ms, nan never), over (longest overload, ms), most (A through U110, mean),
     fast (its fast trips), stops (of the TPS65131's lockout), out (the 5 V converter's lockouts), latched, low (least VBUS after the start)."""
@@ -66,7 +67,7 @@ def run(p: dict[str, np.ndarray], end: float = 0.045, dt: float = 1e-6, dip: tup
         rise = ~en5 & (vb > 5.95)
         en5 |= rise
         t5 = np.where(rise, t + 1e-3, t5)
-        drop = en5 & (vb < 5.48)
+        drop = en5 & (vb < p.get("stop", z(5.48)))
         outs += drop
         en5 &= ~drop
         ref = np.where(en5, np.clip((t - t5) / 60e-6, 0, 1) * 4.93, 0.0)
@@ -138,8 +139,8 @@ def run(p: dict[str, np.ndarray], end: float = 0.045, dt: float = 1e-6, dip: tup
         tj += dt / 3e-3 * (20 * heat - tj)
         latched |= (over * 1e3 >= TIMER_MS) | (tj + heat > 80)
         v5 = np.maximum(0, v5 + dt / c5 * (i5 - isw - np.where(v5 > 3, p["other"], 0)))
-        if dip and dip[1] <= t < dip[2]:
-            v5 = np.minimum(v5, dip[0])
+        if dip:
+            v5 = np.where((dip[1] <= t) & (t < dip[2]), np.minimum(v5, dip[0]), v5)
         sense += dt / 10e-6 * (v - sense)
         vp += dt / cpos * (np.where(ib_ > coil, p["eff"] * v * ib_ / np.maximum(vp, 1), coil) - IPOS * q * (vp > 1))
         vn += dt / cneg * (p["eff"] * v * in_ / np.maximum(vn, 1) - INEG * q * (vn > 1))
@@ -181,7 +182,7 @@ def ripple(cap: float, peak: tuple[float, float], phase: float, esl: float = 1.0
 def table(name: str, r: dict) -> None:
     n = len(r["up"])
     first = (r["stops"] == 0) & (r["out"] == 0) & (r["fast"] == 0) & ~r["latched"] & ~np.isnan(r["up"])
-    print(f"  {name:46} in one go {first.sum():4d} of {n}; not up {np.isnan(r['up']).sum():4d}; latched {r['latched'].sum():3d}; lockout +-14 V {(r['stops'] > 0).sum():4d}, 5 V {(r['out'] > 0).sum():4d}; "
+    print(f"  {name:46} in one go {first.sum():4d} of {n}; not up {np.isnan(r['up']).sum():4d}; latched {r['latched'].sum():3d}; fast trips {(r['fast'] > 0).sum():3d}; lockout +-14 V {(r['stops'] > 0).sum():4d}, 5 V {(r['out'] > 0).sum():4d}; "
           f"over its limit {r['over'].max():4.2f} ms; most {r['most'].max():4.2f} A; up {np.nanmin(np.r_[r['up'], np.inf]):4.1f} to {np.nanmax(np.r_[r['up'], 0]):4.1f} ms; VBUS {r['low'].min():4.2f} V", flush=True)
 
 
@@ -189,12 +190,25 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--dips", action="store_true")
     ap.add_argument("--ripple", action="store_true")
+    ap.add_argument("--packs", action="store_true", help="the least pack that starts the hub")
+    ap.add_argument("--random", action="store_true", help="dips of +5V0 at any moment, during the start too")
     a = ap.parse_args(argv)
     if a.ripple:
         for what, inv in (("the inverter carrying its load", 0.119), ("the inverter at its limit too", None)):
             for cap, pk in itertools.product((0.5, 1.0), (1.95, 2.2)):
                 m = [ripple(cap, (pk, pk), ph, inv=inv) for ph in np.arange(0, 1, 0.125)]
                 print(f"  boost at {pk} A of peak, {what}, input capacitors x {cap}: mean {max(x[0] for x in m):.2f} A, peak {max(x[1] for x in m):.2f} A; fast trip typically at {FAST * ILIM[0]:.2f} A or more")
+        return 0
+    if a.packs:
+        print("  at power-on: +3V3 only, 0.16 A beside U110; the lights and the add-on come later, by the firmware")
+        for (what, ohm, stop), pack in itertools.product((("likely", 0.694, 5.33), ("worst", 0.81, 5.48)), (6.4, 6.5, 6.6, 6.73, 6.8, 6.9, 7.0, 7.1, 7.2)):
+            table(f"pack {pack} V, {what} resistance and lockout", run(grid(pack=(pack,), ohm=(ohm,), other=(0.16,), stop=(stop,))))
+        return 0
+    if a.random:
+        rng = np.random.default_rng(1)
+        p = {k: rng.choice(v, 4096) for k, v in CORNERS.items()} | {k: np.full(4096, x) for k, x in dict(pack=8.0, ohm=0.7, other=OTHER["everything on"]).items()}
+        at = rng.uniform(1.1e-3, 25e-3, 4096)
+        table("one dip at random: 1.5 to 3.6 V, 10 us to 10 ms", run(p, end=0.08, dip=(rng.uniform(1.5, 3.6, 4096), at, at + 10 ** rng.uniform(-5, -2, 4096))))
         return 0
     if a.dips:
         for volts, ms in itertools.product((0.0, 2.0, 2.6, 2.8, 3.2, 3.45, 3.6), (0.02, 0.1, 0.5, 3, 15)):
