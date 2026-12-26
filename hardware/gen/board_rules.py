@@ -197,12 +197,13 @@ def _spokes(board: str) -> str:
   (condition "A.Type == 'Pad' && ({solid}) && B.Layer == 'F.Cu'")
   (constraint zone_connection solid))
 
-# The battery connector and the bulk capacitors in the battery's copper on B.Cu: four spokes of 1 mm, which carry the
-# current and still let a soldering iron heat the pin.
-(rule "battery pins by wide spokes"
+# The battery connector and the bulk capacitors in the battery's copper on B.Cu: spokes of 0.5 mm over a
+# gap of 0.5 mm, an ordinary joint for a soldering iron; two of them carry a bay's 1.15 A.
+(rule "battery pins by spokes"
   (layer "B.Cu")
   (condition "A.Type == 'Pad' && (A.Reference == 'J101' || A.Reference == 'C105' || A.Reference == 'C106')")
-  (constraint thermal_spoke_width (opt 1mm)))
+  (constraint thermal_relief_gap (min 0.5mm))
+  (constraint thermal_spoke_width (opt 0.5mm)))
 
 """
 

@@ -143,6 +143,25 @@ def bay_faults(b) -> list[str]:
     return bad
 
 
+def solder_faults(b) -> list[str]:
+    """The battery's through-hole pins on B.Cu can be soldered with an iron: round each, 0.4 mm out from the pad, the zone's copper
+    is its spokes only, 2 to 4 of 0.5 mm, 1 mm in all at the least for a bay's 1.15 A."""
+    bad = []
+    for ref, num in (("J101", "1"), ("J101", "4"), ("C105", "1"), ("C106", "1")):
+        p = next(p for p in b["fps"][ref]["pads"] if p["num"] == num)
+        assert p["net"] in ("BAY_A", "BAY_B", "VBUS")
+        fills = [poly for z in b["zones"] if z["net"] == p["net"] for layer, poly in z["fill"] if layer == "B.Cu" and len(poly)]
+        w, h, reach, copper = p["w"] / 2, p["h"] / 2, 0.4, 0.0
+        for along, out, turn in ((w, h, False), (h, w, True)):
+            s = np.arange(-0.6 * along, 0.6 * along, STEP)  # the corners left out: two pads are oval
+            for side in (-1, 1):
+                xs, ys = (np.array([side * (out + reach)]), s) if turn else (s, np.array([side * (out + reach)]))
+                copper += STEP * np.any([_filled(f, xs + p["x"], ys + p["y"]) for f in fills], axis=0).sum()
+        if not 0.9 <= copper <= 2.2:
+            bad.append(f"{ref}.{num}: {copper:.2f} mm of copper round it")
+    return bad
+
+
 # -- the new footprint's lands -----------------------------------------------------------------------------------------
 # DDF0008A's example board layout (4222047/E, SNOSD17G p.31, read 2026-12-26): each land's center and size, mm, seen from above.
 DDF = {"1": (-1.3, -0.975), "2": (-1.3, -0.325), "3": (-1.3, 0.325), "4": (-1.3, 0.975),
@@ -175,6 +194,10 @@ def test_each_anode_has_its_capacitor():
 
 def test_the_bays_way_to_the_converter_is_wide():
     assert bay_faults(tl.board("hub")) == []
+
+
+def test_the_batterys_pins_can_be_soldered_by_hand():
+    assert solder_faults(tl.board("hub")) == []
 
 
 def test_the_ddf_lands_are_the_sheets():
@@ -231,6 +254,12 @@ def test_each_check_sees_its_break():
             if z["net"] == net:
                 z["fill"] = [(la, _pinched(poly, spot, 1.6, net == "VBUS") if la == "B.Cu" else poly) for la, poly in z["fill"]]
         assert sum("wide" in f for f in bay_faults(thin)) == n, net
+
+    solid, cut = copy.deepcopy(b), copy.deepcopy(b)
+    for net in ("BAY_A", "BAY_B", "VBUS"):  # solid to the pin; and no copper at all
+        solid["zones"].append({"net": net, "fill": [("B.Cu", np.array([(230, 60), (258, 60), (258, 115), (230, 115)], float))]})
+    cut["zones"] = []
+    assert len(solder_faults(solid)) == len(solder_faults(cut)) == 4
 
     fp = copy.deepcopy(next(fp for fp in b["fps"].values() if fp["value"] == "LM74700-Q1"))
     fp["pads"][0]["x"] += 0.05

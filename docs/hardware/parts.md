@@ -556,9 +556,9 @@ end it (checks-2026-12.md, check E). U110 stands before all of that converter, i
 - **Which one: TPS2553DBVT-1.** The "-1" latches off when a fault lasts longer than its deglitch, 3 to 11 ms; the plain TPS2553 starts again
   by itself, for ever (p.4, p.14). TPS2553DBVR-1 is the same chip on a large reel.
 - **How it starts again: only when the hub loses power.** "The device remains off until power is cycled or the device enable is toggled" (p.14), and EN is
-  tied to its input: the MCU's one free pin, GPIO16, stands across the finished board, and the firmware isn't changed here (XH-150). Both packs out, or a stop by the lockout, resets it.
+  tied to its input: no pin of the MCU is free for it. Both packs out, or a stop by the lockout, resets it.
   Until then the hub has no +14 V and no -14 V: no analog inputs, no phantom, no lever supply; the edges, the link and the bus work.
-  **Nothing tells the MCU** (XH-150). It also latches when its output stands 95 to 190 mV above its input for 2 to 7 ms (p.15).
+  It also latches when its output stands 95 to 190 mV above its input for 2 to 7 ms (p.15).
 - **RILIM 20.0 kOhm, 1 %** (R123): "IOS ... RILIM = 20 kOhm 1200 1295 1375 mA" over temperature (p.7). The greatest load is 601 mA
   (482 into the boost, 119 into the inverter: `power_limits.toml`), so half the least limit; the check asked for 0.7 A passed and 1.7 A not exceeded.
 - **Drop** (ARITH): 135 mOhm at the most (p.6) x 0.601 A = 81 mV. With +5V0 at its lowest, 4.852 V, the converter sees about 4.76 V; it needs 2.7 V.
@@ -567,7 +567,16 @@ end it (checks-2026-12.md, check E). U110 stands before all of that converter, i
   (48.8 uF) and -14 V (28.8 uF) takes 7.6 mJ, about 10 mJ at 75 %: 1.8 ms at 1.19 A and 4.8 V, with nothing taken off for the capacitors' loss under
   voltage. The regulators behind start slower than that. At its limit the switch itself takes several watts for those moments, and it turns off when its
   die reaches 135 degC or more (p.15); how warm it gets in 2 ms no sheet says. Bring-up watches it at full load.
-- FAULT is left open; IN has its own 1 uF ("0.1uF or greater", p.4).
+- **How the hub notices** (XH-150). The ADC's own 5 V, +5V_A, is made from +14 V, so a latched switch takes the ADC's supply away as well. No conversion, no
+  record: the firmware then marks every ADC channel (both microphones, light, joystick, tilt, lever) "not measured", reason 4, in every frame; the button and
+  the edges stay. A session doesn't record false values as true ones, but reason 4 doesn't say that the supply is the cause. **Two limits:** for the few milliseconds the rails take to fall, readings
+  can be wrong and unmarked; and TI's sheet doesn't say what the ADC's BUSY pin does with its digital supply on and its analog supply gone (SBAS642A asks for DVDD at or under AVDD, p.7), so that it
+  stands still is very likely, not proven: bring-up step 1.3 forces it. The second sign is separate from the ADC: the current monitors of both microphones, on +5V_A and read by the
+  MCU's own converter, fall to zero together.
+- **FAULT, left open here,** would say it outright: low during a fault, and it "remains asserted while the part is latched-off" (p.15). The MCU's one free
+  pin, GPIO16 (27), is shut in by the MCU's own fan-out: no way out on any of the three signal layers without moving another track there (BUTTON_N's on B.Cu, or +1V1's or
+  BOOTH_FAULT_N's). From there to U110, 42 mm, the way is free. GPIO16 stands in the word the ADC's state machine reads.
+- IN has its own 1 uF ("0.1uF or greater", p.4).
 
 ### The rails (ARITH)
 
@@ -1953,7 +1962,7 @@ rules are `hardware/gen/board_rules.py`'s, written into its `.kicad_pro` and `.k
 - **The repair before the first order (2026-12-26).** `gen_pcb.power_copper` draws the hub's whole battery way and the +-14 V converter's own
   5 V: on B.Cu, nearly empty in that corner, a zone of 3 mm from each pin of J101 to its MOSFET, one of 2.8 to 4.3 mm from the MOSFETs to the
   5 V converter, and one of 4 mm from the switch to L102; at each change of layer 8 vias or more of 0.3 mm. J101's, C105's and C106's pins keep their
-  thermal relief, with spokes of 1 mm, so that they can be soldered by hand (`board_rules.py`). The two gate lines run on In2.Cu under the bays'
+  thermal relief, with spokes of 0.5 mm over a gap of 0.5 mm, so that they can be soldered by hand (`board_rules.py`). The two gate lines run on In2.Cu under the bays'
   strips. The rest of the board was not routed again: `route_pcb.py --rework` kept every other track and via where it was, the analog area
   whole. `tests/test_hub_power.py` holds the widths, the vias, the footprint's lands, the switch and the capacitors.
 - **The NP-F bays.** Both bays reach the hub through one 4-pin JST XH, J101 (1 BAY_A, 2-3 GND, 4

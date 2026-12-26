@@ -306,6 +306,6 @@ fuse = { typical = 0.0311, worst = 0.0467, why = "typical when cold (Littelfuse 
 "cable and contacts" = { typical = 0.030, worst = 0.093, why = "worst: what is left of the repository's 0.79 ohm; typical [call]; UNVERIFIED" }
 MOSFET = { typical = 0.027, worst = 0.0405, why = "IRLML0030 at 10 V, its greatest at 25 degC (PD-96278B p.1); hot, half as much again [call]" }
 # worst from power_mesh.py: thinnest copper at 85 degC; typical 0.87 of it: 35 um outside, at 55 degC
-"bay copper" = { typical = 0.0062, worst = 0.0071, why = "bay B, J101 to Q102; bay A 0.0036. Before the repair of 2026-12-26: 0.0440" }
+"bay copper" = { typical = 0.0066, worst = 0.0076, why = "bay B, J101 to Q102; bay A 0.0040. Before the repair of 2026-12-26: 0.0440" }
 "VBUS copper" = { typical = 0.0088, worst = 0.0101, why = "Q102 to the converter's sense, R107; from Q101 0.0098. Before the repair: 0.0801" }
 "return copper" = { typical = 0.0006, worst = 0.0007, why = "the converter's ground pin to J101" }
