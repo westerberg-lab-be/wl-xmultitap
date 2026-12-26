@@ -30,7 +30,7 @@ Line#,Qty,Designator,MPN,Manufacturer,Description,Package,Type,Substitutes
 29,5,"D101,D102,D104,D715,D716",DFLS140-7,Diodes Incorporated,Schottky diode 40 V 1.1 A PowerDI123,D_PowerDI-123,SMD,No
 30,2,"D103,D908",MBR0520LT1G,onsemi,"Schottky diode 20 V 0.5 A, 0.300 V at most at 0.1 A, SOD-123",D_SOD-123,SMD,No
 31,1,D105,SMBJ12A-E3/52,Vishay General Semiconductor,"TVS diode, unidirectional, 12 V standoff, 13.3 to 14.7 V breakdown, 600 W, SMB (DO-214AA)",D_SMB,SMD,No
-32,1,D106,STPS30L30DJF-TR,STMicroelectronics,"Schottky diode 30 V 30 A, PowerFLAT 5x6, one diode; 0.44 V at most at 15 A",PowerFLAT_5x6_Diode,SMD,No
+32,1,D106,STPS30L30DJF-TR,STMicroelectronics,"Schottky diode 30 V 30 A, PowerFLAT 5x6, one diode; 0.44 V at most at 15 A",D_PowerFLAT_5x6,SMD,No
 33,1,D601,APT1608EC,Kingbright,"LED, red, 0603",LED_0603_1608Metric,SMD,No
 34,14,"D701,D708,D801,D802,D803,D804,D805,D901,D902,D903,D904,D1001,D1002,D1003",ESD2CAN24DBZRQ1,Texas Instruments,"TVS diode, 2 lines, 24 V standoff, 3 pF, SOT-23-3 (TI SLVSFW5D)",SOT-23,SMD,No
 35,8,"D702,D703,D704,D705,D709,D710,D711,D712",1N4004GP-E3/54,Vishay General Semiconductor,"Rectifier 400 V 1 A, glass passivated, DO-41 (the maker lists it ""Not For New Designs"")",D_DO-41_SOD81_P10.16mm_Horizontal,THT,No

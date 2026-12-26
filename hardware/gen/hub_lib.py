@@ -813,7 +813,7 @@ def powerflat_pads() -> list[tuple[str, float, float, float, float]]:
 
 def powerflat_footprint_text() -> str:
     paste = {"1": [(-0.75 + sx * 1.025, sy * 1.15, 1.7, 1.9) for sx in (-1, 1) for sy in (-1, 1)]}
-    text = _leadless("PowerFLAT_5x6_Diode", "ST PowerFLAT 5x6, single diode (5.4 x 6.35 x 1.0 mm), the recommended footprint of DS8955 rev 2 p.6; 1 cathode, 2 anode",
+    text = _leadless("D_PowerFLAT_5x6", "ST PowerFLAT 5x6, single diode (5.4 x 6.35 x 1.0 mm), the recommended footprint of DS8955 rev 2 p.6; 1 cathode, 2 anode",
                      "PowerFLAT Schottky STPS30L30DJF", powerflat_pads(), (6.35, 5.4), paste)
     bar = '\t(fp_line\n\t\t(start -3.8 -2.5)\n\t\t(end -3.8 2.5)\n\t\t(stroke\n\t\t\t(width 0.15)\n\t\t\t(type solid)\n\t\t)\n\t\t(layer "F.SilkS")\n\t)\n'
     return text.replace("\t(fp_rect", bar + "\t(fp_rect", 1)  # the cathode's bar
@@ -830,7 +830,7 @@ def footprints() -> dict[str, str]:
            "BNC_Amphenol_31-5431_Horizontal.kicad_mod": bnc_footprint_text(),
            "RUG0010A.kicad_mod": rug_footprint_text(), "DEF0008A.kicad_mod": def_footprint_text(),
            "DDF0008A.kicad_mod": ddf_footprint_text(), "RPW0010A.kicad_mod": rpw_footprint_text(),
-           "PowerFLAT_5x6_Diode.kicad_mod": powerflat_footprint_text()}
+           "D_PowerFLAT_5x6.kicad_mod": powerflat_footprint_text()}
     out.update({f"{name}.kicad_mod": ep_vias_footprint_text(name) for name in EP_VIAS})
     return out
 

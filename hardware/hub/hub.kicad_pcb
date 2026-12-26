@@ -20745,7 +20745,7 @@
 			)
 		)
 	)
-	(footprint "wl-xmultitap:PowerFLAT_5x6_Diode"
+	(footprint "wl-xmultitap:D_PowerFLAT_5x6"
 		(layer "F.Cu")
 		(uuid "40c56ef9-1044-5dc9-97d8-fc87a9a657f6")
 		(at 216.6 73.7 180)

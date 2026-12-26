@@ -1,4 +1,4 @@
-(footprint "PowerFLAT_5x6_Diode"
+(footprint "D_PowerFLAT_5x6"
 	(version 20241229)
 	(generator "wl-xmultitap-gen")
 	(layer "F.Cu")
@@ -14,7 +14,7 @@
 			)
 		)
 	)
-	(property "Value" "PowerFLAT_5x6_Diode"
+	(property "Value" "D_PowerFLAT_5x6"
 		(at 0 3.95 0)
 		(layer "F.Fab")
 		(effects

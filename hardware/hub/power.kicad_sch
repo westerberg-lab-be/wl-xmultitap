@@ -11630,7 +11630,7 @@
 			(at 88.392 518.16 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "wl-xmultitap:PowerFLAT_5x6_Diode"
+		(property "Footprint" "wl-xmultitap:D_PowerFLAT_5x6"
 			(at 86.36 515.62 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

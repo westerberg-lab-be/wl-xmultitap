@@ -623,6 +623,18 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   Until then the hub has no +14 V and no -14 V: no analog inputs, no phantom, no lever supply, and no photodiode amplifiers (they run on +12V_A and -12V_A), so the screen's timing signal is gone too; the other edges, the link and the bus work.
 - **What stands between it and a false trip,** since that costs a session its screen timing (ARITH): running, 0.60 A against 1.46 at the least, 2.4 times; starting, 1.32 ms over the limit against 4.6 ms, 3.5 times, and a mean of
   2.16 A against the fast trip's 2.92 A at the least, 1.35 times (the coils' peaks, which C114 and C115 take, 1.09 times). A trip at the start shows before any session; from then on only a fault draws that much.
+- **Its fast trip rests on a typical figure,** 201 % of the limit (p.10); no spread is given. The most it must pass at a start is 2.58 A by the checker's model (`supply_start.py`), in the first 0.3 ms, where U110's own rise at 1.73 times its typical slope fills the
+  capacitors; 2.68 A as the sum of both coils' peaks by the builder's (`breaker_start.py`). *Weighed on 2026-12-26: a cure by values alone* (ARITH, 1024 and 2048 corners, 8.4 V):
+
+  | | The fast trip may fall to, checker's / builder's | Margin | What gets worse |
+  |---|---|---|---|
+  | **as built: 2 kohm, DVDT open** | 177 / 184 % | 1.13 / 1.09 | |
+  | R123 1.8 kohm (limit 1.63 to 2.03 A) | 158 / 164 % | 1.27 / 1.22 | D101 in a lasting fault about 111 degC of 125, not 104; a short may draw 4.1 A for 16 ms, not 3.7, of the 3.2 A the 5 V converter surely has left |
+  | R123 1.65 kohm (1.80 to 2.20 A) | 143 / 149 % | 1.41 / 1.35 | the same, more: a dead short's steady 4.2 A no longer surely passes the fast trip (4.4 A) |
+  | twice the wait before the boost (another U111) | 177 / 184 % | 1.13 / 1.09 | up after 31 ms; no gain, the peak comes before it |
+  | 330 pF at DVDT, a new part (2.2 to 10.5 V/ms) | 148 / 184 % | 1.36 / 1.09 | the inverter starts on a slow rise and the lockout stops it at 36 of 2048 corners |
+
+  None is better without being worse elsewhere, so nothing was changed. It is measured first on unit 1 (XH-151), at the ILM pin, which gives 182 uA (165 to 200) for each ampere into R123 (p.10, given up to the limit; section 7.3.6, p.34; no more than 50 pF there, p.35); if there is little to spare, R123 becomes 1.8 kohm, ERA-3AEB182V (34,194 at DigiKey, read 2026-12-26), on the same land.
 - **Drop** (ARITH): 45 mOhm at the most (p.9) x 0.601 A = 27 mV. With +5V0 at its lowest, 4.852 V, the converter sees about 4.82 V; it needs 2.7 V. 17 mW.
 - **How the hub notices** (XH-150). The ADC's own 5 V, +5V_A, is made from +14 V, so a latched switch takes the ADC's supply away as well. No conversion, no
   record: the firmware then marks every ADC channel (both microphones, light, joystick, tilt, lever) "not measured", reason 4, in every frame; the button and
