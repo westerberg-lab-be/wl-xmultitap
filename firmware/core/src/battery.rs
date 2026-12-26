@@ -47,8 +47,11 @@ pub const LOW_PCT: u8 = 15;
 /// "Critical" sets at this charge on a measured table, % (§9), or before it at its voltage.
 pub const CRITICAL_PCT: u8 = 5;
 /// "Critical" for a pack that may be resting, mV: what one must hold to take the whole load at once with every part at its
-/// worst, and the reading 3 % high: 6.79 V with the add-on board, 6.65 V without (calculated in the board checks of 2026-12-26).
-/// Nothing tells the hub that the add-on board is there, so the higher serves for both.
+/// worst, and the reading 3 % high (dividers 1.45 %, +3V3 1.5 %): 6.67 V with the add-on board, 6.55 V without. Calculated
+/// (5.52 V + 6.54 W / 5.52 V x 0.808 ohm), and **only for the board of the repair of 2026-12-26** (branch `hub-repair`), whose wider battery
+/// copper is 18 mohm at the most; with the 124 mohm before it, 6.79 V. The reserve is 0.13 V: 0.02 V is the chip's converter at 9 effective
+/// bits, the rest for its offset, which no sheet gives, and for a pack of more than the 0.2 ohm assumed (0.1 ohm more takes 0.12 V).
+/// Nothing tells the hub that the add-on board is there, so one figure serves for both.
 pub const CRITICAL_MV: u16 = 6800;
 /// "Critical" for a pack surely in use, mV: it carries the load already, and is read behind its fuse and resistor. The
 /// builder's placeholder (XH-010).
@@ -57,7 +60,7 @@ pub const CRITICAL_IN_USE_MV: u16 = 6600;
 /// - **0.20 V, the dividers' error:** 1 Mohm over 390 kohm, 1 % each (`hardware/gen/sheet_power.py`), read 1.45 % high or
 ///   1.43 % low, so two equal packs read up to 2.9 % apart, 0.20 V at 6.8 V;
 /// - **0.08 V, sharing:** a pack this far below already gives current: 0.985 A (6.50 W at 6.6 V) through 84.5 mohm
-///   of the bay's copper and MOSFET;
+///   of the bay's copper and MOSFET, before that repair (0.05 V since);
 /// - **0.02 V, reserve.** Tested at the dividers' extremes in `firmware/hub/tests/hub_fw.rs`.
 pub const CLEARLY_ABOVE_MV: u16 = 300;
 /// The time between two updates, ns: the counts below are in updates.

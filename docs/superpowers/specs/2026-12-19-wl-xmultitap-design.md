@@ -901,7 +901,7 @@ The PI decided on 2026-12-19, through wl-sync, that the monkey's lever and butto
 - **Warnings [call], set from that discharge curve:** "low" near 15 % of a pack, "critical" near 5 %,
   each per bay; until the curve, "low" at 7.00 V. **"Critical" is also in volts, and stays so with the curve** (2026-12-26): when the pack in use
   is pulled or runs out, the resting one takes the whole load at once, and near empty it then falls so far that the hub stops and stays off. So every pack
-  is critical at **6.80 V**, except one that is alone or reads 0.30 V or more above the other, which is surely the one in use: **6.60 V**. Without the add-on board 6.66 V
+  is critical at **6.80 V**, except one that is alone or reads 0.30 V or more above the other, which is surely the one in use: **6.60 V**. With the add-on board the worst case needs 6.67 V, on the battery copper of the repair of 2026-12-26 (calculated); without the add-on board 6.55 V
   would do, but nothing tells the hub whether it is there (XH-161). The hub measures two voltages and no current, and the two readings can be 0.20 V off
   against each other, so it cannot say which pack rests; the rule needs no answer. Its price: a pack in use can be called critical 0.20 V early, when both read alike.
   "Critical" comes at the first reading and goes after ten seconds at 6.85 V or more; a bay is judged once its reading has settled, 0.3 s after a pack goes in.

@@ -553,6 +553,13 @@ fn test_a_real_pull_and_a_real_swap_are_recognized() {
         assert_eq!(ever, want, "{fall}");
     }
 
+    // And while the neighbor is missing, a pack is still held against where that last stood: under 0.30 V above it is not surely in use.
+    let mut b = Battery::new(&PROVISIONAL);
+    settle(&mut b, [Some(6900), Some(6450)], [false; 2], false);
+    for (mv, want) in [(6900, false), (6820, false), (6750, false), (6749, true)] {
+        assert_eq!(has(&b.update([Some(mv), None], [false; 2], false), 0, CRITICAL), want, "{mv}");
+    }
+
     // A swap by hand, through the sense filter, from 0.1 s to 3 s: the fresh pack is never called critical for good.
     for away in [100, 300, 460, 500, 700, 1_000, 3_000] {
         let (mut b, mut v) = (Battery::new(&PROVISIONAL), [6900.0, 7400.0]);
