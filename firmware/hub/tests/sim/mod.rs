@@ -537,6 +537,8 @@ pub struct Chip1 {
     /// Stops seen on the bus.
     pub stops: u32,
     pub parts: Parts,
+    /// The bays' sense pins, as the chip's ADC reads them.
+    pub bays: [Option<u16>; 2],
     pub ambient_fault: bool,
     pub idles: Vec<u64>,
     fed: Rc<RefCell<Vec<u64>>>,
@@ -616,7 +618,7 @@ impl core1::Chip for Chip1 {
     fn house(&mut self) -> HouseCodes {
         self.t.set(self.t.get() + 12_000);
         // 7.4 V in bay A, none in B; both mics drawing 4.8 mA.
-        HouseCodes { bays: [Some(2577), Some(0)], mics: [Some(596); 2], temp: Some(870), usb: false }
+        HouseCodes { bays: self.bays, mics: [Some(596); 2], temp: Some(870), usb: false }
     }
 }
 
@@ -671,7 +673,7 @@ impl Sim {
                 held: (false, false),
                 scl_held_from: u64::MAX,
                 edges: 0,
-                stops: 0,
+                stops: 0, bays: [Some(2577), Some(0)],
                 parts: Parts {
                     dac: Dac::default(),
                     light: Light::new(),

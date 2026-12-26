@@ -562,7 +562,8 @@ rating GATE to ANODE 15 V". EN tied to ANODE: always on.
   | | Typical | Worst case |
   |---|---|---|
   | Pack that still carries the greatest load, 5.96 W through 0.79 ohm (5.68 W since the booth's own switch went) | 6.19 V | 6.37 V |
-  | The pack when "critical" shows (6.60 V read, the reading 3 % high at worst) | 6.60 V | 6.41 V |
+  | A pack that may be resting, when "critical" shows (6.80 V read, the reading 3 % high at worst) | 6.80 V | 6.60 V |
+  | A pack surely in use, or alone (6.60 V read) | 6.60 V | 6.41 V |
   | Lowest pack a running hub draws its load from, at next to no load | 5.30 V, 2.65 V a cell | 5.11 V, 2.55 V a cell |
   | What a stopped hub still draws from its pack, at 5.3 V | 175 uA, 4.2 mAh a day | 295 uA, 7.1 mAh a day |
   | Pack that starts a stopped hub | 7.14 V | 6.73 to 7.43 V |

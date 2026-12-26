@@ -32,7 +32,9 @@ These hold from the first pack on, and in every session after.
 | Rule | Why |
 |---|---|
 | Use only packs whose maker states over-discharge protection. | The hub stops at 5.30 V, and at the worst only at **5.11 V, 2.55 V a cell** [calc]. Some cells' data sheets allow 2.5 V; others ask 2.75 V or 3.0 V [sheet]. No NP-F pack's own limit could be read: UNVERIFIED (XH-010). The hub sees only the whole pack, so one weak cell can be lower. |
-| End the session at "critical" (6.60 V). | It shows before the hub stops, by 0.04 V at the least [calc]. The 6.60 V is a placeholder until test P2 (XH-010). |
+| **Change the resting pack before you pull the other**, whenever it says "low" or "critical". | A resting pack takes the whole load at once. Near empty it falls so far that the hub stops and stays off. So it is "critical" from **6.80 V**, 0.01 V before the worst case with the add-on board [calc]. |
+| Go by "critical" and "low", **never by "supplying"**. | When both packs read within about 0.3 V, "supplying" can name the wrong one (XH-160). |
+| Both packs "critical": change the one with the lower voltage, wait until its fresh voltage shows, then the other. No fresh pack: end the session. | A pack that is alone, or reads 0.30 V or more above the other, is "critical" from 6.60 V, a placeholder until test P2 (XH-010). When both read alike, the one in use may say it 0.20 V early. |
 | **When a hub has stopped, take the pack out.** | A stopped hub still drains its pack: about **175 µA typical, 295 µA at most, 4 to 7 mAh a day** [calc]. Nothing on the board ends it (XH-090). |
 | Start on a full pack. | A stopped hub starts at 7.14 V typical, **7.43 V at the worst** [calc]. A half-used pack may leave it dark. A running hub carries on with such a pack. |
 | Do not charge a pack that was left in a stopped hub until you have measured it. | A cell taken below its maker's limit and then charged is a safety risk. Under 5.0 V, set the pack aside. (5.0 V is 2.5 V a cell, the lowest limit read; the rule is the builder's call, UNVERIFIED.) |
@@ -386,7 +388,8 @@ Still on the bench supply, 8.4 V and 0.5 A.
   the other pack at 6.6 to 7.2 V. Scope TP101 for some of them. Then `python3 tools/p1_hot_swap.py p1.rec`.
 - *Good:* PASS: at least 100 changes of bay, no frame lost, no reset [target, §13]. TP101 stays above 5.52 V; the
   simulation gives 5.94 V with the other pack at 6.6 V and the greatest load [sim].
-- *Also:* the bay the hub reports must be the one that carries the current. Check with a clamp meter at equal voltages.
+- *Also:* with 0.5 V or more between the packs, the bay the hub reports must be the one that carries the current. With less it may be wrong, and the script may
+  miss or add a change (XH-160): use packs 0.5 V apart for the count. Look with a clamp meter at equal voltages too, and write down what each carries.
 - *If not:* a reset with TP101 above 5.52 V is not the battery path: scope +5V0 and +3V3. Below it: the bulk capacitors
   C105 and C106, or the diode parts. A wrong bay: the firmware's rule needs replacing.
 
@@ -555,7 +558,8 @@ wl-sync's budget waits on it.
   cells recover is UNVERIFIED, and this reading settles it. The pack is not under its maker's limit.
 - *If not:* a pack that recovers past 6.73 V could make a hub start, stop and start again: raise the start voltage before any session.
   A pack that cuts off before the hub does is safe, but set "critical" above it.
-- *Then:* the table replaces the placeholders in the firmware, a normal change with its tests.
+- *Then:* the table replaces the placeholders in the firmware, a normal change with its tests. "Critical" keeps its two voltages beside it (design §9).
+  Read off the run how long the pack took from 7.00 to 6.80 V: too short to fetch a fresh pack, and "low" must come earlier (XH-162).
 
 **5.11 The lever's supply, too high and too low.** Nothing has tested the "too high" comparator before this, not even a simulation.
 - *Need:* 5.6's breakout and potentiometer; the bench supply, its limit at 20 mA. Never over 5.8 V, and mind the polarity: below 0 V breaks U902.

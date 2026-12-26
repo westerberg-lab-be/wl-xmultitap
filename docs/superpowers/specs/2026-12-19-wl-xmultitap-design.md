@@ -899,7 +899,15 @@ The PI decided on 2026-12-19, through wl-sync, that the monkey's lever and butto
 - **Reporting:** each bay's voltage measured by the MCU; charge estimated from a voltage table taken
   from a bench discharge at the hub's load (test P2); presence and which bay supplies.
 - **Warnings [call], set from that discharge curve:** "low" near 15 % of a pack, "critical" near 5 %,
-  each per bay; the hub's own undervoltage lockout above the packs' protection cut-off. *Task 15j:* the
+  each per bay; until the curve, "low" at 7.00 V. **"Critical" is also in volts, and stays so with the curve** (2026-12-26): when the pack in use
+  is pulled or runs out, the resting one takes the whole load at once, and near empty it then falls so far that the hub stops and stays off. So every pack
+  is critical at **6.80 V**, except one that is alone or reads 0.30 V or more above the other, which is surely the one in use: **6.60 V**. Without the add-on board 6.66 V
+  would do, but nothing tells the hub whether it is there (XH-161). The hub measures two voltages and no current, and the two readings can be 0.20 V off
+  against each other, so it cannot say which pack rests; the rule needs no answer. Its price: a pack in use can be called critical 0.20 V early, when both read alike.
+  "Critical" comes at the first reading and goes after ten seconds at 6.85 V or more; a bay is judged once its reading has settled, 0.3 s after a pack goes in.
+- **Which pack to change: the one that says "critical" or "low". Change the resting pack before you pull the other.** If both say it, change the one with the lower voltage, wait until the console shows
+  the fresh pack's voltage, then the other. **"Supplying" does not decide it:** when both read within about 0.3 V it can name the wrong pack (XH-160).
+- **The stop.** The hub's own undervoltage lockout is above the packs' protection cut-off. *Task 15j:* the
   hub turns itself off when its bus falls to 5.30 V (5.11 to 5.52 V worst case), below "critical" at any load,
   and starts again only on a pack above 7.14 V (6.73 to 7.43 V), so an empty pack cannot make it stop and
   start by itself (ARITH; parts.md, "The rails"). A pack too low to start a hub still carries a running
@@ -972,7 +980,7 @@ the power being the fills (Task 15d).
 | Bad ticks from the clock fiber | no frame for each tick refused; thresholds kept (§7) | lost ticks counted |
 | Tilt unplugged | pull-down: 0 V | Tilt 0 V = dead (its own contract, not "not measured") |
 | PD edge fiber dead or pulled | nothing (the waveform is still sent) | no onset (missing, never wrong); "edge line dead" from the board's cross-check (§5.4) |
-| One pack low or removed | continues on the other; warns | slow word; console warning |
+| One pack low, critical or removed | continues on the other, if that one can carry the load alone: change a critical pack before you pull the other (§9) | slow word; console warning |
 | Both packs critical | continues to lockout, then dies | as "hub dead", after the console's warnings |
 | CRC error | (board) hold ≤ 1 frame, then sentinel | count at the CM5 |
 | Lever unplugged, or its presence or return wire broken: the hub cannot tell which (§5.6) | `0x8000` on ch 8, reason 1; bit 8 set, bit 0 sent 0 (§5.6, §8.8) | lever position ≤ −4.90 V |
@@ -993,7 +1001,7 @@ Reason codes **[call]**: 1 sensor absent, 2 sensor fault, 3 stale reading, 4 ADC
 
 ## 12. What wl-xcon's console shows
 
-- **Per pack:** charge estimate and voltage, which bay supplies, low and critical warnings.
+- **Per pack:** charge estimate and voltage, which bay supplies (a guess when both read alike, never a reason to pull a pack: §9), low and critical warnings.
 - **Link:** up or down, CRC errors and lost ticks since session start, format and firmware version,
   unit ID.
 - **PD thresholds** in force, in volts, marked "hub default" until wl-xcon's setting is acked; the

@@ -659,7 +659,7 @@ EN_PULLDOWN = (500e3, 330e3)  # RPD inside EN/SYNC while the buck is off, typica
 # The greatest load, every part at its maximum (Task 15j's; the swap bench now draws 5.68 W from the bus, so it is a bound), and what lies between a pack's cells and VBUS (design
 # section 9; hardware/spice/gen_benches.py's LOADS, PACK_R and CABLE_R at their greatest with the FET).
 LOCKOUT_LOAD_W, LOCKOUT_LOOP_R = 5.96, 0.79
-CRITICAL_V = 6.60  # firmware/core/src/battery.rs PROVISIONAL
+CRITICAL_V = 6.60  # firmware/core/src/battery.rs CRITICAL_IN_USE_MV, the lower of the two
 
 
 def _pack_for(bus: float) -> float:

@@ -892,3 +892,14 @@ fn the_cores_start_agreed() {
     let _ = (Core0::new(hub, true, Busy::new(|_| ())), Core1::new(&Sim::new(World::new(0)).chip1, &Cross::new()));
     assert_eq!(pins::BUTTON_N, 18);
 }
+
+#[test]
+fn a_resting_pack_near_empty_is_critical_and_the_one_in_use_is_not() {
+    let mut s = Sim::new(World::new(20_100));
+    // Bay A 7.10 V, bay B 6.75 V (codes from house::bay_mv): B rests.
+    s.chip1.bays = [Some(2473), Some(2351)];
+    s.run(200 * MS);
+    assert_eq!(s.last_slow(8, u64::MAX), 0x0013, "not before the bays have settled");
+    s.run(400 * MS);
+    assert_eq!((s.last_slow(6, u64::MAX), s.last_slow(7, u64::MAX), s.last_slow(8, u64::MAX)), (7100, 6750, 0x00D3));
+}

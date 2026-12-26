@@ -38,7 +38,7 @@ at Task 5b, the same day.
 
 ## What the console shows (design §12)
 
-- **Per pack:** charge estimate and voltage, which bay supplies, low and critical warnings.
+- **Per pack:** charge estimate and voltage, which bay supplies, low and critical warnings. **"Supplying" can name the wrong pack when both read within about 0.3 V (XH-160): never let it say which pack to pull.** That is "critical"'s job: "change this pack before you pull the other".
 - **Link:** up or down; CRC errors and lost ticks since session start; format and firmware version;
   unit ID.
 - **PD thresholds in force,** in volts, marked "hub default" until wl-xcon's setting is acked.

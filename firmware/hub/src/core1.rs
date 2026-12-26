@@ -25,7 +25,7 @@ use crate::mailbox::{Cross, Shared};
 use crate::ring::Count;
 
 /// How often core 1 reads the chip's ADC and publishes.
-pub const HOUSE_PERIOD_NS: u64 = 1_000_000;
+pub const HOUSE_PERIOD_NS: u64 = xmultitap_core::battery::UPDATE_NS;
 
 /// The rest of a pass, allowed for: the chip's ADC readings and the guard (a bound assumed, not measured).
 const REST_OF_PASS_NS: u64 = 200_000;

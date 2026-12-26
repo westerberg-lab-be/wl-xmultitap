@@ -629,6 +629,41 @@ fn housekeeping_numbers() {
     assert_eq!(house::supplying([0, 1999]), [false, false]);
 }
 
+/// What the hub reads of `mv` behind a divider whose resistors are off by `r1` and `r2` (R101 to R104, 1 %).
+fn read_through(mv: f64, r1: f64, r2: f64) -> u16 {
+    let pin = mv * 390.0 * r2 / (1000.0 * r1 + 390.0 * r2);
+    house::bay_mv((pin * 4096.0 / house::AVDD_MV as f64) as u16)
+}
+
+#[test]
+fn a_pack_that_reads_clearly_above_the_other_carries_the_load_alone_at_the_dividers_worst() {
+    use xmultitap_core::battery::{CLEARLY_ABOVE_MV, CRITICAL_IN_USE_MV, CRITICAL_MV};
+    // Up to this far under the pack in use a pack shares the load: 0.985 A (6.50 W at 6.6 V) through the bay's copper and MOSFET, 84.5 mohm.
+    const SHARES_MV: f64 = 0.985 * 84.5;
+    let (high, low) = ((0.99, 1.01), (1.01, 0.99));
+    let (mut nearest, mut widest) = (f64::MAX, 0.0f64);
+    for (this, other) in [(high, low), (low, high), (high, high), (low, low), ((1.0, 1.0), (1.0, 1.0))] {
+        for a in (6400..7000).step_by(3) {
+            let read = read_through(a as f64, this.0, this.1);
+            if !(CRITICAL_IN_USE_MV..=CRITICAL_MV).contains(&read) {
+                continue; // the exception changes nothing there
+            }
+            for b in (5500..7200).step_by(3) {
+                let apart = (a - b) as f64;
+                if read >= read_through(b as f64, other.0, other.1) + CLEARLY_ABOVE_MV {
+                    nearest = nearest.min(apart);
+                } else {
+                    widest = widest.max(apart);
+                }
+            }
+        }
+    }
+    println!("excepted from {nearest} mV apart, always from {widest} mV");
+    // Never an excepted pack beside one that shares, or carries, the load; and always beyond half a volt.
+    assert!(nearest > SHARES_MV, "{nearest}");
+    assert!(widest < 510.0, "{widest}");
+}
+
 /// The OPT4001's CRC written again from Figure 8-14's bit lists, one bit at a time.
 fn crc_by_list(e: u8, r: u32, c: u8) -> u8 {
     let eb = |i: u32| (e as u32 >> i) & 1;
