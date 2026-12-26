@@ -151,7 +151,8 @@ class Mesh:
         a, d, p = levels[i]
         x = d * r
         x += d * (r - a @ x)
-        x += 1.6 * (p @ self._cycle(p.T @ (r - a @ x), i + 1))  # plain aggregates undershoot
+        for _ in range(2 if i else 1):  # twice on the coarse levels: a third of the time on the hub's ground
+            x += 1.4 * (p @ self._cycle(p.T @ (r - a @ x), i + 1))  # plain aggregates undershoot
         x += d * (r - a @ x)
         x += d * (r - a @ x)
         return x

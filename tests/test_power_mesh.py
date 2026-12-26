@@ -1,6 +1,7 @@
 """Check E's solver and its report (hardware/gen/copper_mesh.py, power_mesh.py): shapes whose resistance is known, then the boards."""
 
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +13,8 @@ sys.path.insert(0, str(ROOT / "hardware" / "gen"))
 
 import copper_mesh as cm  # noqa: E402
 import fab_read as fr  # noqa: E402
+import power_mesh as pm  # noqa: E402
+import read_back as rb  # noqa: E402
 
 STACK = cm.Stack([35.0, 35.0], [0.0, 1.5], 18.0, 2e-5)
 SQUARE = 2e-5 / 0.035  # ohm a square
@@ -82,3 +85,91 @@ def test_open_copper_is_refused():
     mesh = cm.Mesh(two, [], cm.Stack([35.0], [0.0], 18.0, 2e-5), 0.1)
     with pytest.raises(ValueError, match="no way back"):
         _between(mesh, fr.rect(1, 1), fr.rect(1, 1) + np.array([4, 0]))
+
+
+def _hub(files=None):
+    cu = pm.Copper("hub", files)
+    spec = {"rail": {"+3V3": cu.limits["hub"]["rail"]["+3V3"]}}
+    res = pm.Result()
+    pm.shorts(cu, spec, res, only={"U201.1"})
+    return cu, res
+
+
+def test_a_neck_cut_into_a_plane_is_found():
+    """The control: +3V3's plane, inside the hub, cut all round its regulator's vias but for 0.2 mm."""
+    whole = _hub()[1]
+    assert whole.faults == []
+    files = rb.unzip((ROOT / "hardware/hub/fab/hub-gerber.zip").read_bytes())
+    name = next(n for n in files if "In3_Cu" in n)
+    x0, x1, y0, y1, at = 221.8, 227.6, -87.0, -78.0, -82.0
+    path = [(x0, at - 0.2), (x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, at + 0.2)]  # a 0.2 mm slot: its round ends leave 0.2 mm
+    draw = "".join(f"X{round(x * 1e6)}Y{round(y * 1e6)}D0{1 if i else 2}*\n" for i, (x, y) in enumerate(path))
+    cut = files | {name: files[name].replace("M02*", f"%LPC*%\n%ADD99C,0.2*%\nD99*\n{draw}M02*")}
+    assert "4.6" in files[name][:400]
+    _, res = _hub(cut)
+    assert len(res.faults) == 1
+    s = res.shorts[0]
+    assert s["layer"] == "In3.Cu" and math.hypot(s["x"] - x0, s["y"] - at) < 0.3
+    assert s["width"] == pytest.approx(0.2, rel=0.35)
+
+
+def _inside(poly, x, y):
+    x0, y0 = poly.min(axis=0)
+    x1, y1 = poly.max(axis=0)
+    return x0 <= x <= x1 and y0 <= y <= y1
+
+
+def test_a_track_of_the_hub_by_a_sum_of_its_pieces():
+    """One result by another way: BOOTH_5V's 31 mA from U902.1 to J901.6, length over width of its tracks and its barrels, a
+    network of a few dozen resistors from the board file."""
+    text = (ROOT / "hardware/hub/hub.kicad_pcb").read_text()
+    um, near = {"F.Cu": 33.4, "B.Cu": 33.4}, {}
+    rho = 1.724e-5 * (1 + 0.0039 * 65)
+
+    def join(a, b, ohm):
+        near.setdefault(a, []).append((b, ohm))
+        near.setdefault(b, []).append((a, ohm))
+
+    num = r"([\d.]+)"
+    cu = pm.Copper("hub")
+    pads = [p for ps in cu.pads.values() for p in ps if p.net == "BOOTH_5V"]
+    tracks = []
+    for b in re.findall(r"\n\t\(segment\n.*?\n\t\)", text, re.S):
+        if '(net "BOOTH_5V")' in b:
+            ends = tuple(map(float, re.search(rf"start {num} {num}\)\s*\(end {num} {num}", b).groups()))
+            tracks.append((re.search(r'layer "(.*?)"', b)[1], float(re.search(rf"width {num}", b)[1]), ends[:2], ends[2:]))
+    for layer, w, a, b in tracks:
+        stops = {p for la, _, *ends in tracks if la == layer for p in ends if abs(math.dist(a, p) + math.dist(p, b) - math.dist(a, b)) < 1e-6}
+        stops = sorted(stops, key=lambda p: math.dist(a, p))  # another track may start on the way
+        for p, q in zip(stops, stops[1:]):
+            way = [(p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f) for f in np.linspace(0, 1, 201)]
+            bare = np.mean([not any(_inside(o.poly, x, -y) for o in pads if layer in o.layers) for x, y in way])  # a pad is wide copper
+            join((layer, *p), (layer, *q), 1e-7 + bare * rho * math.dist(p, q) / w / (um[layer] * 1e-3))
+    for b in re.findall(r"\n\t\(via\n.*?\n\t\)", text, re.S):
+        if '(net "BOOTH_5V")' in b:
+            x, y = map(float, re.search(rf"at {num} {num}", b).groups())
+            d = float(re.search(rf"drill {num}", b)[1])
+            join(("F.Cu", x, y), ("B.Cu", x, y), rho * 1.449 / (math.pi * (d + 0.018) * 0.018))
+    at = {p: min((k for k in near if k[0] == "F.Cu"), key=lambda k: math.hypot(k[1] - cu.pads[p][0].x, k[2] + cu.pads[p][0].y)) for p in ("U902.1", "J901.6")}
+    for p in pads:  # tracks that meet on a pad
+        on = [k for k in near if k[0] in p.layers and _inside(p.poly, k[1], -k[2])]
+        for k in on[1:]:
+            join(on[0], k, 1e-7)
+    ids = {k: i for i, k in enumerate(near)}
+    net = np.zeros((len(ids), len(ids)))
+    for k, ways in near.items():
+        for n, r in ways:
+            net[ids[k], ids[k]] += 1 / r
+            net[ids[k], ids[n]] -= 1 / r
+    push = np.zeros(len(ids))
+    push[ids[at["U902.1"]]], push[ids[at["J901.6"]]] = 0.031, -0.031
+    v = np.linalg.lstsq(net, push, rcond=None)[0]
+    hand = (v[ids[at["U902.1"]]] - v[ids[at["J901.6"]]]) * 1000
+    res = pm.Result()
+    pm.drops(cu, {"rail": {"BOOTH_5V": cu.limits["hub"]["rail"]["BOOTH_5V"]}}, res, [])
+    assert res.drops[0]["fall"] == pytest.approx(hand, rel=0.05)
+
+
+@pytest.mark.parametrize("name", ["air", "amb"])
+def test_the_small_boards_pass(name):
+    assert pm.check(name).faults == []

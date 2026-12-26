@@ -109,7 +109,7 @@ class Copper:
     def mesh(self, pin: str, h: float | None = None) -> cm.Mesh:
         """The whole piece of copper `pin` sits on."""
         want = self.piece_at(pin)
-        shapes = [[s for s, k in zip(layer, ks) if k == want] for layer, ks in zip(self.layers, self.piece_of)]
+        shapes = [[s for s, k in zip(layer, ks) if k == want or not s.dark] for layer, ks in zip(self.layers, self.piece_of)]
         holes = [o for o in self.holes if any(int(p[self.grid.cell(o.x + o.d / 2 + 0.05, o.y)]) == want for p in self.pieces)]
         if h is None:
             pts = np.vstack([s.poly for layer in shapes for s in layer])
@@ -251,7 +251,7 @@ def fault_rise(cu: Copper, kind: str, k: float, amps: float, thick: float, inner
     return min(ipc_rise(amps, area, inner), onderdonk_rise(amps, area, seconds, start))
 
 
-def shorts(cu: Copper, spec: dict, res: Result) -> None:
+def shorts(cu: Copper, spec: dict, res: Result, only: set[str] | None = None) -> None:
     """Each pad of a rail shorted: the current a fuse or a regulator lets through, for as long as it does."""
     lim, fuse = cu.limits["limits"], cu.limits["fuse"]
     start = lim["air_c"] + lim["rise_c"]
@@ -265,6 +265,8 @@ def shorts(cu: Copper, spec: dict, res: Result) -> None:
         mesh = cu.mesh(r["source"][0])
         piece = cu.piece_at(r["source"][0])
         for pin in sorted(cu.pads):
+            if only and pin not in only:
+                continue
             if pin in r["source"] or cu.net_of(pin) != cu.net_of(r["source"][0]) or cu.piece_at(pin) != piece:
                 continue
             b = np.zeros(mesh.n)
