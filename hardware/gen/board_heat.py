@@ -170,8 +170,16 @@ def main(argv: list[str] | None = None) -> int:
         k = np.concatenate([plate.under(p.poly, cu.board.copper.index(p.layers[0])) for p in cu.board.parts[h["ref"]].pads if p.poly is not None])
         q = parts.copy()
         q[k] -= h["mw"] / 1000 / len(k)
-        tj, share = chip(cu, plate, plate.relax(q), h)
-        print(f"      {h['ref']} with its heat leaving by the pads that can carry it: {air + tj:.0f} degC inside; W by pad: " + ", ".join(f"{p} {w:.2f}" for p, w in share.items()), flush=True)
+        rest = plate.relax(q)
+        for what, mw in h.get("cases", {f"{h['mw']} mW": h["mw"]}).items():
+            tj, share = chip(cu, plate, rest, h | {"mw": mw})
+            one = np.zeros(plate.n)
+            for p in cu.board.parts[h["ref"]].pads:
+                if p.poly is not None and f"{p.pin} {p.net}" in share:
+                    on = plate.under(p.poly, cu.board.copper.index(p.layers[0]))
+                    one[on] += share[f"{p.pin} {p.net}"] / len(on)
+            print(f"      {h['ref']} at {what}, {mw} mW, its heat leaving by the pads that can carry it: {air + tj:.0f} degC inside; the board's hottest place "
+                  f"{air + (rest + plate.relax(one)).max():.0f}", flush=True)
     print("  each rail's own copper, alone: its rise over the board, at the loads of power_limits.toml")
     for name, r in spec["rail"].items():
         most = max(sum(x["ma"] for x in r["loads"]), 0) / 1000
