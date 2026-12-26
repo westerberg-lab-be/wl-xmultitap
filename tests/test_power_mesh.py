@@ -1,5 +1,6 @@
 """Check E's solver and its report (hardware/gen/copper_mesh.py, power_mesh.py): shapes whose resistance is known, then the boards."""
 
+import copy
 import math
 import re
 import sys
@@ -205,6 +206,23 @@ def test_the_plate_of_board_heat_against_sums_by_hand():
     q = bh.joule(plate, mesh, v, b)
     assert q.sum() == pytest.approx(b @ v, rel=1e-6)
     assert plate.loss @ plate.relax(q) == pytest.approx(q.sum(), rel=1e-3)
+
+
+def test_a_burst_by_hand():
+    """Heat spread as each cell holds it warms the whole board alike, q t / C, with next to nothing lost in 0.01 s; at the
+    resistance of the copper's own temperature it grows by (e^x - 1) / x. And a long burst comes to the steady answer."""
+    cu = pm.Copper("air")
+    plate = bh.Plate(cu, 0.2)
+    q = plate.hold / plate.hold.sum()  # 1 W
+    a = plate.alpha
+    at = lambda c: 1 + a * (c - 20)  # noqa: E731
+    want = 1.0 * 50 / plate.hold.sum()
+    x = want * a / at(plate.hot_c)
+    got = plate.burst(q * 5000, 0.01, plate.hot_c)
+    assert got.mean() == pytest.approx(want * (math.exp(x) - 1) / x, rel=0.03)
+    cold = copy.copy(plate)
+    cold.alpha = 0.0
+    assert cold.burst(q, 1e6, 65.0).max() == pytest.approx(plate.relax(q).max(), rel=0.01)
 
 
 def test_the_low_battery_sum_by_hand():

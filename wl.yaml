@@ -394,6 +394,13 @@ tools:
       holes, solved for voltage and current density; the solver under
       power_mesh.py. tests/test_power_mesh.py holds it to shapes with known
       answers, within 1 to 6 %, on the high side.
+  - name: board-diff
+    at: hardware/gen/board_diff.py
+    topics: [kicad, pcb, testing]
+    what: >-
+      What moved between two versions of a .kicad_pcb: parts, pads' nets,
+      tracks and vias net by net, zone outlines, and each layer's copper by
+      area and place. For a change that says it left the rest alone.
   - name: board-case-check
     at: hardware/gen/step_case.py
     topics: [kicad, pcb, testing]

@@ -6,7 +6,8 @@
 The IPC-2221 formula in power_mesh.py takes each track as if it lay alone in air. Here every layer is a sheet of 0.2 mm cells
 that conduct by how much copper of ANY net they hold; the laminate conducts between the layers and along them, the plated holes
 across; both faces lose heat to the air of the case. Heat goes in where it arises: under the hot parts' pads, and in the copper
-by the mesh of power_mesh.py. Steady: a short of 50 s is taken as if it lasted for ever, so its figure is an upper one.
+by the mesh of power_mesh.py. Steady: a short of 50 s is taken as if it lasted for ever, so its figure is an upper one. A short
+of a second or less is stepped through time (`burst`), the copper's resistance following its temperature.
 
 What it takes on trust: CONVECTION for both faces and nothing else to carry heat away (no cable, no screw, no case wall); the
 copper's resistance at 85 degC; its least thickness. No limit in power_limits.toml is judged by it.
@@ -15,6 +16,7 @@ copper's resistance at 85 degC; its least thickness. No limit in power_limits.to
 from __future__ import annotations
 
 import argparse
+import copy
 import math
 import sys
 
@@ -27,6 +29,8 @@ import power_mesh as pm
 
 CU = 390.0  # W/(m K)
 CELL = 0.2  # mm
+CU_HEAT = 3.45e-3  # J/(mm3 K), copper
+FR4_HEAT = 1.7e-3  # J/(mm3 K), laminate: about 1.9 g/cm3 and 0.9 J/(g K), general figures, UNVERIFIED for PCBWay's
 
 
 class Plate(cm.Mesh):
@@ -37,6 +41,7 @@ class Plate(cm.Mesh):
         k = round(h / g.res)
         ny, nx = g.ny // k, g.nx // k
         self.h, self.nl = h, len(cu.layers)
+        self.alpha, self.hot_c = (cu.limits["copper"][x] for x in ("alpha", "hot_c"))
         self.grid = fr.Grid(g.x0, g.y0, g.x0 + nx * h, g.y0 + ny * h, h)
         self.grid.nx, self.grid.ny = nx, ny
         xs = [v for o in cu.board.outline for v in (o[0], o[2])]
@@ -77,8 +82,27 @@ class Plate(cm.Mesh):
         for i in (0, self.nl - 1):
             loss[self.node[i][inside]] += convection * 1e-6 * h * h
         self.loss = loss
+        hold = np.zeros(self.n)  # J/K of each cell: its copper and its half of the laminate next to it
+        for i, piece in enumerate(cu.pieces):
+            f = (piece[:ny * k, :nx * k] > 0).reshape(ny, k, nx, k).mean(axis=(1, 3))[inside]
+            hold[self.node[i][inside]] = h * h * (f * cu.stack.um[i] * 1e-3 * CU_HEAT + sum(gap[max(0, i - 1):i + 1]) / 2 * FR4_HEAT)
+        self.hold = hold
         self.lap = (off + sparse.diags(loss - np.asarray(off.sum(axis=1)).ravel())).tocsr()
         self._levels = None
+
+    def burst(self, q: np.ndarray, seconds: float, start_c: float, steps: int = 16) -> np.ndarray:
+        """The rise after `seconds` of the heat `q`, given for copper at pm's hot temperature; the board at `start_c` before.
+        Backward steps, so never unstable, and a little low in the first of them."""
+        dt = seconds / steps
+        later = copy.copy(self)
+        later.lap = (self.lap + sparse.diags(self.hold / dt)).tocsr()
+        later._levels = None
+        t = np.zeros(self.n)
+        at = 1 + self.alpha * (self.hot_c - 20)
+        for _ in range(steps):
+            now = q * (1 + self.alpha * (start_c + t - 20)) / at
+            t = later.relax(now + self.hold / dt * t, tol=1e-6)
+        return t
 
     def under(self, poly: np.ndarray, layer: int) -> np.ndarray:
         w = self.grid.window(poly)
@@ -195,6 +219,13 @@ def main(argv: list[str] | None = None) -> int:
         t = plate.relax(q)
         report(cu, plate, t, q, f"{name} at {pin}, {amps:g} A, its own rise", 0.0)
         report(cu, plate, base + t, q, f"{name} at {pin}, {amps:g} A, with the parts", air)
+    if spec.get("bursts"):
+        start = cu.limits["limits"]["air_c"] + cu.limits["limits"]["rise_c"]
+        print(f"  short bursts, from a board at {start:g} degC all over: the hottest copper at their end")
+    for name, pin, amps, seconds in spec.get("bursts", []):
+        mesh, v, b = flow(cu, spec["rail"][name]["source"], [([pin], amps)])
+        q = joule(plate, mesh, v, b)
+        report(cu, plate, plate.burst(q, seconds, start), q, f"{name} at {pin}, {amps:g} A for {seconds:g} s", start)
     for h in spec.get("short_parts", []):
         q = np.zeros(plate.n)
         k = np.concatenate([plate.under(p.poly, cu.board.copper.index(p.layers[0])) for p in cu.board.parts[h["ref"]].pads if p.poly is not None])
