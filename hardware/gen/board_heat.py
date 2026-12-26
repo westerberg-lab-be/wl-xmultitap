@@ -165,8 +165,8 @@ def main(argv: list[str] | None = None) -> int:
         k = np.concatenate([plate.under(p.poly, cu.board.copper.index(p.layers[0])) for p in cu.board.parts[h["ref"]].pads if p.poly is not None])
         b = air + base[k].mean()
         print(f"      {h['ref']:6} {h['mw']:4} mW: board under it {b:.0f}, the part {b + h['mw'] / 1000 * h['jb']:.0f} of {h['max_c']} degC")
-    h = max(cu.limits["hot"][a.board], key=lambda h: h["mw"], default=None)
-    if h:
+    hot = cu.limits["hot"][a.board]
+    for h in [h for h in hot if "cases" in h] or sorted(hot, key=lambda h: h["mw"])[-1:]:  # the parts with cases to compare, or the hottest
         k = np.concatenate([plate.under(p.poly, cu.board.copper.index(p.layers[0])) for p in cu.board.parts[h["ref"]].pads if p.poly is not None])
         q = parts.copy()
         q[k] -= h["mw"] / 1000 / len(k)
