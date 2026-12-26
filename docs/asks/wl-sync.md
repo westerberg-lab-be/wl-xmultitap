@@ -58,7 +58,8 @@ Recorded here so the record and the requests stay apart. The design's §8.7 hold
   version `0x12`, and sub-slots 17 (the booth inputs' lockout, 0.1 ms), 24–25 (the lever's threshold
   and hysteresis in force, bit 15 of 24 = hub default) and 26–28 (channels 8–15's flags and
   reasons, as 19–21). `LEVER_THRESH` shares sub-slot 13's acknowledgement and accepted count.
-- **`0x8000` in sub-slots 11–12 has a second cause (2026-12-26):** the hub's ±14 V supply is off (reason 2 on all of channels 0–6), and with it the photodiode edges (design §11). Resending the threshold does no harm and changes nothing until the supply is back; "edge line dead" should not be raised meanwhile.
+- **`0x8000` in sub-slots 11–12 has a second cause (2026-12-26):** the hub's ±14 V supply is off (reason 2 on all of channels 0–6), and with it the photodiode edges (design §11). By v1.3 its bits read as "threshold 0, default"; **the board must not take it for a threshold of 0 V**, or the waveform's return to 0 V counts as a step without an edge and raises a false "edge line dead". While either word is `0x8000`, or a waveform sample is not measured, that photodiode's cross-check is off: no step is judged, nor one whose sample before was not measured. Reason 2 on the analog channels means that the edges are unknown too. Resending the threshold does no harm and changes nothing until the supply is back.
+- **−14 V lost alone is not noticed (XH-165).** The hub's −14 V converter can fail with +14 V good, and nothing in the frame says so: negative joystick voltages likely read near 0 V, both microphones are clipped or stuck. For information; no change asked.
 - **The threshold read-back is the board's job.** The board compares sub-slots 11–12 with the
   PD_THRESH it last sent, **bit 15 (hub default) included**, watches the accepted-command count in
   sub-slot 13, and resends on a mismatch or a count that did not advance. The mod-32 check passes

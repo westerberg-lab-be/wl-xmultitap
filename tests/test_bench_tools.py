@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tracemalloc
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -229,7 +230,10 @@ def test_a_mic_whose_supply_tripped_is_refused_with_what_to_do(tmp_path):
     rec = simulate(tmp_path / "off.rec", n, test="a1", inputs=a, drain=DRAIN)
     rc, text = record_of(tmp_path, a1_mic_noise, [rec])
     assert rc == 2 and "mic 1 is not measured" in text and "reason 2" in text, text
-    assert "tripped after a short circuit" in text and "Take both battery packs out, wait 10 seconds, then put a full one in." in text, text
+    assert "most likely after a short circuit" in text, text
+    at = [text.index(s) for s in ("Plug in a microphone or the lever and leave it in.", "have it checked", "Take both battery packs out", "stop using the hub")]
+    assert at == sorted(at), "the sensor first, then the packs, and giving up last"
+    assert "Take both battery packs out, wait 10 seconds, then put a full one in." in text, text
 
 
 def test_a1_takes_the_test_plug_and_records_its_current(tmp_path):
@@ -370,6 +374,36 @@ def test_a4_round_trip_edges_and_a_dead_line(tmp_path):
     assert out.verdict == bench.FAIL
     rc, text = record_of(tmp_path, a4_photodiodes, [rec, "--delays", delays])
     assert rc == 2 and "pulled" in text
+
+
+def pd_run(volts, words, lit=()):
+    """Frames with PD1 and PD2 at `volts` (None: not measured) and sub-slots 11 and 12 as `words` says at each frame; the lit edges'
+    frames, on both lines."""
+    x = np.array([bench.NOT_MEASURED if v is None else code(v) for v in volts], dtype=np.int16)
+    n = len(x)
+    run = bench.Run("made", "", 0, None, index=np.arange(n), seq=(np.arange(n) % 64 << 2).astype(np.uint8), channels={5: x, 6: x})
+    run.slow = np.array([words(i) for i in range(n)], dtype=np.uint16)
+    run.recording = SimpleNamespace(commands=[], edges=[{"line": k, "lit": True, "cycle": f / FS * bench.CYCLE_HZ} for f in lit for k in (0, 1)])
+    return run
+
+
+def test_a4_never_takes_an_unknown_threshold_for_0_v():
+    """`0x8000` in sub-slots 11 and 12 (XH-150, XH-164): the sensor supply off from frame 1000 to 3000, no edges, then dark, then a step."""
+    off = range(1000, 3000)
+    volts = [None if i in off else 2.0 if i >= 4000 else 0.0 for i in range(5000)]
+    run = pd_run(volts, lambda i: 0x8000 if i in off else 819)
+    thr = a4_photodiodes.threshold_in_force(run, 11)
+    assert thr[999] == pytest.approx(1.0, abs=1e-3) and np.isnan(thr[1100:3000]).all() and thr[3100] == pytest.approx(1.0, abs=1e-3)
+    # Back to dark is no step; the later rise without an edge is one, on both lines.
+    assert a4_photodiodes.dead_steps(run) == [(0, pytest.approx(4000 / FS)), (1, pytest.approx(4000 / FS))]
+    assert a4_photodiodes.dead_steps(pd_run(volts, lambda i: 0x8000 if i in off else 819, lit=[4000])) == []
+    # Back in the light, and the threshold known throughout (an ADC fault): not measured before, so no step.
+    lit = [None if i in off else 0.0 if i < 1000 else 2.0 for i in range(5000)]
+    assert a4_photodiodes.dead_steps(pd_run(lit, lambda i: 819)) == []
+    # A silent threshold DAC, the waveform measured: nothing to judge its steps by.
+    steps = [2.0 if i % 500 >= 250 else 0.0 for i in range(5000)]
+    assert a4_photodiodes.dead_steps(pd_run(steps, lambda i: 0x8000)) == []
+    assert len(a4_photodiodes.dead_steps(pd_run(steps, lambda i: 819))) == 20
 
 
 # --- A5 --------------------------------------------------------------------------------------------

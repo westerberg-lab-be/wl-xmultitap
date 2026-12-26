@@ -87,6 +87,20 @@ fn a_line_stuck_low_on_a_working_supply_ends_with_the_proof_and_is_not_believed_
 }
 
 #[test]
+fn a_sensor_plugged_in_frees_a_bare_hub_with_a_stuck_line_as_long_as_it_stays_in() {
+    // What the staff text says to do first.
+    for lever in [false, true] {
+        let mut h = bare();
+        h.off_for(&LOW, 2 * UNPROVEN);
+        if lever { h.lever = Works } else { h.mics[0] = YES }
+        assert_eq!(h.off_for(&LOW, 2 * PROVEN), PROVEN - 1);
+        (0..3 * PROVEN).for_each(|_| assert_eq!(h.tick(&LOW), Supply::On));
+        (h.mics, h.lever) = ([NO; 2], Absent);
+        assert_eq!(h.off_for(&LOW, 2 * UNPROVEN), 2 * UNPROVEN, "pulled out again");
+    }
+}
+
+#[test]
 fn a_trip_is_seen_behind_a_line_that_was_stuck_low() {
     let mut h = full();
     h.off_for(&LOW, 2 * PROVEN);

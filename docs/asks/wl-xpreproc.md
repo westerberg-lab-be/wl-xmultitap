@@ -16,3 +16,7 @@ the same day.
    measured, never a delay) and the mic FIR group delay, both from the hub's slow word.
 4. **Optionally, check each photodiode waveform against its edges** over the whole session: a clear
    step above the threshold in force with no edge nearby is a dead edge line (design §5.4).
+   **Leave out** (2026-12-26) every stretch where sub-slot 11 or 12 is `0x8000`, or the waveform is not measured, and the 20 ms before it: the edges are unknown there. The word's bits read as "threshold 0,
+   default", which it is not.
+5. **−14 V lost alone is not noticed (XH-165).** The hub's −14 V converter can fail with +14 V good, and no sample is marked. Negative joystick voltages then likely read near 0 V, a believable center, and both microphones are
+   clipped or stuck. Worth a check over a whole session: a joystick that never goes negative, or a microphone whose samples have only one sign.

@@ -664,7 +664,7 @@ every 1.28 ms (2.56 ms in the 12.5 MBd fallback, §8.3). **[call]** layout:
   carry a threshold only once the DAC has read it back: code, reference, gain and power bits. Until then a
   new setting is acknowledged (sub-slot 13) and the old one still reported, for about 0.5 ms (calculated: one
   write and one read at 333 kHz; unmeasured). If the DAC does not answer or holds something else, that threshold is reported as
-  **`0x8000`, code 0 with the default bit**: a word the format already allows. The hub sends it for one
+  **`0x8000`, code 0 with the default bit**: a word the format already allows, and a reader takes it for "threshold unknown", never for 0 V. The hub sends it for one
   other thing: while the ±14 V supply is off (§11), since the edges' amplifiers hang on it; the DAC then keeps its setting. The board's compare then fails and it resends; the hub also retries on its own every 10 ms, and
   checks a confirmed setting every 100 ms. A check that gets no answer changes nothing.
 - **LEVER_THRESH is wl-xcon's setting too** (PI, 2026-12-19, via wl-sync), on PD_THRESH's path, and
@@ -1013,7 +1013,10 @@ beside the ADC's own silence: the wrong samples can then last about 0.12 s, and 
 After 0.6 s of proof in a row the marking ends, whatever the line says; that is longer than the capacitors can feed 1.0 mA (0.58 s, calculated). A line still low then is broken, and is not believed again until the
 proof fails or it was high for 0.6 s. Without a mic or a lever nothing can prove it: the marking then ends after 5 s of the line high with the ADC converting. With neither proof nor a high line it stays.
 So each finding lasts at least 0.6 s, a line stuck low costs a good hub 0.6 s once at each start, and two mics pulled out at once cost the other analog channels 0.6 s, or 5 s with no lever (simulated).
-**The proof is of +14 V alone:** the mics, the lever and the ADC all hang on it. −14 V lost by itself gives no sign, on the FAULT line or here; the switch stands before both, so no trip does that. Nor is there a sign when the boost
+**The proof is of +14 V alone:** the mics, the lever and the ADC all hang on it. 
+**−14 V lost alone is not noticed (XH-165).** The switch stands before both converters, so no trip does it, but the inverter or −12V_A's regulator can fail alone. Then no line falls and nothing is marked. Negative joystick
+voltages likely read near 0 V, a believable center, since the followers can't go under their lower supply; the microphones are clipped or stuck at one side. Tilt, the lever and the photodiodes, all of them positive, likely go on. What an
+amplifier does with one supply missing is in no sheet, so this is expected, not known. Nor is there a sign when the boost
 never starts and +14 V stands near 4 V: a mic might even draw 1.0 mA then. The switch's trip takes that away too, so it can't be mistaken for the end of one.
 *At power-up* the line is low for about a millisecond and the two rails come up 6.5 to 13.5 ms apart. The firmware takes its first tick at least 100 ms after its own start, so it sees neither.
 

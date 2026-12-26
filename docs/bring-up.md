@@ -182,6 +182,8 @@ blank, and this stage tests the power before any chip is asked to work.**
   reason 2 (channels 0 to 6 and the lever), and stay so; count the wrong samples before it: at most 16 ms of them [sheet]. Sub-slots 11 and 12 must read `0x8000` meanwhile. Note how long both microphones' currents (sub-slot 23) take to fall under 1.0 mA: under 0.6 s [calc], or the hub would take them for proof that the supply is back. Watch both photodiode fibers too: at most one false edge. Any later value from joystick, tilt, photodiode or lever stops the board for sessions.
 - *And its start under load* (XH-151): switch on ten times at 6.8 V or the lowest voltage that starts it, scope on TP103. It must come up every time. Do the
   ten starts again in stage 5 with every microphone and the lever plugged in.
+- *What the hub shows without -12V_A* (XH-165; stage 5, last of all, and only on a board that may be reworked): the output of -12V_A's regulator lifted, everything else running. Record a run, nothing plugged in, and again with
+  a microphone and with the joystick at -4 V and +4 V. Nothing will be marked. Note where both microphone channels and the joystick stand; that decides whether the firmware can notice it. Put the regulator back and do 1.3 again.
 
 **1.4 Look at the switching spikes.**
 - *Need:* the scope at full bandwidth, a ground spring, no long ground lead.

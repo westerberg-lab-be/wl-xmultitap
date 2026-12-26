@@ -56,15 +56,21 @@ Format v1.3 has no word of its own for it (v1.4: XH-164).
 
 - **How to tell:** reason 2 on **all** of channels 0 to 6 (sub-slot 20 = `0x2222`, sub-slot 21's low three digits = `222`), in two slow-word cycles running
   (2.6 ms). Nothing else gives those channels reason 2. A single cycle is a glitch: no message.
-- **Show this, at once and until it ends:** "The hub switched off its sensor supply after a short circuit. Unplug the joystick, lever and microphones. Take both battery packs out, wait 10 seconds, then put a full one in. Plug the sensors back in one at a time. If it comes back with nothing plugged in, stop using the hub."
+- **Show this, at once and until it ends:** "The hub reports that its sensor supply is off, most likely after a short circuit. Plug in a microphone or the lever and leave it in. If the sensors return, the hub works, but have it checked. If not, unplug the joystick, lever and microphones. Take both battery packs out, wait 10 seconds, then put a full one in. Plug the sensors back in one at a time, a microphone or the lever first. If the sensors don't return with a microphone or the lever plugged in either, stop using the hub."
+- **Why a microphone or the lever comes first:** the hub's own fault line can be stuck. Only a sensor that draws current from the supply shows the hub that the supply works; it needs 0.6 s,
+  and the marking comes back when that sensor is pulled out.
 - **The 10 seconds matter:** the switch lets go only when the hub's 5 V has fallen under about 1.4 V. Restarting the hub's processor does not end it.
 - **While it lasts, one message:** not one more for each channel. A lever that is unplugged keeps reason 1.
 - **No photodiode edge counts while it lasts,** nor in the 20 ms before. Sub-slots 11 and 12 read `0x8000`, v1.3's word for "the threshold is not in force, the edges are not to be
-  trusted"; it is the nearest one, not an exact one. No threshold needs to be sent for it: the hub keeps the one it has, and one sent again does no harm.
+  trusted"; it is the nearest one, not an exact one. **Don't read it as "threshold 0, default",** which is what its bits say: the threshold is unknown, and no check of waveform against edges may use it.
+  Reason 2 on the analog channels means that the edges are unknown too. No threshold needs to be sent for it: the hub keeps the one it has, and one sent again does no harm.
 - **The record:** the 20 ms before the first such frame can hold wrong values that were sent as measured (design §11). Mark them.
 - **It may end by itself:** 0.6 s after a microphone or the lever shows that the supply works, or after 5 s if neither is plugged in. Then show, as a warning: "The hub reported its sensor supply
   off for a moment. It works again. If this comes back, have the hub checked." The hub has no word for the cause: a sagging battery supply, its own fault line, or two microphones pulled out at once. Keep in the record that it was there.
 - **Reason 3 on all these channels in the hub's first 0.6 s** is "not measured yet", no fault. After a sign in that time it can last up to about 5 s.
+
+- **−14 V lost alone is not noticed (XH-165).** The hub's own −14 V converter can fail with +14 V good; no reason is sent then. The joystick then likely reads near 0 V for every negative position, a believable center,
+  and both microphones are clipped or stuck. A joystick that never goes negative, or a microphone channel with only one sign, is a reason to stop and have the hub checked.
 
 ## The lever's two reasons (channel 8; changed 2026-12-23)
 

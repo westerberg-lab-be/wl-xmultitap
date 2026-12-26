@@ -24,7 +24,9 @@ What it computes:
   anywhere else. The threshold in force, a 12-bit code, is taken as code × 5.000 V / 4096 at the
   waveform: the MCP4728's 0.5 mV a code through the hub's 14.7k/10.2k divider (docs/hardware/parts.md,
   XH-019; nominal, the DAC's reference, gain and offset errors move it a few per cent per unit), so
-  819, the default, is 1.0 V.
+  819, the default, is 1.0 V. `0x8000` there is no threshold of 0 V: the hub doesn't know it, or its sensor
+  supply is off and the edges with it (§8.5, §11). A step is judged only where the threshold was known and the
+  waveform measured, in its frame and the one before.
 """
 
 from __future__ import annotations
@@ -46,16 +48,17 @@ MIN_STEPS = 10_000  # §13 A4: over 10⁴ steps
 WINDOW_S = 1e-3  # §5.4: the waveform-against-edge window [call]
 READBACK_FRAMES = 2 * bench.SLOW_SUBS + 16  # ARITH, the builder's bound (UNVERIFIED)
 THRESH_V_PER_CODE = 5.0 / 4096  # nominal: MCP4728 0.5 mV/code over x0.40964 (parts.md, XH-019)
+PD_UNKNOWN = 0x8000  # sub-slots 11 and 12: no threshold known to be in force (§8.5, §11)
 MIN_S = 0.1  # UNVERIFIED: the builder's call
 
 
 def threshold_in_force(run: bench.Run, sub: int) -> np.ndarray:
     """Each frame's threshold in force, volts: the latest sub-slot reading (the default, 819,
-    before the first)."""
+    before the first); NaN where the hub says that none is known."""
     rows, words = run.slow_series(sub)
     code = np.full(run.frames, 819, dtype=float)
     for r, w in zip(rows, words):
-        code[r:] = int(w) & 0x0FFF
+        code[r:] = np.nan if int(w) == PD_UNKNOWN else int(w) & 0x0FFF
     return code * THRESH_V_PER_CODE
 
 
@@ -82,12 +85,18 @@ def round_trips(run: bench.Run, failures: list, lines: list) -> int:
     return n
 
 
+def waveform(run: bench.Run, ch: int) -> np.ndarray:
+    """A waveform in volts, NaN where it was not measured. No comparison with a NaN is true, so none makes a step."""
+    x = run.channels[ch]
+    return np.where(x == bench.NOT_MEASURED, np.nan, x * bench.CODE_V)
+
+
 def dead_steps(run: bench.Run) -> list:
     """(line, seconds) of each rise through the threshold with no lit edge on its line in 1 ms."""
     t = run.t()
     out = []
     for line, (ch, sub) in enumerate(zip(PDS, SUBS)):
-        v = run.channels[ch].astype(float) * bench.CODE_V
+        v = waveform(run, ch)
         thr = threshold_in_force(run, sub)
         rises = np.nonzero((v[1:] >= thr[1:]) & (v[:-1] < thr[:-1]))[0] + 1
         lit = np.sort([run.cycle_s(e["cycle"]) for e in run.recording.edges if e["line"] == line and e["lit"]])
@@ -109,8 +118,13 @@ def analyze(path, delays_path, pulled) -> bench.Outcome:
         raise bench.Refused(f"{len(d)} delay steps, fewer than {MIN_STEPS} (§13 A4)")
     lines, failures, values = [f"{run.frames} frames, {run.seconds:.3f} s, unbroken"], [], {}
     for k, ch in enumerate(PDS):
-        x = run.channels[ch].astype(float) * bench.CODE_V
-        dark, lit = np.percentile(x, 1), np.percentile(x, 99)
+        x = waveform(run, ch)
+        if np.isnan(x).all():
+            raise bench.Refused(f"PD{k + 1}'s waveform was never measured")
+        dark, lit = np.nanpercentile(x, 1), np.nanpercentile(x, 99)
+        unknown = int(np.sum(np.isnan(x) | np.isnan(threshold_in_force(run, SUBS[k]))))
+        if unknown:
+            lines.append(f"PD{k + 1}: {unknown} frames not judged for a dead edge line (waveform not measured, or threshold not known)")
         values[f"pd{k + 1}_lit_v"] = float(lit)
         lines.append(f"PD{k + 1} waveform: dark {dark:.3f} V, lit {lit:.3f} V (1st and 99th percentiles)")
     fixed = float(np.median(d))
