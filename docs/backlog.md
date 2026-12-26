@@ -3,11 +3,11 @@
 What is open, one line each: `- **XH-NNN** <title> — <date>, <link> — waits on: <what, or nothing>`.
 Closing one removes its line in the commit that does the work.
 
-**Next free ID: XH-126** (XH-070 to XH-074 are the case design's, its §10; XH-094 to XH-099 and XH-105 to XH-109 were held for work running beside this and not used).
+**Next free ID: XH-126** (XH-070 to XH-074 are the case design's, its §10; XH-094 to XH-099 and XH-105 to XH-109 were held for work running beside this and not used; XH-140 to XH-149 belong to the board checks).
 
 ## The boards before the order
 - **XH-140** The hub's copper fails check E: bays, VBUS and +14 V's feed must reach the figures in [checks-2026-12.md](hardware/checks-2026-12.md), "What the repair must achieve"; do it with the LM74700's change, then run the checks again. — 2026-12-26 — waits on: nothing
-- **XH-141** "Critical" can come after the hub's stop when a rested pack takes the whole load: raise it to 6.75 V or judge a resting pack more strictly (`firmware/core/src/battery.rs`). — 2026-12-26, [checks-2026-12.md](hardware/checks-2026-12.md), "Low battery" — waits on: the PI's choice (XH-010 measures the packs)
+- **XH-141** "Critical" can come after the hub's stop when a rested pack takes the whole load: for the resting pack only, raise it to 6.66 V, 6.80 V with the add-on board (`firmware/core/src/battery.rs`). — 2026-12-26, [checks-2026-12.md](hardware/checks-2026-12.md), "Low battery" — waits on: the PI's choice (XH-010 measures the packs)
 - **XH-142** Twelve order codes fail check A (`python3 tools/check_stock.py`): approve or refuse the proposed replacements, and look at the shops that refused to be read. — 2026-12-26, [checks-2026-12.md](hardware/checks-2026-12.md), "Check A" — waits on: the PI
 
 ## The booth's climate and door
