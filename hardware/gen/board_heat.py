@@ -187,6 +187,12 @@ def main(argv: list[str] | None = None) -> int:
         t = plate.relax(q)
         report(cu, plate, t, q, f"{name} at {pin}, {amps:g} A, its own rise", 0.0)
         report(cu, plate, base + t, q, f"{name} at {pin}, {amps:g} A, with the parts", air)
+    for h in spec.get("short_parts", []):
+        q = np.zeros(plate.n)
+        k = np.concatenate([plate.under(p.poly, cu.board.copper.index(p.layers[0])) for p in cu.board.parts[h["ref"]].pads if p.poly is not None])
+        q[k] = h["mw"] / 1000 / len(k)
+        t = air + plate.relax(q)[k].mean()
+        print(f"    {h['ref']} carrying a short, {h['mw'] / 1000:g} W, nothing else on: board under it {t:.0f}, the part {t + h['mw'] / 1000 * h['jb']:.0f} of {h['max_c']} degC", flush=True)
     return 0
 
 

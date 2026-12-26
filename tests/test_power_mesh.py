@@ -223,3 +223,22 @@ def test_a_faults_heat_by_the_formulas_themselves():
     assert pm.fault_rise(1.0, 5.0, 0.035, False, 1e9, 45) == pytest.approx((5 / 0.048 / area ** 0.725) ** (1 / 0.44))
     assert pm.fault_rise(1.0, 5.0, 0.035, False, 1e-3, 45) == pytest.approx(0.111, abs=0.001)
     assert pm.fault_rise(2.0, 5.0, 0.035, False, 1e9, 45) == pytest.approx((5 / 0.048 / (area / 2) ** 0.725) ** (1 / 0.44)), "half the width"
+
+
+@pytest.mark.parametrize("amps", [0.5, 4.0])
+def test_a_shorted_rail_with_a_neck_known_by_hand(amps):
+    """The whole way through `shorts`: air's supply track, 0.20 mm, filed down to 0.10 mm over 2 mm on a copy, and the rise by
+    IPC-2221 worked out here, below 1 A and above it. (Shorts once came out too hot below 1 A and too cool above.)"""
+    files = rb.unzip((ROOT / "hardware/air/fab/air-gerber.zip").read_bytes())
+    name = "air-F_Cu.gtl"
+    files |= {name: files[name].replace("M02*", "%LPC*%\n%ADD99R,0.1X2*%\nD99*\nX6550000Y-12000000D03*\nM02*")}
+    limits = tomllib.loads(pm.LIMITS.read_text())
+    limits["air"]["rail"]["AIR_VDD"]["limit_ma"] = amps * 1000
+    cu, res = pm.Copper("air", files, limits), pm.Result()
+    pm.shorts(cu, limits["air"], res, only={"U101.5"})
+    s = res.shorts[0]
+    assert math.hypot(s["x"] - 6.5, 0) < 0.15 and -13.1 < s["y"] < -10.9
+    assert s["width"] == pytest.approx(0.10, rel=0.08)
+    mil2 = 0.10 * 0.0334 / 0.0254 ** 2
+    rise = (amps / 0.048 / mil2 ** 0.725) ** (1 / 0.44)
+    assert s["temp"] - 65 == pytest.approx(rise, rel=0.15), "8 % of width is 14 % of rise"
