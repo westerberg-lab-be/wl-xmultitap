@@ -5,6 +5,11 @@ Closing one removes its line in the commit that does the work.
 
 **Next free ID: XH-126** (XH-070 to XH-074 are the case design's, its §10; XH-094 to XH-099 and XH-105 to XH-109 were held for work running beside this and not used).
 
+## The boards before the order
+- **XH-140** The hub's copper fails check E: bays, VBUS and +14 V's feed must reach the figures in [checks-2026-12.md](hardware/checks-2026-12.md), "What the repair must achieve"; do it with the LM74700's change, then run the checks again. — 2026-12-26 — waits on: nothing
+- **XH-141** "Critical" can come after the hub's stop when a rested pack takes the whole load: raise it to 6.75 V or judge a resting pack more strictly (`firmware/core/src/battery.rs`). — 2026-12-26, [checks-2026-12.md](hardware/checks-2026-12.md), "Low battery" — waits on: the PI's choice (XH-010 measures the packs)
+- **XH-142** Twelve order codes fail check A (`python3 tools/check_stock.py`): approve or refuse the proposed replacements, and look at the shops that refused to be read. — 2026-12-26, [checks-2026-12.md](hardware/checks-2026-12.md), "Check A" — waits on: the PI
+
 ## The booth's climate and door
 - **XH-121** The slow bus's noise in the microphones and the analog inputs, unmeasured for today's traffic too: bring-up 5.16 and 5.17 compare the bus idle, the light alone and everything on. SLOW_BUS quiets the bus (design §8.5). — 2026-12-25, [bring-up.md](bring-up.md) — waits on: unit 1
 - **XH-122** The air sensor's cover and place: vented, juice-tight, out of the animal's reach, in the air it breathes; the HDC3120 has no filter of its own. — 2026-12-25, [parts.md](hardware/parts.md), "The booth's switches and air" — waits on: the PI

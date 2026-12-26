@@ -365,3 +365,35 @@ tools:
       package: wl-xtilt
       at: hardware/gen/board_schematic_diff.py
       commit: 649a59d1e23b1509ffcd0c3348b021036482e815
+  - name: board-read-back
+    at: hardware/gen/read_back.py
+    topics: [kicad, pcb, testing]
+    what: >-
+      Reads a board's order files back without KiCad's exporter: its own
+      Gerber and drill reader (fab_read.py) and board and netlist reader
+      (board_read.py) judge the zip that is uploaded (layers and their order,
+      copper, nets, drills, slots, outline) and the placement file (side,
+      place, turn, pin 1). tests/test_read_back.py feeds it a missing layer,
+      a shifted drill file and turned parts, and each must be found.
+  - name: board-power-check
+    at: hardware/gen/power_mesh.py
+    topics: [kicad, pcb, testing]
+    what: >-
+      Voltage drop, heat and faults of a board's supply copper from the order
+      files: a resistor mesh (copper_mesh.py) of every supply and its return,
+      vias included, held to the limits and loads declared in
+      hardware/power_limits.toml. board_heat.py is a second opinion on heat,
+      in three dimensions; low_battery.py adds up the battery's way.
+  - name: board-case-check
+    at: hardware/gen/step_case.py
+    topics: [kicad, pcb, testing]
+    what: >-
+      Holds a board's STEP export to the holes and openings of its case
+      design, and its mirror image, which must fail.
+  - name: stock-check
+    at: tools/check_stock.py
+    topics: [pcb, testing]
+    what: >-
+      Holds a table of stock, life cycle and second sources
+      (hardware/stock-2026-12.csv) to the boards' parts lists and to the rule:
+      twice the need in stock at an authorized shop, and "Active".
