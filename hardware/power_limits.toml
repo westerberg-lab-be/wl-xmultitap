@@ -196,7 +196,7 @@ loads = [{ pins = ["U504.2"], gnd = [], ma = 85.5, why = "edge light 2" }]
 short_cases = [["BAY_A", "Q101.2", 4.8], ["BAY_B", "R103.1", 4.8], ["BAY_B", "Q102.2", 4.8], ["VBUS", "C105.1", 4.8], ["VBUS", "U103.6", 4.8], ["+5V0", "R511.1", 5.1], ["+5V0", "R506.1", 5.1], ["+5V0", "C1001.1", 5.1], ["P5V0_SW", "L101.1", 5.1], ["+3V3", "U301.34", 0.73], ["+14V", "C129.1", 2.2], ["-14V", "U104.15", 2.2], ["-14V", "U108.5", 2.2], ["P14_LP", "U104.24", 2.2], ["P14_LN", "D102.1", 2.2], ["P14_5V", "R109.1", 1.375], ["P14_5V", "L102.1", 1.82]]
 # The same in time, from a board at 65 degC: a dead short of a bay at the fuse's slowest and at its typical 0.04 s, and what the
 # switch U110 lets through for its longest 11 ms with 20 kohm, and with 15.
-bursts = [["BAY_A", "Q101.2", 13.5, 0.5], ["BAY_A", "Q101.2", 13.5, 0.04], ["BAY_B", "Q102.2", 13.5, 0.5], ["VBUS", "U103.6", 13.5, 0.5], ["VBUS", "C105.1", 13.5, 0.5], ["P14_5V", "R109.1", 1.375, 0.011], ["+14V", "C129.1", 1.82, 0.011]]
+bursts = [["BAY_A", "Q101.2", 13.5, 0.5], ["BAY_A", "Q101.2", 13.5, 0.04], ["BAY_B", "Q102.2", 13.5, 0.5], ["VBUS", "U103.6", 13.5, 0.5], ["VBUS", "C105.1", 13.5, 0.5], ["BAY_A", "R101.1", 13.5, 0.5], ["BAY_A", "R101.1", 13.5, 0.04], ["VBUS", "U103.10", 13.5, 0.5], ["VBUS", "U103.10", 13.5, 0.04], ["P14_5V", "R109.1", 1.375, 0.011], ["+14V", "C129.1", 1.82, 0.011]]
 # A part that carries a short: +14V's rectifier with +14V at ground, 1.375 A x about 0.55 V (its sheet: 0.51 V at 1.1 A), as if for
 # ever though U110 ends it within 11 ms, and its junction-to-solder 10 degC/W (DS30446 p.2). Before the repair: 5.1 A, 2.6 W.
 short_parts = [{ ref = "D101", mw = 760, jb = 10, max_c = 125 }]
