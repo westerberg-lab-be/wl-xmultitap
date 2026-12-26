@@ -977,7 +977,7 @@ the power being the fills (Task 15d).
 | Slow bus quieted by SLOW_BUS (§8.5) | the booth words not measured, reason 7; stopped, the light goes stale (reason 3); it ends by itself | slow word 18 |
 | Mic absent (phantom current low) | `0x8000` on that mic, reason code | that mic ≤ −4.90 V |
 | ADC fault, stopped converter or self-check failure | `0x8000` on the ADC's channels (all but ch 7), reason 4 or 5; bit 8 set. The button is read from its pin at each tick, both fault lines with it (§5.6), and stays measured, up to two ticks late | those channels ≤ −4.90 V; the button as it is |
-| The ±14 V supply's switch tripped (a short circuit in or behind the joystick, the lever, a mic or the hub; `P14_FAULT_N` low, or two of mic 1, mic 2 and the lever ended together) | `0x8000` on channels 0–6 and 8, reason 2 (an unplugged lever stays 1), whatever the ADC gives; bit 8 set; sub-slots 11–12 `0x8000`. It lasts until the supply is proven good, or restarts (below). In the hub's first 0.6 s it is reason 3, not measured yet. The firmware never restarts the supply | those channels ≤ −4.90 V. **Up to 11 ms before them can be wrong and unmarked** (below); **the PD edges stop** (their amplifiers have no supply; perhaps one false edge as it falls); the button, the light and the link as they are |
+| The ±14 V supply's switch tripped (a short circuit in or behind the joystick, the lever, a mic or the hub; `P14_FAULT_N` low, or two of mic 1, mic 2 and the lever ended together) | `0x8000` on channels 0–6 and 8, reason 2 (an unplugged lever stays 1), whatever the ADC gives; bit 8 set; sub-slots 11–12 `0x8000`. It lasts until the supply is proven good, or restarts (below). In the hub's first 0.6 s it is reason 3, not measured yet. The firmware never restarts the supply | those channels ≤ −4.90 V. **Up to 16 ms before them can be wrong and unmarked** (below); **the PD edges stop** (their amplifiers have no supply; perhaps one false edge as it falls); the button, the light and the link as they are |
 | I²C line held low, or a part on it stuck | `0x8000` on ch 7, reason 2; the bus is freed when the line lets go. Thresholds already set stay; from power-up they are never set, and read `0x8000` in sub-slots 11–12 | AMB ≤ −4.90 V; no restart |
 | Threshold DAC silent or holding another value | nothing on the channels; `0x8000` in sub-slot 11 or 12 (§8.5); retried | the PD edges are not to be trusted; the waveforms are |
 | Bad ticks from the clock fiber | no frame for each tick refused; thresholds kept (§7) | lost ticks counted |
@@ -999,20 +999,23 @@ reports a still chair and does not gate the task. The record shows the level; du
 only live sign is the console's "not measured" warning (§12; wl-xcon tracks its side as XC-893;
 wl-xtilt's interface note at `431b0ed`).
 
-**The supply's trip and the milliseconds before it** (XH-150). The switch reports a short 3 to 11 ms after it begins (TI SLVS841G, p. 6), and the
-rails may be gone at once. The samples of that time go out as measured. They can't be held back: a frame leaves within its 20 µs, and 11 ms of delay
-would be 11 ms on every channel, always. They can't be marked afterwards: format v1.3 has no word for it. **So whoever reads a record distrusts the
+**The supply's trip and the milliseconds before it** (XH-150). After a trip the switch stays off and its FAULT line low until the hub's power is taken away; a restart of the processor alone changes nothing. The line also goes low without a trip,
+on reverse current or in a brown-out, and comes back by itself: so the line alone never marks for good, only the line without proof (below). It reports an
+overload up to 16 ms after it begins (its timer, `docs/hardware/parts.md`), and the rails may be gone sooner. The samples of that time go out as measured. They can't be held back: a frame leaves within its 20 µs, and 16 ms of delay
+would be 16 ms on every channel, always. They can't be marked afterwards: format v1.3 has no word for it. **So whoever reads a record distrusts the
 20 ms before the first frame with reason 2 on channels 0–6.** From the line's fall the hub is at most a tick late (simulated).
 
 *An earlier sign, sometimes:* two of mic 1's current, mic 2's current and the plugged lever ending within 10 ms of each other. The lever's own supply falls out of its window
-as +12V_A sags. The bound stays 11 ms, because the capacitors can feed a mic for 0.12 s (calculated) and no sheet says how fast the rails fall. If the FAULT line itself is broken, these signs are all there is,
+as +12V_A sags. The bound stays 16 ms, because the capacitors can feed a mic for 0.12 s (calculated) and no sheet says how fast the rails fall. If the FAULT line itself is broken, these signs are all there is,
 beside the ADC's own silence: the wrong samples can then last about 0.12 s, and with fewer than two of the three plugged in as long as the ADC converts. The lever's end alone is no sign: a bad cable does the same.
 
 *What ends it* **[call]**. Proof that the supply works: the ADC converts, and a mic draws at least 1.0 mA (measurable or not) or the plugged lever's line is good with its code between 7 and 93 % of 5 V.
 After 0.6 s of proof in a row the marking ends, whatever the line says; that is longer than the capacitors can feed 1.0 mA (0.58 s, calculated). A line still low then is broken, and is not believed again until the
 proof fails or it was high for 0.6 s. Without a mic or a lever nothing can prove it: the marking then ends after 5 s of the line high with the ADC converting. With neither proof nor a high line it stays.
 So each finding lasts at least 0.6 s, a line stuck low costs a good hub 0.6 s once at each start, and two mics pulled out at once cost the other analog channels 0.6 s, or 5 s with no lever (simulated).
-**The proof is of +14 V alone:** the mics, the lever and the ADC all hang on it. −14 V lost by itself gives no sign, on the FAULT line or here; the switch stands before both, so no trip does that.
+**The proof is of +14 V alone:** the mics, the lever and the ADC all hang on it. −14 V lost by itself gives no sign, on the FAULT line or here; the switch stands before both, so no trip does that. Nor is there a sign when the boost
+never starts and +14 V stands near 4 V: a mic might even draw 1.0 mA then. The switch's trip takes that away too, so it can't be mistaken for the end of one.
+*At power-up* the line is low for about a millisecond and the two rails come up 6.5 to 13.5 ms apart. The firmware takes its first tick at least 100 ms after its own start, so it sees neither.
 
 No other cause gives channels 0–6 reason 2, so all of them with it means the supply. One or two low readings of the line (under 14 µs) void only the
 ticks they lie in. **The photodiodes' edges** go from comparators to fibers without passing the MCU, so the hub can't stop them; it says in sub-slots 11–12 that they are not to be trusted (§8.5).

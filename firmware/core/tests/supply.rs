@@ -135,6 +135,19 @@ fn every_finding_is_held_however_short_its_sign() {
 }
 
 #[test]
+fn a_line_low_without_a_trip_marks_for_a_while_and_counts_again_the_next_time() {
+    // A brown-out: 20 ms low, then high by itself. No broken line, so the next low is a sign as well.
+    for (hub, held) in [(full(), PROVEN - 1_000), (bare(), UNPROVEN)] {
+        let mut h = hub;
+        for _ in 0..2 {
+            assert_eq!(h.off_for(&LOW, 1_000), 1_000);
+            assert_eq!(h.off_for(&HIGH, 2 * UNPROVEN), held - 1);
+            (0..100).for_each(|_| assert_eq!(h.tick(&HIGH), Supply::On));
+        }
+    }
+}
+
+#[test]
 fn a_gap_in_the_proof_starts_it_again() {
     for gap in ["no conversion", "nothing draws"] {
         let mut h = Hub { lever: Fails, ..full() };

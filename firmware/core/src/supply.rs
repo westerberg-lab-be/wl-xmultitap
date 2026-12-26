@@ -1,8 +1,9 @@
 //! Whether the ±14 V supply is there: the joystick, the tilt, the lever, the photodiodes' amplifiers (and so their edges),
 //! both mics and the ADC hang on it (design §11; `docs/hardware/parts.md`, "The +-14 V converter's switch").
 //!
-//! Its switch turns off when a short lasts some milliseconds, and pulls its FAULT line low. The firmware has no way to start
-//! it again and does not try; nothing here counts on the line staying low. [`SupplyWatch`] says of each tick:
+//! Its switch turns off when a short lasts some milliseconds, and holds its FAULT line low until the hub's power is taken away: the
+//! firmware has no way to start it again and does not try. The line also goes low without a trip (reverse current, a brown-out)
+//! and comes back by itself, so it alone never marks for good. [`SupplyWatch`] says of each tick:
 //!
 //! **Signs that it is gone:** the FAULT line low in [`GLITCH_READINGS`] readings in a row; or two of mic 1's current, mic 2's
 //! and the plugged lever ending within [`TOGETHER_NS`] of each other. The ADC's silence is one more, and `front` sees it (reason 4).

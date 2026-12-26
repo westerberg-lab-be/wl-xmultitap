@@ -194,12 +194,12 @@ fn lost_ms(s: &Sim) -> Option<(f64, f64)> {
 
 #[test]
 fn a_tripped_supply_marks_every_analog_channel_from_its_first_sign_on() {
-    // The supply dies, FAULT falls 11 ms later (the sheet's longest) at each of a tick's three conversions, and the ADC
+    // The supply dies, FAULT falls 16 ms later (the switch's longest) at each of a tick's three conversions, and the ADC
     // goes on converting: zeros that nothing but the line shows to be wrong. The line rises again 5 ms on; the mics'
     // currents, which the capacitors feed for 120 ms, end one long after the other.
     for phase in 0..3 {
         let dead = LATE + 500;
-        let first_low = T0 + 550;
+        let first_low = T0 + 800;
         let low = World::tick_ns(first_low) + phase * FRAME_NS / 3 - 500;
         let s = run_late(
             |w| {
@@ -220,7 +220,7 @@ fn a_tripped_supply_marks_every_analog_channel_from_its_first_sign_on() {
         s.never_near_a_restart();
         // The unmarked wrong samples the design states: those between the collapse and the line.
         let wrong = frames.iter().filter(|f| f.data.channels[3] == 0 && f.tick >= T0).count() as u64;
-        assert!((540..=551).contains(&wrong), "{wrong} frames");
+        assert!((790..=801).contains(&wrong), "{wrong} frames");
     }
 }
 
@@ -266,12 +266,12 @@ fn half_a_supply_is_no_proof() {
 
 #[test]
 fn a_lever_and_a_mic_that_end_together_come_before_the_line() {
-    // As +12V_A sags the lever's line falls; the mic's current has just ended. FAULT follows at 11 ms.
+    // As +12V_A sags the lever's line falls; the mic's current has just ended. FAULT follows at 16 ms.
     let s = run_late(
         |w| {
             w.lever = Box::new(|_| 16_384);
             w.mics = Box::new(|t| [Some(if t < LATE + 3 * MS { 596 } else { 0 }), Some(0)]);
-            w.gpio = Box::new(|t| fault_line(gpio(true, [true; 2], t < LATE + 6 * MS, true), t > LATE + 11 * MS));
+            w.gpio = Box::new(|t| fault_line(gpio(true, [true; 2], t < LATE + 6 * MS, true), t > LATE + 16 * MS));
         },
         40,
     );
@@ -291,6 +291,20 @@ fn both_mics_pulled_at_once_cost_the_rest_a_moment() {
     );
     let (first, last) = lost_ms(&s).unwrap();
     assert!((5.0..7.5).contains(&first) && (last - first - PROOF_MS as f64).abs() < 0.5, "{first} to {last} ms");
+}
+
+#[test]
+fn a_lever_and_a_mic_pulled_at_once_cost_the_rest_nothing() {
+    // The lever's presence pin opens with its line: a pulled plug, not a lost supply.
+    let s = run_late(
+        |w| {
+            w.lever = Box::new(|_| 16_384);
+            w.gpio = Box::new(|t| if t < LATE { at_rest() } else { bare() });
+            w.mics = Box::new(|t| [Some(if t < LATE { 596 } else { 0 }), Some(596)]);
+        },
+        40,
+    );
+    assert_eq!(lost_ms(&s), None);
 }
 
 #[test]

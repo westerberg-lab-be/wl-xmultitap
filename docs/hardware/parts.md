@@ -573,17 +573,17 @@ end it (checks-2026-12.md, check E). U110 stands before all of that converter, i
   - *What ends it:* 0.6 s of proof that +14 V is there, whatever FAULT says: the ADC converts, and a microphone draws at least 1.0 mA (its shunt stands behind +12V_PH, the monitor on +5V_A) or
     the plugged lever's line is good and its code lies between 7 and 93 % (its supply comes from +12V_A). All of these are made from +14 V. After a trip the 40 uF of +12V_PH, 20 % over, can feed 4.8 mA for 0.12 s and
     1.0 mA for 0.58 s (ARITH), so the proof lasts longer. The lever's line alone proves nothing: U903 without +5V_A lets it go high. Nothing plugged in: 5 s of FAULT high with the ADC converting.
+  - *The pin's own pull-up is on* once the firmware runs (RP2350 data sheet, PADS_BANK0 bit PUE, off at reset; 32 to 86 kOhm at 3.3 V, its electrical specifications), so a break that leaves R124 on the far side reads high and doesn't float.
   - **Three limits:** for the milliseconds before the first sign readings can be wrong and unmarked (design §11). The proof says nothing of -14 V; the switch stands before both, but an inverter that
     fails alone goes unseen. And TI's sheet doesn't say what the ADC's BUSY pin does with its digital supply on and its analog supply gone (SBAS642A asks
     for DVDD at or under AVDD, p.7), so that it stands still is very likely, not proven: bring-up step 1.3 forces it.
 - **FAULT goes to the MCU's GPIO16** (pin 27, net P14_FAULT_N), 10 kOhm (R124) up to the MCU's own +3V3, never to 5 V. It "remains asserted while the part is
   latched-off" (p.15), so low = no +-14 V until the hub loses power. It comes 3 to 11 ms after the fault begins (p.6), so readings of those milliseconds can be
-  wrong before it. Low it sinks 0.33 mA, and 0.11 mA at most from the pad's pull-up (10 mA allowed, p.5; 180 mV at most at 1 mA, p.7).
+  wrong before it. Low it sinks 0.33 mA (10 mA allowed, p.5; 180 mV at most at 1 mA, p.7).
   - *Before the firmware runs* the pin is an input with the chip's own pull-down (RP2350 data sheet, pad reset value; 36 to 113 kOhm at 3.3 V): the line stands at
     2.58 V or more when all is well (ARITH; a sure high begins at 2.0 V) and under 0.2 V when latched. Nothing drives it either way.
   - *Stuck low* (a short to ground): with a microphone or a lever it costs a healthy hub 0.6 s once, then the line is not believed. With neither, those channels stay "not measured".
-  - *A broken track:* R124 stands at the switch, so it leaves the pin with nothing to hold it. The firmware turns on the pad's own pull-up (RP2350 data sheet, PADS_BANK0 bit PUE, off at reset; 32 to 86 kOhm at 3.3 V,
-    its electrical specifications): the pin then reads high, says nothing, and the other signs remain. Before the firmware runs the pull-down holds it low, and nothing reads it.
+    *Stuck high* (an open track): it says nothing, and the two signs above remain.
   - *The way there:* the finished fan-out shut the pin in, so one track gave way: BUTTON_N on B.Cu under the MCU, 0.8 mm further north for 3 mm
     (`gen_pcb.fault_line`). Its least distance to every microphone, joystick, lever and light track is what it was; its filter and protection stand before U901, untouched.
 - IN has its own 1 uF ("0.1uF or greater", p.4).
