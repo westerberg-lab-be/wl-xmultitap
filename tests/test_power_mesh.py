@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "hardware" / "gen"))
 import board_heat as bh  # noqa: E402
 import copper_mesh as cm  # noqa: E402
 import fab_read as fr  # noqa: E402
+import low_battery as lb  # noqa: E402
 import power_mesh as pm  # noqa: E402
 import read_back as rb  # noqa: E402
 
@@ -204,3 +205,13 @@ def test_the_plate_of_board_heat_against_sums_by_hand():
     q = bh.joule(plate, mesh, v, b)
     assert q.sum() == pytest.approx(b @ v, rel=1e-6)
     assert plate.loss @ plate.relax(q) == pytest.approx(q.sum(), rel=1e-3)
+
+
+def test_the_low_battery_sum_by_hand():
+    """One path of 1 ohm, 0.5 behind the reading, 5 W, a stop at 5 V: 1 A, so 6 V of pack and 5.5 V at the reading."""
+    b = {"stop_v": [5.0, 5.0], "critical_v": [6.5, 6.2], "sensed_after": ["a"],
+         "ohm": {"a": {"typical": 0.5, "worst": 0.5}, "b": {"typical": 0.5, "worst": 0.9}}}
+    m = lb.margins(b, 5.0, "typical")
+    assert [round(x, 6) for x in m.values()] == [6.0, 0.5, 5.5, 1.0]
+    assert lb.margins(b, 5.0, "worst")["take-over margin"] == pytest.approx(6.2 - 6.4)
+    assert lb.margins(b, 5.0, "likely")["take-over margin"] == pytest.approx(0.5 - math.hypot(0.4, 0.3))

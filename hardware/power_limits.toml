@@ -275,3 +275,23 @@ amb = [
   { ref = "R120", mw = 94, ja = 600, jb = 600, max_c = 155, why = "120 ohm 0603, 0.1 W at 70 degC, the spare bus shorted (its derating UNVERIFIED)" },
 ]
 air = []
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The low-battery sum (hardware/gen/low_battery.py): each piece of the pack's way, ohm, typical and worst. Added 2026-12-26.
+[low_battery]
+stop_v = [5.30, 5.52]        # the bus at which the converter stops (parts.md, "The rails")
+critical_v = [6.60, 6.41]    # the voltage behind a reading of 6.60 V: exact, and 3 % high
+sensed_after = ["pack", "resistor", "fuse", "cable and contacts"]  # the board reads each bay at J101 (R101 to R104)
+watts = { "typical use" = 2.0, "everything on" = 5.68, "everything on, add-on" = 6.50 }  # case design, section 7; the swap bench; 0.82 W more
+threshold_v = 6.60           # firmware/core/src/battery.rs, PROVISIONAL
+reading_high = 1.03
+[low_battery.ohm]
+pack = { typical = 0.20, worst = 0.20, why = "gen_benches.PACK_R, UNVERIFIED: no pack was measured, so no worst is known" }
+resistor = { typical = 0.39, worst = 0.4095, why = "AC03 0.39 ohm, 5 % (case design, section 7)" }
+fuse = { typical = 0.0311, worst = 0.0467, why = "typical when cold (Littelfuse ATOF sheet, 2024-09-27, p.2); hot, half as much again [call]" }
+"cable and contacts" = { typical = 0.030, worst = 0.093, why = "worst: what is left of the repository's 0.79 ohm; typical [call]; UNVERIFIED" }
+MOSFET = { typical = 0.027, worst = 0.0405, why = "IRLML0030 at 10 V, its greatest at 25 degC (PD-96278B p.1); hot, half as much again [call]" }
+# worst from power_mesh.py: thinnest copper at 85 degC; typical 0.87 of it: 35 um outside, at 55 degC
+"bay copper" = { typical = 0.0383, worst = 0.0440, why = "bay B, J101 to Q102; bay A 0.0294" }
+"VBUS copper" = { typical = 0.0697, worst = 0.0801, why = "Q102 to the converter's sense, R107; from Q101 0.0744" }
+"return copper" = { typical = 0.0006, worst = 0.0007, why = "the converter's ground pin to J101" }
