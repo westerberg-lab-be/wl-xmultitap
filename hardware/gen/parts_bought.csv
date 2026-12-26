@@ -55,7 +55,7 @@ INA181A1IDBVR,Texas Instruments,Current Sense Amplifier 1 Circuit Rail-to-Rail S
 IRLML0030TRPBF,Infineon Technologies,N-Channel 30 V 5.3A (Ta) 1.3W (Ta) Surface Mount SOT-23,No
 KAM05CR71A105KH,KYOCERA AVX,"1 uF +-10 % 10V X7R 0402 (X7R required, not X5R)",Yes
 KMR211NG LFS,C&K,Tactile Switch SPST-NO Top Actuated Surface Mount,No
-LM74700QDBVRQ1,Texas Instruments,OR Controller N+1 ORing Controller N-Channel 1:1 SOT-23-6,No
+LM74700QDDFRQ1,Texas Instruments,OR Controller N+1 ORing Controller N-Channel 1:1 TSOT-23-8,No
 LQM21PN1R0MC0D,Murata Electronics,1 uH Shielded Multilayer Inductor 800 mA 238mOhm Max 0805,No
 MBR0520LT1G,onsemi,"Schottky diode 20 V 0.5 A, 0.300 V at most at 0.1 A, SOD-123",No
 MCP4728-E/UN,Microchip Technology,12 Bit Digital to Analog Converter 4 10-MSOP,No
@@ -80,6 +80,7 @@ RC0603FR-071KL,YAGEO,"1 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-071M21L,YAGEO,"1.21 Mohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-071ML,YAGEO,"1 Mohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-071RL,YAGEO,"1 ohm +-1 % 0.1 W 0603, thick film",Yes
+RC0603FR-0720KL,YAGEO,"20 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-07210KL,YAGEO,"210 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-07220RL,YAGEO,"220 ohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-0722KL,YAGEO,"22 kohm +-1 % 0.1 W 0603, thick film",Yes
@@ -127,6 +128,7 @@ TLA2024IRUGR,Texas Instruments,"ADC 12-bit, 4 inputs, I2C, X2QFN-10 1.5 x 2 mm",
 TLV3502AIDCNR,Texas Instruments,"Comparator Standard (General Purpose) CMOS, Push-Pull, Rail-to-Rail, TTL SOT-23-8",No
 TLV9024PWR,Texas Instruments,"Quad comparator, open drain, 1.65 V to 5.5 V, TSSOP-14 (alternate: TLV9024QPWRQ1)",No
 TPS2553DBVR,Texas Instruments,IC Power Switch N-Channel High Side 1.5A SOT-23-6,No
+TPS2553DBVT-1,Texas Instruments,"IC Power Switch N-Channel High Side 1.5A, latches off, SOT-23-6",No
 TPS62913RPUR,Texas Instruments,Buck Switching Regulator IC Positive Adjustable 0.8V 1 Output 3A 10-PowerVFQFN,No
 TPS65131RGER,Texas Instruments,"Boost, Buck-Boost Switching Regulator IC Positive and Negative (Dual Rail) Adjustable 3.2V, -2V 2 Output 1.8A (Switch) 24-VFQFN Exposed Pad",No
 TPS7A2033PDBVR,Texas Instruments,Linear Voltage Regulator IC Positive Fixed 1 Output 300mA SOT-23-5,No

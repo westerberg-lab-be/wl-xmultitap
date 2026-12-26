@@ -3,12 +3,14 @@
 What is open, one line each: `- **XH-NNN** <title> — <date>, <link> — waits on: <what, or nothing>`.
 Closing one removes its line in the commit that does the work.
 
-**Next free ID: XH-126** (XH-070 to XH-074 are the case design's, its §10; XH-094 to XH-099 and XH-105 to XH-109 were held for work running beside this and not used; XH-140 to XH-149 belong to the board checks).
+**Next free ID: XH-126** (XH-150 to XH-159 belong to the hub's repair, 150 to 152 used; XH-070 to XH-074 are the case design's, its §10; XH-094 to XH-099 and XH-105 to XH-109 were held for work running beside this and not used; XH-140 to XH-149 belong to the board checks).
 
 ## The boards before the order
-- **XH-140** The hub's copper fails check E: bays, VBUS and +14 V's feed must reach the figures in [checks-2026-12.md](hardware/checks-2026-12.md), "What the repair must achieve"; do it with the LM74700's change, then run the checks again. — 2026-12-26 — waits on: nothing
-- **XH-141** "Critical" can come after the hub's stop when a rested pack takes the whole load: for the resting pack only, raise it to 6.66 V, 6.80 V with the add-on board (`firmware/core/src/battery.rs`). — 2026-12-26, [checks-2026-12.md](hardware/checks-2026-12.md), "Low battery" — waits on: the PI's choice (XH-010 measures the packs)
-- **XH-142** Twelve order codes fail check A (`python3 tools/check_stock.py`): approve or refuse the proposed replacements, and look at the shops that refused to be read. — 2026-12-26, [checks-2026-12.md](hardware/checks-2026-12.md), "Check A" — waits on: the PI
+- **XH-150** Nothing tells the MCU when the ±14 V converter's switch (U110, TPS2553-1) has latched off, and only removing the hub's power resets it: every analog input then reads nothing and the link still runs. On the next layout, its FAULT and EN to a pin each (GPIO16 is free); until then the firmware could infer it from the joystick's, lever's and ADC's dead readings together. — 2026-12-26, [parts.md](hardware/parts.md), "The +-14 V converter's switch" — waits on: the next layout, or a firmware rule
+- **XH-151** That the ±14 V supply starts at full load without latching U110 is calculated (1.8 ms against 3 ms), not measured; nor is the switch's own heating in that time known. — 2026-12-26, [bring-up.md](bring-up.md), step 1.3 — waits on: unit 1
+- **XH-152** The checks on the repaired hub, by someone who did not build it: read-back, voltage drop and heat, stock. The builder's own run is in [checks-2026-12.md](hardware/checks-2026-12.md), "What the repair changed". — 2026-12-26 — waits on: nothing
+- **XH-141** "Critical" can come after the hub's stop when a rested pack takes the whole load: for the resting pack only, raise it to 6.67 V on the repaired hub, whose worst with the add-on board that is (6.80 V before the repair) (`firmware/core/src/battery.rs`). — 2026-12-26, [checks-2026-12.md](hardware/checks-2026-12.md), "Low battery" — waits on: the PI's choice (XH-010 measures the packs)
+- **XH-142** Eleven order codes fail check A (`python3 tools/check_stock.py`): approve or refuse the proposed replacements, and look at the shops that refused to be read. — 2026-12-26, [checks-2026-12.md](hardware/checks-2026-12.md), "Check A" — waits on: the PI
 
 ## The booth's climate and door
 - **XH-121** The slow bus's noise in the microphones and the analog inputs, unmeasured for today's traffic too: bring-up 5.16 and 5.17 compare the bus idle, the light alone and everything on. SLOW_BUS quiets the bus (design §8.5). — 2026-12-25, [bring-up.md](bring-up.md) — waits on: unit 1

@@ -5,6 +5,7 @@
     python3 hardware/gen/route_pcb.py hub --freerouting JAR --try FILE     # a Freerouting trial
     python3 hardware/gen/route_pcb.py hub --retext OLD NEW                 # a changed description, no routing
     python3 hardware/gen/route_pcb.py hub --carry FILE                     # a changed part in its place, no routing
+    python3 hardware/gen/route_pcb.py hub --rework FILE                    # some parts and their copper changed, the rest kept
     python3 hardware/gen/route_pcb.py amb --ground-vias                    # GROUND_VIAS into the routed board, no routing
 
 The routing is KiCadRoutingTools' (MIT, https://github.com/drandyhaas/KiCadRoutingTools), its router
@@ -47,6 +48,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import coupling  # noqa: E402
+import board_rules  # noqa: E402
 import fanout  # noqa: E402
 import gen_pcb  # noqa: E402
 import kicad_pcb  # noqa: E402
@@ -695,6 +697,91 @@ def carry(routed: str, before: str, placed: str, stamp: dict) -> tuple[str, list
     return routed, sorted(parts), [fresh(i) for i in copper]
 
 
+def _ends(item: str) -> tuple[str, str | None, float, np.ndarray]:
+    """A track's or via's net, layer (None: every layer), half width and points along it."""
+    num = r"([-\d.]+)"
+    net = re.search(r'\(net "([^"]*)"\)', item)[1]
+    if _tag(item) == "via":
+        x, y = map(float, re.search(rf"\(at {num} {num}\)", item).groups())
+        return net, None, float(re.search(rf"\(size {num}\)", item)[1]) / 2, np.array([[x, y]])
+    a, b = (tuple(map(float, re.search(rf"\({k} {num} {num}\)", item).groups())) for k in ("start", "end"))
+    return net, re.search(r'\(layer "([^"]+)"\)', item)[1], float(re.search(rf"\(width {num}\)", item)[1]) / 2, fanout.samples(a, b)
+
+
+def _unwind(items: list[str], nets: set[str], drawn: set[str], pads: fanout.PadField, placed: str) -> tuple[list[str], list[str]]:
+    """`items` without the router's tracks and vias on `nets` that lead nowhere since their other end was taken out, one after the other
+    to where the way still joins something; and those. prune_dangling does the same, at two DRC runs a track."""
+    zones = [(re.search(r'\(net "([^"]*)"\)', z)[1], set(re.findall(r'"([^"]+\.Cu)"', z.split("(polygon")[0])),
+              np.array([tuple(map(float, p)) for p in re.findall(r"\(xy ([-\d.]+) ([-\d.]+)\)", z.split("(polygon")[1])]))
+             for z in _items(placed) if _tag(z) == "zone" and "(keepout" not in z]
+    zones = [z for z in zones if z[0] in nets]
+    pads = fanout.PadField([p for p in pads.pads if p.net in nets])
+    left, out = [(i, *_ends(i)) for i in items], []
+    others, left = [x[0] for x in left if x[1] not in nets], [x for x in left if x[1] in nets]
+
+    def held(k, end):
+        _, net, layer, half, _ = left[k]
+        near = pads.dist(end[None])[0] - half
+        return any(p.net == net and near[n] <= 0 and (not p.smd or layer == "F.Cu") for n, p in enumerate(pads.pads)) or any(
+            net == n and layer in la and coupling._inside(poly, end[None])[0] for n, la, poly in zones) or any(
+            j != k and net == n and (la is None or la == layer) and
+            (np.hypot(*(q[0] - end)) <= h if la is None else fanout.seg_dist(end[None], q[:1], q[-1:])[0, 0] <= 2e-3)
+            for j, (_, n, la, h, q) in enumerate(left))
+
+    def layers(net, half, at):  # the layers a via of `net` joins something on
+        pad = [p for n, p in enumerate(pads.pads) if p.net == net and pads.dist(at)[0][n] <= half]
+        return ({"F.Cu"} if pad else set()) | ({"B.Cu"} if any(not p.smd for p in pad) else set()) | {
+            la for n, on, poly in zones if n == net and coupling._inside(poly, at)[0] for la in on} | {
+            la for _, n, la, h, q in left if n == net and la and np.hypot(*(q - at).T).min() <= half}
+    while True:
+        gone = {k for k, (i, net, layer, half, pts) in enumerate(left) if _bare(i) not in drawn
+                and not (held(k, pts[0]) and held(k, pts[-1]) if layer else len(layers(net, half, pts)) > 1)}
+        if not gone:
+            return others + [x[0] for x in left], out
+        out += [left[k][0] for k in sorted(gone)]
+        left = [x for k, x in enumerate(left) if k not in gone]
+
+
+def rework(routed: str, before: str, placed: str, stamp: dict, pads: fanout.PadField, regenerated: set[str]) -> tuple[str, list[str]]:
+    """The present placement with the routed board's tracks and vias, for a change of a few parts and their copper that is no
+    reason to route the whole board again: every track and via stays exactly where it is but
+    - the generator's own that the generator no longer makes,
+    - every one of the nets in `regenerated`, whose copper the generator now makes whole, and
+    - each one that would touch new copper, or a pad of a new or changed part, of another net, and what leads nowhere without it.
+    Copper the generator makes and the finished board had lost since (pruned, narrowed) stays out. `before` is gen_pcb.build's text
+    the board was routed from. What this leaves open, the caller's DRC reports. Returns the text and what was taken out."""
+    if hashlib.sha256(before.encode()).hexdigest() != stamp["placed_sha256"]:
+        raise ValueError("the board was not routed from that placement")
+    def tracks(text):
+        return {_bare(i): i for i in _items(text) if _tag(i) in _TRACKS}
+    def parts(text):  # each part's footprint, place and pads' nets
+        return {_ref(i): (i.split("\n")[0], re.search(r"\(at [^)]*\)", i)[0], re.findall(r'\(pad "([^"]*)"|\(net "([^"]*)"\)', i))
+                for i in _items(text) if _tag(i) == "footprint"}
+    old, new, have = tracks(before), tracks(placed), tracks(routed)
+    were = parts(before)
+    changed = {ref for ref, b in parts(placed).items() if were.get(ref) != b}
+    fresh = [i for b, i in new.items() if b not in old]
+    laid = [_ends(i) for i in fresh]
+    keep, out = [], []
+    for bare, item in have.items():
+        net, layer, half, pts = _ends(item)
+        gone = bare in old and bare not in new or net in regenerated and bare not in new
+        if not gone and bare not in new:
+            near = pads.dist(pts).min(0) - half
+            gone = any(near[i] < board_rules.CLEARANCE - 1e-6 and p.net != net and (not p.smd or layer in (None, "F.Cu"))
+                       for i, p in enumerate(pads.pads) if p.ref in changed) or any(
+                net != n and (layer is None or la is None or la == layer)
+                and np.hypot(*(pts[:, None] - q[None]).transpose(2, 0, 1)).min() - half - h < board_rules.CLEARANCE - 1e-6 for n, la, h, q in laid)
+        (out if gone else keep).append(item)
+    keep += [i for i in fresh if _bare(i) not in have]
+    keep, loose = _unwind(keep, {_ends(i)[0] for i in out}, {_bare(i) for i in new.values()}, pads, placed)
+    out += loose
+    text = "".join(f"\t{i}\n" for i in (re.sub(r'\(uuid "[^"]+"\)', lambda m, i=i: f'(uuid "{uuid_mod.uuid5(uuid_mod.NAMESPACE_URL, "wl-xmultitap/reworked/" + _bare(i))}")', i) for i in keep))
+    base = _drop_items(placed, {re.search(r'\(uuid "([^"]+)"\)', i)[1] for i in new.values()})[0]
+    end = base.rstrip().rindex(")")
+    return base[:end] + text + base[end:], out
+
+
 def add(text: str, copper: list[str]) -> str:
     end = text.rstrip().rindex(")")
     return text[:end] + "".join(f"\t{i}\n" for i in copper) + text[end:]
@@ -715,6 +802,9 @@ def main(argv=None) -> int:
     ap.add_argument("--carry", type=Path, metavar="FILE",
                     help="carry a changed part, and generated copper added, into the committed board, which is not "
                          "re-routed; FILE is gen_pcb.build's text that board was routed from")
+    ap.add_argument("--rework", type=Path, metavar="FILE",
+                    help="carry the committed board's tracks into the present placement but those the change touches (rework); "
+                         "FILE as for --carry; with --try, write the result there only")
     ap.add_argument("--ground-vias", action="store_true",
                     help="add the missing ones of GROUND_VIAS to the committed board, which is not re-routed, and refill")
     ap.add_argument("--freerouting", type=Path, metavar="JAR",
@@ -756,6 +846,38 @@ def main(argv=None) -> int:
         stamp["placed_sha256"] = hashlib.sha256(placed.encode()).hexdigest()
         stamp_file.write_text(json.dumps(stamp, indent=2) + "\n")
         print(f"carried {', '.join(parts)}; pruned {pruned} tracks and vias left dangling")
+        return 0
+    if a.rework:
+        dest, stamp_file = HARDWARE / a.board / f"{a.board}.kicad_pcb", HARDWARE / a.board / "route.json"
+        placed, stamp = gen_pcb.build(a.board), json.loads(stamp_file.read_text())
+        comps, at, *_ = gen_pcb.placement(a.board)
+        try:
+            text, out_items = rework(dest.read_text(), a.rework.read_text(), placed, stamp,
+                                     fanout.PadField(fanout.board_pads(comps, at)), set(gen_pcb.REGENERATED.get(a.board, ())))
+        except ValueError as e:
+            ap.error(str(e))
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / dest.name
+            out.write_text(text)
+            for ext in ("kicad_pro", "kicad_dru"):
+                shutil.copy(dest.with_suffix(f".{ext}"), out.with_suffix(f".{ext}"))
+            pruned = 0
+            if not fill(out, Path(tmp)):
+                return 1
+            while n := prune_dangling(out, Path(tmp)):
+                pruned += n
+            if not fill(out, Path(tmp)):
+                return 1
+            rpt = _drc(out, Path(tmp) / "rework.json")
+            shutil.copy(out, a.scratch or dest)
+        errors = [v["description"] for v in rpt["violations"] if v["severity"] == "error"]
+        print(f"took out {len(out_items)} tracks and vias, pruned {pruned} left dangling; DRC: {len(errors)} errors, "
+              f"{len(rpt['unconnected_items'])} open")
+        if a.scratch:
+            return 0
+        stamp["reworked_from"] = [*stamp.get("reworked_from", []), stamp["placed_sha256"]]
+        stamp["placed_sha256"] = hashlib.sha256(placed.encode()).hexdigest()
+        stamp_file.write_text(json.dumps(stamp, indent=2) + "\n")
         return 0
     if a.ground_vias:
         dest = HARDWARE / a.board / f"{a.board}.kicad_pcb"

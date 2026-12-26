@@ -94,7 +94,8 @@ SPECS: dict[tuple[str, str], Spec] = {
                                       "TLV9024_SI", "standin"),
     ("Diode", "BAT54S"): Spec({"": ["1", "2", "3"]}, "BAT54S_SI", "standin"),
     ("wl-xmultitap", "INA181"): Spec({"": ["3", "4", "2"]}, "INA181_IN_SI", "standin"),
-    ("Power_Management", "LM74700"): Spec({"": ["1", "2", "3", "4", "5", "6"]}, "LM74700_SI", "standin"),
+    ("wl-xmultitap", "LM74700DDF"): Spec({"": ["4", "2", "1", "8", "6", "5"]}, "LM74700_SI", "standin"),
+    ("wl-xmultitap", "TPS2553"): Spec({"": ["1", "2", "3", "4", "5", "6"]}, "TPS2553_SI", "standin"),
     ("Regulator_Switching", "TPS62913"): Spec({"": [str(i) for i in range(1, 11)]}, "TPS62913_SI", "standin"),
     ("wl-xmultitap", "TPS65131"): Spec({"": [str(i) for i in range(1, 26)]}, "TPS65131_SI", "standin"),
     ("Regulator_Linear", "TPS7A20xxxDBV"): Spec({"": ["1", "2", "3", "4", "5"]}, "TPS7A2033_SI", "standin"),
@@ -827,7 +828,7 @@ def bench_swap(net, rails, pulled: str):
         stim.append(f"Bload_{node(rail)[2:]} {node(rail)} 0 I = {sign * ma / 1000:.6g} * "
                     f"min(max(V({node(rail)}) / {knee:.6g}, 0), 1)")
 
-    watch = ["VBUS", "+5V0", "+14V", "-14V", "+3V3", "+12V_A", "+12V_PH", "+5V_A", "-12V_A", "P5V0_EN"]
+    watch = ["VBUS", "+5V0", "+14V", "-14V", "+3V3", "+12V_A", "+12V_PH", "+5V_A", "-12V_A", "P5V0_EN", "P14_5V"]
     vecs = " ".join(f"v({node(n)})" for n in watch)
     ctl = ["set wr_singlescale", "set wr_vecnames", "option numdgt=9"]
     for i, low in enumerate(PACK_LOW_V):

@@ -70,6 +70,13 @@ loads = [
   { pins = ["R506.1"], gnd = ["Q501.2"], ma = 85.5, need = 4.70, why = "edge light 1: 60 mA at least through 43.4 ohm at 2.09 V (parts.md)" },
   { pins = ["R511.1"], gnd = ["Q502.2"], ma = 85.5, need = 4.70, why = "edge light 2" },
   { pins = ["U1001.1"], gnd = ["J1001.7", "J1001.8"], ma = 150.0, need = 2.5, why = "the ambient cable's switch at its greatest limit (SLVS841G p.4, p.7)" },
+  { pins = ["U110.1"], gnd = [], ma = 601.0, need = 4.5, why = "the +-14 V converter's switch, TPS2553-1: all of P14_5V; 4.5 V [call]", from = "P14_5V" },
+]
+[hub.rail.P14_5V]       # behind the switch, since the repair of 2026-12-26
+source = ["U110.6"]
+v = 4.766               # +5V0's lowest less 0.135 ohm x 601 mA (SLVS841G p.6) and 5 mV of the hub's copper
+limit_ma = 1375         # the switch's greatest limit with 20 kohm (SLVS841G p.7), for 11 ms at most: then it latches off
+loads = [
   { pins = ["L102.1"], gnd = ["U104.2", "U104.3"], ma = 482.0, need = 2.7, why = "TPS65131's boost: +14V's load over its efficiency (SLVS493E p.4)", from = "+14V" },
   { pins = ["U104.5", "U104.6"], gnd = ["L103.2"], ma = 119.0, need = 2.7, why = "TPS65131's inverter: -14V's load over its efficiency", from = "-14V" },
 ]
@@ -184,11 +191,12 @@ loads = [{ pins = ["U504.2"], gnd = [], ma = 85.5, why = "edge light 2" }]
 
 [hub]
 # The worst short of each rail that power_mesh.py failed, for board_heat.py's second opinion. Added after the first solve.
-# +14V twice: a dead short is fed past the TPS65131, by L102 and D101 straight from +5V0 (SLVS493E section 7.3.4).
-short_cases = [["BAY_A", "Q101.2", 4.8], ["BAY_B", "R103.1", 4.8], ["VBUS", "C105.1", 4.8], ["VBUS", "U103.6", 4.8], ["+5V0", "R109.1", 5.1], ["+3V3", "U301.34", 0.73], ["+14V", "C129.1", 2.2], ["+14V", "C129.1", 5.1]]
-# A part that carries a short: +14V's rectifier with +14V at ground, 5.1 A x at least 0.51 V (its sheet's figure at 1.1 A; more at
-# 5.1 A, not read), and its junction-to-solder 10 degC/W (DS30446 p.2). A lower bound.
-short_parts = [{ ref = "D101", mw = 2600, jb = 10, max_c = 125 }]
+# A dead short of +14V is fed past the TPS65131, by L102 and D101 (SLVS493E section 7.3.4). Until 2026-12-26 it took up to 5.1 A from
+# +5V0 for ever; since the repair U110 stands before them: 1.375 A at the most, for 11 ms at the most. The 2.2 A case is kept.
+short_cases = [["BAY_A", "Q101.2", 4.8], ["BAY_B", "R103.1", 4.8], ["VBUS", "C105.1", 4.8], ["VBUS", "U103.6", 4.8], ["+5V0", "R511.1", 5.1], ["+3V3", "U301.34", 0.73], ["+14V", "C129.1", 2.2], ["P14_5V", "R109.1", 1.375]]
+# A part that carries a short: +14V's rectifier with +14V at ground, 1.375 A x about 0.55 V (its sheet: 0.51 V at 1.1 A), as if for
+# ever though U110 ends it within 11 ms, and its junction-to-solder 10 degC/W (DS30446 p.2). Before the repair: 5.1 A, 2.6 W.
+short_parts = [{ ref = "D101", mw = 760, jb = 10, max_c = 125 }]
 
 # The return: AGND and GND in one piece, joined at NT301. Each load above gives its current back at its `gnd` pins; the
 # sources take it here ("one": through one of the pins alone, the worse one). What a converter draws from the pack comes back to the pack's pins.
@@ -202,14 +210,14 @@ take = [
 ]
 
 # The low-battery question: the pack's way to the converter's own sense of VBUS (R107). Not a limit: which pins, and the two
-# loads. 5.96 W is the repository's bound for the greatest load (tests/test_schematic.py), 5.68 W what its swap bench draws;
+# loads. 5.96 W is the repository's bound for the greatest load (tests/test_schematic.py), 5.72 W what its swap bench draws;
 # with the add-on, 0.82 W more: its loads above through both efficiencies (ARITH). Added after the first solve, 2026-12-26.
 [hub.pack]
 sense = "R107.1"
 load = "U103.6"
 sense_gnd = "U103.4"
 return = "J101.2"
-watts = { "swap bench" = 5.68, "bound" = 5.96, "add-on" = 6.50 }
+watts = { "swap bench" = 5.72, "bound" = 5.96, "add-on" = 6.54 }
 bays = { "bay A" = ["J101.1", "Q101.2", "Q101.3"], "bay B" = ["J101.4", "Q102.2", "Q102.3"] }
 
 [amb.rail.SENS_5V]
@@ -288,7 +296,7 @@ air = []
 stop_v = [5.30, 5.52]        # the bus at which the converter stops (parts.md, "The rails")
 critical_v = [6.60, 6.41]    # the voltage behind a reading of 6.60 V: exact, and 3 % high
 sensed_after = ["pack", "resistor", "fuse", "cable and contacts"]  # the board reads each bay at J101 (R101 to R104)
-watts = { "typical use" = 2.0, "everything on" = 5.68, "everything on, add-on" = 6.50, "everything on, 95 %" = 5.08, "everything on, add-on, 95 %" = 5.82 }  # case design, section 7; the swap bench; 0.82 W more; the last two at the sheet's 95 % instead of 85
+watts = { "typical use" = 2.0, "everything on" = 5.72, "everything on, add-on" = 6.54, "everything on, 95 %" = 5.12, "everything on, add-on, 95 %" = 5.85 }  # case design, section 7; the swap bench; 0.82 W more; the last two at the sheet's 95 % instead of 85
 threshold_v = 6.60           # firmware/core/src/battery.rs, PROVISIONAL
 reading_high = 1.03
 [low_battery.ohm]
@@ -298,6 +306,6 @@ fuse = { typical = 0.0311, worst = 0.0467, why = "typical when cold (Littelfuse 
 "cable and contacts" = { typical = 0.030, worst = 0.093, why = "worst: what is left of the repository's 0.79 ohm; typical [call]; UNVERIFIED" }
 MOSFET = { typical = 0.027, worst = 0.0405, why = "IRLML0030 at 10 V, its greatest at 25 degC (PD-96278B p.1); hot, half as much again [call]" }
 # worst from power_mesh.py: thinnest copper at 85 degC; typical 0.87 of it: 35 um outside, at 55 degC
-"bay copper" = { typical = 0.0383, worst = 0.0440, why = "bay B, J101 to Q102; bay A 0.0294" }
-"VBUS copper" = { typical = 0.0697, worst = 0.0801, why = "Q102 to the converter's sense, R107; from Q101 0.0744" }
+"bay copper" = { typical = 0.0062, worst = 0.0071, why = "bay B, J101 to Q102; bay A 0.0036. Before the repair of 2026-12-26: 0.0440" }
+"VBUS copper" = { typical = 0.0088, worst = 0.0101, why = "Q102 to the converter's sense, R107; from Q101 0.0098. Before the repair: 0.0801" }
 "return copper" = { typical = 0.0006, worst = 0.0007, why = "the converter's ground pin to J101" }

@@ -4,7 +4,8 @@ in docs/hardware/parts.md ("Power"); the arithmetic is there too.
 
     bay A, bay B -> LM74700-Q1 + IRLML0030 each -> VBUS (6.0-8.4 V, the pack bus)
     VBUS -> TPS62913 buck, 2.2 MHz fixed, on above about 7.1 V, off below 5.3 V -> +5V0
-    +5V0 -> TPS65131 boost and inverter, power save off -> +14V, -14V
+    +5V0 -> TPS2553-1 current switch, 1.3 A, latches off -> P14_5V
+    P14_5V -> TPS65131 boost and inverter, power save off -> +14V, -14V
     +14V -> TPS7A4901 x3 -> +12V_A (analog), +12V_PH (phantom, sheet "mics"), +5V_A (ADC)
     -14V -> TPS7A3001 -> -12V_A
     +5V0 -> TPS7A2033 -> +3V3 (MCU, fiber link, DAC, comparators); +5V0 also lights the edge LEDs
@@ -46,14 +47,16 @@ L_SWITCHER_MPN = "B82462G4472M000"  # SLVS493E Table 8-2; land pattern: TDK B824
 # The analog LDOs' HVSSOP-8 with TI's thermal vias in and beside the exposed pad (SBVS121E p.30; review
 # 2, N-23): hub_lib.EP_VIAS.
 LDO_FP = "wl-xmultitap:HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm_TIVias"
+# The TPS65131's own 5 V, behind its current switch (U110, the sheet's last parts).
+SWITCHED = "P14_5V"
 BULK = "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
 
 
 def _bay(s: Sheet, bay: str) -> None:
     pack = f"BAY_{bay}"
-    s.part("Power_Management", "LM74700", "LM74700-Q1",
-           {"6": pack, "4": "VBUS", "5": f"P_GATE_{bay}", "1": f"P_VCAP_{bay}", "3": pack, "2": "GND"},
-           "Package_TO_SOT_SMD:SOT-23-6", "U", {"MPN": "LM74700QDBVRQ1"})
+    s.part("wl-xmultitap", "LM74700DDF", "LM74700-Q1",  # the 8-pin package: the 6-pin one has no stock (parts.md)
+           {"5": pack, "8": "VBUS", "6": f"P_GATE_{bay}", "4": f"P_VCAP_{bay}", "1": pack, "2": "GND", "3": None, "7": None},
+           "wl-xmultitap:DDF0008A", "U", {"MPN": "LM74700QDDFRQ1"})
     s.c("100n", f"P_VCAP_{bay}", pack)  # VCAP to ANODE, 0.1 uF minimum (SNOSD17G p.5)
     s.part("wl-xmultitap", "IRLML0030", "IRLML0030", {"1": f"P_GATE_{bay}", "2": pack, "3": "VBUS"},
            "Package_TO_SOT_SMD:SOT-23", "Q", {"MPN": "IRLML0030TRPBF"})
@@ -109,19 +112,19 @@ def build(s: Sheet) -> None:
     # TPS65131 boost (+14V) and inverter (-14V), after SLVS493E Figure 8-1 without Q1 (BSW open),
     # power save off (PSP = PSN = GND) so neither converter bursts at an audio rate.
     s.part("wl-xmultitap", "TPS65131", "TPS65131",
-           {"1": "P14_LP", "24": "P14_LP", "2": "GND", "3": "GND", "4": "P14_VIN", "5": "+5V0",
-            "6": "+5V0", "7": None, "8": "P14_VIN", "9": "GND", "10": "P14_VIN", "11": "GND",
+           {"1": "P14_LP", "24": "P14_LP", "2": "GND", "3": "GND", "4": "P14_VIN", "5": SWITCHED,
+            "6": SWITCHED, "7": None, "8": "P14_VIN", "9": "GND", "10": "P14_VIN", "11": "GND",
             "12": None, "20": None, "13": "P14_LN", "14": "P14_LN", "15": "-14V", "16": "P14_FBN",
             "17": "P14_VREF", "18": "P14_CN", "19": "GND", "21": "P14_CP", "22": "P14_FBP",
             "23": "+14V", "25": "GND"},
            "wl-xmultitap:VQFN-24-1EP_4x4mm_P0.5mm_EP2.45x2.45mm_PasteOffVias", "U",
            {"MPN": "TPS65131RGER"})
-    s.r("100", "+5V0", "P14_VIN")  # R7
+    s.r("100", SWITCHED, "P14_VIN")  # R7
     s.c("100n", "P14_VIN", "GND")  # C3
     s.flag("P14_VIN")
-    s.c("4.7u", "+5V0", "GND", C0805)  # C1
-    s.c("4.7u", "+5V0", "GND", C0805)  # C2
-    s.l("4.7u", "+5V0", "P14_LP", L_SWITCHER, {"MPN": L_SWITCHER_MPN})
+    s.c("4.7u", SWITCHED, "GND", C0805)  # C1
+    s.c("4.7u", SWITCHED, "GND", C0805)  # C2
+    s.l("4.7u", SWITCHED, "P14_LP", L_SWITCHER, {"MPN": L_SWITCHER_MPN})
     s.two("D_Schottky", RECTIFIER[0], "+14V", "P14_LP", "Diode_SMD:D_PowerDI-123", "D", RECTIFIER[1])  # K, A
     s.r("909k", "+14V", "P14_FBP")  # VPOS = 1.213 V x (1 + 909k/86.6k) = 13.95 V (ARITH)
     s.r("86.6k", "P14_FBP", "GND")
@@ -193,3 +196,16 @@ def build(s: Sheet) -> None:
     # 12 V TVS, and its regulator's body by a Schottky to -14V, so U104's VNEG stays inside -17 V.
     s.two("D_Schottky", RECTIFIER[0], "-12V_A", "-14V", "Diode_SMD:D_PowerDI-123", "D", RECTIFIER[1])  # K, A
     s.two("D_Zener", TVS[0], "AGND", "-12V_A", "Diode_SMD:D_SMB", "D", TVS[1])  # K, A
+    # The repair before the first order (December 2026), last so no earlier reference moves.
+    # LM74700-Q1's section 11 (SNOSD17G p.22): "an input ceramic bypass capacitor higher than 22 nF" when the supply is more than
+    # a few inches away, as each pack is: 100 nF from ANODE to ground at each controller.
+    for bay in ("A", "B"):
+        s.c("100n", f"BAY_{bay}", "GND")
+    # A dead short on +14 V runs from +5V0 through L102 and D101, past the TPS65131's own switch, and nothing ended it. A
+    # TPS2553-1 before all of that converter: at its limit for 3 to 11 ms it latches off, "until power is cycled or the device
+    # enable is toggled" (SLVS841G p.14). EN is tied to its input, so only the hub's own 5 V going away starts it again.
+    # RILIM 20 kOhm: 1.20 A least, 1.375 A greatest (p.7), against 0.60 A at the greatest normal load (parts.md).
+    s.part("wl-xmultitap", "TPS2553", "TPS2553-1", {"1": "+5V0", "2": "GND", "3": "+5V0", "4": None, "5": "P14_ILIM", "6": SWITCHED},
+           "Package_TO_SOT_SMD:SOT-23-6", "U", {"MPN": "TPS2553DBVT-1"})
+    s.c("1u", "+5V0", "GND")  # "a 0.1uF or greater ceramic capacitor from IN to GND" (p.4)
+    s.r("20k", "P14_ILIM", "GND")

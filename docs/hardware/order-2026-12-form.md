@@ -79,7 +79,7 @@ Before payment, please tell us for each protected part whether you have a source
 
 ## 4. The protected parts
 
-To paste where PCBWay asks which parts must not change. Maker, part number, board: 63 parts, the lines marked "No" in the three parts lists
+To paste where PCBWay asks which parts must not change. Maker, part number, board: 64 parts, the lines marked "No" in the three parts lists
 (`tests/test_fab.py` holds the two together).
 
 ```text
@@ -130,13 +130,14 @@ Texas Instruments | ADS8588SIPMR | hub
 Texas Instruments | ESD2CAN24DBZRQ1 | hub, amb
 Texas Instruments | HDC3120DEFR | air
 Texas Instruments | INA181A1IDBVR | hub
-Texas Instruments | LM74700QDBVRQ1 | hub
+Texas Instruments | LM74700QDDFRQ1 | hub
 Texas Instruments | OPA2197IDR | hub
 Texas Instruments | OPT4001DTSR | amb
 Texas Instruments | TLA2024IRUGR | amb
 Texas Instruments | TLV3502AIDCNR | hub
 Texas Instruments | TLV9024PWR | hub
 Texas Instruments | TPS2553DBVR | hub
+Texas Instruments | TPS2553DBVT-1 | hub
 Texas Instruments | TPS62913RPUR | hub
 Texas Instruments | TPS65131RGER | hub
 Texas Instruments | TPS7A2033PDBVR | hub, amb

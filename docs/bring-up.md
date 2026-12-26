@@ -169,6 +169,12 @@ blank, and this stage tests the power before any chip is asked to work.**
 - *If not:* switch off. One rail wrong: its regulator and its two feedback resistors (parts.md, "The rails"). All wrong
   that hang on +14V: start at U104.
 
+- *The ±14 V supply has a switch that locks itself off* (U110; parts.md, "The +-14 V converter's switch") when its current stays too high for 3 to 11 ms.
+  TP103, TP104 and TP301 to TP304 then all read zero while TP102 and TP105 are good. **Only taking the hub's power away resets it: supply off, wait until
+  TP102 is under 0.5 V, on again.** If it locks again, look for a short on +14 V or -14 V; don't bridge the switch.
+- *And its start under load* (XH-151): switch on ten times at 6.8 V or the lowest voltage that starts it, scope on TP103. It must come up every time. Do the
+  ten starts again in stage 5 with every microphone and the lever plugged in.
+
 **1.4 Look at the switching spikes.**
 - *Need:* the scope at full bandwidth, a ground spring, no long ground lead.
 - *Do:* probe U104 pin 23 against its nearest ground (XH-078), then TP104, then TP102. Note the peaks, the ripple, and

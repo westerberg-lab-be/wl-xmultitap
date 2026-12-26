@@ -230,6 +230,16 @@ TPS2553 = Part(
     right=(_n("6", "OUT", PO), _n("4", "FAULT", OC), _n("2", "GND", PI)),
 )
 
+# --- TI LM74700-Q1 in the DDF package (SOT-23-THIN, 8 pins), SNOSD17G (December 2020), Figure 5-2 and Table 5-2 p.4
+# (read 2026-12-26). KiCad's own LM74700 is the 6-pin DBV, whose pins stand in another order. Pins 3 and 7: "No connection".
+LM74700DDF = Part(
+    "LM74700DDF", "U", "wl-xmultitap:DDF0008A",
+    "Ideal diode controller, 3.2 to 65 V, drives an N-channel MOSFET, SOT-23-THIN-8 (DDF)",
+    "TI SNOSD17G p.4",
+    left=(_n("5", "ANODE", PI), _n("1", "EN", IN), _n("4", "VCAP", PAS), _n("3", "NC", NC)),
+    right=(_n("8", "CATHODE", PAS), _n("6", "GATE", OUT), _n("7", "NC", NC), _n("2", "GND", PI)),
+)
+
 # --- TI ESD2CAN24-Q1, SLVSFW5D (April 2022, revised March 2026), DBZ (SOT-23), Table 4-1 p.3.
 ESD2CAN24 = Part(
     "ESD2CAN24", "D", "Package_TO_SOT_SMD:SOT-23",
@@ -264,7 +274,7 @@ HDC3120 = Part(
 )
 
 PARTS = (ADS8588S, TPS65131, TPS7A4901, TPS7A3001, TLV3502, TLV9024, AFBR_1624Z, AFBR_2624Z, HFBR_1414TZ, HFBR_2412TZ, IRLML0030,
-         OPA2197, THAT1512, INA181, TPS2553, ESD2CAN24, OPT4001,
+         OPA2197, THAT1512, INA181, TPS2553, LM74700DDF, ESD2CAN24, OPT4001,
          TLA2024, HDC3120)
 
 
@@ -724,6 +734,25 @@ def def_footprint_text() -> str:
                      "WSON DEF HDC3120", def_pads(), (2.5, 2.5), {"9": DEF_PASTE})
 
 
+# TI DDF0008A (SOT-23-THIN, 8 pins), the LM74700-Q1's: the example board layout of SNOSD17G, drawing 4222047/E (07/2024),
+# read 2026-12-26 from the sheet's p.31 (p.30 the outline, p.32 the stencil, whose windows are the lands): "8X (1.05)",
+# "8X (0.45)", "6X (0.65)", "(2.6)" between the rows' centers, "(R0.05) TYP". Pins 1 to 4 down the left, 5 to 8 up the right.
+# The body: 2.95 greatest along the pins, 1.65 across; 2.95 greatest over the leads.
+DDF_PAD, DDF_PITCH, DDF_ROWS, DDF_BODY = (1.05, 0.45), 0.65, 2.6, (1.65, 2.95)
+
+
+def ddf_pads() -> dict[str, tuple[float, float, float, float]]:
+    """pin -> (x, y, width, height)"""
+    row = [round((k - 1.5) * DDF_PITCH, 4) for k in range(4)]
+    return {**{str(k + 1): (-DDF_ROWS / 2, y, *DDF_PAD) for k, y in enumerate(row)},
+            **{str(k + 5): (DDF_ROWS / 2, y, *DDF_PAD) for k, y in enumerate(reversed(row))}}
+
+
+def ddf_footprint_text() -> str:
+    return _leadless("DDF0008A", "TI DDF0008A (SOT-23-THIN, 8 pins, 0.65 mm, 1.1 mm high), the example board layout 4222047/E of SNOSD17G p.31",
+                     "SOT-23-THIN DDF LM74700", ddf_pads(), DDF_BODY)
+
+
 # Each footprint written here: file name -> text.
 def footprints() -> dict[str, str]:
     out = {"HFBR_ST.kicad_mod": hfbr_footprint_text(), "DTS0008A.kicad_mod": dts_footprint_text(),
@@ -733,7 +762,8 @@ def footprints() -> dict[str, str]:
            "L_Bourns_SRP3212A.kicad_mod": srp3212a_footprint_text(),
            "C_Wurth_WCAP-ASNP_6.3x5.5.kicad_mod": asnp_footprint_text(),
            "BNC_Amphenol_31-5431_Horizontal.kicad_mod": bnc_footprint_text(),
-           "RUG0010A.kicad_mod": rug_footprint_text(), "DEF0008A.kicad_mod": def_footprint_text()}
+           "RUG0010A.kicad_mod": rug_footprint_text(), "DEF0008A.kicad_mod": def_footprint_text(),
+           "DDF0008A.kicad_mod": ddf_footprint_text()}
     out.update({f"{name}.kicad_mod": ep_vias_footprint_text(name) for name in EP_VIAS})
     return out
 
