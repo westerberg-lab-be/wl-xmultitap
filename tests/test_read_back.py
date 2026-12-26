@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hardware" / "gen"))
 
 import board_read as br  # noqa: E402
+import export_fab  # noqa: E402
 import fab_read as fr  # noqa: E402
 import read_back as rb  # noqa: E402
 
@@ -111,6 +112,40 @@ def test_a_part_on_the_wrong_side_or_left_out_is_found(want):
     turned = [dict(r, Side="bottom") if r["Ref"] == "U101" else r for r in pos]
     assert any(f.startswith("U101") for f in rb.check("air", pos=turned, want=want["air"])["placement"])
     assert "U101: bought, and not in the position file" in rb.check("air", pos=[r for r in pos if r["Ref"] != "U101"], want=want["air"])["placement"]
+
+
+def _flashes(text):
+    """(pin, x, y) of the round pads on tests/fixtures/two_sides' board, read without fab_read: pins 1, 2, 3 are 1.0, 0.8, 0.6 mm wide."""
+    pin = {n: {1.0: "1", 0.8: "2", 0.6: "3"}[float(d)] for n, d in re.findall(r"%ADD(\d+)C,([\d.]+)", text) if float(d) > 0.5}
+    out, now = [], None
+    for line in text.splitlines():
+        if m := re.fullmatch(r"D(\d\d+)\*", line):
+            now = m[1]
+        elif m := re.fullmatch(r"X(-?\d+)Y(-?\d+)D03\*", line):
+            out.append((pin[now], int(m[1]) / 1e6, int(m[2]) / 1e6))
+    return out
+
+
+@pytest.mark.kicad
+def test_a_part_on_either_side_is_set_down_where_kicad_puts_its_pads(tmp_path):
+    """KiCad is the answer: its own API flipped the parts (two_sides/make.py), its exporters, called as gen_fab calls them, wrote both files."""
+    path = tmp_path / "sides.kicad_pcb"
+    path.write_bytes((ROOT / "tests/fixtures/two_sides/sides.kicad_pcb").read_bytes())
+    pos = export_fab.positions(path, tmp_path / "pos.csv")
+    export_fab.kicad_cli("pcb", "export", "gerbers", "--output", f"{tmp_path}/", "--layers", "F.Cu,B.Cu", "--subtract-soldermask", "--no-x2",
+                         "--no-netlist", str(path))
+    pads = {side: _flashes(next(tmp_path.glob(f"*{word}*")).read_text()) for side, word in (("top", "F_Cu"), ("bottom", "B_Cu"))}
+    assert [len(v) for v in pads.values()] == [15, 15]
+    assert {(r["Side"], float(r["Rot"]) % 360) for r in pos} == {(s, a) for s in pads for a in (0, 30, 90, 180, 270)}
+    board = br.read(path)
+    for r in pos:
+        for p, x, y in rb.set_down(board.parts[r["Ref"]], float(r["PosX"]), float(r["PosY"]), float(r["Rot"])):
+            assert any(q == p.pin and np.hypot(x - u, y - v) < 0.002 for q, u, v in pads[r["Side"]]), (r["Ref"], p.pin, x, y)
+        # the rule in words, for the order form: as drawn, mirrored top to bottom if below, then turned counterclockwise seen from above
+        a, down = np.radians(float(r["Rot"])), -1 if r["Side"] == "bottom" else 1
+        x, y = -1.5, down * 1.0  # pin 1 as drawn
+        spot = float(r["PosX"]) + x * np.cos(a) - y * np.sin(a), float(r["PosY"]) + x * np.sin(a) + y * np.cos(a)
+        assert any(q == "1" and np.hypot(spot[0] - u, spot[1] - v) < 0.002 for q, u, v in pads[r["Side"]]), r["Ref"]
 
 
 @pytest.mark.kicad
