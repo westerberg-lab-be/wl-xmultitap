@@ -1,179 +1,242 @@
-//! The ±14 V supply's switch (design §11; XH-150): when its FAULT line or the two phantom currents mean that the supply
-//! is off, and what proves it good again.
+//! The ±14 V supply's switch (design §11; XH-150): the signs that the supply is off, and what ends the finding.
 
-use xmultitap_core::supply::{GLITCH_READINGS, PROVEN_TICKS, PhantomPair, START_NS, Supply, SupplyWatch, TOGETHER_UPDATES, TRIP_READINGS};
+use xmultitap_core::supply::{DRAWS_100UA, GLITCH_READINGS, LEVER_CODES, LeverSign, PROVEN_TICKS, START_NS, Supply, SupplyWatch, TOGETHER_NS, UNPROVEN_TICKS};
 
-const ON: Option<u8> = Some(48);
-const OFF: Option<u8> = Some(0);
+use LeverSign::{Absent, Fails, Works};
 
-const MICS: [u8; 2] = [48, 48];
+const TICK_NS: u64 = 20_000;
+const HIGH: [bool; 3] = [true; 3];
+const LOW: [bool; 3] = [false; 3];
+const YES: Option<bool> = Some(true);
+const NO: Option<bool> = Some(false);
+const PROVEN: u64 = PROVEN_TICKS as u64;
+const UNPROVEN: u64 = UNPROVEN_TICKS as u64;
 
-/// A watch past the hub's start, and a tick with everything good but the line's levels.
-fn line(s: &mut SupplyWatch, high: &[bool]) -> Supply {
-    s.on_tick(START_NS, high, true, MICS, false)
+/// A hub: what its parts say at the next tick.
+#[derive(Clone, Copy)]
+struct Hub {
+    s: SupplyWatch,
+    now: u64,
+    converts: bool,
+    mics: [Option<bool>; 2],
+    lever: LeverSign,
 }
 
-/// Low for a whole trip.
-fn tripped() -> SupplyWatch {
-    let mut s = SupplyWatch::new();
-    for _ in 0..TRIP_READINGS / 3 {
-        assert_eq!(line(&mut s, &[false; 3]), Supply::Off);
+/// One past its start, with everything plugged in, or nothing.
+fn full() -> Hub {
+    Hub { s: SupplyWatch::new(), now: START_NS, converts: true, mics: [YES; 2], lever: Works }
+}
+
+fn bare() -> Hub {
+    Hub { mics: [NO; 2], lever: Absent, ..full() }
+}
+
+impl Hub {
+    fn tick(&mut self, high: &[bool]) -> Supply {
+        self.now += TICK_NS;
+        self.s.on_tick(self.now, high, self.converts, self.mics, self.lever)
     }
-    s
+
+    /// How many ticks it stays off, the line so, up to `most`.
+    fn off_for(&mut self, high: &[bool], most: u64) -> u64 {
+        (0..most).take_while(|_| self.tick(high) == Supply::Off).count() as u64
+    }
 }
 
 #[test]
 fn three_low_readings_in_a_row_are_off_wherever_the_ticks_cut_them() {
     for first in 0..3 {
-        let mut s = SupplyWatch::new();
-        assert_eq!(line(&mut s, &[true; 3]), Supply::On);
-        // Low from reading `first` of this tick on.
-        let got = line(&mut s, &[0, 1, 2].map(|i| i < first));
+        let mut h = full();
+        assert_eq!(h.tick(&HIGH), Supply::On);
+        let got = h.tick(&[0, 1, 2].map(|i| i < first));
         assert_eq!(got, if first == 0 { Supply::Off } else { Supply::Unsure }, "low from reading {first}");
-        assert_eq!(line(&mut s, &[false; 3]), Supply::Off, "low from reading {first}");
+        assert_eq!(h.tick(&LOW), Supply::Off, "low from reading {first}");
     }
 }
 
 #[test]
 fn a_glitch_voids_its_own_ticks_alone() {
-    let mut s = SupplyWatch::new();
+    let mut h = bare();
     for low in 0..3 {
-        assert_eq!(line(&mut s, &[0, 1, 2].map(|i| i != low)), Supply::Unsure);
-        assert_eq!(line(&mut s, &[true; 3]), Supply::On, "a single low reading, the tick after it");
+        assert_eq!(h.tick(&[0, 1, 2].map(|i| i != low)), Supply::Unsure);
+        assert_eq!(h.tick(&HIGH), Supply::On, "a single low reading, the tick after it");
     }
     // Two in a row across two ticks are still a glitch, and single ones never add up.
-    assert_eq!(line(&mut s, &[true, true, false]), Supply::Unsure);
-    assert_eq!(line(&mut s, &[false, true, false]), Supply::Unsure);
-    assert_eq!(line(&mut s, &[false, true, true]), Supply::Unsure);
-    assert_eq!(line(&mut s, &[true; 3]), Supply::On);
-    // Shorter than a trip: off as long as it lasts.
-    for _ in 0..TRIP_READINGS / 3 - 1 {
-        assert_eq!(line(&mut s, &[false; 3]), Supply::Off);
+    for high in [[true, true, false], [false, true, false], [false, true, true]] {
+        assert_eq!(h.tick(&high), Supply::Unsure);
     }
-    assert_eq!(line(&mut s, &[true; 3]), Supply::On);
+    assert_eq!(h.tick(&HIGH), Supply::On);
 }
 
 #[test]
-fn a_trip_ends_only_when_every_sign_was_good_for_long_enough() {
-    let mut s = tripped();
-    for k in 1..PROVEN_TICKS {
-        assert_eq!(line(&mut s, &[true; 3]), Supply::Off, "tick {k}");
-    }
-    assert_eq!(line(&mut s, &[true; 3]), Supply::On, "a switch that started again, proven good");
-    assert_eq!(line(&mut s, &[true; 3]), Supply::On);
-
-    // One bad tick just before the end, of each kind, starts the proof again.
-    type Bad = (&'static str, [bool; 3], bool, [u8; 2], bool);
-    let bad: [Bad; 4] = [
-        ("a low reading", [true, false, true], true, MICS, false),
-        ("no conversion", [true; 3], false, MICS, false),
-        ("no working mic", [true; 3], true, [0, 30], false),
-        ("the phantom sign", [true; 3], true, MICS, true),
-    ];
-    for (what, high, converts, ma, gone) in bad {
-        let mut s = tripped();
-        for _ in 1..PROVEN_TICKS {
-            line(&mut s, &[true; 3]);
+fn a_line_stuck_low_on_a_working_supply_ends_with_the_proof_and_is_not_believed_again() {
+    // Each proof alone is enough: one mic, or the lever.
+    for (mics, lever) in [([YES, NO], Absent), ([NO, YES], Fails), ([NO; 2], Works), ([None; 2], Works)] {
+        let mut h = Hub { mics, lever, ..full() };
+        assert_eq!(h.off_for(&LOW, 2 * PROVEN), PROVEN - 1);
+        for _ in 0..3 * PROVEN {
+            assert_eq!(h.tick(&LOW), Supply::On);
         }
-        assert_eq!(s.on_tick(START_NS, &high, converts, ma, gone), Supply::Off, "{what}");
-        for _ in 1..PROVEN_TICKS {
-            assert_eq!(line(&mut s, &[true; 3]), Supply::Off, "{what}");
+        // Loose rather than stuck: still the same broken line, until it was quiet as long as a proof.
+        for k in 0..2_000 {
+            assert_eq!(h.tick(&[k % 40 < 20; 3]), Supply::On);
         }
-        assert_eq!(line(&mut s, &[true; 3]), Supply::On, "{what}");
+        (0..PROVEN).for_each(|_| assert_eq!(h.tick(&HIGH), Supply::On));
+        assert_eq!(h.tick(&LOW), Supply::Off, "whole again, so it counts again");
     }
 }
 
 #[test]
-fn a_line_that_rises_proves_nothing_on_a_hub_without_a_mic() {
-    let mut s = tripped();
-    assert!((0..100_000).all(|_| s.on_tick(START_NS, &[true; 3], true, [0; 2], false) == Supply::Off));
-    // One mic is proof enough: its current comes from the same supply.
-    let mut s = tripped();
-    let last = (0..PROVEN_TICKS).map(|_| s.on_tick(START_NS, &[true; 3], true, [0, 48], false)).last();
-    assert_eq!(last, Some(Supply::On));
+fn a_trip_is_seen_behind_a_line_that_was_stuck_low() {
+    let mut h = full();
+    h.off_for(&LOW, 2 * PROVEN);
+    assert_eq!(h.tick(&LOW), Supply::On);
+    // The line can say nothing new: the proof ends.
+    (h.mics, h.lever) = ([NO; 2], Fails);
+    assert_eq!(h.tick(&LOW), Supply::Off);
+    assert_eq!(h.off_for(&LOW, 2 * UNPROVEN), 2 * UNPROVEN);
 }
 
 #[test]
-fn the_phantom_sign_alone_is_a_trip() {
-    let mut s = SupplyWatch::new();
-    assert_eq!(s.on_tick(START_NS, &[true; 3], true, [0; 2], true), Supply::Off);
-    assert_eq!(line(&mut s, &[true; 3]), Supply::Off, "a mic draws again: not proven yet");
+fn a_trip_is_marked_from_its_sign_on_though_the_proof_lingers() {
+    // The capacitors feed a mic of 1.0 mA for up to 576 ms after a trip.
+    let mut h = full();
+    assert_eq!(h.off_for(&LOW, 576_000_000 / TICK_NS), 576_000_000 / TICK_NS);
+    (h.mics, h.lever) = ([NO; 2], Fails);
+    assert_eq!(h.off_for(&LOW, 2 * UNPROVEN), 2 * UNPROVEN, "no proof and the line low: for ever");
 }
 
 #[test]
-fn a_sign_at_the_hubs_start_is_not_yet_and_never_a_trip() {
-    for (high, gone) in [([false; 3], false), ([true, false, true], false), ([true; 3], true)] {
-        let mut s = SupplyWatch::new();
-        for t in (0..START_NS).step_by(1_000_000) {
-            assert_eq!(s.on_tick(t, &high, true, MICS, gone), Supply::Starting);
+fn without_a_mic_or_a_lever_the_marking_ends_by_time_once_the_line_is_high() {
+    let mut h = bare();
+    assert_eq!(h.off_for(&LOW, UNPROVEN * 2), UNPROVEN * 2);
+    assert_eq!(h.off_for(&HIGH, UNPROVEN * 2), UNPROVEN - 1);
+    assert_eq!(h.tick(&HIGH), Supply::On);
+    // A low reading, or a tick without a conversion, starts the time again.
+    for silent in [false, true] {
+        h.off_for(&LOW, 1);
+        h.off_for(&HIGH, UNPROVEN - 2);
+        h.converts = !silent;
+        assert_eq!(h.tick(&[true, silent, true]), Supply::Off);
+        h.converts = true;
+        assert_eq!(h.off_for(&HIGH, UNPROVEN * 2), UNPROVEN - 1);
+    }
+}
+
+#[test]
+fn every_finding_is_held_however_short_its_sign() {
+    let short = [false; GLITCH_READINGS as usize];
+    let mut h = full();
+    assert_eq!(h.tick(&short), Supply::Off);
+    assert_eq!(h.off_for(&HIGH, 2 * PROVEN), PROVEN - 2);
+    let mut h = bare();
+    assert_eq!(h.tick(&short), Supply::Off);
+    assert_eq!(h.off_for(&HIGH, 2 * UNPROVEN), UNPROVEN - 1);
+}
+
+#[test]
+fn a_gap_in_the_proof_starts_it_again() {
+    for gap in ["no conversion", "nothing draws"] {
+        let mut h = Hub { lever: Fails, ..full() };
+        h.off_for(&LOW, PROVEN - 1);
+        if gap == "no conversion" { h.converts = false } else { h.mics = [NO; 2] }
+        assert_eq!(h.tick(&LOW), Supply::Off, "{gap}");
+        (h.converts, h.mics) = (true, [YES; 2]);
+        assert_eq!(h.off_for(&LOW, 2 * PROVEN), PROVEN - 1, "{gap}");
+    }
+}
+
+#[test]
+fn any_two_that_end_together_are_a_sign() {
+    // The first of them, the second, and the third that goes on or was never there.
+    let end = |h: &mut Hub, k: usize| if k < 2 { h.mics[k] = NO } else { h.lever = Fails };
+    let ticks = TOGETHER_NS / TICK_NS;
+    for (a, b) in [(0, 1), (1, 0), (0, 2), (2, 0), (1, 2), (2, 1)] {
+        for third in [true, false] {
+            for apart in [0, 1, ticks - 1, ticks, ticks + 1] {
+                let mut h = full();
+                if !third { end(&mut h, 3 - a - b) }
+                (0..2_000).for_each(|_| assert_eq!(h.tick(&HIGH), Supply::On));
+                end(&mut h, a);
+                (0..apart).for_each(|_| assert_eq!(h.tick(&HIGH), Supply::On, "one alone is unplugged or broken"));
+                end(&mut h, b);
+                let seen = apart < ticks;
+                assert_eq!(h.tick(&HIGH), if seen { Supply::Off } else { Supply::On }, "{a}, {b} after {apart} ticks");
+                // On a good supply it ends: soon by the third's proof, else by time.
+                if seen {
+                    assert_eq!(h.off_for(&HIGH, 2 * UNPROVEN), if third { PROVEN } else { UNPROVEN } - 2);
+                }
+                (0..2_000).for_each(|_| assert_eq!(h.tick(&HIGH), Supply::On));
+            }
         }
-        assert_eq!(s.on_tick(START_NS - 1, &[true; 3], true, MICS, false), Supply::On, "it came up in time");
-        assert_eq!(line(&mut s, &[true; 3]), Supply::On, "and nothing is held against it");
     }
-    // Still low when the time is up.
-    let mut s = SupplyWatch::new();
-    for t in (0..START_NS).step_by(1_000_000) {
-        s.on_tick(t, &[false; 3], true, MICS, false);
+}
+
+#[test]
+fn what_was_pulled_out_or_never_there_or_not_read_is_no_sign() {
+    // The lever's plug and a mic pulled at once: its presence pin says why the lever ended.
+    let mut h = full();
+    h.tick(&HIGH);
+    (h.mics, h.lever) = ([NO, YES], Absent);
+    assert_eq!(h.tick(&HIGH), Supply::On);
+    // Its line fell a tick before its presence pin opened.
+    let mut h = full();
+    h.tick(&HIGH);
+    h.lever = Fails;
+    h.tick(&HIGH);
+    (h.mics, h.lever) = ([NO, YES], Absent);
+    assert_eq!(h.tick(&HIGH), Supply::On);
+    // Never there.
+    let mut h = Hub { mics: [NO; 2], lever: Fails, ..full() };
+    assert!((0..5_000).all(|_| h.tick(&HIGH) == Supply::On));
+    // Not read: neither an end nor a proof.
+    let mut h = Hub { lever: Fails, ..full() };
+    h.tick(&HIGH);
+    h.mics = [None; 2];
+    assert!((0..5_000).all(|_| h.tick(&HIGH) == Supply::On));
+    assert_eq!(h.off_for(&LOW, 2 * PROVEN), 2 * PROVEN);
+}
+
+#[test]
+fn a_sign_at_the_hubs_start_is_not_yet_and_is_held_too() {
+    // Low for a moment only, let go within the start: starting until proven, never measured before.
+    for (start, ticks) in [(full(), PROVEN), (bare(), UNPROVEN)] {
+        let mut h = Hub { now: 0, ..start };
+        assert_eq!(h.tick(&LOW), Supply::Starting);
+        for k in 1..ticks {
+            // Proven while the line was low as well; without a proof the time runs from the line's rise.
+            assert_eq!(h.tick(&HIGH), Supply::Starting, "tick {k}");
+            if k == PROVEN - 2 && ticks == PROVEN { break }
+        }
+        h.tick(&HIGH);
+        assert_eq!(h.tick(&HIGH), Supply::On);
     }
-    assert_eq!(line(&mut s, &[false; 3]), Supply::Off);
+    // From the first reading on.
+    assert_eq!(Hub { now: 0, ..full() }.tick(&[true, true, false]), Supply::Starting);
+    // Still low when the time is up: a fault, not "not yet".
+    let mut h = Hub { now: 0, ..bare() };
+    while h.now < START_NS - TICK_NS {
+        assert_eq!(h.tick(&LOW), Supply::Starting);
+    }
+    assert_eq!(h.tick(&LOW), Supply::Off);
 }
 
 #[test]
 fn one_reading_a_tick_does_as_well() {
     // No records: the pin itself, once a tick.
-    let mut s = SupplyWatch::new();
+    let mut h = Hub { converts: false, ..bare() };
     for k in 1..=10 {
-        let got = s.on_tick(START_NS, &[false], false, [0; 2], false);
-        assert_eq!(got, if k < GLITCH_READINGS { Supply::Unsure } else { Supply::Off }, "tick {k}");
+        assert_eq!(h.tick(&[false]), if k < GLITCH_READINGS { Supply::Unsure } else { Supply::Off }, "tick {k}");
     }
 }
 
 #[test]
-fn both_phantom_currents_gone_together_mean_the_supply() {
-    // At once, and the second up to TOGETHER_UPDATES - 1 readings after the first.
-    for apart in 0..TOGETHER_UPDATES + 5 {
-        let mut p = PhantomPair::new();
-        assert!(!p.update([ON; 2]));
-        for _ in 0..apart {
-            assert!(!p.update([OFF, ON]), "one mic alone is an unplugged mic");
-        }
-        let gone = apart < TOGETHER_UPDATES;
-        for _ in 0..1_000 {
-            assert_eq!(p.update([OFF; 2]), gone, "{apart} readings apart");
-        }
-        // Either one drawing again shows that the supply is there.
-        assert!(!p.update([OFF, ON]));
-        assert!(!p.update([OFF, ON]));
-    }
-}
-
-#[test]
-fn a_hub_without_two_working_mics_has_no_such_sign() {
-    let mut none = PhantomPair::new();
-    let mut one = PhantomPair::new();
-    assert!((0..1_000).all(|_| !none.update([OFF; 2])));
-    assert!((0..1_000).all(|_| !one.update([ON, OFF])));
-    assert!((0..1_000).all(|_| !one.update([OFF; 2])), "the only mic unplugged");
-}
-
-#[test]
-fn a_reading_that_was_not_made_is_no_sign() {
-    let mut p = PhantomPair::new();
-    p.update([ON; 2]);
-    for ma in [[None, None], [OFF, None], [None, OFF]] {
-        assert!((0..1_000).all(|_| !p.update(ma)), "{ma:?}");
-    }
-    // Nor does it end one.
-    p.update([ON; 2]);
-    assert!(p.update([OFF; 2]) && p.update([None, None]) && p.update([OFF, None]));
-}
-
-#[test]
-fn the_edge_is_the_mics_own() {
-    // Under 1.0 mA nothing is plugged in (Call 14); at 1.0 mA something draws.
-    let mut p = PhantomPair::new();
-    p.update([Some(10); 2]);
-    assert!(!p.update([Some(10), Some(9)]));
-    assert!(p.update([Some(9), Some(9)]));
-    assert!(!p.update([Some(9), Some(10)]));
+fn the_limits_are_the_sheets() {
+    assert_eq!(DRAWS_100UA, 10, "1.0 mA");
+    // 7 and 93 % of 5.000 V, 32,768 codes: within one code, and neither 0 nor full scale.
+    assert!((*LEVER_CODES.start() as f64 - 0.07 * 32_768.0).abs() < 1.0);
+    assert!((*LEVER_CODES.end() as f64 - 0.93 * 32_768.0).abs() < 1.0);
+    // The proof outlasts what 40 µF, 20 % over, at 12.05 V give the least current that counts.
+    let lingers_ns = 40e-6 * 1.2 * 12.05 / 1.0e-3 * 1e9;
+    assert!(PROVEN_TICKS as f64 * TICK_NS as f64 > lingers_ns);
 }

@@ -796,6 +796,7 @@ fn test_a_tripped_supply_is_said_in_the_words_of_v1_3() {
     f.input.booth.lever_code = None;
     f.input.booth.lever_ok = false;
     f.input.hk.phantom_100ua = [0; 2];
+    f.input.hk.pd_in_force = [PD_NOT_IN_FORCE; 2];
     for _ in 0..200 {
         let d = f.tick(IDLE_CHUNK).unwrap();
         for ch in 0..9 {
@@ -805,6 +806,7 @@ fn test_a_tripped_supply_is_said_in_the_words_of_v1_3() {
     }
     assert_eq!([19, 20, 21, 26, 27].map(|s| f.slow(s)), [0x007F, 0x2222, 0x0222, 0x0001, 0x0002]);
     assert_eq!(f.slow(23), 0, "both phantom currents, 0.1 mA each");
+    assert_eq!([f.slow(11), f.slow(12)], [0x8000; 2], "the edges are not to be trusted");
 }
 
 #[test]

@@ -229,7 +229,7 @@ def test_a_mic_whose_supply_tripped_is_refused_with_what_to_do(tmp_path):
     rec = simulate(tmp_path / "off.rec", n, test="a1", inputs=a, drain=DRAIN)
     rc, text = record_of(tmp_path, a1_mic_noise, [rec])
     assert rc == 2 and "mic 1 is not measured" in text and "reason 2" in text, text
-    assert "tripped after a short circuit" in text and "switch the hub off and on" in text, text
+    assert "tripped after a short circuit" in text and "Take both battery packs out, then put a full one in." in text, text
 
 
 def test_a1_takes_the_test_plug_and_records_its_current(tmp_path):

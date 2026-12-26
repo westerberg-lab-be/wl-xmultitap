@@ -8,7 +8,7 @@
 use core::sync::atomic::AtomicU32;
 
 use xmultitap_core::ambient::{Ambient, DEFAULT_CONVERSION_FIELD, conversion_time_ns};
-use xmultitap_core::hub::{Housekeeping, Hub};
+use xmultitap_core::hub::{Housekeeping, Hub, PD_NOT_IN_FORCE};
 use xmultitap_link::consts::FRAME_MAX;
 use xmultitap_pio::FRAMING_ERROR;
 
@@ -144,7 +144,7 @@ impl<F: FnMut(bool)> Core0<F> {
                     }
                 }
             }
-            let ts = front.on_tick(now, recs.as_ref(), gpio, shared.phantom_100ua, shared.phantoms_gone, ambient.sample(now));
+            let ts = front.on_tick(now, recs.as_ref(), gpio, shared.phantom_100ua, shared.phantom_read, ambient.sample(now));
             if word & FRAMING_ERROR != 0 {
                 // A tick whose stop bit was dark: its byte is not trusted, so it gets no frame and
                 // the link counts it lost at the next; its conversions still went to the mics.
@@ -156,7 +156,8 @@ impl<F: FnMut(bool)> Core0<F> {
                 battery: shared.battery,
                 temp_decic: shared.temp_decic,
                 ambient: (e, m, DEFAULT_CONVERSION_FIELD),
-                pd_in_force: shared.pd_in_force,
+                // Without the ±14 V the edges are no edges, whatever the DAC holds (design §8.5).
+                pd_in_force: if ts.edges_ok { shared.pd_in_force } else { [PD_NOT_IN_FORCE; 2] },
                 phantom_100ua: shared.phantom_100ua,
                 usb: shared.usb,
                 climate: shared.climate,

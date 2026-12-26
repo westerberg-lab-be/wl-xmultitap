@@ -556,8 +556,8 @@ end it (checks-2026-12.md, check E). U110 stands before all of that converter, i
 - **Which one: TPS2553DBVT-1.** The "-1" latches off when a fault lasts longer than its deglitch, 3 to 11 ms; the plain TPS2553 starts again
   by itself, for ever (p.4, p.14). TPS2553DBVR-1 is the same chip on a large reel.
 - **How it starts again: only when the hub loses power.** "The device remains off until power is cycled or the device enable is toggled" (p.14), and EN is
-  tied to its input: no pin of the MCU is free for it. Both packs out, or a stop by the lockout, resets it.
-  Until then the hub has no +14 V and no -14 V: no analog inputs, no phantom, no lever supply; the edges, the link and the bus work.
+  tied to its input: no pin of the MCU is free for it. Both packs out (the hub has no power switch), or a stop by the lockout, resets it.
+  Until then the hub has no +14 V and no -14 V: no analog inputs, no phantom, no lever supply, and no photodiode edges (their amplifiers run on +-12V_A); the button, the light, the link and the bus work.
   It also latches when its output stands 95 to 190 mV above its input for 2 to 7 ms (p.15).
 - **RILIM 20.0 kOhm, 1 %** (R123): "IOS ... RILIM = 20 kOhm 1200 1295 1375 mA" over temperature (p.7). The greatest load is 601 mA
   (482 into the boost, 119 into the inverter: `power_limits.toml`), so half the least limit; the check asked for 0.7 A passed and 1.7 A not exceeded.
@@ -568,18 +568,22 @@ end it (checks-2026-12.md, check E). U110 stands before all of that converter, i
   voltage. The regulators behind start slower than that. At its limit the switch itself takes several watts for those moments, and it turns off when its
   die reaches 135 degC or more (p.15); how warm it gets in 2 ms no sheet says. Bring-up watches it at full load.
 - **How the hub notices** (XH-150; `firmware/core/src/supply.rs`, in simulation only). From FAULT's third low reading in a row the firmware marks both microphones, the
-  photodiodes' waveforms, joystick, tilt and lever "not measured", reason 2, in every frame, whatever the ADC gives; the button, the light and the edges stay. A trip ends only when FAULT is high, the ADC converts and a microphone draws its current, all
-  for 100 ms, or when the hub restarts. The firmware never starts the supply again. In the hub's first 0.6 s it is "not measured yet", reason 3. Two more signs, for a FAULT line that is broken: the ADC's own 5 V, +5V_A, is made from +14 V, so
-  without it there should be no conversion and no record (reason 4); and the current monitors of both microphones, on +5V_A and read by the MCU's own converter, fall to zero together (reason 2; it takes two microphones). **Two limits:** for the
-  milliseconds before the first sign readings can be wrong and unmarked (design §11); and TI's sheet doesn't say what the ADC's BUSY pin does with its digital supply on and its analog supply gone (SBAS642A asks
-  for DVDD at or under AVDD, p.7), so that it stands still is very likely, not proven: bring-up step 1.3 forces it.
+  photodiodes' waveforms, joystick, tilt and lever "not measured", reason 2, in every frame, whatever the ADC gives, and the photodiodes' edges as not to be trusted (sub-slots 11 and 12, `0x8000`); the button and the light stay.
+  Another sign is any two of microphone 1's current, microphone 2's and the plugged lever ending within 10 ms. In the hub's first 0.6 s it is "not measured yet", reason 3. The firmware never starts the supply again.
+  - *What ends it:* 0.6 s of proof that +14 V is there, whatever FAULT says: the ADC converts, and a microphone draws at least 1.0 mA (its shunt stands behind +12V_PH, the monitor on +5V_A) or
+    the plugged lever's line is good and its code lies between 7 and 93 % (its supply comes from +12V_A). All of these are made from +14 V. After a trip the 40 uF of +12V_PH, 20 % over, can feed 4.8 mA for 0.12 s and
+    1.0 mA for 0.58 s (ARITH), so the proof lasts longer. The lever's line alone proves nothing: U903 without +5V_A lets it go high. Nothing plugged in: 5 s of FAULT high with the ADC converting.
+  - **Three limits:** for the milliseconds before the first sign readings can be wrong and unmarked (design §11). The proof says nothing of -14 V; the switch stands before both, but an inverter that
+    fails alone goes unseen. And TI's sheet doesn't say what the ADC's BUSY pin does with its digital supply on and its analog supply gone (SBAS642A asks
+    for DVDD at or under AVDD, p.7), so that it stands still is very likely, not proven: bring-up step 1.3 forces it.
 - **FAULT goes to the MCU's GPIO16** (pin 27, net P14_FAULT_N), 10 kOhm (R124) up to the MCU's own +3V3, never to 5 V. It "remains asserted while the part is
   latched-off" (p.15), so low = no +-14 V until the hub loses power. It comes 3 to 11 ms after the fault begins (p.6), so readings of those milliseconds can be
-  wrong before it. Low it sinks 0.33 mA (10 mA allowed, p.5; 180 mV at most at 1 mA, p.7).
+  wrong before it. Low it sinks 0.33 mA, and 0.11 mA at most from the pad's pull-up (10 mA allowed, p.5; 180 mV at most at 1 mA, p.7).
   - *Before the firmware runs* the pin is an input with the chip's own pull-down (RP2350 data sheet, pad reset value; 36 to 113 kOhm at 3.3 V): the line stands at
     2.58 V or more when all is well (ARITH; a sure high begins at 2.0 V) and under 0.2 V when latched. Nothing drives it either way.
-  - *Stuck low* (a short to ground): a false alarm on a healthy supply, and those channels stay "not measured"; the microphones' currents go on, which tells the two apart. *Stuck high* (an open track): it says
-    nothing, and the two signs above remain.
+  - *Stuck low* (a short to ground): with a microphone or a lever it costs a healthy hub 0.6 s once, then the line is not believed. With neither, those channels stay "not measured".
+  - *A broken track:* R124 stands at the switch, so it leaves the pin with nothing to hold it. The firmware turns on the pad's own pull-up (RP2350 data sheet, PADS_BANK0 bit PUE, off at reset; 32 to 86 kOhm at 3.3 V,
+    its electrical specifications): the pin then reads high, says nothing, and the other signs remain. Before the firmware runs the pull-down holds it low, and nothing reads it.
   - *The way there:* the finished fan-out shut the pin in, so one track gave way: BUTTON_N on B.Cu under the MCU, 0.8 mm further north for 3 mm
     (`gen_pcb.fault_line`). Its least distance to every microphone, joystick, lever and light track is what it was; its filter and protection stand before U901, untouched.
 - IN has its own 1 uF ("0.1uF or greater", p.4).

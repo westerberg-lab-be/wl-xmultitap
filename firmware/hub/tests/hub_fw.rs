@@ -8,7 +8,7 @@ use xmultitap_core::battery::BatteryReport;
 use xmultitap_core::fir::{Decimator, R};
 use xmultitap_core::link_state::FRAME_NS;
 use xmultitap_core::sample::{Reason, Sample};
-use xmultitap_core::supply::{PROVEN_TICKS, START_NS};
+use xmultitap_core::supply::{PROVEN_TICKS, START_NS, UNPROVEN_TICKS};
 use xmultitap_fw::busy::Busy;
 use xmultitap_fw::front::{Assoc, Front, LIVE_GAP_NS, MICS, RECORD_WAIT_NS, Records, SPAN, Sync, TickSamples, records_needed};
 use xmultitap_fw::house::{self, mcp4728, opt4001};
@@ -68,6 +68,8 @@ fn recs_at(k: u64, lv: impl Fn(u64) -> u32) -> Records {
 }
 
 const PH_OK: [u8; 2] = [48, 48];
+/// Both currents were read.
+const READ: [bool; 2] = [true; 2];
 /// Every GPIO high: no button, no plug, no fault.
 const GPIO_OK: u32 = !(1 << pins::BUTTON_N); // no fault, no plug, the button up: its contact closed, the pin low
 const AMB: Sample = Sample::Value(100);
@@ -209,11 +211,11 @@ fn a_word_that_is_no_levels_word_is_missing() {
     let k = 30;
     for bad in [0, u32::MAX] {
         for at in k - 1..=k + 1 {
-            let s = Front::new(true).on_tick(0, Some(&recs_at(k, |c| if c == at { bad } else { good })), GPIO_OK, PH_OK, false, AMB);
+            let s = Front::new(true).on_tick(0, Some(&recs_at(k, |c| if c == at { bad } else { good })), GPIO_OK, PH_OK, READ, AMB);
             assert!(!s.booth.lever_ok && !s.booth.button_ok && !s.booth.button_pressed, "{bad:#x} in record {at}");
         }
     }
-    let s = Front::new(true).on_tick(0, Some(&recs_at(k, |_| good)), GPIO_OK, PH_OK, false, AMB);
+    let s = Front::new(true).on_tick(0, Some(&recs_at(k, |_| good)), GPIO_OK, PH_OK, READ, AMB);
     assert!(s.booth.lever_ok && s.booth.button_ok && s.booth.button_pressed);
 }
 
@@ -224,7 +226,7 @@ fn the_booth_and_the_lever_are_the_ticks_own_conversion_never_a_later_one() {
     let k = 30;
     let lv = |c: u64| levels(c != k, false, false, true, true);
     let mut f = Front::new(true);
-    let s = f.on_tick(0, Some(&recs_at(k, lv)), GPIO_OK, PH_OK, false, AMB);
+    let s = f.on_tick(0, Some(&recs_at(k, lv)), GPIO_OK, PH_OK, READ, AMB);
     assert!(s.booth.button_pressed);
     // Channels 2-6 and the lever's code are conversion k's own inputs, from record k + 1.
     for ch in 2..7 {
@@ -241,7 +243,7 @@ fn the_mics_decimate_conversions_k_minus_2_to_k() {
     let k0 = 10u64;
     for n in 0..(SPAN as u64 / R as u64 + 3) {
         let k = k0 + n * R as u64;
-        let s = f.on_tick(n * FRAME_NS, Some(&recs_at(k, |_| 0)), GPIO_OK, PH_OK, false, AMB);
+        let s = f.on_tick(n * FRAME_NS, Some(&recs_at(k, |_| 0)), GPIO_OK, PH_OK, READ, AMB);
         for (m, &ch) in MICS.iter().enumerate() {
             let want = reference[m].push([conv(k - 2)[ch], conv(k - 1)[ch], conv(k)[ch]]);
             // The run after tick n: its first conversion, then R a tick.
@@ -262,7 +264,7 @@ fn a_mic_is_stale_until_its_span_is_one_unbroken_run() {
     let mut tick = |f: &mut Front, dt: u64, present: bool| {
         t += dt;
         k += R as u64;
-        f.on_tick(t, present.then(|| recs_at(k, |_| 0)).as_ref(), GPIO_OK, PH_OK, false, AMB).samples[0]
+        f.on_tick(t, present.then(|| recs_at(k, |_| 0)).as_ref(), GPIO_OK, PH_OK, READ, AMB).samples[0]
     };
     // The first tick's conversion counts once; each continuous tick adds R.
     let fresh_after = (SPAN - 1).div_ceil(R);
@@ -286,36 +288,63 @@ const LATE: u64 = START_NS / FRAME_NS;
 
 #[test]
 fn after_a_supply_that_was_off_a_mics_filter_starts_afresh() {
-    // Zeros went in while it was off: old values, that must not be in a sample called measured.
+    // Zeros went in while it was off: old values, that must not be in a sample called measured. Off by the line low for one
+    // tick, and by both phantom currents gone for one.
     let ok = levels(false, false, false, true, true);
     let low = ok & !(1 << (pins::P14_FAULT_N - pins::ADC_DOUTA));
-    // By the line, shorter than a trip: measured again as it rises. By the phantom currents: once proven good.
-    for (by_the_line, on_after) in [(true, 1), (false, PROVEN_TICKS as u64)] {
+    for by_the_line in [true, false] {
         let mut f = Front::new(true);
         let mut tick = |n: u64, off: bool| {
             let lv = if off && by_the_line { low } else { ok };
-            f.on_tick((LATE + n) * FRAME_NS, Some(&recs_at(9 + 3 * n, |_| lv)), GPIO_OK, PH_OK, off && !by_the_line, AMB)
+            let ph = if off && !by_the_line { [0; 2] } else { PH_OK };
+            f.on_tick((LATE + n) * FRAME_NS, Some(&recs_at(9 + 3 * n, |_| lv)), GPIO_OK, ph, READ, AMB)
         };
         for n in 0..100 {
             tick(n, false);
         }
-        assert!(matches!(tick(100, false).samples[0], Sample::Value(_)));
+        let s = tick(100, false);
+        assert!(matches!(s.samples[0], Sample::Value(_)) && s.edges_ok);
         let is_off = |s: &TickSamples| {
-            assert!(s.samples[..7].iter().all(|&s| s == Sample::NotMeasured(Reason::Fault)) && s.clip_in == 0);
+            assert!(s.samples[..7].iter().all(|&s| s == Sample::NotMeasured(Reason::Fault)) && s.clip_in == 0 && !s.edges_ok);
             assert!(s.samples[7] == AMB && !s.booth.lever_ok && s.booth.lever_code.is_none() && s.booth.button_ok && s.booth.button_pressed);
         };
         is_off(&tick(101, true));
-        for n in 102..101 + on_after {
+        // The tick of the line's sign is itself the first of the proof; without a current there is none in it.
+        let on = 101 + PROVEN_TICKS as u64 - by_the_line as u64;
+        for n in 102..on {
             is_off(&tick(n, false));
         }
-        let (on, stale) = (101 + on_after, (SPAN / R) as u64);
+        let stale = (SPAN / R) as u64;
         for n in on..on + stale {
             let s = tick(n, false);
             let whole = (n - on + 1) * R as u64 >= SPAN as u64;
             assert_eq!(s.samples[0] == Sample::NotMeasured(Reason::Stale), !whole, "tick {n}");
-            assert!(matches!(s.samples[3], Sample::Value(_)) && s.booth.lever_code.is_some());
+            assert!(matches!(s.samples[3], Sample::Value(_)) && s.booth.lever_code.is_some() && s.edges_ok);
         }
         assert!(matches!(tick(on + stale, false).samples[0], Sample::Value(_)));
+    }
+}
+
+#[test]
+fn a_hub_with_nothing_plugged_in_is_marked_until_the_line_was_high_for_the_time_without_proof() {
+    let ok = levels(false, true, false, false, true); // no lever: its presence pin open, its line low
+    let low = ok & !(1 << (pins::P14_FAULT_N - pins::ADC_DOUTA));
+    // The line low for ten ticks, for longer than the whole time, and both mics pulled out at once.
+    for (lows, mics_go) in [(10, false), (UNPROVEN_TICKS as u64 + 100, false), (0, true)] {
+        let mut f = Front::new(true);
+        let mut tick = |n: u64| {
+            let lv = if (100..100 + lows).contains(&n) { low } else { ok };
+            let ph = if mics_go && n < 100 { PH_OK } else { [0; 2] };
+            f.on_tick((LATE + n) * FRAME_NS, Some(&recs_at(9 + 3 * n, |_| lv)), GPIO_OK, ph, READ, AMB)
+        };
+        assert!((0..100).all(|n| matches!(tick(n).samples[3], Sample::Value(_))));
+        // The first tick with a high line is the first of the time.
+        let on = 100 + lows + UNPROVEN_TICKS as u64 - 1;
+        for n in 100..on {
+            let s = tick(n);
+            assert!(s.samples[3] == Sample::NotMeasured(Reason::Fault) && !s.edges_ok, "tick {n}");
+        }
+        assert!(matches!(tick(on).samples[3], Sample::Value(_)));
     }
 }
 
@@ -323,14 +352,14 @@ fn after_a_supply_that_was_off_a_mics_filter_starts_afresh() {
 fn a_silent_adc_never_proves_the_supply_good() {
     // Tripped, then the line high and both mics drawing, but no record for twice the time of a proof.
     let ok = levels(false, false, false, true, true);
+    let low = GPIO_OK & !(1 << pins::P14_FAULT_N);
     let mut f = Front::new(true);
-    f.on_tick(LATE * FRAME_NS, None, GPIO_OK, PH_OK, true, AMB);
     let back = LATE + 2 * PROVEN_TICKS as u64;
-    for n in LATE + 1..back {
-        f.on_tick(n * FRAME_NS, None, GPIO_OK, PH_OK, false, AMB);
+    for n in LATE..back {
+        f.on_tick(n * FRAME_NS, None, if n < LATE + 3 { low } else { GPIO_OK }, PH_OK, READ, AMB);
     }
     for n in 0..PROVEN_TICKS as u64 {
-        let s = f.on_tick((back + n) * FRAME_NS, Some(&recs_at(9 + 3 * n, |_| ok)), GPIO_OK, PH_OK, false, AMB);
+        let s = f.on_tick((back + n) * FRAME_NS, Some(&recs_at(9 + 3 * n, |_| ok)), GPIO_OK, PH_OK, READ, AMB);
         assert_eq!(s.samples[3] == Sample::NotMeasured(Reason::Fault), n + 1 < PROVEN_TICKS as u64, "record {n}");
     }
 }
@@ -341,11 +370,11 @@ fn a_supply_that_is_not_up_yet_is_stale_and_not_a_fault() {
     for adc_ok in [true, false] {
         let mut f = Front::new(adc_ok);
         for n in 1..LATE {
-            let s = f.on_tick(n * FRAME_NS, None, low, [0; 2], false, AMB);
+            let s = f.on_tick(n * FRAME_NS, None, low, [0; 2], READ, AMB);
             assert!(s.samples[..7].iter().all(|&s| s == Sample::NotMeasured(Reason::Stale)), "tick {n}");
             assert!(s.booth.lever_code.is_none() && s.booth.lever_ok, "tick {n}");
         }
-        let s = f.on_tick(LATE * FRAME_NS, None, low, [0; 2], false, AMB);
+        let s = f.on_tick(LATE * FRAME_NS, None, low, [0; 2], READ, AMB);
         assert!(s.samples[..7].iter().all(|&s| s == Sample::NotMeasured(Reason::Fault)) && !s.booth.lever_ok);
     }
 }
@@ -355,7 +384,7 @@ fn a_record_whose_levels_are_not_in_hand_says_nothing_of_the_supply() {
     // Such a word reads as every fault line low; the pin itself decides then.
     for (gpio, off) in [(GPIO_OK, false), (GPIO_OK & !(1 << pins::P14_FAULT_N), true)] {
         let mut f = Front::new(true);
-        let s = (0..3).map(|n| f.on_tick((LATE + n) * FRAME_NS, Some(&recs_at(9 + 3 * n, |_| 0)), gpio, PH_OK, false, AMB)).last().unwrap();
+        let s = (0..3).map(|n| f.on_tick((LATE + n) * FRAME_NS, Some(&recs_at(9 + 3 * n, |_| 0)), gpio, PH_OK, READ, AMB)).last().unwrap();
         assert_eq!(s.samples[3] == Sample::NotMeasured(Reason::Fault), off);
     }
 }
@@ -366,9 +395,9 @@ fn a_tick_without_its_records_is_reason_4_on_every_adc_channel() {
     let mut f = Front::new(true);
     // Two ticks with their records, their live pins quiet and their records' levels pressed.
     for n in 0..2 {
-        f.on_tick(n * FRAME_NS, Some(&recs_at(9 + 3 * n, |_| levels(false, false, false, true, true))), GPIO_OK, PH_OK, false, AMB);
+        f.on_tick(n * FRAME_NS, Some(&recs_at(9 + 3 * n, |_| levels(false, false, false, true, true))), GPIO_OK, PH_OK, READ, AMB);
     }
-    let s = f.on_tick(2 * FRAME_NS, None, pressed, PH_OK, false, AMB);
+    let s = f.on_tick(2 * FRAME_NS, None, pressed, PH_OK, READ, AMB);
     for ch in 0..7 {
         assert_eq!(s.samples[ch], Sample::NotMeasured(Reason::AdcFault), "channel {ch}");
     }
@@ -376,7 +405,7 @@ fn a_tick_without_its_records_is_reason_4_on_every_adc_channel() {
     // The booth is the last tick's live pins, never the last record's levels; the lever has no code.
     assert!(!s.booth.button_pressed && s.booth.present == [false; 2] && s.booth.lever_code.is_none());
     assert!(s.booth.lever_ok && s.booth.button_ok);
-    let s = f.on_tick(3 * FRAME_NS, None, GPIO_OK, PH_OK, false, AMB);
+    let s = f.on_tick(3 * FRAME_NS, None, GPIO_OK, PH_OK, READ, AMB);
     assert!(s.booth.button_pressed && s.booth.present == [true; 2] && s.booth.button_ok && s.booth.lever_code.is_none());
 }
 
@@ -384,7 +413,7 @@ fn a_tick_without_its_records_is_reason_4_on_every_adc_channel() {
 fn a_missing_record_never_gives_a_measured_booth_by_default() {
     let pressed = levels(false, false, false, true, true) << pins::ADC_DOUTA;
     let ok = |f: &mut Front, t: u64| {
-        let b = f.on_tick(t, None, pressed, PH_OK, false, AMB).booth;
+        let b = f.on_tick(t, None, pressed, PH_OK, READ, AMB).booth;
         assert!(b.lever_code.is_none() && b.lever_ok, "no reading of the lever, and no fault of its cable");
         assert_eq!(b.button_pressed, b.button_ok, "pressed is never said of a button that is not good");
         b.button_ok
@@ -410,7 +439,7 @@ fn a_live_fault_line_low_in_any_of_the_three_ticks_voids_the_button() {
             let mut last = None;
             for n in 0..3 {
                 let l = if n == at { levels(false, false, false, lever, button) } else { good };
-                last = Some(f.on_tick(n * FRAME_NS, None, l << pins::ADC_DOUTA, PH_OK, false, AMB).booth);
+                last = Some(f.on_tick(n * FRAME_NS, None, l << pins::ADC_DOUTA, PH_OK, READ, AMB).booth);
             }
             let b = last.unwrap();
             // The lever has no reading in any case: its line, as it is now, only gives the reason.
@@ -423,7 +452,7 @@ fn a_live_fault_line_low_in_any_of_the_three_ticks_voids_the_button() {
 #[test]
 fn a_failed_self_check_is_reason_5_on_every_adc_channel() {
     let mut f = Front::new(false);
-    let s = f.on_tick(0, Some(&recs_at(9, |_| 0)), GPIO_OK, PH_OK, false, AMB);
+    let s = f.on_tick(0, Some(&recs_at(9, |_| 0)), GPIO_OK, PH_OK, READ, AMB);
     for ch in 0..7 {
         assert_eq!(s.samples[ch], Sample::NotMeasured(Reason::SelfCheck), "channel {ch}");
     }
@@ -434,7 +463,7 @@ fn a_failed_self_check_is_reason_5_on_every_adc_channel() {
 #[test]
 fn a_mic_without_a_working_phantom_current_is_not_measured() {
     let mut f = Front::new(true);
-    let s = f.on_tick(0, Some(&recs_at(9, |_| 0)), GPIO_OK, [0, 90], false, AMB);
+    let s = f.on_tick(0, Some(&recs_at(9, |_| 0)), GPIO_OK, [0, 90], READ, AMB);
     assert_eq!(s.samples[0], Sample::NotMeasured(Reason::Absent));
     assert_eq!(s.samples[1], Sample::NotMeasured(Reason::Phantom));
 }
@@ -448,7 +477,7 @@ fn a_mic_at_a_rail_sets_its_clip_bit() {
     let mut c = conv(k);
     c[1] = i16::MIN;
     recs[2 * ADC_RECORD_WORDS..].copy_from_slice(&rec(0, &c));
-    let s = f.on_tick(0, Some(&recs), GPIO_OK, PH_OK, false, AMB);
+    let s = f.on_tick(0, Some(&recs), GPIO_OK, PH_OK, READ, AMB);
     assert_eq!(s.clip_in, 1 << 1);
 }
 
@@ -523,7 +552,7 @@ fn ticks_through_the_ring_take_their_own_conversions() {
         let total = count.update(fill(need));
         let mut recs = [0u32; 3 * ADC_RECORD_WORDS];
         assert!(ring::copy(&ring, total, first, 8, &mut recs), "tick {n}");
-        let s = f.on_tick(n * FRAME_NS, Some(&recs), GPIO_OK, PH_OK, false, AMB);
+        let s = f.on_tick(n * FRAME_NS, Some(&recs), GPIO_OK, PH_OK, READ, AMB);
         assert_eq!(s.booth.button_pressed, k % 7 == 0, "tick {n}");
         assert_eq!(s.booth.lever_code, Some(conv(k)[7]), "tick {n}");
         assert_eq!(s.samples[2], Sample::Value(conv(k)[2]), "tick {n}");
@@ -660,7 +689,7 @@ fn shared() -> Shared {
         battery: BatteryReport { bay_mv: [7400, 8100], charge_pct: [55, 0xFF], bits: 0x0103 },
         temp_decic: -125,
         phantom_100ua: [48, 255],
-        phantoms_gone: true,
+        phantom_read: [true, false],
         usb: true,
         ambient: Ok((7, 0xF_1234)),
         ambient_count: 200,
@@ -670,7 +699,7 @@ fn shared() -> Shared {
 
 #[test]
 fn shared_crosses_the_mailbox_whole() {
-    for s in [shared(), Shared { ambient: Err(SensorError::NoAck), usb: false, ..shared() }, Shared { phantoms_gone: false, ..shared() }, Shared { ambient: Err(SensorError::Fault), ..shared() }] {
+    for s in [shared(), Shared { ambient: Err(SensorError::NoAck), usb: false, ..shared() }, Shared { phantom_read: [false, true], ..shared() }, Shared { ambient: Err(SensorError::Fault), ..shared() }] {
         assert_eq!(Shared::from_words(&s.to_words()), s);
         let m: Mailbox<{ xmultitap_fw::mailbox::SHARED_WORDS }> = Mailbox::new();
         assert_eq!(m.read(), None);

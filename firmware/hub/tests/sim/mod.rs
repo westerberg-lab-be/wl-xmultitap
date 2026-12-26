@@ -62,6 +62,8 @@ pub struct World {
     /// The two phantom currents' codes at a time, `None` where the chip's ADC gives none.
     pub mics: Box<dyn Fn(u64) -> [Option<u16>; 2]>,
     pub gpio: Box<dyn Fn(u64) -> u32>,
+    /// The lever's code (input 8) at a time.
+    pub lever: Box<dyn Fn(u64) -> i16>,
 }
 
 impl World {
@@ -77,6 +79,7 @@ impl World {
             supply_dead_from: u64::MAX,
             mics: Box::new(|_| [Some(596); 2]), // 4.8 mA
             gpio: Box::new(|_| gpio(false, [true; 2], true, true)),
+            lever: Box::new(|_| 0),
         }
     }
 
@@ -116,11 +119,15 @@ impl World {
         let word = if w == 0 {
             (self.gpio)(start) >> pins::ADC_DOUTA & 0x7FFF
         } else {
-            // Conversion c − 1's inputs: 0 V, but joystick X (input 4), 1 past its tick's code for a
+            // Conversion c − 1's inputs: 0 V, but the lever, and joystick X (input 4), 1 past its tick's code for a
             // conversion that is not the tick's own.
             let own = c.wrapping_sub(1);
             let dead = start.saturating_sub(FRAME_NS / 3) >= self.supply_dead_from;
-            let v = |input: usize| if input == 4 && c > 0 && !dead { self.joystick(own / 3) + (own % 3 != 0) as i16 } else { 0 };
+            let v = |input: usize| match input {
+                4 if c > 0 && !dead => self.joystick(own / 3) + (own % 3 != 0) as i16,
+                8 if !dead => (self.lever)(start.saturating_sub(FRAME_NS / 3)),
+                _ => 0,
+            };
             let (a, b) = (v(w) as u16 as u32, v(w + 4) as u16 as u32);
             (0..16).fold(0, |x, i| x | (a >> (15 - i) & 1) << (2 * i) | (b >> (15 - i) & 1) << (2 * i + 1))
         };

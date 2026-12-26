@@ -7,7 +7,7 @@ mod sim;
 
 use sim::{Converter, FRAME_NS, Sent, Sim, World, fault_line, gpio};
 use xmultitap_core::hub::Hub;
-use xmultitap_core::supply::START_NS;
+use xmultitap_core::supply::{PROVEN_TICKS, START_NS};
 use xmultitap_core::unit::UnitBlock;
 use xmultitap_fw::bus::Lines;
 use xmultitap_fw::busy::Busy;
@@ -169,11 +169,34 @@ fn reasons(s: &Sim, until: u64) -> [u16; 3] {
 /// The supply off: reason 2 on channels 0 to 6 and the lever, none on the light.
 const SUPPLY_OFF: [u16; 3] = [0x2222, 0x0222, 0x0002];
 
+/// How long a finding lasts on a good supply with a mic or a lever that works, ms.
+const PROOF_MS: u64 = PROVEN_TICKS as u64 * FRAME_NS / MS;
+
+/// Nothing plugged in for the booth's sensors: no mic, no lever; the button is.
+fn bare() -> u32 {
+    gpio(true, [false, true], false, true)
+}
+
+/// Channels 2 to 6 of tick f measured, or none of them.
+fn others_measured(f: &Sent) -> bool {
+    let nm = f.data.channels[2..7].iter().filter(|&&c| c == NOT_MEASURED).count();
+    assert!(nm == 0 || nm == 5, "tick {}", f.tick);
+    nm == 0
+}
+
+/// When channels 2 to 6 were not measured, ms from `LATE`: from the first such tick to the last.
+fn lost_ms(s: &Sim) -> Option<(f64, f64)> {
+    let lost: Vec<_> = s.frames().into_iter().filter(|f| f.tick > T0 - 300 && !others_measured(f)).map(|f| f.tick).collect();
+    let (first, last) = (*lost.first()?, *lost.last()?);
+    assert_eq!(lost.len() as u64, last - first + 1, "in one piece");
+    Some(((first as f64 - T0 as f64) / 50.0, (last as f64 - T0 as f64) / 50.0))
+}
+
 #[test]
 fn a_tripped_supply_marks_every_analog_channel_from_its_first_sign_on() {
     // The supply dies, FAULT falls 11 ms later (the sheet's longest) at each of a tick's three conversions, and the ADC
-    // goes on converting: zeros that nothing but the line shows to be wrong. The line rises again 5 ms on, and for
-    // 99 ms that proves nothing.
+    // goes on converting: zeros that nothing but the line shows to be wrong. The line rises again 5 ms on; the mics'
+    // currents, which the capacitors feed for 120 ms, end one long after the other.
     for phase in 0..3 {
         let dead = LATE + 500;
         let first_low = T0 + 550;
@@ -182,11 +205,12 @@ fn a_tripped_supply_marks_every_analog_channel_from_its_first_sign_on() {
             |w| {
                 w.supply_dead_from = dead;
                 w.gpio = Box::new(move |t| fault_line(at_rest(), (low..low + 5 * MS).contains(&t)));
+                w.mics = Box::new(move |t| [100, 120].map(|ms| Some(if t < dead + ms * MS { 596 } else { 0 })));
             },
-            114,
+            PROOF_MS + 200,
         );
         let frames: Vec<_> = s.frames().into_iter().filter(|f| f.tick > T0 - 300).collect();
-        assert!(frames.last().unwrap().tick > T0 + 5_600);
+        assert!(frames.last().unwrap().tick > T0 + (PROOF_MS + 190) * 50);
         for f in &frames {
             // A tick's own three records hold the conversions before, at and after it.
             let first = if phase < 2 { first_low } else { first_low + 1 };
@@ -201,18 +225,89 @@ fn a_tripped_supply_marks_every_analog_channel_from_its_first_sign_on() {
 }
 
 #[test]
-fn a_supply_that_comes_back_is_measured_once_proven_good() {
-    // A switch that starts again by itself: the line low for 5 ms and high after.
-    let back = LATE + 5 * MS;
-    let s = run_late(|w| w.gpio = Box::new(move |t| fault_line(at_rest(), (LATE..back).contains(&t))), 125);
-    for f in s.frames().iter().filter(|f| f.tick > T0 - 300) {
-        match World::tick_ns(f.tick) {
-            t if t + FRAME_NS < LATE => all_is_measured(f),
-            t if (LATE..back + 99 * MS).contains(&t) => supply_channels_are_lost(f),
-            t if t > back + 110 * MS => all_is_measured(f),
-            _ => {}
+fn a_line_stuck_low_on_a_good_supply_costs_one_proof_and_no_more() {
+    // From the hub's first moments and from the middle of a session; the proof a mic too weak to be measured, one too
+    // strong, and the lever alone.
+    let half = |_| 16_384i16;
+    let kinds: [([u16; 2], u32); 3] = [([125, 0], bare()), ([0, 931], bare()), ([0, 0], at_rest())];
+    for (codes, booth) in kinds {
+        for from in [0, LATE] {
+            let s = run_late(
+                |w| {
+                    w.mics = Box::new(move |_| codes.map(Some));
+                    w.lever = Box::new(half);
+                    w.gpio = Box::new(move |t| fault_line(booth, t >= from));
+                },
+                PROOF_MS + 60,
+            );
+            let last = lost_ms(&s).unwrap().1;
+            let want = from.saturating_sub(LATE) as f64 / 1e6 + PROOF_MS as f64 - if from == 0 { 20.0 } else { 0.0 };
+            assert!((last - want).abs() < 1.5, "mics {codes:?}, low from {from}: {last} ms");
         }
     }
+}
+
+#[test]
+fn half_a_supply_is_no_proof() {
+    // +14 V gone and FAULT low for a moment only: the mics' and the lever's supplies and +5V_A all come from it. The lever's
+    // comparators, without their supply, let its line go high; the ADC, if it converts at all, gives 0. Were -14 V alone gone, the mics
+    // and the lever would go on: this proof can't see that, and no trip leaves it so (the switch stands before both).
+    let s = run_late(
+        |w| {
+            w.supply_dead_from = LATE;
+            w.lever = Box::new(|_| 16_384);
+            w.mics = Box::new(|t| [Some(if t < LATE + 120 * MS { 596 } else { 0 }); 2]);
+            w.gpio = Box::new(|t| fault_line(at_rest(), (LATE..LATE + MS / 2).contains(&t)));
+        },
+        2 * PROOF_MS,
+    );
+    s.frames().iter().filter(|f| f.tick > T0 + 1).for_each(supply_channels_are_lost);
+}
+
+#[test]
+fn a_lever_and_a_mic_that_end_together_come_before_the_line() {
+    // As +12V_A sags the lever's line falls; the mic's current has just ended. FAULT follows at 11 ms.
+    let s = run_late(
+        |w| {
+            w.lever = Box::new(|_| 16_384);
+            w.mics = Box::new(|t| [Some(if t < LATE + 3 * MS { 596 } else { 0 }), Some(0)]);
+            w.gpio = Box::new(|t| fault_line(gpio(true, [true; 2], t < LATE + 6 * MS, true), t > LATE + 11 * MS));
+        },
+        40,
+    );
+    let (first, last) = lost_ms(&s).unwrap();
+    assert!((first - 6.0).abs() < 0.1 && last > 39.0, "{first} to {last} ms");
+}
+
+#[test]
+fn both_mics_pulled_at_once_cost_the_rest_a_moment() {
+    // A false alarm, ended by the lever's proof (without a lever by time: `hub_fw`).
+    let s = run_late(
+        |w| {
+            w.lever = Box::new(|_| 16_384);
+            w.mics = Box::new(|t| [0, 5].map(|at| Some(if t > LATE + at * MS { 0 } else { 596 })));
+        },
+        PROOF_MS + 60,
+    );
+    let (first, last) = lost_ms(&s).unwrap();
+    assert!((5.0..7.5).contains(&first) && (last - first - PROOF_MS as f64).abs() < 0.5, "{first} to {last} ms");
+}
+
+#[test]
+fn the_edges_are_not_vouched_for_while_the_supply_is_off() {
+    // Sub-slots 11 and 12 say so as they do for a silent threshold DAC, and the threshold itself is kept.
+    let s = run_late(
+        |w| {
+            w.send(100, Command::PdThresh { pd1: 1000, pd2: 2000 });
+            w.gpio = Box::new(|t| fault_line(at_rest(), t > LATE && t < LATE + 20 * MS));
+        },
+        PROOF_MS + 60,
+    );
+    let at = |t| [11, 12].map(|sub| s.last_slow(sub, t));
+    assert_eq!(at(LATE), [1000, 2000]);
+    assert_eq!(at(LATE + 4 * MS), [0x8000; 2]);
+    assert_eq!(at(LATE + PROOF_MS * MS), [0x8000; 2]);
+    assert_eq!(at(u64::MAX), [1000, 2000]);
 }
 
 #[test]
@@ -265,14 +360,14 @@ fn an_unplugged_lever_stays_absent_through_a_trip() {
 
 #[test]
 fn both_phantom_currents_gone_mark_every_analog_channel_without_the_line() {
-    // The line stuck high, the ADC converting zeros. Core 1 reads the currents every millisecond.
+    // The line broken and so high, the ADC converting zeros. Core 1 reads the currents every millisecond.
     let (dead, back) = (LATE + 300_000, LATE + 60 * MS);
     let s = run_late(
         |w| {
             w.supply_dead_from = dead;
             w.mics = Box::new(move |t| if (dead..back).contains(&t) { [Some(0); 2] } else { [Some(596); 2] });
         },
-        175,
+        PROOF_MS + 80,
     );
     let frames = s.frames();
     let first = frames.iter().find(|f| f.data.channels[3] == NOT_MEASURED && f.tick > T0).expect("it is seen");
@@ -280,8 +375,8 @@ fn both_phantom_currents_gone_mark_every_analog_channel_without_the_line() {
     assert!((dead..dead + 2 * MS).contains(&first), "{} ns after the collapse", first as i64 - dead as i64);
     for f in &frames {
         match World::tick_ns(f.tick) {
-            t if (first..back + 99 * MS).contains(&t) => supply_channels_are_lost(f),
-            t if t > back + 110 * MS => all_is_measured(f),
+            t if (first..back + (PROOF_MS - 1) * MS).contains(&t) => supply_channels_are_lost(f),
+            t if t > back + (PROOF_MS + 10) * MS => all_is_measured(f),
             _ => {}
         }
     }

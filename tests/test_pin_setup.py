@@ -29,7 +29,8 @@ SETUP = {
     **{net: OUT.format("Low") for net in ("STATUS_LED", "EXP_CONVST", "EXP_SCLK", "ADC_RESET", "CONVST")},
     **{net: OUT.format("High") for net in ("ADC_CS", "ADC_SCLK")},
     # Plain inputs, and the chip's own ADC's. P14_FAULT_N is in `adc`'s word too: a PIO block reads any pin's level.
-    **{net: FLOATING for net in ("ADC_BUSY", "ADC_FRSTDATA", "USB_PRESENT", "AMB_FAULT_N", "P14_FAULT_N")},
+    **{net: FLOATING for net in ("ADC_BUSY", "ADC_FRSTDATA", "USB_PRESENT", "AMB_FAULT_N")},
+    "P14_FAULT_N": ".into_pull_up_input()",
     **{net: FLOATING + ".into_dyn_pin()" for net in ("BAY_A_SENSE", "BAY_B_SENSE", "MIC1_PH_I", "MIC2_PH_I")},
     # Open drain, against the board's pull-ups (`InOutPin`).
     "I2C_SDA": ".into_pull_type::<PullNone>()",
