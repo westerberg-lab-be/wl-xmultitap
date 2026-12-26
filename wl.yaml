@@ -374,7 +374,9 @@ tools:
       (board_read.py) judge the zip that is uploaded (layers and their order,
       copper, nets, drills, slots, outline) and the placement file (side,
       place, turn, pin 1). tests/test_read_back.py feeds it a missing layer,
-      a shifted drill file and turned parts, and each must be found.
+      a shifted drill file and turned parts, and each must be found. Copies
+      from before 2026-12-26 judge the turn of parts on the bottom wrongly
+      (set_down); tests/fixtures/two_sides is KiCad's own answer.
   - name: board-power-check
     at: hardware/gen/power_mesh.py
     topics: [kicad, pcb, testing]
@@ -384,6 +386,14 @@ tools:
       vias included, held to the limits and loads declared in
       hardware/power_limits.toml. board_heat.py is a second opinion on heat,
       in three dimensions; low_battery.py adds up the battery's way.
+  - name: copper-mesh
+    at: hardware/gen/copper_mesh.py
+    topics: [pcb, testing]
+    what: >-
+      Copper as a mesh of resistors, layers joined by the barrels of plated
+      holes, solved for voltage and current density; the solver under
+      power_mesh.py. tests/test_power_mesh.py holds it to shapes with known
+      answers, within 1 to 6 %, on the high side.
   - name: board-case-check
     at: hardware/gen/step_case.py
     topics: [kicad, pcb, testing]

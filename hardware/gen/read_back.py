@@ -235,12 +235,15 @@ def outline(gerbers, board: br.Board, imgs, g: fr.Grid) -> list[str]:
     return out
 
 
-def set_down(part: br.Part, x: float, y: float, rot: float, side: str):
-    """The part's pads by pin, where a machine that reads (x, y, rot, side) would put them."""
+def set_down(part: br.Part, x: float, y: float, rot: float):
+    """The part's pads by pin, where a machine that reads (x, y, rot) as KiCad means them would put them.
+
+    One rule for both sides. KiCad's angle is counterclockwise seen from above, also for a part below, and its board file already holds
+    such a part's pads mirrored (top to bottom); the position file doesn't mirror the angle. Measured on KiCad 10.0.5, 2026-12-26:
+    tests/fixtures/two_sides, against the pads in its Gerbers. Until then this mirrored a bottom part a second time."""
     a = math.radians(rot)
-    flip = -1 if side == "bottom" else 1
     for p in part.pads:
-        lx, ly = flip * p.local[0], p.local[1]
+        lx, ly = p.local
         yield p, x + lx * math.cos(a) - ly * math.sin(a), y + lx * math.sin(a) + ly * math.cos(a)
 
 
@@ -263,7 +266,7 @@ def placement(gerbers, board: br.Board, pieces, want: dict, g: fr.Grid, pos: lis
             out.append(f"{ref}: not on the board")
             continue
         open_, shut = set(), set()  # a pin may be several pads, its heat's holes under the mask
-        for p, x, y in set_down(board.parts[ref], float(r["PosX"]), float(r["PosY"]), float(r["Rot"]), r["Side"]):
+        for p, x, y in set_down(board.parts[ref], float(r["PosX"]), float(r["PosY"]), float(r["Rot"])):
             if p.poly is None or (ref, p.pin) not in want:
                 continue
             net, spot = want[ref, p.pin], g.cell(x, y)
