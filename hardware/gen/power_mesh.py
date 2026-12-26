@@ -256,8 +256,9 @@ def regulator_ground(cu: Copper, source: str) -> str | None:
     return next((k for k, v in cu.pads.items() if k.split(".")[0] == ref and v[0].net in ("GND", "AGND")), None)
 
 
-def fault_rise(cu: Copper, kind: str, k: float, amps: float, thick: float, inner: bool, seconds: float, start: float) -> float:
-    area = amps / k * thick
+def fault_rise(k: float, amps: float, thick: float, inner: bool, seconds: float, start: float) -> float:
+    """`k`: the sheet current for 1 A, per mm; so 1 / k is the width the current has."""
+    area = thick / k
     return min(ipc_rise(amps, area, inner), onderdonk_rise(amps, area, seconds, start))
 
 
@@ -302,7 +303,7 @@ def shorts(cu: Copper, spec: dict, res: Result, only: set[str] | None = None) ->
             worst = None
             for amps, sec in cases:
                 for k, thick, inner, layer, x, y in tight:
-                    rise = fault_rise(cu, name, k, amps, thick, inner, sec, start)
+                    rise = fault_rise(k, amps, thick, inner, sec, start)
                     top = lim["fault_short_c"] if sec <= 5 else lim["fault_long_c"]
                     over = (start + rise) / top
                     if worst is None or over > worst["over"]:

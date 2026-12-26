@@ -123,6 +123,27 @@ def report(cu: pm.Copper, plate: Plate, t: np.ndarray, q: np.ndarray, what: str,
     return float(t.max())
 
 
+def chip(cu: pm.Copper, plate: Plate, base: np.ndarray, h: dict) -> tuple[float, dict[str, float]]:
+    """The junction of one hot part, its heat leaving by the pads that can carry it: each pad joined to the junction by its share
+    of the sheet's junction-to-board resistance, by area. `base` holds all the other heat."""
+    pads = [(p, plate.under(p.poly, cu.board.copper.index(p.layers[0]))) for p in cu.board.parts[h["ref"]].pads if p.poly is not None]
+    pads = [(p, k) for p, k in pads if len(k)]
+    n = len(pads)
+    rise = np.zeros((n, n))
+    for j, (_, k) in enumerate(pads):
+        q = np.zeros(plate.n)
+        q[k] = 1 / len(k)
+        t = plate.relax(q)
+        rise[:, j] = [t[i].mean() for _, i in pads]
+    size = np.array([len(k) for _, k in pads], float)
+    ohm = h["jb"] * size.sum() / size  # each pad's own way to the junction
+    own = np.array([base[k].mean() for _, k in pads])
+    # tj - q ohm = own + rise q, for every pad; and the heats add up to the part's
+    a = np.block([[rise + np.diag(ohm), -np.ones((n, 1))], [np.ones((1, n)), np.zeros((1, 1))]])
+    x = np.linalg.solve(a, np.append(-own, h["mw"] / 1000))
+    return float(x[-1]), {f"{p.pin} {p.net}": float(w) for (p, _), w in zip(pads, x)}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("board")
@@ -144,6 +165,13 @@ def main(argv: list[str] | None = None) -> int:
         k = np.concatenate([plate.under(p.poly, cu.board.copper.index(p.layers[0])) for p in cu.board.parts[h["ref"]].pads if p.poly is not None])
         b = air + base[k].mean()
         print(f"      {h['ref']:6} {h['mw']:4} mW: board under it {b:.0f}, the part {b + h['mw'] / 1000 * h['jb']:.0f} of {h['max_c']} degC")
+    h = max(cu.limits["hot"][a.board], key=lambda h: h["mw"], default=None)
+    if h:
+        k = np.concatenate([plate.under(p.poly, cu.board.copper.index(p.layers[0])) for p in cu.board.parts[h["ref"]].pads if p.poly is not None])
+        q = parts.copy()
+        q[k] -= h["mw"] / 1000 / len(k)
+        tj, share = chip(cu, plate, plate.relax(q), h)
+        print(f"      {h['ref']} with its heat leaving by the pads that can carry it: {air + tj:.0f} degC inside; W by pad: " + ", ".join(f"{p} {w:.2f}" for p, w in share.items()), flush=True)
     print("  each rail's own copper, alone: its rise over the board, at the loads of power_limits.toml")
     for name, r in spec["rail"].items():
         most = max(sum(x["ma"] for x in r["loads"]), 0) / 1000
@@ -152,11 +180,13 @@ def main(argv: list[str] | None = None) -> int:
         mesh, v, b = flow(cu, r["source"], [(x["pins"], x["ma"] / 1000) for x in r["loads"]])
         q = joule(plate, mesh, v, b)
         report(cu, plate, plate.relax(q), q, f"{name}, {most:.2f} A", 0.0)
-    print("  shorts, for ever, with the parts' heat under them")
+    print("  shorts, for ever: their own rise over the board, and with the parts' heat under them")
     for name, pin, amps in spec.get("short_cases", []):
         mesh, v, b = flow(cu, spec["rail"][name]["source"], [([pin], amps)])
         q = joule(plate, mesh, v, b)
-        report(cu, plate, base + plate.relax(q), q, f"{name} at {pin}, {amps:g} A", air)
+        t = plate.relax(q)
+        report(cu, plate, t, q, f"{name} at {pin}, {amps:g} A, its own rise", 0.0)
+        report(cu, plate, base + t, q, f"{name} at {pin}, {amps:g} A, with the parts", air)
     return 0
 
 

@@ -215,3 +215,11 @@ def test_the_low_battery_sum_by_hand():
     assert [round(x, 6) for x in m.values()] == [6.0, 0.5, 5.5, 1.0]
     assert lb.margins(b, 5.0, "worst")["take-over margin"] == pytest.approx(6.2 - 6.4)
     assert lb.margins(b, 5.0, "likely")["take-over margin"] == pytest.approx(0.5 - math.hypot(0.4, 0.3))
+
+
+def test_a_faults_heat_by_the_formulas_themselves():
+    """A 1 mm track of 35 um outside, 5 A: by IPC-2221, 0.048 x dT^0.44 x (mil^2)^0.725, 28 degC; for 1 ms, Onderdonk's, far less."""
+    area = 0.035 / 0.0254 ** 2
+    assert pm.fault_rise(1.0, 5.0, 0.035, False, 1e9, 45) == pytest.approx((5 / 0.048 / area ** 0.725) ** (1 / 0.44))
+    assert pm.fault_rise(1.0, 5.0, 0.035, False, 1e-3, 45) == pytest.approx(0.111, abs=0.001)
+    assert pm.fault_rise(2.0, 5.0, 0.035, False, 1e9, 45) == pytest.approx((5 / 0.048 / (area / 2) ** 0.725) ** (1 / 0.44)), "half the width"
