@@ -416,6 +416,14 @@ tools:
       The same start behind each switch that was weighed, limiting or
       breaking, with one half of the converter held back or not, side by side
       over every corner of the data sheets. A calculation, not a measurement.
+  - name: supply-start
+    at: hardware/gen/supply_start.py
+    topics: [pcb, testing]
+    what: >-
+      The hub's start from the pack to +-14 V in time, dips of +5V0 and the
+      peaks of current against the electronic fuse's fast trip: the board
+      checker's own model beside breaker-start's. A calculation, not a
+      measurement.
   - name: board-case-check
     at: hardware/gen/step_case.py
     topics: [kicad, pcb, testing]
