@@ -1,9 +1,9 @@
 //! The two NP-F bays: each pack's voltage, its charge, and the "low" and "critical" warnings
 //! (design §9; the plan's Calls 6 and 10). The report fills slow-word sub-slots 6-9.
 //!
-//! - **Absent:** a bay with no reading, or one below 2.0 V, is absent: 0 mV, charge `0xFF`, and none
-//!   of its bits set, whatever its supplying line says (§9: "a pack the hub cannot read is reported
-//!   absent").
+//! - **Absent:** a bay with no reading, or one below 2.0 V, for half a second ([`GONE_UPDATES`]) is absent: 0 mV, charge
+//!   `0xFF`, and none of its bits set, whatever its supplying line says (§9: "a pack the hub cannot read is reported
+//!   absent"). Until then the pack is taken as still there: its last voltage and its flags stand, for its neighbor's rule too.
 //! - **Charge:** interpolated in a [`ChargeTable`] measured by bench discharge at the hub's load
 //!   (test P2, the plan's Task 21). Until that table is committed the hub runs on [`PROVISIONAL`],
 //!   and every charge reads `0xFF`, unknown (Call 10).
@@ -15,7 +15,7 @@
 //!   is surely the one in use and sets at [`CRITICAL_IN_USE_MV`]. A measured table adds §9's "near 5 %".
 //!   It comes at the first reading and goes only after [`BACK_UPDATES`] in a row at 6.85 V or more (and 7 %).
 //! - **A bay in motion is not judged:** a pack seated or pulled passes every voltage on its way through the sense
-//!   filter ([`SETTLE_UPDATES`]); its flags stay as they were.
+//!   filter ([`SETTLE_UPDATES`]); its voltage and flags stay as they were, for a second at most.
 //! - **A pulled pack forgets its flags:** the pack seated next is judged on its own voltage alone.
 //!
 //! No allocation and bounded work: one pass over the table per bay per update. Core 1 calls
@@ -66,11 +66,17 @@ pub const UPDATE_NS: u64 = 1_000_000;
 pub const BACK_UPDATES: u16 = 10_000;
 /// A bay is judged after this many readings at rest: 0.3 s, ten times the sense filter's 28 ms (281 kohm, 100 nF).
 pub const SETTLE_UPDATES: u16 = 300;
+/// A pack is gone once its readings have been missing for this long, half a second [call]: a contact that bounces is back
+/// within tens of milliseconds and one lost reading is one, and a hand needs longer to slide one pack off and the next one on. A
+/// swap quicker than that keeps the old flags until the new pack has been judged. Less than [`RESTLESS_UPDATES`], so that
+/// a quick swap is not judged on its way up.
+pub const GONE_UPDATES: u16 = 500;
 /// A reading this far from the last is a pack being seated or pulled, mV [call]: at 6.8 V a pulled one falls 0.24 V in a
 /// millisecond, and the whole load's step, 0.6 V at most, moves it 0.02 V.
 const MOVING_MV: u16 = 100;
 /// A bay that has not come to rest for this long is judged as it is: a second [call].
 const RESTLESS_UPDATES: u16 = 1_000;
+const _: () = assert!(GONE_UPDATES + SETTLE_UPDATES < RESTLESS_UPDATES);
 
 /// A flag clears this far past where it set: 2 percentage points, in 0.1 % (Call 10).
 const CLEAR_PAST_X10: u16 = 20;
@@ -144,36 +150,74 @@ pub struct BatteryReport {
     pub bits: u16,
 }
 
-/// One bay between updates.
+/// One bay between updates. A reading is "missing" when it was not made or is below [`ABSENT_BELOW_MV`].
 #[derive(Clone, Copy, Debug)]
 struct Bay {
-    /// The last reading, mV; 0 while absent.
-    mv: u16,
-    /// Updates still to come at rest before the bay is judged.
+    /// A pack is here: seen, and not missing for [`GONE_UPDATES`] since.
+    here: bool,
+    /// The last reading that was not missing, mV.
+    last: u16,
+    /// The last reading the pack was judged on, mV: what it stands at while it moves or is missing.
+    judged_at: Option<u16>,
+    /// Missing readings in a row, and those of them not made at all.
+    missing: u16,
+    unread: u16,
+    /// Readings still to come at rest before the bay is judged.
     settling: u16,
-    /// Updates in a row not at rest.
+    /// Updates since the bay was last at rest.
     restless: u16,
     /// Alone, or clearly the pack in use: critical at [`CRITICAL_IN_USE_MV`].
     in_use: bool,
     low: bool,
     critical: bool,
-    /// Updates in a row that would let "critical" go.
+    /// Good readings in a row that would let "critical" go.
     well: u16,
 }
 
 impl Bay {
-    const ABSENT: Bay = Bay { mv: 0, settling: 0, restless: 0, in_use: false, low: false, critical: false, well: 0 };
+    const EMPTY: Bay = Bay {
+        here: false,
+        last: 0,
+        judged_at: None,
+        missing: 0,
+        unread: 0,
+        settling: 0,
+        restless: 0,
+        in_use: false,
+        low: false,
+        critical: false,
+        well: 0,
+    };
 
-    /// Takes a present pack's reading; whether the bay may be judged on it.
-    fn take(&mut self, mv: u16) -> bool {
-        if self.mv == 0 || mv.abs_diff(self.mv) > MOVING_MV {
-            self.settling = SETTLE_UPDATES;
-        } else {
-            self.settling = self.settling.saturating_sub(1);
+    /// Takes a reading; the voltage the bay may be judged on now, if any.
+    fn take(&mut self, reading: Option<u16>) -> Option<u16> {
+        self.unread = if reading.is_none() { self.unread.saturating_add(1) } else { 0 };
+        let mv = reading.filter(|&mv| mv >= ABSENT_BELOW_MV);
+        if !self.here && mv.is_none() {
+            return None;
         }
-        self.mv = mv;
+        match mv {
+            None => {
+                self.missing += 1;
+                if self.missing >= GONE_UPDATES {
+                    *self = Bay { unread: self.unread, ..Bay::EMPTY };
+                    return None;
+                }
+            }
+            Some(mv) => {
+                if !self.here || mv.abs_diff(self.last) > MOVING_MV {
+                    self.settling = SETTLE_UPDATES;
+                } else {
+                    self.settling = self.settling.saturating_sub(1);
+                }
+                (self.here, self.last, self.missing) = (true, mv, 0);
+            }
+        }
+        // The time runs through a gap, so readings that come and go are judged like any others.
         self.restless = if self.settling == 0 { 0 } else { self.restless.saturating_add(1) };
-        self.settling == 0 || self.restless > RESTLESS_UPDATES
+        let judged = mv.filter(|_| self.settling == 0 || self.restless > RESTLESS_UPDATES);
+        self.judged_at = judged.or(self.judged_at);
+        judged
     }
 }
 
@@ -192,7 +236,7 @@ impl Battery {
     /// it would misread, rather than report charges from it.
     pub const fn new(table: &'static ChargeTable) -> Self {
         assert!(table.is_valid(), "the charge table is not valid");
-        Self { table, bays: [Bay::ABSENT; 2] }
+        Self { table, bays: [Bay::EMPTY; 2] }
     }
 
     /// One housekeeping reading, one every [`UPDATE_NS`]: each bay's voltage (`None` when it could not be read), whether
@@ -203,25 +247,21 @@ impl Battery {
             charge_pct: [UNKNOWN; 2],
             bits: if usb { USB } else { 0 },
         };
-        let present = bay_mv.map(|v| v.filter(|&mv| mv >= ABSENT_BELOW_MV));
-        let mut judged = [false; 2];
+        let judged = [0, 1].map(|bay| self.bays[bay].take(bay_mv[bay]));
         for bay in 0..2 {
-            match present[bay] {
-                Some(mv) => judged[bay] = self.bays[bay].take(mv),
-                None => self.bays[bay] = Bay::ABSENT,
-            }
-        }
-        for bay in 0..2 {
-            let Some(mv) = present[bay] else { continue };
-            let other = 1 - bay;
-            let clearly_above = present[other].is_some_and(|o| mv >= o.saturating_add(CLEARLY_ABOVE_MV));
+            let other = self.bays[1 - bay];
             let b = &mut self.bays[bay];
-            b.in_use = match present[other] {
-                // Not read is not "alone".
-                None => bay_mv[other].is_some(),
-                Some(_) if judged[other] => clearly_above,
-                // Being seated or pulled: not yet a reason to take the exception away.
-                Some(_) => b.in_use || clearly_above,
+            if !b.here {
+                continue;
+            }
+            // What the pack stands at: a pack being pulled keeps its last voltage until it is gone.
+            let mv = judged[bay].or(b.judged_at).unwrap_or(b.last);
+            b.in_use = match other.judged_at {
+                Some(o) => mv >= o.saturating_add(CLEARLY_ABOVE_MV),
+                // Another pack is being seated: not yet a reason to take the exception away.
+                None if other.here => b.in_use,
+                // Alone, unless the other bay has not been read for so long that a pack may be there.
+                None => other.unread < GONE_UPDATES,
             };
 
             let t = self.table;
@@ -234,7 +274,7 @@ impl Battery {
                 let at = CRITICAL_PCT as u16 * 10;
                 (x10, LOW_PCT as u16 * 10, CLEAR_PAST_X10, x10 <= at, x10 >= at + CLEAR_PAST_X10)
             };
-            if judged[bay] {
+            if judged[bay].is_some() {
                 if mv <= if b.in_use { CRITICAL_IN_USE_MV } else { CRITICAL_MV } || spent {
                     (b.critical, b.well) = (true, 0);
                 } else if b.critical {

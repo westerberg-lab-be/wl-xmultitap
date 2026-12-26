@@ -64,7 +64,7 @@ After any change of a board or a part, run `gen_fab.py` and `assembly_drawing.py
 - **Booth climate and door:** the door's switch (XH-123), the air sensor's cover and place (XH-122).
 - **The lever's sensor** is not chosen; it must be ratiometric (XH-103).
 - **Batteries.** The hub may take a pack down to 5.11 V, which some cells' makers allow and others do not. A stopped hub
-  still drains its pack. So: only packs with stated over-discharge protection, change a "critical" pack before pulling the other, take the pack out
+  still drains its pack. So: only packs with stated over-discharge protection, change a "critical" pack while the other is not, end or pause the session if both are, take the pack out
   after a stop (XH-010, XH-090). Which pack to buy is his choice.
 - **A pack under about 7.1 V (7.43 V at worst) does not start a stopped hub**, though it carries a running one. Tell him before
   the order.

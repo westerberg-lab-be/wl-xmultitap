@@ -905,8 +905,10 @@ The PI decided on 2026-12-19, through wl-sync, that the monkey's lever and butto
   would do, but nothing tells the hub whether it is there (XH-161). The hub measures two voltages and no current, and the two readings can be 0.20 V off
   against each other, so it cannot say which pack rests; the rule needs no answer. Its price: a pack in use can be called critical 0.20 V early, when both read alike.
   "Critical" comes at the first reading and goes after ten seconds at 6.85 V or more; a bay is judged once its reading has settled, 0.3 s after a pack goes in.
-- **Which pack to change: the one that says "critical" or "low". Change the resting pack before you pull the other.** If both say it, change the one with the lower voltage, wait until the console shows
-  the fresh pack's voltage, then the other. **"Supplying" does not decide it:** when both read within about 0.3 V it can name the wrong pack (XH-160).
+  One lost reading or a contact that bounces changes nothing: a pack is gone, and the other alone, only after half a second without a reading. So a pack that falls under 6.80 V
+  in the half second after the other is pulled is called critical too, and stays so while it carries the load.
+- **What staff do:** change a pack as soon as it says "critical", while the other doesn't. If both say it, pulling either may stop the hub: end or pause the session first, then change
+  both, the one with the lower voltage first. **"Supplying" does not decide it:** when both read within about 0.3 V it can name the wrong pack (XH-160).
 - **The stop.** The hub's own undervoltage lockout is above the packs' protection cut-off. *Task 15j:* the
   hub turns itself off when its bus falls to 5.30 V (5.11 to 5.52 V worst case), below "critical" at any load,
   and starts again only on a pack above 7.14 V (6.73 to 7.43 V), so an empty pack cannot make it stop and
@@ -980,8 +982,8 @@ the power being the fills (Task 15d).
 | Bad ticks from the clock fiber | no frame for each tick refused; thresholds kept (§7) | lost ticks counted |
 | Tilt unplugged | pull-down: 0 V | Tilt 0 V = dead (its own contract, not "not measured") |
 | PD edge fiber dead or pulled | nothing (the waveform is still sent) | no onset (missing, never wrong); "edge line dead" from the board's cross-check (§5.4) |
-| One pack low, critical or removed | continues on the other, if that one can carry the load alone: change a critical pack before you pull the other (§9) | slow word; console warning |
-| Both packs critical | continues to lockout, then dies | as "hub dead", after the console's warnings |
+| One pack low, critical or removed | continues on the other, if that one can carry the load alone (§9) | slow word; console warning |
+| Both packs critical | continues to lockout, then dies; pulling either may stop it at once: end or pause the session first (§9) | as "hub dead", after the console's warnings |
 | CRC error | (board) hold ≤ 1 frame, then sentinel | count at the CM5 |
 | Lever unplugged, or its presence or return wire broken: the hub cannot tell which (§5.6) | `0x8000` on ch 8, reason 1; bit 8 set, bit 0 sent 0 (§5.6, §8.8) | lever position ≤ −4.90 V |
 | Button unplugged | bit 9 set, bit 1 sent 0 (§8.8) | the button's not-measured level (wl-sync) |
