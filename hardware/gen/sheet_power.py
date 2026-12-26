@@ -4,7 +4,7 @@ in docs/hardware/parts.md ("Power"); the arithmetic is there too.
 
     bay A, bay B -> LM74700-Q1 + IRLML0030 each -> VBUS (6.0-8.4 V, the pack bus)
     VBUS -> TPS62913 buck, 2.2 MHz fixed, on above about 7.1 V, off below 5.3 V -> +5V0
-    +5V0 -> TPS2553-1 current switch, 1.3 A, latches off -> P14_5V
+    +5V0 -> TPS259474L electronic fuse, 1.67 A, latches off -> P14_5V; a TLV809E lets the boost start after the inverter
     P14_5V -> TPS65131 boost and inverter, power save off -> +14V, -14V
     +14V -> TPS7A4901 x3 -> +12V_A (analog), +12V_PH (phantom, sheet "mics"), +5V_A (ADC)
     -14V -> TPS7A3001 -> -12V_A
@@ -113,7 +113,7 @@ def build(s: Sheet) -> None:
     # power save off (PSP = PSN = GND) so neither converter bursts at an audio rate.
     s.part("wl-xmultitap", "TPS65131", "TPS65131",
            {"1": "P14_LP", "24": "P14_LP", "2": "GND", "3": "GND", "4": "P14_VIN", "5": SWITCHED,
-            "6": SWITCHED, "7": None, "8": "P14_VIN", "9": "GND", "10": "P14_VIN", "11": "GND",
+            "6": SWITCHED, "7": None, "8": "P14_ENP", "9": "GND", "10": "P14_VIN", "11": "GND",
             "12": None, "20": None, "13": "P14_LN", "14": "P14_LN", "15": "-14V", "16": "P14_FBN",
             "17": "P14_VREF", "18": "P14_CN", "19": "GND", "21": "P14_CP", "22": "P14_FBP",
             "23": "+14V", "25": "GND"},
@@ -201,14 +201,28 @@ def build(s: Sheet) -> None:
     # a few inches away, as each pack is: 100 nF from ANODE to ground at each controller.
     for bay in ("A", "B"):
         s.c("100n", f"BAY_{bay}", "GND")
-    # A dead short on +14 V runs from +5V0 through L102 and D101, past the TPS65131's own switch, and nothing ended it. A
-    # TPS2553-1 before all of that converter: at its limit for 3 to 11 ms it latches off, "until power is cycled or the device
-    # enable is toggled" (SLVS841G p.14). EN is tied to its input, so only the hub's own 5 V going away starts it again.
-    # RILIM 20 kOhm: 1.20 A least, 1.375 A greatest (p.7), against 0.60 A at the greatest normal load (parts.md).
-    s.part("wl-xmultitap", "TPS2553", "TPS2553-1", {"1": "+5V0", "2": "GND", "3": "+5V0", "4": "P14_FAULT_N", "5": "P14_ILIM", "6": SWITCHED},
-           "Package_TO_SOT_SMD:SOT-23-6", "U", {"MPN": "TPS2553DBVT-1"})
-    s.c("1u", "+5V0", "GND")  # "a 0.1uF or greater ceramic capacitor from IN to GND" (p.4)
-    s.r("20k", "P14_ILIM", "GND")
-    # FAULT, an open drain, "remains asserted while the part is latched-off" (p.15): to the MCU's GPIO16, up to its own +3V3 and
-    # never to 5 V. 0.33 mA when low, of the 10 mA it may sink (p.5).
-    s.r("10k", "P14_FAULT_N", "+3V3")
+    # A dead short on +14 V runs from +5V0 through L102 and D101, past the TPS65131's own switch, and nothing ended it. An
+    # electronic fuse before all of that converter (TI SLVSFC9C): over its limit until its timer has run it opens and stays open
+    # (p.30), over twice the limit at once (p.34), until its input has gone away or EN has been under 0.45 V (p.38). EN hangs
+    # on its input, so only the hub's own 5 V going away starts it again, and no firmware takes part.
+    # It gives the start's current: a TPS2553-1 at 1.2 or 1.6 A didn't (parts.md, "The +-14 V converter's switch").
+    s.part("wl-xmultitap", "TPS259474L", "TPS259474L",
+           {"1": "P14_UVLO", "2": "GND", "3": "P14_FAULT_N", "4": "P14_PGTH", "5": "+5V0", "6": SWITCHED, "7": None, "8": "GND",
+            "9": "P14_ILIM", "10": "P14_ITIMER"}, "wl-xmultitap:RPW0010A", "U", {"MPN": "TPS259474LRPWR"})
+    s.c("1u", "+5V0", "GND")
+    s.r("2k", "P14_ILIM", "GND", props={"Tolerance": "0.1%"})  # 3334 / 2000 = 1.67 A (Equation 5, p.30)
+    # PG, an open drain: low until the switch is fully on, and low once it has tripped (Table 7-5): to the MCU's GPIO16, up to its
+    # own +3V3 and never to 5 V.
+    s.r("10k", "P14_FAULT_N", "+3V3", "Resistor_SMD:R_0402_1005Metric")  # at the MCU's pin, where only an 0402 has room
+    s.c("1u", SWITCHED, "GND")
+    s.c("10n", "P14_ITIMER", "GND")  # 8.4 ms, 4.6 ms at the least (p.10, p.30)
+    s.r("22k", "+5V0", "P14_UVLO")  # on at 3.84 V, off at 3.49 V; and EN stays under the 5 V its table recommends (p.7)
+    s.r("10k", "P14_UVLO", "GND")
+    s.r("22k", SWITCHED, "P14_PGTH")  # the same two: good over 3.84 V
+    s.r("10k", "P14_PGTH", "GND")
+    # Boost and inverter together ask 3.4 A of the 5 V converter at their start: more than it surely gives beside the rest. So ENP
+    # waits for a supervisor, 6.5 to 13.5 ms after P14_5V has passed 2.64 V, when the inverter (ENN on P14_VIN) stands. This way
+    # round because +14V already has 4.3 V through L102 and D101, while an idle inverter would leave -12V_A to float up.
+    s.part("wl-xmultitap", "TLV809E", "TLV809E", {"1": "GND", "2": "P14_ENP", "3": SWITCHED}, "Package_TO_SOT_SMD:SOT-23", "U",
+           {"MPN": "TLV809EC26DBZR"})
+    s.c("100n", SWITCHED, "GND")

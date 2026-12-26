@@ -409,6 +409,13 @@ tools:
       switch that latches off, in time, at every corner of the data sheets;
       what no sheet says is listed at its top. A calculation, not a
       measurement.
+  - name: breaker-start
+    at: hardware/gen/breaker_start.py
+    topics: [pcb, testing]
+    what: >-
+      The same start behind each switch that was weighed, limiting or
+      breaking, with one half of the converter held back or not, side by side
+      over every corner of the data sheets. A calculation, not a measurement.
   - name: board-case-check
     at: hardware/gen/step_case.py
     topics: [kicad, pcb, testing]

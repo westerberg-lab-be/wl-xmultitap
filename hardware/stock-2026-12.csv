@@ -67,6 +67,7 @@ RC0402FR-0733RL,hub,no,1277315,230000,253585,Active,24,2026-12-25,"Newark, the s
 RC0402FR-071KL,hub,no,1951001,4370000,4270000,Active,24,2026-12-25,"Newark, the same code"
 RC0603FR-071KL,hub+amb,no,915000,3478426,2346675,Active,24,2026-12-25,"Newark, the same code"
 RC0603FR-075K1L,hub,no,1104879,4960,2410,Active,24,2026-12-25,"Newark, the same code"
+RC0402FR-0710KL,hub,no,11497328,not read,not read,Active,24,2026-12-26,any 10 kohm 1 % 0402
 RC0402FR-0727RL,hub,no,394161,101775,101775,Active,24,2026-12-25,"Newark, the same code"
 RC0603FR-0722KL,hub,no,217923,129873,128576,Active,24,2026-12-25,"Newark, the same code"
 RC0603FR-0733KL,hub,no,252690,125988,125988,Active,24,2026-12-25,"Newark, the same code"
@@ -98,7 +99,6 @@ RC0603FR-074K64L,hub,no,179469,13560,13560,Active,24,2026-12-25,"Newark, the sam
 RC0603FR-07210KL,hub,no,5535,2692,109,Active,24,2026-12-25,"Newark, the same code"
 RC0603FR-07604RL,hub+amb,no,219619,5261,5261,Active,24,2026-12-25,"Newark, the same code"
 RC0603FR-07120RL,hub+amb,no,584831,100000,95000,Active,24,2026-12-25,"Newark, the same code"
-RC0603FR-0720KL,hub,no,837508,not read,not read,Active,24,2026-12-26,any of the same value and tolerance
 KMR211NG LFS,hub,yes,28697,0,not listed,Active,13,2026-12-25,none
 CHS-01TB,hub,yes,55155,2,2,Active,12,2026-12-25,"Newark, the same code"
 LM74700QDDFRQ1,hub,yes,2154,not listed,not listed,Active,26,2026-12-26,none on this land
@@ -120,7 +120,6 @@ INA181A1IDBVR,hub,yes,0,not listed,not listed,Active,26,2026-12-25,"INA181A1IDBV
 OPA2197IDR,hub,yes,0,7,0,Active,26,2026-12-25,"OPA2197ID, the same chip in a tube"
 TLV9024PWR,hub,yes,1465,not listed,not listed,Active,26,2026-12-25,none
 TPS2553DBVR,hub,yes,0,6052,0,Active,26,2026-12-25,none
-TPS2553DBVT-1,hub,yes,6787,not listed,0,Active,26,2026-12-26,"TPS2553DBVR-1, the same chip on a large reel"
 PCA9615DPZ,hub+amb,yes,0,21429,21429,Active,30,2026-12-25,"Farnell, the same code"
 ABM8-272-T3,hub,yes,13926,14434,14434,Active,14,2026-12-25,"Newark, the same code"
 SM04B-GHS-TB,amb+air,yes,31076,not listed,not listed,Active,16,2026-12-25,none
@@ -133,3 +132,6 @@ RC0603FR-07330KL,amb,no,286263,40635,40635,Active,24,2026-12-25,"Newark, the sam
 OPT4001DTSR,amb,yes,0,not listed,not listed,Active,39,2026-12-25,none
 TLA2024IRUGR,amb,yes,2302,not listed,not listed,Active,26,2026-12-25,none
 HDC3120DEFR,air,yes,406,not listed,not listed,Active,39,2026-12-25,none
+TPS259474LRPWR,hub,yes,40796,not read,not read,Active,26,2026-12-26,none: the ...4A starts again by itself
+TLV809EC26DBZR,hub,yes,2523,not read,not read,Active,26,2026-12-26,"none read: the letter is the delay, 26 the threshold"
+ERA-3AEB202V,hub,yes,382999,not read,not read,Active,83,2026-12-26,any 2 kohm 1 % 0603 of 0.1 W

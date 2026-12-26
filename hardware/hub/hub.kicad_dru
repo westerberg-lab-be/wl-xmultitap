@@ -55,11 +55,11 @@
 (rule "POWER neck at U102"
   (condition "A.Type == 'Track' && A.NetClass == 'POWER' && A.intersectsCourtyard('U102')")
   (constraint track_width (min 0.4mm)))
-# POWER at U110: the part's own pads are 0.4 mm wide, so its tracks narrow to that inside its
+# POWER at U110: the part's own pads are 0.3 mm wide, so its tracks narrow to that inside its
 # courtyard only.
 (rule "POWER neck at U110"
   (condition "A.Type == 'Track' && A.NetClass == 'POWER' && A.intersectsCourtyard('U110')")
-  (constraint track_width (min 0.4mm)))
+  (constraint track_width (min 0.3mm)))
 # POWER at U103: the part's own pads are 0.2 mm wide, so its tracks narrow to that inside its
 # courtyard only.
 (rule "POWER neck at U103"
@@ -241,7 +241,7 @@
 
 # The inductors', diodes' and capacitors' pads join those fills solid.
 (rule "switcher parts solid"
-  (condition "A.Type == 'Pad' && (A.Reference == 'L101' || A.Reference == 'L102' || A.Reference == 'L103' || A.Reference == 'D101' || A.Reference == 'D102' || A.Reference == 'C107' || A.Reference == 'C108' || A.Reference == 'C121' || A.Reference == 'C110' || A.Reference == 'C111' || A.Reference == 'C148' || A.Reference == 'C114' || A.Reference == 'C115' || A.Reference == 'C125' || A.Reference == 'C126' || A.Reference == 'Q101' || A.Reference == 'Q102' || A.Reference == 'U110' || A.Reference == 'C151') && B.Layer == 'F.Cu'")
+  (condition "A.Type == 'Pad' && (A.Reference == 'L101' || A.Reference == 'L102' || A.Reference == 'L103' || A.Reference == 'D101' || A.Reference == 'D102' || A.Reference == 'C107' || A.Reference == 'C108' || A.Reference == 'C121' || A.Reference == 'C110' || A.Reference == 'C111' || A.Reference == 'C148' || A.Reference == 'C114' || A.Reference == 'C115' || A.Reference == 'C125' || A.Reference == 'C126' || A.Reference == 'Q101' || A.Reference == 'Q102' || A.Reference == 'U110' || A.Reference == 'C151' || A.Reference == 'R125') && B.Layer == 'F.Cu'")
   (constraint zone_connection solid))
 
 # The battery connector and the bulk capacitors in the battery's copper on B.Cu: spokes of 0.5 mm over a

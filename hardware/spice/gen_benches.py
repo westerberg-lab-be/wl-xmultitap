@@ -96,6 +96,8 @@ SPECS: dict[tuple[str, str], Spec] = {
     ("wl-xmultitap", "INA181"): Spec({"": ["3", "4", "2"]}, "INA181_IN_SI", "standin"),
     ("wl-xmultitap", "LM74700DDF"): Spec({"": ["4", "2", "1", "8", "6", "5"]}, "LM74700_SI", "standin"),
     ("wl-xmultitap", "TPS2553"): Spec({"": ["1", "2", "3", "4", "5", "6"]}, "TPS2553_SI", "standin"),
+    ("wl-xmultitap", "TPS259474L"): Spec({"": [str(i) for i in range(1, 11)]}, "TPS259474L_SI", "standin"),
+    ("wl-xmultitap", "TLV809E"): Spec({"": ["1", "2", "3"]}, "TLV809E_SI", "standin"),
     ("Regulator_Switching", "TPS62913"): Spec({"": [str(i) for i in range(1, 11)]}, "TPS62913_SI", "standin"),
     ("wl-xmultitap", "TPS65131"): Spec({"": [str(i) for i in range(1, 26)]}, "TPS65131_SI", "standin"),
     ("Regulator_Linear", "TPS7A20xxxDBV"): Spec({"": ["1", "2", "3", "4", "5"]}, "TPS7A2033_SI", "standin"),

@@ -379,7 +379,7 @@ TPS65131_UVLO_MAX = 2.7  # SLVS493E p.5: the boost and inverter stop below it
 TPS7A2033_VDO_MAX = 0.145  # SBVS338H p.6, DBV, 2.5 V <= VOUT < 5.5 V, 300 mA
 TPS7A49_VDO_MAX = 0.600  # SBVS121E p.6, 150 mA
 TPS7A30_VDO_MAX = 0.600  # SBVS125D p.7, 200 mA
-TPS2553_IOS_MIN = 1.200  # SLVS841G p.7, RILIM 20 kOhm, over temperature
+TPS259474L_LIMIT_MIN = 1.459  # SLVSFC9C p.9, RILM 2 kOhm, over temperature (hardware/gen/breaker_start.py)
 RP2350_VREG_AVDD_MIN = 3.135  # RP2350 data sheet, VREG_AVDD 3.135-3.63 V (its brown-out acts below)
 
 
@@ -417,6 +417,6 @@ def test_pulling_the_supplying_pack_keeps_every_rail_up(net, pulled):
             assert low_of("+14V") >= sets[rail] + TPS7A49_VDO_MAX, f"{case}: +14V too low for {rail}"
         assert low_of("-14V") <= sets["-12V_A"] - TPS7A30_VDO_MAX, f"{case}: -14V {low_of('-14V'):.3f} V"
         # the +-14 V converter's own switch: its stand-in has no limit, so its current is held under the part's here
-        amps = (t[f"v({gen_benches.node('+5V0')})"] - t[f"v({gen_benches.node('P14_5V')})"])[after].max() / 0.135
-        assert 0.3 < amps < TPS2553_IOS_MIN, f"{case}: {amps:.2f} A through the +-14 V converter's switch"
+        amps = (t[f"v({gen_benches.node('+5V0')})"] - t[f"v({gen_benches.node('P14_5V')})"])[after].max() / 0.045
+        assert 0.3 < amps < TPS259474L_LIMIT_MIN, f"{case}: {amps:.2f} A through the +-14 V converter's switch"
         assert low_of("+3V3") >= RP2350_VREG_AVDD_MIN, f"{case}: +3V3 {low_of('+3V3'):.3f} V"

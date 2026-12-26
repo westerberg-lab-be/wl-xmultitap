@@ -40,21 +40,31 @@ def _one(parts, **pins):
     return found[0]
 
 
+# The +-14 V converter's electronic fuse, TPS259474L (SLVSFC9C), and the supervisor that lets its boost start, by pin: Table 5-1
+# p.5 there; TLV809E, SLVSES2J.
+FUSE = {"1": "P14_UVLO", "2": "GND", "3": "P14_FAULT_N", "4": "P14_PGTH", "5": BEFORE, "6": AFTER, "8": "GND", "9": "P14_ILIM",
+        "10": "P14_ITIMER"}
+SUPERVISOR = {"1": "GND", "2": "P14_ENP", "3": AFTER}
+ROUND_IT = {("P14_ILIM", "GND"): ["2k"], ("P14_ITIMER", "GND"): ["10n"], (BEFORE, "P14_UVLO"): ["22k"], ("P14_UVLO", "GND"): ["10k"],
+            (AFTER, "P14_PGTH"): ["22k"], ("P14_PGTH", "GND"): ["10k"]}
+
+
 def switch_faults(parts) -> list[str]:
-    """Between +5V0 and the whole +-14 V converter: a TPS2553 with -1 at its end (SLVS841G p.4: "-1" latches off, the plain
-    one starts again by itself), nothing of the converter left on +5V0, its input capacitors behind the switch."""
+    """Between +5V0 and the whole +-14 V converter: a TPS259474L, whose last letter says that it latches off (p.4; ...4A starts again by
+    itself, for ever), its parts round it, nothing of the converter left on +5V0, its input capacitors behind the switch; and the
+    inverter free to start with its supply while the boost waits for the supervisor."""
     bad = []
-    switches = [r for r, (_, _, p) in parts.items() if p.get("1") == BEFORE and p.get("6") == AFTER]
+    switches = [r for r, (_, _, p) in parts.items() if p.get("5") == BEFORE and p.get("6") == AFTER and "24" not in p]
     if len(switches) != 1:
         return [f"switches from {BEFORE} to {AFTER}: {switches}"]
     value, mpn, pins = parts[switches[0]]
-    if not (mpn.startswith("TPS2553DBV") and mpn.endswith("-1") and value == "TPS2553-1"):
+    if not (mpn.startswith("TPS259474L") and value == "TPS259474L"):
         bad.append(f"{switches[0]} is {value} {mpn}: not the kind that latches off")
-    if pins["3"] != BEFORE or pins["2"] != "GND":
-        bad.append(f"{switches[0]}: EN on {pins['3']}, GND on {pins['2']}")
-    ohms = [v for v, _, p in parts.values() if set(p.values()) == {pins["5"], "GND"}]
-    if ohms != ["20k"]:
-        bad.append(f"RILIM {ohms}")
+    bad += [f"{switches[0]}.{n} on {pins[n]}, not {net}" for n, net in FUSE.items() if pins[n] != net]
+    for (a, b), want in ROUND_IT.items():
+        got = [v for r, (v, _, p) in parts.items() if r[0] in "RC" and set(p.values()) == {a, b} and v != "1u"]
+        if got != want:
+            bad.append(f"{a} to {b}: {got}, not {want}")
     coil = [r for r, (_, _, p) in parts.items() if r[0] == "L" and "P14_LP" in p.values()]
     if [set(parts[r][2].values()) for r in coil] != [{AFTER, "P14_LP"}]:
         bad.append(f"the boost's coil {coil} is not behind the switch")
@@ -62,6 +72,11 @@ def switch_faults(parts) -> list[str]:
     fed = {n for n in parts[chip][2].values() if n in (BEFORE, AFTER)}
     if fed != {AFTER}:
         bad.append(f"{chip} is fed from {fed}")
+    if (parts[chip][2]["8"], parts[chip][2]["10"]) != ("P14_ENP", "P14_VIN"):  # ENP, ENN: SLVS493E p.3
+        bad.append(f"{chip}: the boost is enabled by {parts[chip][2]['8']}, the inverter by {parts[chip][2]['10']}")
+    waits = [r for r, (_, _, p) in parts.items() if p == SUPERVISOR]
+    if [parts[r][1] for r in waits] != ["TLV809EC26DBZR"] or sum("P14_ENP" in p.values() for _, _, p in parts.values()) != 2:
+        bad.append(f"P14_ENP is driven by {waits}")
     caps = [v for v, _, p in parts.values() if v.startswith("4.7u") and set(p.values()) == {AFTER, "GND"}]
     if len(caps) != 2:
         bad.append(f"{len(caps)} input capacitors of 4.7 uF behind the switch, not 2")
@@ -165,18 +180,24 @@ def solder_faults(b) -> list[str]:
 
 # -- the switch's FAULT --------------------------------------------------------------------------------------------------
 FAULT = "P14_FAULT_N"
-# Every track and via of the finished board but FAULT's, its pull-up's way to +3V3 and BUTTON_N's, as they lay before FAULT was
-# brought to the MCU (2026-12-26); whoever routes the hub again writes the new one. BUTTON_N's three that gave way, and the four instead.
-OTHERS = "b26cd8d81c89c75cc834a7306f5e3c42b75e2db06edb77e50286fc837dbec780"
+# Every other track and via of the finished board, as it lay before FAULT was brought to the MCU and before the electronic fuse came
+# (2026-12-26): all but these nets, and but the supplies in the fuse's corner. Whoever routes the hub again writes the new one.
+# BUTTON_N's three that gave way, and the four instead.
+MOVED = ("P14_FAULT_N", "BUTTON_N", "P14_ILIM", "P14_ITIMER", "P14_UVLO", "P14_PGTH", "P14_ENP")
+CORNERS = {("GND", "+3V3", "+5V0", "P14_5V"): (217.0, 65.0, 234.0, 82.0),  # the fuse's
+           ("+3V3",): (195.5, 67.7, 196.6, 68.6),                           # R124, by C208's via
+           ("P14_VIN",): (237.0, 100.0, 238.5, 101.6),                     # U104's two enables
+           ("BAY_A", "BAY_B"): (215.5, 97.0, 244.0, 114.0)}                # the ways to the bays' dividers and past their controllers, wider since the second check
+OTHERS = "65e9219dc6990f3bf516d2947a60aca48982425d40741275dc942d997e849c55"
 BUTTON_WAY = [(185.4, 72.4), (186.5, 71.3), (187.7, 71.3), (188.4, 70.6), (188.5, 70.6)]
 BUTTON_PINS = {("U201", "29"), ("U901", "2"), ("R911", "2")}
 
 
 def fault_faults(parts) -> list[str]:
-    """U110's FAULT (pin 4) on the MCU's GPIO16 (pin 27) and nothing else but one 10 kOhm up to +3V3: 5 V on it would reach the pin."""
+    """U110's PG (pin 3), low once it has tripped, on the MCU's GPIO16 (pin 27) and nothing else but one 10 kOhm up to +3V3: 5 V on it would reach the pin."""
     on = {(r, n) for r, (_, _, p) in parts.items() for n, net in p.items() if net == FAULT}
     ups = {r for r, n in on} - {"U110", "U201"}
-    bad = [] if {("U110", "4"), ("U201", "27")} <= on and len(on) == 3 and len(ups) == 1 else [f"{FAULT} on {sorted(on)}"]
+    bad = [] if {("U110", "3"), ("U201", "27")} <= on and len(on) == 3 and len(ups) == 1 else [f"{FAULT} on {sorted(on)}"]
     for r in ups:
         if parts[r][0] != "10k" or set(parts[r][2].values()) != {FAULT, "+3V3"}:
             bad.append(f"{r}: {parts[r][0]} on {sorted(parts[r][2].values())}")
@@ -188,6 +209,12 @@ def joined(b, net) -> int:
     nodes = [((v["x"], v["y"]), None, v["d"] / 2) for v in b["vias"] if v["net"] == net]
     nodes += [((p["x"], p["y"]), "F.Cu", min(p["w"], p["h"]) / 2) for fp in b["fps"].values() for p in fp["pads"] if p["net"] == net]
     pieces = [{(at, layer, r)} for at, layer, r in nodes]
+    for fp in b["fps"].values():  # a pin of two lands that overlap (U110's corners) is one
+        pads = [p for p in fp["pads"] if p["net"] == net]
+        for p in pads:
+            for q in pads:
+                if p is not q and p["num"] == q["num"] and all(abs(p[c] - q[c]) < (p[s] + q[s]) / 2 for c, s in (("x", "w"), ("y", "h"))):
+                    pieces.append({((v["x"], v["y"]), "F.Cu", 0.01) for v in (p, q)})
     for n, layer, _, p, q in b["tracks"]:
         if n == net:
             pieces.append({(tuple(p), layer, 0.01), (tuple(q), layer, 0.01)})
@@ -201,12 +228,39 @@ def joined(b, net) -> int:
     return len(pieces)
 
 
+# Each bay's way to its divider: the resistor, where the bay's own copper takes it over (two vias there, two at the resistor). A short at
+# the resistor draws 13.5 A until the bay's fuse opens, 0.5 s at the slowest; 0.5 mm wide it came to 266 degC of 260
+# (docs/hardware/checks-2026-12.md); what these widths come to is there too.
+BRANCHES = {"BAY_A": ("R101", (243.5, 109.2)), "BAY_B": ("R103", (225.4, 109.2))}
+BRANCH_WIDTH = {"In2.Cu": 1.2, "F.Cu": 0.8}
+
+
+def branch_faults(b) -> list[str]:
+    out = []
+    for net, (ref, bay) in BRANCHES.items():
+        pad = next(p for p in b["fps"][ref]["pads"] if p["net"] == net)
+        for what, at in (("the bay", bay), (ref, (pad["x"], pad["y"]))):
+            n = sum(v["net"] == net and math.dist((v["x"], v["y"]), at) < 1.5 for v in b["vias"])
+            if n < 2:
+                out.append(f"{net}: {n} via at {what}")
+        for n, layer, w, p, q in b["tracks"]:
+            on_the_way = min(p[0], q[0]) < 230 and max(p[1], q[1]) < 108 or layer == "In2.Cu" and math.dist(p, q) > 1  # not the vias' own link
+            if n == net and on_the_way and w < BRANCH_WIDTH.get(layer, 1.2) - 1e-6:
+                out.append(f"{net}: {w} mm on {layer} at {p}")
+        # the end of the way past the bay's controller: VCAP's capacitor
+        cap = next(p for ref in ("C101", "C103") for p in b["fps"][ref]["pads"] if p["net"] == net)
+        if max(w for n, _, w, *ends in b["tracks"] if n == net and any(math.dist(e, (cap["x"], cap["y"])) < 0.01 for e in ends)) < 0.8:
+            out.append(f"{net}: the way to VCAP's capacitor is narrower than 0.8 mm")
+    return out
+
+
 def others(b) -> str:
     """A digest of every other track and via."""
-    own = {(224.225, 73.2), (225.075, 73.2)}  # R124's way to the +3V3 plane
-    lines = [f"{n} {la} {w:.3f} {sorted([tuple(p), tuple(q)])}" for n, la, w, p, q in b["tracks"]
-             if n not in (FAULT, "BUTTON_N") and {tuple(p), tuple(q)} != own]
-    lines += [f"{v['net']} {v['x']} {v['y']} {v['d']}" for v in b["vias"] if v["net"] not in (FAULT, "BUTTON_N") and (v["x"], v["y"]) not in own]
+    def ours(net, *points):
+        return net in MOVED or any(net in nets and all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in points) for nets, (x0, y0, x1, y1) in CORNERS.items())
+
+    lines = [f"{n} {la} {w:.3f} {sorted([tuple(p), tuple(q)])}" for n, la, w, p, q in b["tracks"] if not ours(n, p, q)]
+    lines += [f"{v['net']} {v['x']} {v['y']} {v['d']}" for v in b["vias"] if not ours(v["net"], (v["x"], v["y"]))]
     return hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest()
 
 
@@ -216,6 +270,22 @@ DDF = {"1": (-1.3, -0.975), "2": (-1.3, -0.325), "3": (-1.3, 0.325), "4": (-1.3,
        "5": (1.3, 0.975), "6": (1.3, 0.325), "7": (1.3, -0.325), "8": (1.3, -0.975)}
 DDF_LAND = (1.05, 0.45)
 DDF_NAMES = {"1": "EN", "2": "GND", "3": "NC", "4": "VCAP", "5": "ANODE", "6": "GATE", "7": "NC", "8": "CATHODE"}  # Table 5-2 p.4
+
+
+# RPW0010A (4225183/A, SLVSFC9C p.73, read 2026-12-26), the same way; a corner pin's L is two lands.
+RPW = sorted([("5", -0.25, 0.0, 0.3, 2.4), ("6", 0.25, 0.0, 0.3, 2.4),
+              ("2", -0.9, -0.225, 0.6, 0.25), ("3", -0.9, 0.225, 0.6, 0.25), ("8", 0.9, 0.225, 0.6, 0.25), ("9", 0.9, -0.225, 0.6, 0.25),
+              ("1", -0.9, -0.7, 0.6, 0.3), ("1", -0.725, -0.925, 0.25, 0.55), ("4", -0.9, 0.7, 0.6, 0.3), ("4", -0.725, 0.925, 0.25, 0.55),
+              ("7", 0.9, 0.7, 0.6, 0.3), ("7", 0.725, 0.925, 0.25, 0.55), ("10", 0.9, -0.7, 0.6, 0.3), ("10", 0.725, -0.925, 0.25, 0.55)])
+RPW_NAMES = {"1": "EN/UVLO", "2": "OVLO", "3": "PG", "4": "PGTH", "5": "IN", "6": "OUT", "7": "DVDT", "8": "GND", "9": "ILM", "10": "ITIMER"}
+
+
+def rpw_faults(fp) -> list[str]:
+    """`fp`: a footprint at 0 or 180 degrees, as test_layout reads it."""
+    s = {0: 1, 180: -1}[fp["rot"] % 360]
+    got = sorted((p["num"], round(s * (p["x"] - fp["x"]), 3), round(s * (p["y"] - fp["y"]), 3), p["w"], p["h"]) for p in fp["pads"] if p["num"])
+    return [f"{a} is not {b}" for a, b in zip(got, RPW) if a[0] != b[0] or max(abs(x - y) for x, y in zip(a[1:], b[1:])) > 0.002] + \
+        ([] if len(got) == len(RPW) else [f"{len(got)} lands"])
 
 
 def land_faults(fp) -> list[str]:
@@ -244,9 +314,23 @@ def test_the_bays_way_to_the_converter_is_wide():
     assert bay_faults(tl.board("hub")) == []
 
 
-def test_the_switchs_fault_reaches_the_mcu():
+def test_the_switchs_word_reaches_the_mcu_and_the_boosts_enable_its_pin():
     assert fault_faults(_parts()) == []
-    assert joined(tl.board("hub"), FAULT) == 1
+    for net in MOVED:
+        assert joined(tl.board("hub"), net) == 1, net
+
+
+def pulled_up_at_the_mcu(b) -> bool:
+    """A break anywhere from (196, 69) on, over the 32 mm to the switch, leaves the pin at its pull-up: high, not floating."""
+    near = {**b, "tracks": [t for t in b["tracks"] if max(t[3][0], t[4][0]) < 196], "vias": [v for v in b["vias"] if v["x"] < 196],
+            "fps": {r: b["fps"][r] for r in ("U201", "R124")}}
+    return joined(near, FAULT) == 1
+
+
+def test_the_pull_up_stands_at_the_mcu():
+    b = tl.board("hub")
+    assert pulled_up_at_the_mcu(b)
+    assert not pulled_up_at_the_mcu({**b, "vias": [v for v in b["vias"] if (v["net"], v["x"]) != (FAULT, 194.3)]})
 
 
 def test_only_the_buttons_track_gave_way():
@@ -256,6 +340,10 @@ def test_only_the_buttons_track_gave_way():
     way = {frozenset((tuple(p), tuple(q))) for n, la, _, p, q in b["tracks"] if n == "BUTTON_N" and la == "B.Cu"}
     assert {frozenset(s) for s in zip(BUTTON_WAY, BUTTON_WAY[1:])} <= way and joined(b, "BUTTON_N") == 1
     assert others(b) == OTHERS
+
+
+def test_the_bays_dividers_ways_carry_a_short_until_the_fuse_opens():
+    assert branch_faults(tl.board("hub")) == []
 
 
 def test_the_batterys_pins_can_be_soldered_by_hand():
@@ -270,16 +358,34 @@ def test_the_ddf_lands_are_the_sheets():
     assert {p.number: p.name for p in (*hub_lib.LM74700DDF.left, *hub_lib.LM74700DDF.right)} == DDF_NAMES
 
 
+def test_the_fuses_lands_are_the_sheets():
+    fp = tl.board("hub")["fps"]["U110"]
+    assert fp["lib_id"] == "wl-xmultitap:RPW0010A" and rpw_faults(fp) == []
+    assert {p.number: p.name for p in (*hub_lib.TPS259474L.left, *hub_lib.TPS259474L.right) if p} == RPW_NAMES
+
+
+def test_the_fuses_paste_is_the_sheets_stencil():
+    """Two openings of 0.28 x 1.06 mm a bar, 82 % of it, and the corners' 0.025 mm narrower, 93 % (SLVSFC9C p.74)."""
+    import re
+    text = hub_lib.footprints()["RPW0010A.kicad_mod"]
+    sizes = [tuple(map(float, m)) for m in re.findall(r'\(pad "" smd rect\n\t\t\(at [-\d. ]+\)\n\t\t\(size ([\d.]+) ([\d.]+)\)', text)]
+    assert sorted(sizes) == sorted([(0.28, 1.06)] * 4 + [(0.6, 0.275)] * 4 + [(0.225, 0.375)] * 4)
+    assert 4 * 0.28 * 1.06 / (2 * 0.3 * 2.4) == pytest.approx(0.82, abs=0.01)
+    assert text.count('"F.Paste"') == 12 + 4  # and pins 2, 3, 8, 9 whole
+
+
 def test_the_switch_holds_the_greatest_load_and_its_drop_leaves_the_converter_its_least_input():
-    """TPS2553-1 at 20 kOhm: IOS 1200 mA least, 1375 greatest over temperature (SLVS841G p.7), 135 mOhm greatest (p.6). The
-    converter: 2.7 V least (SLVS493E p.4), its loads as power_limits.toml has them."""
+    """TPS259474L at 2 kOhm: its limit's least and greatest are breaker_start's, 45 mOhm greatest (SLVSFC9C p.9). The converter: 2.7 V
+    least (SLVS493E p.4), its loads as power_limits.toml has them."""
     import tomllib
+
+    import breaker_start as bs
     rails = tomllib.loads((ROOT / "hardware" / "power_limits.toml").read_text())["hub"]["rail"]
     load = sum(x["ma"] for x in rails[AFTER]["loads"])
-    assert rails[AFTER]["limit_ma"] == 1375 and load * 1.9 < 1200 * 0.99
-    into = next(x for x in rails[BEFORE]["loads"] if x["pins"] == ["U110.1"])
+    assert rails[AFTER]["limit_ma"] == bs.LIMIT_MOST * 1000 and load * 2.4 < bs.LIMIT_LEAST * 1000
+    into = next(x for x in rails[BEFORE]["loads"] if x["pins"] == ["U110.5"])
     assert into["ma"] == load and into["from"] == AFTER
-    assert abs(rails[BEFORE]["v"] - 0.135 * load / 1000 - rails[AFTER]["v"]) < 0.006
+    assert abs(rails[BEFORE]["v"] - 0.045 * load / 1000 - rails[AFTER]["v"]) < 0.006
     assert all(x["need"] == 2.7 for x in rails[AFTER]["loads"])
 
 
@@ -292,12 +398,17 @@ def test_each_check_sees_its_break():
         p[ref] = (change.get("value", v), change.get("mpn", m), pins | change.get("pins", {}))
         return p
 
-    assert "latches" in switch_faults(parts("U110", mpn="TPS2553DBVR"))[0]
+    assert "latches" in switch_faults(parts("U110", mpn="TPS259474ARPWR"))[0]
     assert "coil" in switch_faults(parts("L102", pins={"1": BEFORE}))[0]
     assert "1 input" in switch_faults(parts("C115", pins={"1": BEFORE}))[0]
     assert "fed from" in switch_faults(parts("U104", pins={"5": BEFORE}))[0]
     assert switch_faults(parts("U110", pins={"6": BEFORE}))
-    assert "RILIM" in switch_faults(parts("R123", value="49.9k"))[0]
+    assert "P14_ILIM" in switch_faults(parts("R123", value="750"))[0]
+    assert "P14_ITIMER" in switch_faults(parts("C153", value="1n"))[0]
+    assert "U110.9" in switch_faults(parts("U110", pins={"9": "P14_ITIMER"}))[0]
+    assert "enabled by P14_VIN" in switch_faults(parts("U104", pins={"8": "P14_VIN"}))[0]
+    assert "enabled by P14_VIN" in switch_faults(parts("U104", pins={"8": "P14_VIN", "10": "P14_ENP"}))[0]
+    assert "driven by" in switch_faults(parts("U111", mpn="TLV809EA26DBZR"))[0]
 
     b = tl.board("hub")
     for cap, bay in (("C149", "BAY_A"), ("C150", "BAY_B")):
@@ -318,13 +429,18 @@ def test_each_check_sees_its_break():
         assert sum("wide" in f for f in bay_faults(thin)) == n, net
 
     assert "+5V0" in fault_faults(parts("R124", pins={"2": "+5V0"}))[0]
-    assert fault_faults(parts("U201", pins={"27": "nc"})) and fault_faults(parts("U110", pins={"4": "nc"}))
-    for net in (FAULT, "BUTTON_N"):
+    assert fault_faults(parts("U201", pins={"27": "nc"})) and fault_faults(parts("U110", pins={"3": "nc"}))
+    for net in MOVED:
         for i in [i for i, t in enumerate(b["tracks"]) if t[0] == net]:  # any one of its tracks gone
             gap = {**b, "tracks": b["tracks"][:i] + b["tracks"][i + 1:]}
             assert joined(gap, net) > 1 or math.dist(*b["tracks"][i][3:5]) < 0.3, b["tracks"][i]
     moved = {**b, "tracks": [(n, la, w, (p[0] + 0.05, p[1]), q) if i == 0 else (n, la, w, p, q) for i, (n, la, w, p, q) in enumerate(b["tracks"])]}
-    assert b["tracks"][0][0] not in (FAULT, "BUTTON_N") and others(moved) != OTHERS
+    assert b["tracks"][0][0] not in (*MOVED, "GND", "+3V3", "+5V0", "P14_5V", "P14_VIN") and others(moved) != OTHERS
+
+    thin = {**b, "tracks": [(n, la, 0.5 if n.startswith("BAY") else w, p, q) for n, la, w, p, q in b["tracks"]]}
+    assert {f.split(":")[0] for f in branch_faults(thin)} == set(BRANCHES)
+    one = {**b, "vias": [v for v in b["vias"] if (v["net"], v["x"]) != ("BAY_A", 219.7)]}
+    assert branch_faults(one) == ["BAY_A: 1 via at R101"]
 
     solid, cut = copy.deepcopy(b), copy.deepcopy(b)
     for net in ("BAY_A", "BAY_B", "VBUS"):  # solid to the pin; and no copper at all

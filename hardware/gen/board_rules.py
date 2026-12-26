@@ -175,7 +175,7 @@ SOLID = {"hub": ("L101", "L102", "L103", "D101", "D102", "C107", "C108", "C121",
                  # the buck's output and the boost/inverter's input and -14 V capacitors (Task 15e)
                  "C110", "C111", "C148", "C114", "C115", "C125", "C126",
                  # the bays' MOSFETs and the +-14 V converter's switch, in the bays' copper (gen_pcb.power_copper)
-                 "Q101", "Q102", "U110", "C151")}
+                 "Q101", "Q102", "U110", "C151", "R125")}
 
 
 def _spokes(board: str) -> str:
@@ -419,7 +419,8 @@ def _own_holes(board: str) -> str:
 # its class (the TPS62913's 0.2 mm pins, the TPS65131's 0.25 mm, the RP2354A's 0.2 mm at 0.4 mm pitch), and
 # a track enters a pad no wider than the pad. Each is the narrowest such pad of that part (Task 15).
 NECKS = {
-    "hub": {**{("POWER", r): 0.4 for r in ("U101", "U102", "U110")},  # pins 0.45 mm wide, and 0.6
+    "hub": {**{("POWER", r): 0.4 for r in ("U101", "U102")},  # pins 0.45 mm wide, and 0.6
+            ("POWER", "U110"): 0.3,  # its bars, 0.3 mm wide
             ("POWER", "U103"): 0.2, ("POWER", "U104"): 0.25, ("RAIL", "U201"): 0.2,
             # the LDOs' input pins, 0.5 mm wide and 0.14 mm apart (Task 15c, fanout.ldo_inputs)
             **{("POWER", r): 0.35 for r in ("U105", "U106", "U107", "U108")}},

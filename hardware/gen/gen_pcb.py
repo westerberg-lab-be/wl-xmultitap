@@ -556,14 +556,18 @@ BOOST = {
 # - the two LM74700-Q1 (DDF package, rotation 90: pins 1 to 4 toward the rear edge, 8 to 5 toward the front), each with its VCAP
 #   capacitor across VCAP (4) and ANODE (5) on the side away from its MOSFET (SNOSD17G section 12.1: "must be kept away from the
 #   MOSFET"), and its 100 nF from ANODE to ground behind it, on EN (1, tied to ANODE) and GND (2);
-# - the TPS2553-1 of the +-14 V converter in the free room beside the 5 V converter's output, its input (1) toward it.
+# - the +-14 V converter's electronic fuse in the free room beside the 5 V converter's output: IN (5) toward it, OUT (6) beside it;
+#   its timer, limit and power-good parts round it, and the boost's supervisor (U111) with its capacitor at the net it watches.
 POWER_PLACES = {"U101": (239.6, 110.0, 90), "C101": (242.1, 110.0, 90), "C149": (239.4, 113.3, 0),
                 "U102": (234.4, 109.5, 90), "C103": (236.9, 109.5, 90), "C150": (234.2, 112.75, 0),
-                "U110": (229.5, 74.8, 180), "C151": (231.4, 77.4, 180), "R123": (225.9, 74.8, 180), "R124": (225.9, 73.2, 180)}
+                "U110": (226.0, 71.65, 180), "C151": (228.3, 74.85, 0), "R123": (222.6, 71.55, 180), "R124": (195.45, 68.45, 0),
+                "C152": (222.2, 76.7, 180), "C153": (222.6, 73.05, 180), "R125": (228.76, 72.55, 90), "R126": (230.22, 72.55, 270),
+                "R127": (226.0, 69.35, 0), "R128": (229.0, 69.35, 0), "U111": (219.6, 78.6, 0), "C154": (222.3, 79.425, 270)}
 
 
 # The nets whose every track power_copper draws: route_pcb.rework takes the router's own out.
-REGENERATED = {"hub": ("BAY_A", "BAY_B", "VBUS", "P_GATE_A", "P_GATE_B", "P_VCAP_A", "P_VCAP_B", "P14_5V", "P14_ILIM")}
+REGENERATED = {"hub": ("BAY_A", "BAY_B", "VBUS", "P_GATE_A", "P_GATE_B", "P_VCAP_A", "P_VCAP_B", "P14_5V", "P14_ILIM", "P14_ITIMER",
+                       "P14_UVLO", "P14_PGTH", "P14_ENP")}
 
 
 def power_copper(cu: fanout.Copper, pad: dict) -> list:
@@ -573,7 +577,7 @@ def power_copper(cu: fanout.Copper, pad: dict) -> list:
 
         J101 -- BAY_A, B.Cu -- Q101 --+
         J101 -- BAY_B, B.Cu -- Q102 --+-- VBUS, B.Cu -- C107 at U103, C105, C106
-        L101 -- +5V0, F.Cu -- U110 -- P14_5V, B.Cu -- L102, C114, C115, U104, R109
+        L101 -- +5V0, F.Cu -- U110 -- P14_5V, B.Cu -- L102, C114, C115, U104, R109; on F.Cu also U111
     """
     zones = []
 
@@ -622,7 +626,14 @@ def power_copper(cu: fanout.Copper, pad: dict) -> list:
     for u, cv, ca, bay in (("U101", "C101", "C149", "A"), ("U102", "C103", "C150", "B")):
         net, en, anode = f"BAY_{bay}", pad[u, "1"], pad[u, "5"]
         bar = (en[1] + anode[1]) / 2 + 0.35  # between the rows, clear of GATE's via
-        track(net, "F.Cu", pin, pad[ca, "1"], en, (en[0], bar), (anode[0], bar), anode, (anode[0] + 0.6, anode[1]), pad[cv, "2"])
+        track(net, "F.Cu", pin, pad[ca, "1"], en, (en[0], bar), (anode[0], bar), anode)
+        # beside that, outside the pins' rows, for a short's current: 0.45 mm between the rows, 0.75 mm in all after
+        left, right = en[0] - 0.3, anode[0] + 0.3
+        if bay == "A":  # bay B's left has no room: bay A's copper at Q101
+            track(net, "F.Cu", 0.5, (left, pad[ca, "1"][1]), (left, bar))
+        track(net, "F.Cu", 0.45, (en[0], bar), (right, bar))
+        track(net, "F.Cu", 0.5, (right, bar - 0.05), (right, anode[1]))
+        track(net, "F.Cu", 0.8, (right + 0.1, anode[1] + 0.15), pad[cv, "2"])
         track("GND", "F.Cu", 0.3, pad[u, "2"], (pad[u, "2"][0], en[1] + 0.9), (pad[ca, "2"][0], en[1] + 0.9), pad[ca, "2"])
         track(f"P_VCAP_{bay}", "F.Cu", 0.25, pad[u, "4"], (pad[u, "4"][0] + 0.7, pad[u, "4"][1]), pad[cv, "1"])
         cathode = (pad[u, "8"][0], 107.55 if u == "U101" else 107.2)
@@ -643,28 +654,41 @@ def power_copper(cu: fanout.Copper, pad: dict) -> list:
     track("P_GATE_B", "F.Cu", thin, pad["Q102", "1"], end_b)
     track("P_GATE_A", "In2.Cu", thin, ga, (239.475, 109.2), (237.9, 109.2), (237.5, 109.6), (237.5, 111.2), (237.1, 111.6), (229.9, 111.6), end_a)
     track("P_GATE_B", "In2.Cu", thin, gb, (233.475, 107.9), (229.6, 107.9), (227.3, 110.2), end_b)
-    # -- the bays' own voltage dividers, 9 mA at the most: a long thin way each
-    track("BAY_A", "In2.Cu", w, (243.1, 109.2), (240.5, 106.6), (236.25, 106.6), (235.2, 105.55), (228.2, 105.55), (228.2, 102.3))
-    vias("BAY_A", [(228.2, 102.3), (220.5, 98.5)])
-    track("BAY_A", "B.Cu", w, (228.2, 102.3), (223.7, 102.3), (221.6, 100.2), (220.5, 99.1), (220.5, 98.5))
-    track("BAY_A", "F.Cu", w, (220.5, 98.5), pad["R101", "1"])
-    vias("BAY_B", [(225.4, 109.0), (224.6, 107.6), (217.1, 100.6), (217.0, 99.0)])
-    track("BAY_B", "F.Cu", w, pad["Q102", "2"], (225.4, 109.0))
-    track("BAY_B", "In2.Cu", w, (225.4, 109.0), (225.4, 108.4), (224.6, 107.6))
-    track("BAY_B", "F.Cu", w, (224.6, 107.6), (220.9, 103.9), (220.1, 103.9), (217.1, 100.9), (217.1, 100.6))
-    track("BAY_B", "In2.Cu", w, (217.1, 100.6), (217.0, 99.0))
-    track("BAY_B", "F.Cu", w, (217.0, 99.0), pad["R103", "1"])
+    # -- the bays' own voltage dividers, 9 mA at the most, but a short at one draws 13.5 A until the bay's fuse opens: 1.2 to 1.5 mm wide
+    # on In2.Cu all the way, two vias at each end, 0.8 mm at the resistor
+    way = 1.5
+    vias("BAY_A", [(243.9, 109.2), (219.7, 98.3), (220.5, 98.3)])
+    track("BAY_A", "In2.Cu", way, (243.9, 109.2), (243.1, 109.2), (240.35, 106.45), (239.25, 106.45), (235.0, 102.2), (232.55, 102.2),
+          (230.05, 99.7))
+    track("BAY_A", "In2.Cu", 1.2, (230.05, 99.7), (223.9, 99.7), (222.5, 98.3), (219.7, 98.3))
+    track("BAY_A", "F.Cu", 0.8, (219.7, 98.3), (220.5, 98.3), pad["R101", "1"])
+    vias("BAY_B", [(225.4, 108.75), (225.4, 109.6), (217.0, 98.15), (217.0, 98.95)])
+    track("BAY_B", "F.Cu", w, pad["Q102", "2"], (225.4, 108.75), (225.4, 109.6))
+    track("BAY_B", "In2.Cu", 0.6, (225.4, 109.6), (225.4, 108.75))
+    track("BAY_B", "In2.Cu", way, (225.4, 108.75), (217.0, 100.35), (217.0, 98.15))
+    track("BAY_B", "F.Cu", 0.8, (217.0, 98.15), (217.0, 98.75), pad["R103", "1"])
     # -- the +-14 V converter's switch: +5V0 from L101's output pad, P14_5V to L102, C114 and C115
-    zone_on("+5V0", "F.Cu", [(230.2, 75.4), (234.4, 75.4), (234.4, 81.2), (231.7, 81.2), (231.7, 76.35), (230.2, 76.35)])
-    zone_on("P14_5V", "F.Cu", [(225.3, 75.55), (228.95, 75.55), (228.95, 77.9), (225.3, 77.9)])
+    zone_on("+5V0", "F.Cu", [(226.1, 73.05), (234.4, 73.05), (234.4, 81.2), (231.7, 81.2), (231.7, 76.2), (226.1, 76.2)])
+    zone_on("P14_5V", "F.Cu", [(224.3, 73.05), (225.9, 73.05), (225.9, 76.4), (228.95, 76.4), (228.95, 77.9), (222.6, 77.9), (222.6, 75.5),
+                               (224.3, 75.5)])
     vias("P14_5V", [(x, y) for x in (225.9, 226.7, 227.5, 228.3) for y in (76.75, 77.5)])
     zone_on("P14_5V", "B.Cu", [(225.2, 75.9), (229.5, 75.9), (229.5, 94.2), (231.5, 96.2), (234.7, 96.2), (234.7, 101.6), (229.0, 101.6),
                                (225.2, 97.8)])
     vias("P14_5V", [(x, y) for x in (233.6, 234.35) for y in (99.35, 100.15, 100.95)])
-    in_, en, ilim = (pad["U110", n] for n in ("1", "3", "5"))
-    mid = 229.5  # EN round GND's pin under the body
-    track("+5V0", "F.Cu", pin, in_, (mid, in_[1]), (mid, en[1]), en)
-    track("P14_ILIM", "F.Cu", thin, ilim, pad["R123", "1"])
+    # its bars (IN, OUT) down into the zones, and OUT up to the power-good divider; each other pin to its part
+    u, bar = (lambda n: pad["U110", n]), board_rules.NECKS["hub"]["POWER", "U110"]
+    for net, n in (("+5V0", "5"), ("P14_5V", "6")):
+        track(net, "F.Cu", bar, (u(n)[0], 71.65), (u(n)[0], 73.65))
+    track("P14_5V", "F.Cu", bar, (u("6")[0], 71.65), (u("6")[0], 70.15), pad["R127", "1"])
+    en, pgth, ilim, timer = (226.9, 72.425), (226.725, 70.7), u("9"), (225.1, 72.425)
+    track("P14_UVLO", "F.Cu", thin, en, (228.1, en[1]), pad["R125", "2"], pad["R126", "1"])
+    track("P14_PGTH", "F.Cu", thin, pgth, (226.725, 70.0), pad["R127", "2"], pad["R128", "1"])
+    track("P14_ILIM", "F.Cu", thin, ilim, (224.0, ilim[1]), pad["R123", "1"])
+    vias("GND", [(224.32, 71.0), (227.65, 71.875)], small)
+    track("GND", "F.Cu", thin, u("8"), (224.32, 71.425), (224.32, 71.0))
+    track("GND", "F.Cu", thin, u("2"), (227.65, 71.875))
+    track("P14_5V", "F.Cu", w, pad["C152", "1"], (pad["C152", "1"][0], 77.9), pad["C154", "1"], pad["U111", "3"])
+    track("P14_ITIMER", "F.Cu", thin, timer, (224.4, timer[1]), pad["C153", "1"])
     c115, r109 = pad["C115", "1"], pad["R109", "1"]
     vias("P14_5V", [(234.5, 103.4), (233.8, 104.6)], small)
     track("P14_5V", "F.Cu", w, c115, (234.5, 103.4))
@@ -674,9 +698,9 @@ def power_copper(cu: fanout.Copper, pad: dict) -> list:
 
 
 def fault_line(cu: fanout.Copper, pad: dict) -> None:
-    """FAULT of the +-14 V converter's switch to the MCU's GPIO16 (pin 27), December 2026: the finished board's fan-out shut that
-    pin in. It leaves inward to a via under the part, goes on B.Cu under it and on In2.Cu to U110, its pull-up R124
-    beside it. For its via BUTTON_N's track on B.Cu, 0.8 mm further north from its own via on, back in its old way at (188.5, 70.6)."""
+    """The +-14 V converter's switch's word (PG, low once it has tripped) to the MCU's GPIO16 (pin 27), December 2026: the finished
+    board's fan-out shut that pin in. It leaves inward to a via under the part, goes on B.Cu under it and on In2.Cu past its pull-up R124,
+    beside the MCU so that a break further on leaves the pin high, to U110. For its via BUTTON_N's track on B.Cu, 0.8 mm further north from its own via on, back in its old way at (188.5, 70.6)."""
     thin, small = board_rules.TRACK["hub"], board_rules.SMALL_VIA
 
     def track(net, layer, width, *pts):
@@ -688,19 +712,35 @@ def fault_line(cu: fanout.Copper, pad: dict) -> None:
         assert cu.via_ok(net, *at, *size, fanout.REG_CLEAR), f"{net}: no room for a via at {at}"
         cu.add_via(net, *at, *size)
 
-    net, pin, fault, r = "P14_FAULT_N", pad["U201", "27"], pad["U110", "4"], pad["R124", "1"]
-    out, down, end = (187.45, 71.9), (192.6, 69.05), (223.55, 69.05)
+    net, pin, pg, r = "P14_FAULT_N", pad["U201", "27"], pad["U110", "3"], pad["R124", "1"]
+    out, down, by, up = (187.45, 71.9), (192.6, 69.05), (194.3, 68.1), (227.75, 71.15)
     track("BUTTON_N", "B.Cu", thin, (185.4, 72.4), (186.5, 71.3), (187.7, 71.3), (188.4, 70.6), (188.5, 70.6))
     track(net, "F.Cu", thin, pin, (187.2, pin[1]), (187.45, 71.85), out)
     via(net, out, small)
     track(net, "B.Cu", thin, out, (189.15, 71.9), (189.4, 71.65), (189.4, 70.8), (189.6, 70.6), (191.65, 70.6), (192.0, 70.25),
           (192.0, 69.6), (192.55, 69.05), down)
     via(net, down, small)
-    track(net, "In2.Cu", thin, down, end)
-    via(net, end, small)
-    fork = (fault[0] - (fault[1] - r[1]), r[1])
-    track(net, "F.Cu", thin, end, (fork[0] - (fork[1] - end[1]), end[1]), fork, fault)
-    track(net, "F.Cu", thin, fork, r)
+    track(net, "In2.Cu", thin, down, (193.4, 69.05), by, (195.3, 69.05), (up[0] - (up[1] - 69.05), 69.05), up)
+    via(net, by, small)
+    track(net, "F.Cu", thin, by, r)
+    plane, c208 = pad["R124", "2"], (196.52, 67.76)  # +3V3 by the finished via of C208
+    track("+3V3", "F.Cu", 0.25, plane, c208)
+    via(net, up, small)
+    track(net, "F.Cu", thin, pg, (227.2, pg[1]), up)
+
+
+def boost_enable(cu: fanout.Copper, pad: dict) -> None:
+    """The boost's enable (December 2026): from its supervisor U111, beside the converter's switch, on In2.Cu to U104's pin 8."""
+    net, thin, small = "P14_ENP", board_rules.TRACK["hub"], board_rules.SMALL_VIA
+    a, b, start, end = pad["U111", "2"], pad["U104", "8"], (218.85, 80.35), (235.9, 100.9)
+    for layer, pts in (("F.Cu", [a, start]), ("F.Cu", [b, (b[0], 101.15), (236.15, 101.15), end]),
+                       ("In2.Cu", [start, (223.95, 85.45), (223.95, 86.6), (229.65, 92.3), (229.65, 93.696), (235.9, 99.946), end])):
+        for p, q in zip(pts, pts[1:]):
+            assert cu.seg_ok(net, layer, thin, p, q, fanout.REG_CLEAR), f"{net} {layer} {p}->{q} does not clear"
+            cu.add_seg(net, layer, thin, p, q)
+    for at in (start, end):
+        assert cu.via_ok(net, *at, *small, fanout.REG_CLEAR), f"{net}: no room for a via at {at}"
+        cu.add_via(net, *at, *small)
 
 
 def switcher_fills(at) -> list:
@@ -1918,7 +1958,7 @@ def hub_plan(comps):
     for q in sorted(pads, key=lambda q: (q.ref not in fine, _refkey(q.ref), q.num)):
         if not q.smd or q.net not in planes or q.ref == "U201" and q.num in ("61",):
             continue
-        if (q.ref, q.num) in done:
+        if (q.ref, q.num) in done or q.ref == "R124":  # R124: by C208's via (fault_line)
             continue
         if q.ref == "U201" and (joined.get(int(q.num), "").startswith("via inside") or int(q.num) in escaped):
             continue  # joined inside the ring, or by the fan-out
@@ -1967,6 +2007,7 @@ def hub_plan(comps):
     cu.rays = []
     stack = six_layer_stackup(HUB_STACKUP, mask=0.01, finish="ENIG")
     fault_line(cu, pad)  # last: it finds its way between all the others
+    boost_enable(cu, pad)
     return p.at, W, H, 6, stack, zones, cu
 
 

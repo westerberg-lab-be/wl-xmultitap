@@ -2,6 +2,7 @@ MPN,Manufacturer,Description,Substitutes
 1512S08-U,THAT Corporation,"THAT 1512 microphone preamplifier, SOIC-8 narrow; sold as THAT1512S08-U (Farnell, element14 1354163)",No
 1N4004GP-E3/54,Vishay General Semiconductor,"Rectifier 400 V 1 A, glass passivated, DO-41 (the maker lists it ""Not For New Designs"")",No
 1N4148W-7-F,Diodes Incorporated,Diode 100 V 300mA Surface Mount SOD-123,No
+31-5431,Amphenol RF,"BNC jack, right angle, 50 ohm, isolated, through-hole; not 031-5431-10RFX; DigiKey carries it",No
 865250543005,Wurth Elektronik,"22 uF +-20 % 35 V bipolar aluminum electrolytic, SMD 6.3 x 5.5 mm",No
 ABM8-272-T3,Abracon,"12 MHz +-30ppm Crystal 10pF 50 ohm 4-SMD, No Lead",No
 ADS8588SIPMR,Texas Instruments,16 Bit Analog to Digital Converter 8 Input 8 SAR 64-LQFP (10x10),No
@@ -10,7 +11,6 @@ AFBR-2624Z,Broadcom,"Fiber Optic Receiver General Purpose 50MBd 3.3V, 5V 20 mA",
 AOTA-B201610S3R3-101-T,Abracon,3.3 uH Shielded Molded Inductor 2.1 A 140mOhm Max 0806 (2016 Metric),No
 APT1608EC,Kingbright,"LED, red, 0603",No
 B4B-XH-A,JST,"Connector Header Through Hole 4 position 0.098"" (2.50mm)",No
-31-5431,Amphenol RF,"BNC jack, right angle, 50 ohm, isolated, through-hole; not 031-5431-10RFX; DigiKey carries it",No
 B82462G4472M000,TDK Electronics,"4.7 uH Shielded Drum Core, Wirewound Inductor 2 A 40mOhm Max Nonstandard",No
 BAT54S-7-F,Diodes Incorporated,"Diode Array 1 Pair Series Connection 30 V 200mA (DC) Surface Mount TO-236-3, SC-59, SOT-23-3",No
 BHR-12-VUA,Adam Tech,"Box header, 2 x 6, 2.54 mm, straight, through-hole, center key, 0.64 mm square posts",No
@@ -26,6 +26,7 @@ EEU-FR1E471,Panasonic Electronic Components,"470 uF +-20 % 25 V aluminum electro
 ERA-3AEB1022V,Panasonic Electronic Components,10.2 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
 ERA-3AEB1472V,Panasonic Electronic Components,14.7 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
 ERA-3AEB151V,Panasonic Electronic Components,150 ohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
+ERA-3AEB202V,Panasonic Electronic Components,2 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
 ERA-3AEB4992V,Panasonic Electronic Components,49.9 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
 ESD2CAN24DBZRQ1,Texas Instruments,"TVS diode, 2 lines, 24 V standoff, 3 pF, SOT-23-3 (TI SLVSFW5D)",No
 GCM1885C1H101JA16D,Murata Electronics,100 pF +-5 % 50V C0G 0603 (C0G required),Yes
@@ -65,6 +66,7 @@ OPT4001DTSR,Texas Instruments,Optical Sensor Ambient I2C SOT-583,No
 PCA9615DPZ,NXP Semiconductors,"Differential I2C-bus buffer, TSSOP-10 (the maker's replacement for the discontinued PCA9615DPJ)",No
 PPTC201LFBN-RC,Sullins Connector Solutions,"Socket strip, 1 x 20, 2.54 mm, straight, through-hole, 8.5 mm high",Yes
 RC0402FR-071KL,YAGEO,"1 kohm +-1 % 0.063 W 0402, thick film",Yes
+RC0402FR-0710KL,YAGEO,"10 kohm +-1 % 0.063 W 0402, thick film",Yes
 RC0402FR-0727RL,YAGEO,"27 ohm +-1 % 0.063 W 0402, thick film",Yes
 RC0402FR-0733RL,YAGEO,"33 ohm +-1 % 0.063 W 0402, thick film",Yes
 RC0603FR-07100KL,YAGEO,"100 kohm +-1 % 0.1 W 0603, thick film",Yes
@@ -80,7 +82,6 @@ RC0603FR-071KL,YAGEO,"1 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-071M21L,YAGEO,"1.21 Mohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-071ML,YAGEO,"1 Mohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-071RL,YAGEO,"1 ohm +-1 % 0.1 W 0603, thick film",Yes
-RC0603FR-0720KL,YAGEO,"20 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-07210KL,YAGEO,"210 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-07220RL,YAGEO,"220 ohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-0722KL,YAGEO,"22 kohm +-1 % 0.1 W 0603, thick film",Yes
@@ -126,9 +127,10 @@ SMBJ12A-E3/52,Vishay General Semiconductor,"TVS diode, unidirectional, 12 V stan
 SRP3212A-2R2M,Bourns,2.2 uH Shielded Inductor 4 A 73mOhm Max 1210 Flat Wire,No
 TLA2024IRUGR,Texas Instruments,"ADC 12-bit, 4 inputs, I2C, X2QFN-10 1.5 x 2 mm",No
 TLV3502AIDCNR,Texas Instruments,"Comparator Standard (General Purpose) CMOS, Push-Pull, Rail-to-Rail, TTL SOT-23-8",No
+TLV809EC26DBZR,Texas Instruments,"IC Supervisor 2.64 V, 10 ms, push-pull, active low, SOT-23 (threshold and delay are in the part number)",No
 TLV9024PWR,Texas Instruments,"Quad comparator, open drain, 1.65 V to 5.5 V, TSSOP-14 (alternate: TLV9024QPWRQ1)",No
 TPS2553DBVR,Texas Instruments,IC Power Switch N-Channel High Side 1.5A SOT-23-6,No
-TPS2553DBVT-1,Texas Instruments,"IC Power Switch N-Channel High Side 1.5A, latches off, SOT-23-6",No
+TPS259474LRPWR,Texas Instruments,"IC Electronic Fuse 2.7 to 23 V 5.5 A, circuit breaker, latches off, VQFN-HR-10 2x2 mm (the L in ...4L is the latch)",No
 TPS62913RPUR,Texas Instruments,Buck Switching Regulator IC Positive Adjustable 0.8V 1 Output 3A 10-PowerVFQFN,No
 TPS65131RGER,Texas Instruments,"Boost, Buck-Boost Switching Regulator IC Positive and Negative (Dual Rail) Adjustable 3.2V, -2V 2 Output 1.8A (Switch) 24-VFQFN Exposed Pad",No
 TPS7A2033PDBVR,Texas Instruments,Linear Voltage Regulator IC Positive Fixed 1 Output 300mA SOT-23-5,No

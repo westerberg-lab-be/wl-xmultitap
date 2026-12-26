@@ -200,7 +200,7 @@ MAKERS = (
     ("ECE-", "Panasonic Electronic Components"), ("HRG3216", "Susumu"),
     ("ADS8588S", "Texas Instruments"), ("TPS", "Texas Instruments"), ("INA181", "Texas Instruments"),
     ("OPA2197", "Texas Instruments"), ("TLV3502", "Texas Instruments"), ("TLV9024", "Texas Instruments"), ("ESD2CAN24", "Texas Instruments"),
-    ("LM74700", "Texas Instruments"), ("OPT4001", "Texas Instruments"), ("TLA2024", "Texas Instruments"), ("HDC3120", "Texas Instruments"), ("1512S08", "THAT Corporation"),
+    ("LM74700", "Texas Instruments"), ("TLV809", "Texas Instruments"), ("OPT4001", "Texas Instruments"), ("TLA2024", "Texas Instruments"), ("HDC3120", "Texas Instruments"), ("1512S08", "THAT Corporation"),
     ("ABM8-", "Abracon"), ("AOTA-", "Abracon"), ("AFBR-", "Broadcom"), ("HFBR-", "Broadcom"),
     ("APT1608", "Kingbright"), ("31-5431", "Amphenol RF"), ("RJHSE", "Amphenol ICC"),
     ("B82462", "TDK Electronics"), ("DFLS140", "Diodes Incorporated"), ("MBR0520", "onsemi"),
@@ -233,7 +233,8 @@ def manufacturer(mpn: str) -> str:
 # orderable part (the P12 feed resistors and CG) have one since review 3's BL-1, below.
 PASSIVE_SYMBOLS = ("R", "C", "C_Polarized", "L")
 _YAGEO = {"Resistor_SMD:R_0603_1608Metric": "RC0603FR-07{}L", "Resistor_SMD:R_0402_1005Metric": "RC0402FR-07{}L"}
-_PRECISE = {("10.2k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB1022V",
+_PRECISE = {("2k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB202V",  # RC0603FR-072KL: none at DigiKey, 2026-12-26
+            ("10.2k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB1022V",
             ("14.7k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB1472V",
             ("49.9k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB4992V",
             ("150", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB151V",

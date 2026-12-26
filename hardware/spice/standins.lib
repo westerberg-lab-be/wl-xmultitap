@@ -118,13 +118,30 @@ Bg ANODE GATE I = min(max(1.2m*(V(ANODE,CATHODE)-0.02), -26u), 3m)
 .ends LM74700_SI
 
 * ---------------------------------------------------------------------------------------------
-* TPS2553-1 current switch: STAND-IN. Ports in KiCad pin order: 1 IN, 2 GND, 3 EN, 4 FAULT, 5 ILIM, 6 OUT.
-* Models: the switch on, 135 mOhm, its greatest (SLVS841G p.6). Leaves out: the current limit (1.20 A least with 20 kOhm) and
-* the latch-off after 3 to 11 ms at it, so a bench must look whether its current stays under that; soft start, reverse-voltage
-* protection, thermal shutdown.
+* TPS2553 current switch: STAND-IN. Ports in KiCad pin order: 1 IN, 2 GND, 3 EN, 4 FAULT, 5 ILIM, 6 OUT.
+* Models: the switch on, 135 mOhm, its greatest (SLVS841G p.6). Leaves out: the current limit, soft start, reverse-voltage protection,
+* thermal shutdown.
 .subckt TPS2553_SI IN GND EN FAULT ILIM OUT
 Rsw IN OUT 0.135
 .ends TPS2553_SI
+
+* ---------------------------------------------------------------------------------------------
+* TPS259474L electronic fuse: STAND-IN. Ports in KiCad pin order: 1 EN/UVLO, 2 OVLO, 3 PG, 4 PGTH, 5 IN, 6 OUT, 7 DVDT, 8 GND, 9 ILM,
+* 10 ITIMER.
+* Models: the switch on, 45 mOhm, its greatest (SLVSFC9C p.9), its own 0.6 mA, and PG high. Leaves out: the current limit (1.46 A least
+* with 2 kOhm) and its timer, so a bench must look whether its current stays under that; the fast trip, the output's slow rise,
+* reverse-current blocking, thermal shutdown.
+.subckt TPS259474L_SI EN OVLO PG PGTH IN OUT DVDT GND ILM ITIMER
+Rsw IN OUT 0.045
+Iq IN GND 0.6m
+.ends TPS259474L_SI
+
+* ---------------------------------------------------------------------------------------------
+* TLV809E supervisor: STAND-IN. Ports in KiCad pin order: 1 GND, 2 RESET, 3 VDD. Models: its output at its supply, as long after
+* start-up (SLVSES2J). Leaves out: the threshold and the delay.
+.subckt TLV809E_SI GND RESET VDD
+Rout VDD RESET 100
+.ends TLV809E_SI
 
 * ---------------------------------------------------------------------------------------------
 * TPS62913 buck: STAND-IN, averaged (no switching). Ports in KiCad pin order: 1 EN/SYNC, 2 SW, 3 VO,

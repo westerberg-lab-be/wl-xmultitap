@@ -79,7 +79,7 @@ Before payment, please tell us for each protected part whether you have a source
 
 ## 4. The protected parts
 
-To paste where PCBWay asks which parts must not change. Maker, part number, board: 64 parts, the lines marked "No" in the three parts lists
+To paste where PCBWay asks which parts must not change. Maker, part number, board: 66 parts, the lines marked "No" in the three parts lists
 (`tests/test_fab.py` holds the two together).
 
 ```text
@@ -121,6 +121,7 @@ Panasonic Electronic Components | EEU-FR1E471 | hub
 Panasonic Electronic Components | ERA-3AEB1022V | hub
 Panasonic Electronic Components | ERA-3AEB1472V | hub
 Panasonic Electronic Components | ERA-3AEB151V | hub
+Panasonic Electronic Components | ERA-3AEB202V | hub
 Panasonic Electronic Components | ERA-3AEB4992V | hub
 Raspberry Pi | RP2354A | hub
 STMicroelectronics | USBLC6-2SC6 | hub, amb
@@ -137,7 +138,8 @@ Texas Instruments | TLA2024IRUGR | amb
 Texas Instruments | TLV3502AIDCNR | hub
 Texas Instruments | TLV9024PWR | hub
 Texas Instruments | TPS2553DBVR | hub
-Texas Instruments | TPS2553DBVT-1 | hub
+Texas Instruments | TPS259474LRPWR | hub
+Texas Instruments | TLV809EC26DBZR | hub
 Texas Instruments | TPS62913RPUR | hub
 Texas Instruments | TPS65131RGER | hub
 Texas Instruments | TPS7A2033PDBVR | hub, amb
