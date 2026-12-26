@@ -5,6 +5,7 @@ to the 5 V converter. Every check is a function that lists faults, and is given 
 from __future__ import annotations
 
 import copy
+import hashlib
 import math
 import sys
 from functools import lru_cache
@@ -162,6 +163,53 @@ def solder_faults(b) -> list[str]:
     return bad
 
 
+# -- the switch's FAULT --------------------------------------------------------------------------------------------------
+FAULT = "P14_FAULT_N"
+# Every track and via of the finished board but FAULT's, its pull-up's way to +3V3 and BUTTON_N's, as they lay before FAULT was
+# brought to the MCU (2026-12-26); whoever routes the hub again writes the new one. BUTTON_N's three that gave way, and the four instead.
+OTHERS = "b26cd8d81c89c75cc834a7306f5e3c42b75e2db06edb77e50286fc837dbec780"
+BUTTON_WAY = [(185.4, 72.4), (186.5, 71.3), (187.7, 71.3), (188.4, 70.6), (188.5, 70.6)]
+BUTTON_PINS = {("U201", "29"), ("U901", "2"), ("R911", "2")}
+
+
+def fault_faults(parts) -> list[str]:
+    """U110's FAULT (pin 4) on the MCU's GPIO16 (pin 27) and nothing else but one 10 kOhm up to +3V3: 5 V on it would reach the pin."""
+    on = {(r, n) for r, (_, _, p) in parts.items() for n, net in p.items() if net == FAULT}
+    ups = {r for r, n in on} - {"U110", "U201"}
+    bad = [] if {("U110", "4"), ("U201", "27")} <= on and len(on) == 3 and len(ups) == 1 else [f"{FAULT} on {sorted(on)}"]
+    for r in ups:
+        if parts[r][0] != "10k" or set(parts[r][2].values()) != {FAULT, "+3V3"}:
+            bad.append(f"{r}: {parts[r][0]} on {sorted(parts[r][2].values())}")
+    return bad
+
+
+def joined(b, net) -> int:
+    """How many pieces the tracks, vias and pads of `net` fall into."""
+    nodes = [((v["x"], v["y"]), None, v["d"] / 2) for v in b["vias"] if v["net"] == net]
+    nodes += [((p["x"], p["y"]), "F.Cu", min(p["w"], p["h"]) / 2) for fp in b["fps"].values() for p in fp["pads"] if p["net"] == net]
+    pieces = [{(at, layer, r)} for at, layer, r in nodes]
+    for n, layer, _, p, q in b["tracks"]:
+        if n == net:
+            pieces.append({(tuple(p), layer, 0.01), (tuple(q), layer, 0.01)})
+    k = 0
+    while k < len(pieces):
+        near = [j for j in range(k + 1, len(pieces)) if any((la is None or lb is None or la == lb) and math.dist(a, c) <= max(r, s)
+                for a, la, r in pieces[k] for c, lb, s in pieces[j])]
+        for j in reversed(near):
+            pieces[k] |= pieces.pop(j)
+        k += not near
+    return len(pieces)
+
+
+def others(b) -> str:
+    """A digest of every other track and via."""
+    own = {(224.225, 73.2), (225.075, 73.2)}  # R124's way to the +3V3 plane
+    lines = [f"{n} {la} {w:.3f} {sorted([tuple(p), tuple(q)])}" for n, la, w, p, q in b["tracks"]
+             if n not in (FAULT, "BUTTON_N") and {tuple(p), tuple(q)} != own]
+    lines += [f"{v['net']} {v['x']} {v['y']} {v['d']}" for v in b["vias"] if v["net"] not in (FAULT, "BUTTON_N") and (v["x"], v["y"]) not in own]
+    return hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest()
+
+
 # -- the new footprint's lands -----------------------------------------------------------------------------------------
 # DDF0008A's example board layout (4222047/E, SNOSD17G p.31, read 2026-12-26): each land's center and size, mm, seen from above.
 DDF = {"1": (-1.3, -0.975), "2": (-1.3, -0.325), "3": (-1.3, 0.325), "4": (-1.3, 0.975),
@@ -194,6 +242,20 @@ def test_each_anode_has_its_capacitor():
 
 def test_the_bays_way_to_the_converter_is_wide():
     assert bay_faults(tl.board("hub")) == []
+
+
+def test_the_switchs_fault_reaches_the_mcu():
+    assert fault_faults(_parts()) == []
+    assert joined(tl.board("hub"), FAULT) == 1
+
+
+def test_only_the_buttons_track_gave_way():
+    """BUTTON_N keeps its pins, its filter and its protection (those stand before U901), and all but a detour of its way."""
+    b = tl.board("hub")
+    assert {(r, n) for r, (_, _, p) in _parts().items() for n, net in p.items() if net == "BUTTON_N"} == BUTTON_PINS
+    way = {frozenset((tuple(p), tuple(q))) for n, la, _, p, q in b["tracks"] if n == "BUTTON_N" and la == "B.Cu"}
+    assert {frozenset(s) for s in zip(BUTTON_WAY, BUTTON_WAY[1:])} <= way and joined(b, "BUTTON_N") == 1
+    assert others(b) == OTHERS
 
 
 def test_the_batterys_pins_can_be_soldered_by_hand():
@@ -254,6 +316,15 @@ def test_each_check_sees_its_break():
             if z["net"] == net:
                 z["fill"] = [(la, _pinched(poly, spot, 1.6, net == "VBUS") if la == "B.Cu" else poly) for la, poly in z["fill"]]
         assert sum("wide" in f for f in bay_faults(thin)) == n, net
+
+    assert "+5V0" in fault_faults(parts("R124", pins={"2": "+5V0"}))[0]
+    assert fault_faults(parts("U201", pins={"27": "nc"})) and fault_faults(parts("U110", pins={"4": "nc"}))
+    for net in (FAULT, "BUTTON_N"):
+        for i in [i for i, t in enumerate(b["tracks"]) if t[0] == net]:  # any one of its tracks gone
+            gap = {**b, "tracks": b["tracks"][:i] + b["tracks"][i + 1:]}
+            assert joined(gap, net) > 1 or math.dist(*b["tracks"][i][3:5]) < 0.3, b["tracks"][i]
+    moved = {**b, "tracks": [(n, la, w, (p[0] + 0.05, p[1]), q) if i == 0 else (n, la, w, p, q) for i, (n, la, w, p, q) in enumerate(b["tracks"])]}
+    assert b["tracks"][0][0] not in (FAULT, "BUTTON_N") and others(moved) != OTHERS
 
     solid, cut = copy.deepcopy(b), copy.deepcopy(b)
     for net in ("BAY_A", "BAY_B", "VBUS"):  # solid to the pin; and no copper at all

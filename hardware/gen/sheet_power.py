@@ -205,7 +205,10 @@ def build(s: Sheet) -> None:
     # TPS2553-1 before all of that converter: at its limit for 3 to 11 ms it latches off, "until power is cycled or the device
     # enable is toggled" (SLVS841G p.14). EN is tied to its input, so only the hub's own 5 V going away starts it again.
     # RILIM 20 kOhm: 1.20 A least, 1.375 A greatest (p.7), against 0.60 A at the greatest normal load (parts.md).
-    s.part("wl-xmultitap", "TPS2553", "TPS2553-1", {"1": "+5V0", "2": "GND", "3": "+5V0", "4": None, "5": "P14_ILIM", "6": SWITCHED},
+    s.part("wl-xmultitap", "TPS2553", "TPS2553-1", {"1": "+5V0", "2": "GND", "3": "+5V0", "4": "P14_FAULT_N", "5": "P14_ILIM", "6": SWITCHED},
            "Package_TO_SOT_SMD:SOT-23-6", "U", {"MPN": "TPS2553DBVT-1"})
     s.c("1u", "+5V0", "GND")  # "a 0.1uF or greater ceramic capacitor from IN to GND" (p.4)
     s.r("20k", "P14_ILIM", "GND")
+    # FAULT, an open drain, "remains asserted while the part is latched-off" (p.15): to the MCU's GPIO16, up to its own +3V3 and
+    # never to 5 V. 0.33 mA when low, of the 10 mA it may sink (p.5).
+    s.r("10k", "P14_FAULT_N", "+3V3")

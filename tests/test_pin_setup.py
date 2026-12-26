@@ -35,7 +35,9 @@ SETUP = {
     "I2C_SDA": ".into_pull_type::<PullNone>()",
     "I2C_SCL": ".into_pull_type::<PullNone>()",
 }
-UNUSED = {"EXP_MISO", "EXP_CS", "EXP_MOSI"}  # the expansion header's: no board uses them, left at the chip's reset state
+# Left at the chip's reset state: the expansion header's, which no board uses, and the +-14 V switch's FAULT until the
+# firmware reads it (XH-150; then FLOATING, the board pulls it up).
+UNUSED = {"EXP_MISO", "EXP_CS", "EXP_MOSI", "P14_FAULT_N"}
 # After the start-up check, the ADC's lines go to the PIO blocks by the names they were given.
 HANDED_OVER = ("let _convst = convst.into_function::<FunctionPio0>();", "let _cs = cs.into_function::<FunctionPio1>();",
                "let _sclk = sclk.into_function::<FunctionPio1>();", "let _busy = busy.into_function::<FunctionPio1>();")

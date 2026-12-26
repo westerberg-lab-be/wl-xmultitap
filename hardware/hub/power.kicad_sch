@@ -10657,9 +10657,15 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
-	(no_connect
-		(at 104.14 485.14)
+	(global_label "P14_FAULT_N"
+		(shape bidirectional)
+		(at 104.14 485.14 0)
+		(effects (font (size 1.27 1.27)) (justify left))
 		(uuid "4772919f-67ee-55c3-ad91-7888c5d7b013")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 104.14 485.14 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 	)
 	(global_label "GND"
 		(shape bidirectional)
@@ -10794,6 +10800,69 @@
 		(uuid "f2a082ea-2d11-5a60-9ead-6ffcfc8831d3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 215.9 491.49 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 271.78 487.68 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f16aa0e1-e8f6-5e0e-8db2-205ca725d546")
+		(property "Reference" "R124"
+			(at 273.81199999999995 487.68 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10k"
+			(at 273.81199999999995 490.22 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 271.78 487.68 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 271.78 487.68 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "RC0603FR-0710KL"
+			(at 271.78 487.68 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 271.78 487.68 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "64b361fb-3aa8-505b-899e-dc100d73aa18"))
+		(pin "2" (uuid "d19d8bf3-68a8-5ad7-bd5f-a9455b01ad39"))
+		(instances
+			(project "hub"
+				(path "/464ff346-7c81-5d5a-a79b-837d2370e7be/adef9221-c71a-555a-baa7-1dba7df1943b"
+					(reference "R124") (unit 1)
+				)
+			)
+		)
+	)
+	(global_label "P14_FAULT_N"
+		(shape bidirectional)
+		(at 271.78 483.87 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "5df312a1-f8a2-5bbc-9e00-0c0fdf262389")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 271.78 483.87 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(global_label "+3V3"
+		(shape bidirectional)
+		(at 271.78 491.49 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "03902c2d-42d6-5fd8-98d1-a26428b69db7")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 271.78 491.49 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)

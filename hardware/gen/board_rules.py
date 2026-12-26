@@ -198,7 +198,9 @@ def _spokes(board: str) -> str:
   (constraint zone_connection solid))
 
 # The battery connector and the bulk capacitors in the battery's copper on B.Cu: spokes of 0.5 mm over a
-# gap of 0.5 mm, an ordinary joint for a soldering iron; two of them carry a bay's 1.15 A.
+# gap of 0.5 mm, an ordinary joint for a soldering iron; two of them carry a bay's 1.15 A. Wider ones
+# would carry a dead bay short longer, but a sound joint counts every day, and after such a short the
+# board is replaced anyway.
 (rule "battery pins by spokes"
   (layer "B.Cu")
   (condition "A.Type == 'Pad' && (A.Reference == 'J101' || A.Reference == 'C105' || A.Reference == 'C106')")

@@ -759,7 +759,11 @@ def rework(routed: str, before: str, placed: str, stamp: dict, pads: fanout.PadF
                 for i in _items(text) if _tag(i) == "footprint"}
     old, new, have = tracks(before), tracks(placed), tracks(routed)
     were = parts(before)
-    changed = {ref for ref, b in parts(placed).items() if were.get(ref) != b}
+    # the pads of a new or moved part, and those a part that stays has on another net (its others clear what they always cleared)
+    def nets(part):
+        return {num: net for (num, _), (_, net) in zip(part[2], part[2][1:]) if num and net}
+    changed = {(ref, p.num) for ref, b in parts(placed).items() for p in pads.pads if p.ref == ref
+               and (ref not in were or were[ref][:2] != b[:2] or nets(were[ref]).get(p.num) != nets(b).get(p.num))}
     fresh = [i for b, i in new.items() if b not in old]
     laid = [_ends(i) for i in fresh]
     keep, out = [], []
@@ -769,7 +773,7 @@ def rework(routed: str, before: str, placed: str, stamp: dict, pads: fanout.PadF
         if not gone and bare not in new:
             near = pads.dist(pts).min(0) - half
             gone = any(near[i] < board_rules.CLEARANCE - 1e-6 and p.net != net and (not p.smd or layer in (None, "F.Cu"))
-                       for i, p in enumerate(pads.pads) if p.ref in changed) or any(
+                       for i, p in enumerate(pads.pads) if (p.ref, p.num) in changed) or any(
                 net != n and (layer is None or la is None or la == layer)
                 and np.hypot(*(pts[:, None] - q[None]).transpose(2, 0, 1)).min() - half - h < board_rules.CLEARANCE - 1e-6 for n, la, h, q in laid)
         (out if gone else keep).append(item)

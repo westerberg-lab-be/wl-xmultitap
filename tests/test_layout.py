@@ -392,6 +392,13 @@ def test_rework_keeps_every_track_the_change_does_not_touch():
     stamp = {"placed_sha256": hashlib.sha256(before.encode()).hexdigest()}
     text, out = route_pcb.rework(routed, before, placed, stamp, pads, {"BAY"})
 
+    # a part that stays, one of its pads on a new net: that pad is held clear of, the other has cleared what it clears
+    def chip(net):
+        return f'(footprint "u"\n (at 200 5) (property "Reference" "U1") (pad "1" smd (net "P")) (pad "2" smd (net "{net}")))'
+    was, lines = pcb(chip("nc")), [seg("Q", 200), seg("S", 210)]
+    two = fanout.PadField([fanout.Pad(ref="U1", num=n, net="P", x=x, y=5, w=0.3, h=0.3, ang=0, smd=True, hole=0) for n, x in (("1", 200.2), ("2", 210.2))])
+    assert route_pcb.rework(pcb(chip("nc"), *lines), was, pcb(chip("P")), {"placed_sha256": hashlib.sha256(was.encode()).hexdigest()}, two, set())[1] == [lines[1]]
+
     def where(items):
         return sorted(route_pcb._bare(i) for i in items)
     have = [i for i in route_pcb._items(text) if route_pcb._tag(i) in route_pcb._TRACKS]

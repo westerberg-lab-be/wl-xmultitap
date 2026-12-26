@@ -364,7 +364,7 @@ filter in its response, and the EQ case above is the budget that decision implie
 | 24 | SWCLK | SWCLK |
 | 25 | SWDIO | SWDIO |
 | 26 | RUN | MCU_RUN |
-| 27 | GPIO16 | (spare) |
+| 27 | GPIO16 | P14_FAULT_N |
 | 28 | GPIO17 | BUTTON_FAULT_N |
 | 29 | GPIO18 | BUTTON_N |
 | 30 | IOVDD | +3V3 |
@@ -573,9 +573,15 @@ end it (checks-2026-12.md, check E). U110 stands before all of that converter, i
   can be wrong and unmarked; and TI's sheet doesn't say what the ADC's BUSY pin does with its digital supply on and its analog supply gone (SBAS642A asks for DVDD at or under AVDD, p.7), so that it
   stands still is very likely, not proven: bring-up step 1.3 forces it. The second sign is separate from the ADC: the current monitors of both microphones, on +5V_A and read by the
   MCU's own converter, fall to zero together.
-- **FAULT, left open here,** would say it outright: low during a fault, and it "remains asserted while the part is latched-off" (p.15). The MCU's one free
-  pin, GPIO16 (27), is shut in by the MCU's own fan-out: no way out on any of the three signal layers without moving another track there (BUTTON_N's on B.Cu, or +1V1's or
-  BOOTH_FAULT_N's). From there to U110, 42 mm, the way is free. GPIO16 stands in the word the ADC's state machine reads.
+- **FAULT goes to the MCU's GPIO16** (pin 27, net P14_FAULT_N), 10 kOhm (R124) up to the MCU's own +3V3, never to 5 V. It "remains asserted while the part is
+  latched-off" (p.15), so low = no +-14 V until the hub loses power. It comes 3 to 11 ms after the fault begins (p.6), so readings of those milliseconds can be
+  wrong before it. Low it sinks 0.33 mA (10 mA allowed, p.5; 180 mV at most at 1 mA, p.7).
+  - *Before the firmware runs* the pin is an input with the chip's own pull-down (RP2350 data sheet, pad reset value; 36 to 113 kOhm at 3.3 V): the line stands at
+    2.58 V or more when all is well (ARITH; a sure high begins at 2.0 V) and under 0.2 V when latched. Nothing drives it either way.
+  - *Stuck low* (a short to ground): a false alarm on a healthy supply; the ADC goes on converting, which tells the two apart. *Stuck high* (an open track): it says
+    nothing, and the two signs above remain.
+  - *The way there:* the finished fan-out shut the pin in, so one track gave way: BUTTON_N on B.Cu under the MCU, 0.8 mm further north for 3 mm
+    (`gen_pcb.fault_line`). Its least distance to every microphone, joystick, lever and light track is what it was; its filter and protection stand before U901, untouched.
 - IN has its own 1 uF ("0.1uF or greater", p.4).
 
 ### The rails (ARITH)
@@ -1962,7 +1968,7 @@ rules are `hardware/gen/board_rules.py`'s, written into its `.kicad_pro` and `.k
 - **The repair before the first order (2026-12-26).** `gen_pcb.power_copper` draws the hub's whole battery way and the +-14 V converter's own
   5 V: on B.Cu, nearly empty in that corner, a zone of 3 mm from each pin of J101 to its MOSFET, one of 2.8 to 4.3 mm from the MOSFETs to the
   5 V converter, and one of 4 mm from the switch to L102; at each change of layer 8 vias or more of 0.3 mm. J101's, C105's and C106's pins keep their
-  thermal relief, with spokes of 0.5 mm over a gap of 0.5 mm, so that they can be soldered by hand (`board_rules.py`). The two gate lines run on In2.Cu under the bays'
+  thermal relief, with spokes of 0.5 mm over a gap of 0.5 mm, so that they can be soldered by hand; 1 mm spokes would carry a dead bay short longer, but a sound joint counts every day, and after such a short the board is replaced anyway (`board_rules.py`). The two gate lines run on In2.Cu under the bays'
   strips. The rest of the board was not routed again: `route_pcb.py --rework` kept every other track and via where it was, the analog area
   whole. `tests/test_hub_power.py` holds the widths, the vias, the footprint's lands, the switch and the capacitors.
 - **The NP-F bays.** Both bays reach the hub through one 4-pin JST XH, J101 (1 BAY_A, 2-3 GND, 4

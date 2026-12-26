@@ -559,7 +559,7 @@ BOOST = {
 # - the TPS2553-1 of the +-14 V converter in the free room beside the 5 V converter's output, its input (1) toward it.
 POWER_PLACES = {"U101": (239.6, 110.0, 90), "C101": (242.1, 110.0, 90), "C149": (239.4, 113.3, 0),
                 "U102": (234.4, 109.5, 90), "C103": (236.9, 109.5, 90), "C150": (234.2, 112.75, 0),
-                "U110": (229.5, 74.8, 180), "C151": (231.4, 77.4, 180), "R123": (225.9, 74.8, 180)}
+                "U110": (229.5, 74.8, 180), "C151": (231.4, 77.4, 180), "R123": (225.9, 74.8, 180), "R124": (225.9, 73.2, 180)}
 
 
 # The nets whose every track power_copper draws: route_pcb.rework takes the router's own out.
@@ -671,6 +671,36 @@ def power_copper(cu: fanout.Copper, pad: dict) -> list:
     track("P14_5V", "In2.Cu", w, (234.5, 103.4), (234.5, 103.9), (233.8, 104.6))
     track("P14_5V", "F.Cu", w, (233.8, 104.6), (234.3, 104.6), r109)
     return zones
+
+
+def fault_line(cu: fanout.Copper, pad: dict) -> None:
+    """FAULT of the +-14 V converter's switch to the MCU's GPIO16 (pin 27), December 2026: the finished board's fan-out shut that
+    pin in. It leaves inward to a via under the part, goes on B.Cu under it and on In2.Cu to U110, its pull-up R124
+    beside it. For its via BUTTON_N's track on B.Cu, 0.8 mm further north from its own via on, back in its old way at (188.5, 70.6)."""
+    thin, small = board_rules.TRACK["hub"], board_rules.SMALL_VIA
+
+    def track(net, layer, width, *pts):
+        for a, b in zip(pts, pts[1:]):
+            assert cu.seg_ok(net, layer, width, a, b, fanout.REG_CLEAR), f"{net} {layer} {a}->{b} does not clear"
+            cu.add_seg(net, layer, width, a, b)
+
+    def via(net, at, size):
+        assert cu.via_ok(net, *at, *size, fanout.REG_CLEAR), f"{net}: no room for a via at {at}"
+        cu.add_via(net, *at, *size)
+
+    net, pin, fault, r = "P14_FAULT_N", pad["U201", "27"], pad["U110", "4"], pad["R124", "1"]
+    out, down, end = (187.45, 71.9), (192.6, 69.05), (223.55, 69.05)
+    track("BUTTON_N", "B.Cu", thin, (185.4, 72.4), (186.5, 71.3), (187.7, 71.3), (188.4, 70.6), (188.5, 70.6))
+    track(net, "F.Cu", thin, pin, (187.2, pin[1]), (187.45, 71.85), out)
+    via(net, out, small)
+    track(net, "B.Cu", thin, out, (189.15, 71.9), (189.4, 71.65), (189.4, 70.8), (189.6, 70.6), (191.65, 70.6), (192.0, 70.25),
+          (192.0, 69.6), (192.55, 69.05), down)
+    via(net, down, small)
+    track(net, "In2.Cu", thin, down, end)
+    via(net, end, small)
+    fork = (fault[0] - (fault[1] - r[1]), r[1])
+    track(net, "F.Cu", thin, end, (fork[0] - (fork[1] - end[1]), end[1]), fork, fault)
+    track(net, "F.Cu", thin, fork, r)
 
 
 def switcher_fills(at) -> list:
@@ -1799,7 +1829,8 @@ def hub_plan(comps):
                    for q in pads if q.net == net and q.ref != "U201")
     leaves |= {net for pin, net in comps["U201"].pads.items() if pin.isdigit() and net not in leaves
                and net not in PLANES and not net.startswith("unconnected-") and not ahead(pin, net)}
-    escaped = fanout.mcu_escapes(cu, comps["U201"].pads, mcu, leaves, joined, frozenset({"CONVST", "ADC_SCLK"}))
+    escaped = fanout.mcu_escapes(cu, {n: net for n, net in comps["U201"].pads.items() if net != "P14_FAULT_N"}, mcu, leaves, joined,
+                                 frozenset({"CONVST", "ADC_SCLK"}))
     for ref, net in (("R213", "CONVST"), ("R214", "ADC_SCLK")):
         end = min((e for n, _, _, a, b in cu.segs if n == net for e in (a, b)), key=lambda e: e[1])
         assert abs(end[0] - pad[ref, "1"][0]) < 0.2, (ref, end)
@@ -1935,6 +1966,7 @@ def hub_plan(comps):
     assert not boxed, f"no escape for {boxed}"
     cu.rays = []
     stack = six_layer_stackup(HUB_STACKUP, mask=0.01, finish="ENIG")
+    fault_line(cu, pad)  # last: it finds its way between all the others
     return p.at, W, H, 6, stack, zones, cu
 
 
