@@ -277,6 +277,7 @@ hub = [
   { ref = "U108", mw = 90, ja = 63.4, jb = 37.1, max_c = 125, why = "TPS7A3001: 31.4 mA (SBVS125D p.6)" },
   { ref = "U109", mw = 295, ja = 187.1, jb = 54.1, max_c = 125, why = "TPS7A2033: 157.5 mA, 5.12 to 3.25 V (SBVS338H p.5)" },
   { ref = "U902", mw = 0, ja = 63.4, jb = 37.1, max_c = 125, why = "the lever's regulator: starved when its cable is shorted, 20 mW in use" },
+  { ref = "U110", mw = 49, ja = 182.6, jb = 28.9, max_c = 125, why = "TPS2553-1: 601 mA squared x 135 mohm (SLVS841G p.5, p.6). Added 2026-12-26 with the switch, before its first solve here" },
   { ref = "U1001", mw = 3, ja = 182.6, jb = 28.9, max_c = 125, why = "TPS2553 in use, 135 mohm (SLVS841G p.5); a shorted cable: it limits and cuts out at 135 degC by itself" },
   { ref = "U301", mw = 125, ja = 46.0, jb = 19.6, max_c = 125, why = "ADS8588S: 24 mA at 5.2 V (SBAS642A p.8); its working range ends at 125 degC of air, the junction at 150" },
   { ref = "Q101", mw = 80, ja = 100, jb = 100, max_c = 150, why = "IRLML0030: 1.15 A squared x 40 mohm x 1.5 when hot; 100 degC/W, UNVERIFIED" },
