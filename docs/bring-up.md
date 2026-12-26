@@ -32,7 +32,9 @@ These hold from the first pack on, and in every session after.
 | Rule | Why |
 |---|---|
 | Use only packs whose maker states over-discharge protection. | The hub stops at 5.30 V, and at the worst only at **5.11 V, 2.55 V a cell** [calc]. Some cells' data sheets allow 2.5 V; others ask 2.75 V or 3.0 V [sheet]. No NP-F pack's own limit could be read: UNVERIFIED (XH-010). The hub sees only the whole pack, so one weak cell can be lower. |
+| A pack says "low": have a charged pack ready. | "Critical" comes next. How long that takes is not measured yet (XH-162). |
 | **Change a pack as soon as it says "critical", while the other does not.** | The pack that stays in must carry the whole load alone. Near empty it falls so far that the hub stops and stays off. So "critical" comes at **6.80 V** already [calc]. |
+| **Only one pack in the hub: put the fresh pack in the empty bay before you take the old one out.** | Without any pack the hub stops at once. |
 | **Both packs "critical": end or pause the session first.** Then change both, the one with the lower voltage first. | Pulling either may stop the hub. |
 | Go by "critical" and "low", **never by "supplying"**. | When both packs read within about 0.3 V, "supplying" can name the wrong one (XH-160). |
 | Look again after a change: the pack that stayed in may say "critical" now. | It carries the load alone and reads lower. If it still says so 10 s after the fresh pack is in, change it too. |

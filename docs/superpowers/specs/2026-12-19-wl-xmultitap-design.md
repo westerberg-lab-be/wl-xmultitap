@@ -907,7 +907,7 @@ The PI decided on 2026-12-19, through wl-sync, that the monkey's lever and butto
   "Critical" comes at the first reading and goes after ten seconds at 6.85 V or more; a bay is judged once its reading has settled, 0.3 s after a pack goes in.
   One lost reading or a contact that bounces changes nothing: a pack is gone, and the other alone, only after half a second without a reading. So a pack that falls under 6.80 V
   in the half second after the other is pulled is called critical too, and stays so while it carries the load.
-- **What staff do:** change a pack as soon as it says "critical", while the other doesn't. If both say it, pulling either may stop the hub: end or pause the session first, then change
+- **What staff do:** at "low", have a charged pack ready. Change a pack as soon as it says "critical", while the other doesn't. With only one pack in, put the fresh one in the empty bay before taking the old one out. If both say it, pulling either may stop the hub: end or pause the session first, then change
   both, the one with the lower voltage first. **"Supplying" does not decide it:** when both read within about 0.3 V it can name the wrong pack (XH-160).
 - **The stop.** The hub's own undervoltage lockout is above the packs' protection cut-off. *Task 15j:* the
   hub turns itself off when its bus falls to 5.30 V (5.11 to 5.52 V worst case), below "critical" at any load,
