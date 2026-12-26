@@ -26,6 +26,12 @@ def test_a_lasting_overload_is_seen_whole():
     assert got["up"] is None and got["longest"] > 15
 
 
+def test_an_inverter_let_go_later_comes_later():
+    s = ss.Start(ios=99, load_s=14e-3)
+    a, b = ss.run(s), ss.run(ss.replace(s, late_s=5e-3))
+    assert a["trips"] == b["trips"] == 0 and 4 < b["up"] - a["up"] < 5.5
+
+
 def test_the_switchs_limit_doesnt_carry_both_converters_at_theirs():
     """By hand: at 1.19 A the input can't stand while both ask for more, so the lockout stops it at least once."""
     assert ss.run(ss.Start())["trips"] > 0

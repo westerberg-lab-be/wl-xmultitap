@@ -173,6 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("board")
     ap.add_argument("--convection", type=float, default=pm.CONVECTION)
     ap.add_argument("--cell", type=float, default=CELL)
+    ap.add_argument("--skip", nargs="*", default=[], metavar="RAIL", help="leave out the shorts of these rails")
     a = ap.parse_args(argv)
     cu = pm.Copper(a.board)
     spec, air = cu.limits[a.board], cu.limits["limits"]["air_c"]
@@ -214,6 +215,8 @@ def main(argv: list[str] | None = None) -> int:
         report(cu, plate, plate.relax(q), q, f"{name}, {most:.2f} A", 0.0)
     print("  shorts, for ever: their own rise over the board, and with the parts' heat under them")
     for name, pin, amps in spec.get("short_cases", []):
+        if name in a.skip:
+            continue
         mesh, v, b = flow(cu, spec["rail"][name]["source"], [([pin], amps)])
         q = joule(plate, mesh, v, b)
         t = plate.relax(q)
@@ -223,6 +226,8 @@ def main(argv: list[str] | None = None) -> int:
         start = cu.limits["limits"]["air_c"] + cu.limits["limits"]["rise_c"]
         print(f"  short bursts, from a board at {start:g} degC all over: the hottest copper at their end")
     for name, pin, amps, seconds in spec.get("bursts", []):
+        if name in a.skip:
+            continue
         mesh, v, b = flow(cu, spec["rail"][name]["source"], [([pin], amps)])
         q = joule(plate, mesh, v, b)
         report(cu, plate, plate.burst(q, seconds, start), q, f"{name} at {pin}, {amps:g} A for {seconds:g} s", start)

@@ -401,6 +401,14 @@ tools:
       What moved between two versions of a .kicad_pcb: parts, pads' nets,
       tracks and vias net by net, zone outlines, and each layer's copper by
       area and place. For a change that says it left the rest alone.
+  - name: switch-start
+    at: hardware/gen/switch_start.py
+    topics: [pcb, testing]
+    what: >-
+      Whether a boost and inverting converter starts behind a current-limited
+      switch that latches off, in time, at every corner of the data sheets;
+      what no sheet says is listed at its top. A calculation, not a
+      measurement.
   - name: board-case-check
     at: hardware/gen/step_case.py
     topics: [kicad, pcb, testing]

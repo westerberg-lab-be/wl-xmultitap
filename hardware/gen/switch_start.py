@@ -6,12 +6,23 @@
 The switch gives its set current and no more; an overload that lasts its deglitch latches it off (SLVS841G p.7, p.14). The converter
 fills its output capacitors with whatever its own current limit lets through, however low its input falls, until the undervoltage
 lockout stops it; then its input recovers and it starts again, its soft start from the beginning (SLVS493E sections 7.3.5, 7.3.7).
-Averages over a switching period; nothing here is measured. What no sheet says is a corner of its own:
+Averages over a switching period: no ringing, no loop, no temperature.
 
-- `soft`: where the soft start's current limit begins, as a share of the full one. "ramps up slowly to its nominal programmed value
-  in about 1 ms"; Figure 8-45 shows it beginning above half.
-- whether the switch's deglitch starts anew when the overload pauses for some microseconds. So both times are given: the longest
-  overload without a pause, and all of them added up.
+**In no sheet, so each is a corner here, for the bench to replace (XH-151):**
+
+- how long the converter waits after a stop by its lockout, and whether its soft start begins anew (`wait_s`; 0.9 ms is read off
+  Figure 8-45, after an enable);
+- where the soft start's current limit begins (`soft`): "ramps up slowly to its nominal programmed value in about 1 ms", and
+  Figure 8-45 shows it beginning above half;
+- whether the switch's latch timer starts anew when the overload pauses for some microseconds: so both the longest overload
+  without a pause and all of them added up are given;
+- what the output capacitors hold at 14 V: half their name's value to 10 % over it;
+- the converter's efficiency while it starts (`eff`; 75 % is hardware/spice/gen_benches.py's, 60 % a cautious guess);
+- the lockout's hysteresis, 0.1 V here.
+
+From the sheets: the switch's limit, resistance and timer (SLVS841G p.6, p.7), the converter's limits, lockout and soft start
+(SLVS493E p.5, sections 7.3.5 and 7.3.7), the regulators' soft start, 14 ms (SBVS121E section 8.3.2); the loads from
+hardware/power_limits.toml.
 """
 
 from __future__ import annotations
@@ -19,7 +30,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace  # noqa: F401  (replace: for the tests and for trying a cure)
 
 LATCH_MS = (3.0, 7.5, 11.0)  # SLVS841G p.7, least, typical, most
 
@@ -36,6 +47,7 @@ class Start:
     soft: float = 0.0
     soft_s: float = 1e-3       # "about 1 ms"
     wait_s: float = 0.9e-3     # from enable to the first switching, Figure 8-45
+    late_s: float = 0.0        # how much later than the boost the inverter is let go (their enables apart)
     uvlo: float = 2.35         # V, 2.1 to 2.7 (p.5)
     eff: float = 0.75          # UNVERIFIED (hardware/spice/gen_benches.py)
     ipos: float = 0.1277       # A, +14 V's greatest load (power_limits.toml), from the moment the regulators have 5 V
@@ -61,14 +73,14 @@ def run(s: Start, dt: float = 1e-6, end: float = 0.06) -> dict:
         elif sense < s.uvlo:
             since, trips = None, trips + 1
         elif t >= since:
-            lim = s.ilim * min(1.0, s.soft + (1 - s.soft) * (t - since) / s.soft_s)
+            lim, low = (s.ilim * min(1.0, s.soft + (1 - s.soft) * x / s.soft_s) if x >= 0 else 0.0 for x in (t - since, t - since - s.late_s))
             d = max(0.0, 1 - v / (vp + 0.5))
             i = max(0.0, lim - v * d / (s.coil * s.hz) / 2)
             if vp >= s.vout:
                 i = min(i, s.ipos * vp / (s.eff * max(v, 0.1)))
             pin = i
             d = (vn + 0.5) / (v + vn + 0.5)
-            i = max(0.0, lim - v * d / (s.coil * s.hz) / 2)
+            i = max(0.0, low - v * d / (s.coil * s.hz) / 2)
             if vn >= s.vout:
                 i = min(i, s.ineg * vn / (s.eff * max(v, 0.1) * d))
             pneg = i * d
