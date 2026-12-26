@@ -182,6 +182,10 @@ loads = [{ pins = ["U503.2"], gnd = [], ma = 85.5, why = "edge light 1" }]
 source = ["R511.2"]
 loads = [{ pins = ["U504.2"], gnd = [], ma = 85.5, why = "edge light 2" }]
 
+[hub]
+# The worst short of each rail that power_mesh.py failed, for board_heat.py's second opinion. Added after the first solve.
+short_cases = [["BAY_A", "Q101.2", 4.8], ["BAY_B", "R103.1", 4.8], ["VBUS", "C105.1", 4.8], ["VBUS", "U103.6", 4.8], ["+5V0", "R109.1", 5.1], ["+3V3", "U301.34", 0.73], ["+14V", "C129.1", 2.2]]
+
 # The return: AGND and GND in one piece, joined at NT301. Each load above gives its current back at its `gnd` pins; the
 # sources take it here ("one": through one of the pins alone, the worse one). What a converter draws from the pack comes back to the pack's pins.
 [hub.return]
@@ -195,13 +199,13 @@ take = [
 
 # The low-battery question: the pack's way to the converter's own sense of VBUS (R107). Not a limit: which pins, and the two
 # loads. 5.96 W is the repository's bound for the greatest load (tests/test_schematic.py), 5.68 W what its swap bench draws;
-# with the add-on, the loads above through both efficiencies (ARITH). Added after the first solve, 2026-12-26.
+# with the add-on, 0.82 W more: its loads above through both efficiencies (ARITH). Added after the first solve, 2026-12-26.
 [hub.pack]
 sense = "R107.1"
 load = "U103.6"
 sense_gnd = "U103.4"
 return = "J101.2"
-watts = { "swap bench" = 5.68, "bound" = 5.96, "add-on" = 6.35 }
+watts = { "swap bench" = 5.68, "bound" = 5.96, "add-on" = 6.50 }
 bays = { "bay A" = ["J101.1", "Q101.2", "Q101.3"], "bay B" = ["J101.4", "Q102.2", "Q102.3"] }
 
 [amb.rail.SENS_5V]

@@ -162,9 +162,14 @@ class Mesh:
         per = np.bincount(self.group, inject)
         if np.abs(per).max() > 1e-6 * max(1e-9, np.abs(inject).sum()):
             raise ValueError("a current has no way back: the copper between its pads is open")
+        return self.relax(inject, tol)
+
+    def relax(self, inject: np.ndarray, tol: float = 1e-7) -> np.ndarray:
         if self._levels is None:
             self._hierarchy()
         x = np.zeros(self.n)
+        if not inject.any():
+            return x
         r = inject.astype(float).copy()
         z = self._cycle(r)
         p, rz, stop = z.copy(), r @ z, tol * np.linalg.norm(inject)

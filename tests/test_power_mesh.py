@@ -12,6 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hardware" / "gen"))
 
+import board_heat as bh  # noqa: E402
 import copper_mesh as cm  # noqa: E402
 import fab_read as fr  # noqa: E402
 import power_mesh as pm  # noqa: E402
@@ -188,3 +189,18 @@ def test_the_second_estimate_of_a_buried_track():
     """0.5 mm of 24.9 um at 4.8 A: 40 mW a mm, through 0.21 mm of laminate under 0.92 mm: 30 degC."""
     cu = pm.Copper("hub")
     assert pm.laminate_rise(cu, 2, 4.8 / 0.5, 0.5) == pytest.approx(30.4, abs=0.5)
+
+
+def test_the_plate_of_board_heat_against_sums_by_hand():
+    """Heat spread evenly leaves by both faces, P / (2 h A); a current's heat is the pins' loss,
+    and all of it reaches the air."""
+    cu = pm.Copper("amb")
+    plate = bh.Plate(cu, 0.2)
+    even = np.full(plate.n, 0.5 / plate.n)
+    t = plate.relax(even)
+    area = (plate.node[0] >= 0).sum() * 0.2 ** 2 * 1e-6
+    assert t.mean() == pytest.approx(0.5 / (2 * pm.CONVECTION * area), rel=0.01)
+    mesh, v, b = bh.flow(cu, ["U102.5"], [(["C105.1"], 0.73)])
+    q = bh.joule(plate, mesh, v, b)
+    assert q.sum() == pytest.approx(b @ v, rel=1e-6)
+    assert plate.loss @ plate.relax(q) == pytest.approx(q.sum(), rel=1e-3)
