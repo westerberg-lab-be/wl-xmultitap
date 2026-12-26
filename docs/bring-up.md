@@ -172,8 +172,9 @@ blank, and this stage tests the power before any chip is asked to work.**
 - *The ±14 V supply has a switch that locks itself off* (U110; parts.md, "The +-14 V converter's switch") when its current stays over about 1.7 A for 5 to 16 ms, or passes about 3 A at all.
   TP103, TP104 and TP301 to TP304 then all read zero while TP102 and TP105 are good. **Only taking the hub's power away resets it: supply off, wait until
   TP102 is under 0.5 V, on again.** If it locks again, look for a short on +14 V or -14 V; don't bridge the switch.
+  *For the staff, with packs:* **"Take both battery packs out, wait 10 seconds, then put a full one in."** (5 s are enough at the lightest load, calculated: parts.md.) Never short C114, C115 or L102's pad at them: that is the switch's own output (parts.md, D106).
 - *What the hub says then* (XH-150; once the firmware runs, stage 5): short TP103 to TP106 for a second with a clip, the hub's frames recorded. GPIO16 (R124's end toward the MCU) must go from about 3 V to under 0.2 V and stay there. Every analog channel must read "not measured",
-  reason 4, and stay so; count the wrong samples before it. Any later value from joystick, tilt, light or lever stops the board for sessions.
+  reason 4, and stay so; count the wrong samples before it. In the same short, scope D106's cathode, the side with the bar, on a ground spring: not under -0.6 V, and back over -0.3 V within 40 µs (calculated: -0.5 V, 29 µs). Any later value from joystick, tilt, light or lever stops the board for sessions.
 - *And its start under load* (XH-151): switch on ten times at 6.8 V or the lowest voltage that starts it, scope on TP103 and TP104. Both must come up every time in one rise, -14 V first and +14 V 6 to 14 ms later (it stands near 4 V until then), all within 20 ms. A rail that climbs in steps means the converter's lockout stops it: stop there. Do the
   ten starts again in stage 5 with every microphone and the lever plugged in.
 

@@ -40,6 +40,7 @@ footprint's pads, so a symbol, a footprint and this page cannot disagree silentl
 | Current-limited switch | Texas Instruments | TPS2553DBVR | SLVS841G, November 2008, revised October 2026 | ambient |
 | Electronic fuse, latches off | Texas Instruments | TPS259474LRPWR | SLVSFC9C, October 2020, revised May 2026 | power |
 | Supply supervisor, 2.64 V, 10 ms | Texas Instruments | TLV809EC26DBZR | SLVSES2J, August 2018, revised May 2021 | power |
+| Schottky, 30 V 30 A | STMicroelectronics | STPS30L30DJF-TR | DS8955 Rev 2, December 2022 | power |
 | Quad comparator x2 | Texas Instruments | TLV9024PWR | SNOSDA3H, June 2020, revised November 2025 | booth |
 | Humidity and temperature | Texas Instruments | HDC3120DEFR | SNAS758A, February 2025, revised June 2025 | air |
 | Converter x2 (door; air and spare switch) | Texas Instruments | TLA2024IRUGR | SBAS846, November 2017 | amb |
@@ -126,6 +127,7 @@ None fails. "Covers" means the pad reaches past the part's terminal on every sid
 | L 0805 | Murata LQM21PN, JELF243B_0014R-01 | 1.0 wide, 1.2 apart | 1.25 apart | good |
 | SOD-123 | 1N4148W-7-F, DS30086 Rev. 32 p.4; MBR0520L, 98ASB42927B | 0.91 x 1.22 at 3.27 c-c | 0.9 x 1.2 at 3.3 | good |
 | PowerDI-123 | DFLS140, DS30446 Rev. 9-2 p.4 | 2.40 and 1.05 x 1.5, gap 0.65, overall 4.10 | the same | identical |
+| PowerFLAT 5x6, one diode | STPS30L30DJF, DS8955 Rev 2 p.6 | cathode 4.6 x 4.1 with four fingers, anodes 0.65 x 1.25 at 1.27, 6.7 overall | drawn to it (`hub_lib.py`) | the maker's; the middle fingers' width by scale |
 | SMB | Vishay SMB outline | its land | 2.5 x 2.3 at 4.3 c-c | good |
 | DO-204AL, axial | 1N4004GP | lead 0.71 to 0.86 | hole 1.1 | good |
 | SOT-23 | BAT54S, IRLML0030; ESD2CAN24 (TI DBZ0003A) | 1.3 x 0.6 at 2.1 c-c | 1.475 x 0.6 at 1.88 | good: longer toward the body |
@@ -585,6 +587,26 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   - over twice the limit, 2.9 to 3.7 A, it opens at once, tries again after 30 us at its limit and no more, and latches when its die is at
     about 154 degC (p.34, p.37). A dead short of +14 V would draw 4.2 to 5.1 A, so it is this kind;
   - whatever it lets through for ever is under 1.85 A: D101 then takes 1.06 W and stays at about 104 of its 125 degC (ARITH, `board_heat.py`; `short_parts`). No firmware takes part.
+- **What a short pulls below ground, and D106** (STPS30L30DJF-TR, DS8955 Rev 2; ARITH, `python3 hardware/gen/short_undershoot.py`, worst of its corners). With +14 V shorted, U110 opens, but L102 already carries current,
+  empties C114 and C115, comes to 15 A and pulls P14_5V below ground. U110's OUT allows -0.3 V, and -0.8 V for under 1 us (SLVSFC9C p.7); U104 and U111 allow -0.3 V. TI asks for a Schottky from OUT to ground "physically close to the
+  OUT pins" (p.60, p.63). So D106: cathode on P14_5V, 5.7 mm from OUT, eight vias at its anode. A part of its size has no room at L102; at U110 it guards the pin with the strictest need, and C114 sees 0.1 V more.
+
+  | Dead short | D106 | Board | U110's OUT, lowest | Under -0.3 V | Under -0.8 V | At C114, lowest |
+  |---|---|---|---|---|---|---|
+  | +14 V | without | 25 degC | -4.8 V (the chips would clamp sooner) | 75 us | 75 us | -4.8 V |
+  | **+14 V** | **with** | **10 degC** | **-0.49 V** | **29 us** | **never** | **-0.63 V** |
+  | +14 V | with | 25 degC | -0.48 V | 26 us | never | -0.62 V |
+  | +14 V | with | 85 degC | -0.41 V | 10 us | never | -0.54 V |
+  | P14_5V itself, at C114 | without | 25 degC | -15 V | 1.2 us | 0.7 us | -6.5 V |
+  | P14_5V itself, at C114 | with | 25 degC | -7.6 V | 0.7 us | 0.3 us | -5.5 V |
+
+  - **What is left over.** *+14 V:* the sheets' -0.3 V isn't held, by up to 0.2 V at U110 and 0.3 V at C114, for some 30 us a short. No diode in stock holds it at 15 A; a second one beside it would give -0.40 V. TI's own cure is a Schottky, and no
+    Schottky holds 0.3 V at such a current; that the chips' insides carry little at half a volt is likely, and in no sheet. *P14_5V itself* (a slipped probe, a solder bridge at C114 or L102): for 0.3 us it goes past the pulse limit too. The
+    calculation takes +5V0 as stiff and U110 as a plain resistor, so it is worse than the board; still, U110 may be lost, and no step of the bring-up makes this short.
+  - **Which.** 0.44 V at the most at 15 A and 25 degC, 0.35 V at 125 (table 3, p.2). *Not taken:* the board's own DFLS140 (over 0.8 V at such a current); V10PL45 (0.52 V at 10 A), SBR12U45LH1 (0.50 V at 12 A); MBRS410L (0.35 V at 8 A, but 100 mA of leakage at
+    100 degC). A diode's forward voltage grows by about 1 mV for each degree colder.
+  - **Its leakage** at 5 V is about 0.1 mA at 25 degC, 2 mA at 75, 7 mA at 100 (typical, figure 5), against 1.46 A at the least before U110 counts.
+  - **If it fails short** it is a short of P14_5V: U110 opens at once and stays off, +5V0 and the rest go on. If it comes off, all is as without it. Turned round it would short P14_5V at the first start: the bar on the board is its cathode.
 - **The boost waits: U111, TLV809EC26DBZR** (SLVSES2J). Its output, low until 6.5 to 13.5 ms after P14_5V has passed 2.64 V, is the boost's enable (ENP, U104's
   pin 8, net P14_ENP); the inverter's (ENN, pin 10) stays on P14_VIN: "Both converters can be enabled or disabled individually" (SLVS493E section 7.3.3).
   The inverter goes first because with the boost off +14V already stands at about 4.3 V through L102 and D101, while with the inverter off -12V_A would be drawn up by its loads.
@@ -594,7 +616,10 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   The first check of analog values the firmware makes is 100 ms after its own start, long after.
 - **How it starts again: only when the hub loses power.** "Faults which are latched internally can be cleared either by power cycling the part (pulling VIN to 0V) or by
   pulling the EN/UVLO pin voltage below VSD" (p.38), 0.45 V. EN hangs on +5V0 by R125 and R126 (22k over 10k: on at 3.84 V, off at 3.49 V, and EN stays under the 5 V
-  its table allows, p.7), so +5V0 under 1.4 V resets it. Both packs out, or a stop by the lockout, does that; the converter doesn't discharge its output (S-CONF at VIN), so give it a few seconds.
+  its table allows, p.7), so +5V0 under 1.4 V resets it. Both packs out, or a stop by the lockout, does that; the converter doesn't discharge its output (S-CONF at VIN).
+  **For the staff: "Take both battery packs out, wait 10 seconds, then put a full one in."** At the lightest load it takes 5.0 s at the most (ARITH, `tests/test_hub_power.py::seconds_to_reset`): 1.5 s for VBUS from a full
+  8.4 V to the lockout's lowest 5.1 V, drained by nothing but half the 5 V converter's own current (5 mA typical, SLVSFP4B p.5); then 3.4 s for +5V0, with +3V3's capacitors behind it, down to 1.44 V through the two
+  dividers on it alone (21 kohm). Every capacitor is taken whole and 20 % over its name.
   Until then the hub has no +14 V and no -14 V: no analog inputs, no phantom, no lever supply, and no photodiode amplifiers (they run on +12V_A and -12V_A), so the screen's timing signal is gone too; the other edges, the link and the bus work.
 - **What stands between it and a false trip,** since that costs a session its screen timing (ARITH): running, 0.60 A against 1.46 at the least, 2.4 times; starting, 1.32 ms over the limit against 4.6 ms, 3.5 times, and a mean of
   2.16 A against the fast trip's 2.92 A at the least, 1.35 times (the coils' peaks, which C114 and C115 take, 1.09 times). A trip at the start shows before any session; from then on only a fault draws that much.
@@ -1757,6 +1782,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | SM04B-SRSS-TB | JST | No | Active, 223,040, read 2026-12-25 |
 | SMBJ12A-E3/52 | Vishay General Semiconductor | No | Active, 30,655 |
 | SRP3212A-2R2M | Bourns | No | Active, 21,452 |
+| STPS30L30DJF-TR | STMicroelectronics | No | Active, 12,919 (15 weeks from the factory), read 2026-12-26 |
 | TLA2024IRUGR | Texas Instruments | No | Active, 2,302, read 2026-12-25 |
 | TLV3502AIDCNR | Texas Instruments | No | Active, no stock figure |
 | TLV809EC26DBZR | Texas Instruments | No | Active, 2,523 (26 weeks from the factory), read 2026-12-26 |

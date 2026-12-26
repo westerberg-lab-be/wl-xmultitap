@@ -79,7 +79,7 @@ Before payment, please tell us for each protected part whether you have a source
 
 ## 4. The protected parts
 
-To paste where PCBWay asks which parts must not change. Maker, part number, board: 66 parts, the lines marked "No" in the three parts lists
+To paste where PCBWay asks which parts must not change. Maker, part number, board: 67 parts, the lines marked "No" in the three parts lists
 (`tests/test_fab.py` holds the two together).
 
 ```text
@@ -124,6 +124,7 @@ Panasonic Electronic Components | ERA-3AEB151V | hub
 Panasonic Electronic Components | ERA-3AEB202V | hub
 Panasonic Electronic Components | ERA-3AEB4992V | hub
 Raspberry Pi | RP2354A | hub
+STMicroelectronics | STPS30L30DJF-TR | hub
 STMicroelectronics | USBLC6-2SC6 | hub, amb
 Susumu | HRG3216P-3400-B-T1 | hub
 TDK Electronics | B82462G4472M000 | hub

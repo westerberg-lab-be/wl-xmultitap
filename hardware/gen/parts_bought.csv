@@ -125,6 +125,7 @@ SM04B-GHS-TB,JST,"Connector Header Surface Mount, Right Angle 4 position 0.049""
 SM04B-SRSS-TB,JST,"Connector Header Surface Mount, Right Angle 4 position 0.039"" (1.00mm)",No
 SMBJ12A-E3/52,Vishay General Semiconductor,"TVS diode, unidirectional, 12 V standoff, 13.3 to 14.7 V breakdown, 600 W, SMB (DO-214AA)",No
 SRP3212A-2R2M,Bourns,2.2 uH Shielded Inductor 4 A 73mOhm Max 1210 Flat Wire,No
+STPS30L30DJF-TR,STMicroelectronics,"Schottky diode 30 V 30 A, PowerFLAT 5x6, one diode; 0.44 V at most at 15 A",No
 TLA2024IRUGR,Texas Instruments,"ADC 12-bit, 4 inputs, I2C, X2QFN-10 1.5 x 2 mm",No
 TLV3502AIDCNR,Texas Instruments,"Comparator Standard (General Purpose) CMOS, Push-Pull, Rail-to-Rail, TTL SOT-23-8",No
 TLV809EC26DBZR,Texas Instruments,"IC Supervisor 2.64 V, 10 ms, push-pull, active low, SOT-23 (threshold and delay are in the part number)",No

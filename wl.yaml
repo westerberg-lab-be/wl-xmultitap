@@ -416,6 +416,13 @@ tools:
       The same start behind each switch that was weighed, limiting or
       breaking, with one half of the converter held back or not, side by side
       over every corner of the data sheets. A calculation, not a measurement.
+  - name: short-undershoot
+    at: hardware/gen/short_undershoot.py
+    topics: [pcb, testing]
+    what: >-
+      How far a dead short on a boost converter's output pulls its input below
+      ground after an electronic fuse has opened, and what a Schottky diode
+      there leaves over, over corners. A calculation, not a measurement.
   - name: board-case-check
     at: hardware/gen/step_case.py
     topics: [kicad, pcb, testing]

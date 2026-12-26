@@ -226,3 +226,7 @@ def build(s: Sheet) -> None:
     s.part("wl-xmultitap", "TLV809E", "TLV809E", {"1": "GND", "2": "P14_ENP", "3": SWITCHED}, "Package_TO_SOT_SMD:SOT-23", "U",
            {"MPN": "TLV809EC26DBZR"})
     s.c("100n", SWITCHED, "GND")
+    # When +14V or P14_5V is shorted, U110 opens but L102 still carries up to 15 A and pulls P14_5V below ground: 3 V and more, where
+    # U110's OUT stands 0.3 V (SLVSFC9C p.7). The sheet asks for this diode, output to ground, "physically close to the OUT pins" (p.60).
+    # It holds 0.45 V (hardware/gen/short_undershoot.py).
+    s.two("D_Schottky", "STPS30L30DJF", SWITCHED, "GND", "wl-xmultitap:PowerFLAT_5x6_Diode", "D", {"MPN": "STPS30L30DJF-TR"})  # K, A

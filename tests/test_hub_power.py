@@ -83,6 +83,47 @@ def switch_faults(parts) -> list[str]:
     return bad
 
 
+CLAMP_MM = 7.0  # from OUT to the diode's cathode: "physically close to the OUT pins" (SLVSFC9C p.63); 5.7 as built, no room nearer
+
+
+def clamp_faults(parts, b) -> list[str]:
+    """What holds P14_5V when L102 pulls it below ground (hardware/gen/short_undershoot.py): one STPS30L30DJF, cathode (1) on P14_5V
+    and anode (2) on ground, close to U110's OUT by copper at least 2 mm wide, with two vias to the planes at each anode land."""
+    at = [r for r, (_, m, p) in parts.items() if r[0] == "D" and AFTER in p.values()]
+    if [(parts[r][1], parts[r][2]) for r in at] != [("STPS30L30DJF-TR", {"1": AFTER, "2": "GND"})]:
+        return [f"across {AFTER}: " + ", ".join(f"{parts[r][1]} {parts[r][2]}" for r in at)]
+    pads = b["fps"][at[0]]["pads"]
+    k, a = [p for p in pads if p["num"] == "1"], [p for p in pads if p["num"] == "2"]
+    out = next(p for p in b["fps"][_one(parts, _5=BEFORE, _6=AFTER, _9="P14_ILIM")]["pads"] if p["num"] == "6")
+    bad = [] if min(tl._gap(p, out) for p in k) <= CLAMP_MM else [f"{at[0]} {min(tl._gap(p, out) for p in k):.1f} mm from OUT"]
+    wide = [t for t in b["tracks"] if t[0] == AFTER and t[2] >= 2.0 and min(math.dist(t[3], (p["x"], p["y"])) for p in k) < 2.5]
+    if not wide:
+        bad.append(f"{at[0]}: its cathode's copper is narrow")
+    for p in a:
+        n = sum(v["net"] == "GND" and abs(v["y"] - p["y"]) < 0.01 and abs(v["x"] - p["x"]) < 2.5 for v in b["vias"])
+        if n < 2:
+            bad.append(f"{at[0]}: {n} vias at the anode at y {p['y']:.2f}")
+    return bad
+
+
+def seconds_to_reset(parts, pack: float = 8.4, converter_ma: float = 2.5, stops: float = 5.1, resets: float = 0.45 * 3.2) -> float:
+    """The longest from both packs out until U110 forgets a trip (its EN under 0.45 V, SLVSFC9C p.9, so +5V0 under 1.44 V), at the lightest load:
+    VBUS falls to the lockout's lowest by the 5 V converter's own current alone, half of its 5 mA typical (SLVSFP4B p.5); then +5V0, and
+    +3V3 behind its regulator, through the two dividers on +5V0 alone. Every capacitor whole and 20 % over its name."""
+    unit = {"u": 1e-6, "n": 1e-9, "p": 1e-12}
+
+    def farads(*nets):
+        vals = [v.split()[0] for r, (v, _, p) in parts.items() if r[0] == "C" and set(p.values()) & set(nets) and set(p.values()) & {"GND", "AGND"}]
+        return 1.2 * sum(float(v[:-1]) * unit[v[-1]] for v in vals)
+
+    def ohms(ref):
+        v = parts[ref][0]
+        return float(v.rstrip("k")) * (1e3 if v.endswith("k") else 1)
+
+    down = 1 / sum(1 / (ohms(a) + ohms(c)) for a, c in (("R105", "R106"), ("R125", "R126")))
+    return farads("VBUS") * (pack - stops) / (converter_ma * 1e-3) + farads(BEFORE, "+3V3") * down * math.log(5.148 / resets)
+
+
 def anode_faults(parts, b) -> list[str]:
     """At each bay's LM74700-Q1: 100 nF from ANODE (5) to ground, within 2 mm of EN (1, the same net) and GND (2)."""
     bad = []
@@ -184,7 +225,8 @@ FAULT = "P14_FAULT_N"
 # (2026-12-26): all but these nets, and but the supplies in the fuse's corner. Whoever routes the hub again writes the new one.
 # BUTTON_N's three that gave way, and the four instead.
 MOVED = ("P14_FAULT_N", "BUTTON_N", "P14_ILIM", "P14_ITIMER", "P14_UVLO", "P14_PGTH", "P14_ENP")
-CORNERS = {("GND", "+3V3", "+5V0", "P14_5V"): (217.0, 65.0, 234.0, 82.0),  # the fuse's
+CORNERS = {("GND",): (211.0, 70.0, 217.0, 77.0),                          # D106's anode
+           ("GND", "+3V3", "+5V0", "P14_5V"): (217.0, 65.0, 234.0, 82.0),  # the fuse's
            ("+3V3",): (195.5, 67.7, 196.6, 68.6),                           # R124, by C208's via
            ("P14_VIN",): (237.0, 100.0, 238.5, 101.6),                     # U104's two enables
            ("BAY_A", "BAY_B"): (215.5, 97.0, 244.0, 114.0)}                # the ways to the bays' dividers and past their controllers, wider since the second check
@@ -280,6 +322,22 @@ RPW = sorted([("5", -0.25, 0.0, 0.3, 2.4), ("6", 0.25, 0.0, 0.3, 2.4),
 RPW_NAMES = {"1": "EN/UVLO", "2": "OVLO", "3": "PG", "4": "PGTH", "5": "IN", "6": "OUT", "7": "DVDT", "8": "GND", "9": "ILM", "10": "ITIMER"}
 
 
+# ST's PowerFLAT 5x6 for one diode (DS8955 rev 2 p.6 figure 10, read 2026-12-26), with 1 the cathode and to the left: its land and the ends of its
+# four fingers, and the four anodes.
+
+
+def flat_faults(fp) -> list[str]:
+    """D106's lands against figure 10, `fp` at 180 degrees: overall 6.7 mm, the cathode 4.6 x 4.1 and its fingers' outer edges, 0.8 mm
+    between, the anodes 0.65 x 1.25 at 1.27 mm."""
+    box = [(p["num"], round(fp["x"] - p["x"] - p["w"] / 2, 3), round(fp["x"] - p["x"] + p["w"] / 2, 3), round(abs(fp["y"] - p["y"]), 3), p["h"]) for p in fp["pads"] if p["num"]]
+    k, a = [q for q in box if q[0] == "1"], [q for q in box if q[0] == "2"]
+    land = max(k, key=lambda q: q[4])
+    fingers = sorted((round(y + h / 2, 2), round(y - h / 2, 2)) for _, x0, _, y, h in k if x0 == -3.35)
+    seen = {"land": land[1:], "fingers": fingers, "anodes": sorted(q[1:] for q in a)}
+    want = {"land": (-2.8, 1.3, 0.0, 4.6), "fingers": [(0.95, 0.31)] * 2 + [(2.3, 1.58)] * 2, "anodes": [(2.1, 3.35, 0.635, 0.65)] * 2 + [(2.1, 3.35, 1.905, 0.65)] * 2}
+    return [f"{n}: {seen[n]}" for n in want if seen[n] != want[n]]
+
+
 def rpw_faults(fp) -> list[str]:
     """`fp`: a footprint at 0 or 180 degrees, as test_layout reads it."""
     s = {0: 1, 180: -1}[fp["rot"] % 360]
@@ -304,6 +362,17 @@ def land_faults(fp) -> list[str]:
 
 def test_the_14_v_converter_stands_behind_a_switch_that_latches_off():
     assert switch_faults(_parts()) == []
+
+
+def test_a_short_of_14_v_finds_a_diode_across_the_converters_input():
+    assert clamp_faults(_parts(), tl.board("hub")) == []
+    assert flat_faults(tl.board("hub")["fps"]["D106"]) == []
+
+
+def test_ten_seconds_without_packs_reset_the_switch():
+    """docs/bring-up.md 1.3, the staff's line."""
+    assert 4 < seconds_to_reset(_parts()) < 10 / 1.8
+    assert seconds_to_reset({**_parts(), "R125": ("220k", "", {}), "R126": ("100k", "", {}), "R105": ("523k", "", {}), "R106": ("100k", "", {})}) > 10
 
 
 def test_each_anode_has_its_capacitor():
@@ -411,6 +480,18 @@ def test_each_check_sees_its_break():
     assert "driven by" in switch_faults(parts("U111", mpn="TLV809EA26DBZR"))[0]
 
     b = tl.board("hub")
+    assert "'1': 'GND'" in clamp_faults(parts("D106", pins={"1": "GND", "2": AFTER}), b)[0]
+    assert "DFLS140-7" in clamp_faults(parts("D106", mpn="DFLS140-7"), b)[0]
+    assert clamp_faults(parts("D106", pins={"1": "+5V0"}), b) == ["across P14_5V: "]
+    far = copy.deepcopy(b)
+    for p in far["fps"]["D106"]["pads"]:
+        p["x"] -= 2
+    assert "7.7 mm from OUT" in clamp_faults(_parts(), far)[0]
+    assert "narrow" in clamp_faults(_parts(), {**b, "tracks": [t for t in b["tracks"] if t[2] < 2]})[0]
+    assert len(clamp_faults(_parts(), {**b, "vias": [v for v in b["vias"] if v["x"] != 211.7]})) == 4
+    wrong = copy.deepcopy(b["fps"]["D106"])
+    next(p for p in wrong["pads"] if p["num"] == "2")["h"] = 0.6
+    assert [f.split(":")[0] for f in flat_faults(wrong)] == ["anodes"]
     for cap, bay in (("C149", "BAY_A"), ("C150", "BAY_B")):
         assert anode_faults(parts(cap, pins={"1": "VBUS"}), b) == [f"{bay}: 0 capacitors of 100 nF to ground"]
         far = copy.deepcopy(b)

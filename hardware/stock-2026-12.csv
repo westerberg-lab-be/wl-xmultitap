@@ -135,3 +135,4 @@ HDC3120DEFR,air,yes,406,not listed,not listed,Active,39,2026-12-25,none
 TPS259474LRPWR,hub,yes,40796,not read,not read,Active,26,2026-12-26,none: the ...4A starts again by itself
 TLV809EC26DBZR,hub,yes,2523,not read,not read,Active,26,2026-12-26,"none read: the letter is the delay, 26 the threshold"
 ERA-3AEB202V,hub,yes,382999,not read,not read,Active,83,2026-12-26,any 2 kohm 1 % 0603 of 0.1 W
+STPS30L30DJF-TR,hub,yes,12919,not read,not read,Active,15,2026-12-26,"none read: what counts is 0.44 V at 15 A, and the land"

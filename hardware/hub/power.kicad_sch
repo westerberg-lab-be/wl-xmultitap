@@ -11613,5 +11613,68 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
+	(symbol
+		(lib_id "Device:D_Schottky")
+		(at 86.36 515.62 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "06bff41f-42ff-5200-a601-02afcd43ad9a")
+		(property "Reference" "D106"
+			(at 88.392 515.62 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "STPS30L30DJF"
+			(at 88.392 518.16 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "wl-xmultitap:PowerFLAT_5x6_Diode"
+			(at 86.36 515.62 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 86.36 515.62 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "STPS30L30DJF-TR"
+			(at 86.36 515.62 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "STMicroelectronics"
+			(at 86.36 515.62 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "ed9eb191-3c95-5bcb-b559-bdfec0761cde"))
+		(pin "2" (uuid "c99c35f8-c91e-5f57-946a-86b0748339f7"))
+		(instances
+			(project "hub"
+				(path "/464ff346-7c81-5d5a-a79b-837d2370e7be/adef9221-c71a-555a-baa7-1dba7df1943b"
+					(reference "D106") (unit 1)
+				)
+			)
+		)
+	)
+	(global_label "P14_5V"
+		(shape bidirectional)
+		(at 82.55 515.62 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "fea6f2ac-8c82-5335-8c6f-a5ecea9a2f9c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 82.55 515.62 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 90.17 515.62 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "00326918-f6c2-56f4-b25a-d7c70b035a39")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 90.17 515.62 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
 	(embedded_fonts no)
 )

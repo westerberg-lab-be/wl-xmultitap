@@ -58,7 +58,7 @@
       "MIC1_SKP"
     ]
   ],
-  "placed_sha256": "6aecf2ff7d6343ccb2cc4bae7057fe396ea82e5f5325bf116ad6b338f4a7c6b1",
+  "placed_sha256": "4da8304f01a1d800fea0f408f21546759e6f1c02b27591f3088c70276b2d664d",
   "zones_filled_by": "kicad-cli pcb drc --refill-zones --save-board",
   "reworked_from": [
     "4c138dbf56ede6250b3cd68fa19fe802be007fa98aa365352d1e2a2fa779e4f0"

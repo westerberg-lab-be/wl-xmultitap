@@ -557,12 +557,14 @@ BOOST = {
 #   capacitor across VCAP (4) and ANODE (5) on the side away from its MOSFET (SNOSD17G section 12.1: "must be kept away from the
 #   MOSFET"), and its 100 nF from ANODE to ground behind it, on EN (1, tied to ANODE) and GND (2);
 # - the +-14 V converter's electronic fuse in the free room beside the 5 V converter's output: IN (5) toward it, OUT (6) beside it;
-#   its timer, limit and power-good parts round it, and the boost's supervisor (U111) with its capacitor at the net it watches.
+#   its timer, limit and power-good parts round it, and the boost's supervisor (U111) with its capacitor at the net it watches;
+#   the Schottky that holds OUT when +14V is shorted (D106) 6 mm beside it, cathode toward it: no room of its size nearer or at L102.
 POWER_PLACES = {"U101": (239.6, 110.0, 90), "C101": (242.1, 110.0, 90), "C149": (239.4, 113.3, 0),
                 "U102": (234.4, 109.5, 90), "C103": (236.9, 109.5, 90), "C150": (234.2, 112.75, 0),
                 "U110": (226.0, 71.65, 180), "C151": (228.3, 74.85, 0), "R123": (222.6, 71.55, 180), "R124": (195.45, 68.45, 0),
                 "C152": (222.2, 76.7, 180), "C153": (222.6, 73.05, 180), "R125": (228.76, 72.55, 90), "R126": (230.22, 72.55, 270),
-                "R127": (226.0, 69.35, 0), "R128": (229.0, 69.35, 0), "U111": (219.6, 78.6, 0), "C154": (222.3, 79.425, 270)}
+                "R127": (226.0, 69.35, 0), "R128": (229.0, 69.35, 0), "U111": (219.6, 78.6, 0), "C154": (222.3, 79.425, 270),
+                "D106": (216.6, 73.7, 180)}
 
 
 # The nets whose every track power_copper draws: route_pcb.rework takes the router's own out.
@@ -689,6 +691,12 @@ def power_copper(cu: fanout.Copper, pad: dict) -> list:
     track("GND", "F.Cu", thin, u("2"), (227.65, 71.875))
     track("P14_5V", "F.Cu", w, pad["C152", "1"], (pad["C152", "1"][0], 77.9), pad["C154", "1"], pad["U111", "3"])
     track("P14_ITIMER", "F.Cu", thin, timer, (224.4, timer[1]), pad["C153", "1"])
+    # D106 across P14_5V: 2.1 mm wide from its cathode into the zone at OUT, two vias to the planes at each of its four anodes
+    track("P14_5V", "F.Cu", 2.1, (pad["D106", "1"][0], 74.9), (224.9, 74.9))
+    for k in (-1.5, -0.5, 0.5, 1.5):
+        y = round(73.7 + 1.27 * k, 4)
+        vias("GND", [(212.5, y), (211.7, y)])
+        track("GND", "F.Cu", w, (pad["D106", "2"][0], y), (211.7, y))
     c115, r109 = pad["C115", "1"], pad["R109", "1"]
     vias("P14_5V", [(234.5, 103.4), (233.8, 104.6)], small)
     track("P14_5V", "F.Cu", w, c115, (234.5, 103.4))

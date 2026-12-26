@@ -103,7 +103,7 @@ SPECS: dict[tuple[str, str], Spec] = {
     ("Regulator_Linear", "TPS7A20xxxDBV"): Spec({"": ["1", "2", "3", "4", "5"]}, "TPS7A2033_SI", "standin"),
 }
 DIODES = {"1N4004GP": "D_RECT_SI", "1N4148W": "D_SIG_SI", "DFLS140": "D_SCHOTTKY_SI",
-          "MBR0520L": "D_SCHOTTKY_SI", "SMBJ12A": "D_TVS12_SI"}
+          "MBR0520L": "D_SCHOTTKY_SI", "STPS30L30DJF": "D_SCHOTTKY_SI", "SMBJ12A": "D_TVS12_SI"}
 DIODE_SYMBOLS = ("D", "D_Schottky", "D_Zener")
 TWO_PIN = {("Device", "R"): "R", ("Device", "C"): "C", ("Device", "C_Polarized"): "C", ("Device", "L"): "L"}
 

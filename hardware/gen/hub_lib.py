@@ -799,6 +799,26 @@ def rpw_footprint_text() -> str:
                      "VQFN-HR RPW TPS25947", rpw_pads(), (2.0, 2.0), paste)
 
 
+# ST PowerFLAT 5x6 as a single diode, the STPS30L30DJF's (DS8955 rev 2, December 2022): table 4 p.6 (body 5.4 x 6.35 x 1.0 mm at the
+# most) and figure 10 p.6, "recommended footprint", read 2026-12-26: a land of 4.6 x 4.1 mm for the cathode with four fingers 0.55 mm
+# further, two at its corners (4.6 to 3.15 mm across) and two in the middle (from 1.9 mm across; their inner edges, 0.62 mm, by scale), 0.8 mm
+# to four lands of 0.65 x 1.25 mm at 1.27 mm, all the anode, 6.7 mm in all. Here pin 1 is the cathode and to the left, as in KiCad's
+# diodes; 2 the four anodes. Paste: four windows on the cathode, 68 % of it (ours; ST gives none).
+def powerflat_pads() -> list[tuple[str, float, float, float, float]]:
+    """(pin, x, y, width, height)"""
+    out = [("1", -0.75, 0.0, 4.1, 4.6)]
+    out += [("1", -2.975, s * y, 0.75, h) for y, h in ((1.9375, 0.725), (0.63, 0.64)) for s in (-1, 1)]
+    return out + [("2", 2.725, k * 1.27, 1.25, 0.65) for k in (-1.5, -0.5, 0.5, 1.5)]
+
+
+def powerflat_footprint_text() -> str:
+    paste = {"1": [(-0.75 + sx * 1.025, sy * 1.15, 1.7, 1.9) for sx in (-1, 1) for sy in (-1, 1)]}
+    text = _leadless("PowerFLAT_5x6_Diode", "ST PowerFLAT 5x6, single diode (5.4 x 6.35 x 1.0 mm), the recommended footprint of DS8955 rev 2 p.6; 1 cathode, 2 anode",
+                     "PowerFLAT Schottky STPS30L30DJF", powerflat_pads(), (6.35, 5.4), paste)
+    bar = '\t(fp_line\n\t\t(start -3.8 -2.5)\n\t\t(end -3.8 2.5)\n\t\t(stroke\n\t\t\t(width 0.15)\n\t\t\t(type solid)\n\t\t)\n\t\t(layer "F.SilkS")\n\t)\n'
+    return text.replace("\t(fp_rect", bar + "\t(fp_rect", 1)  # the cathode's bar
+
+
 # Each footprint written here: file name -> text.
 def footprints() -> dict[str, str]:
     out = {"HFBR_ST.kicad_mod": hfbr_footprint_text(), "DTS0008A.kicad_mod": dts_footprint_text(),
@@ -809,7 +829,8 @@ def footprints() -> dict[str, str]:
            "C_Wurth_WCAP-ASNP_6.3x5.5.kicad_mod": asnp_footprint_text(),
            "BNC_Amphenol_31-5431_Horizontal.kicad_mod": bnc_footprint_text(),
            "RUG0010A.kicad_mod": rug_footprint_text(), "DEF0008A.kicad_mod": def_footprint_text(),
-           "DDF0008A.kicad_mod": ddf_footprint_text(), "RPW0010A.kicad_mod": rpw_footprint_text()}
+           "DDF0008A.kicad_mod": ddf_footprint_text(), "RPW0010A.kicad_mod": rpw_footprint_text(),
+           "PowerFLAT_5x6_Diode.kicad_mod": powerflat_footprint_text()}
     out.update({f"{name}.kicad_mod": ep_vias_footprint_text(name) for name in EP_VIAS})
     return out
 
