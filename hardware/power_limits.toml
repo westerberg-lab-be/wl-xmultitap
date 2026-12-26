@@ -184,7 +184,8 @@ loads = [{ pins = ["U504.2"], gnd = [], ma = 85.5, why = "edge light 2" }]
 
 [hub]
 # The worst short of each rail that power_mesh.py failed, for board_heat.py's second opinion. Added after the first solve.
-short_cases = [["BAY_A", "Q101.2", 4.8], ["BAY_B", "R103.1", 4.8], ["VBUS", "C105.1", 4.8], ["VBUS", "U103.6", 4.8], ["+5V0", "R109.1", 5.1], ["+3V3", "U301.34", 0.73], ["+14V", "C129.1", 2.2]]
+# +14V twice: a dead short is fed past the TPS65131, by L102 and D101 straight from +5V0 (SLVS493E section 7.3.4).
+short_cases = [["BAY_A", "Q101.2", 4.8], ["BAY_B", "R103.1", 4.8], ["VBUS", "C105.1", 4.8], ["VBUS", "U103.6", 4.8], ["+5V0", "R109.1", 5.1], ["+3V3", "U301.34", 0.73], ["+14V", "C129.1", 2.2], ["+14V", "C129.1", 5.1]]
 
 # The return: AGND and GND in one piece, joined at NT301. Each load above gives its current back at its `gnd` pins; the
 # sources take it here ("one": through one of the pins alone, the worse one). What a converter draws from the pack comes back to the pack's pins.
