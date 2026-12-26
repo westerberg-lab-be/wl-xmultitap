@@ -167,7 +167,7 @@ def necks(cu: Copper, mesh: cm.Mesh, v: np.ndarray, amps: float, what: str, floo
             r, c = np.unravel_index(np.argmax(np.where(lab == j, k, 0)), k.shape) if m < 40 else ndimage.maximum_position(k, lab, j)
             kk = float(k[r, c])
             out.append({"net": what, "layer": cu.board.copper[i], "x": mesh.grid.x0 + (c + .5) * mesh.h, "y": mesh.grid.y0 + (r + .5) * mesh.h,
-                        "a_mm": kk, "width": amps / kk, "rise": rise(kk), "amps": amps})
+                        "a_mm": kk, "width": amps / kk, "rise": rise(kk), "amps": amps, "second": laminate_rise(cu, i, kk, amps / kk)})
     for hole, i in zip(mesh.holes, mesh.barrel_currents(v)):
         t = mesh.stack.barrel_um * 1e-3
         r = ipc_rise(float(i), math.pi * (hole.d + t) * t, True)
@@ -175,6 +175,16 @@ def necks(cu: Copper, mesh: cm.Mesh, v: np.ndarray, amps: float, what: str, floo
         if r > floor:
             out.append({"net": what, "layer": "hole", "x": hole.x, "y": hole.y, "a_mm": 0.0, "width": hole.d, "rise": r, "amps": float(i)})
     return out, top
+
+
+def laminate_rise(cu: Copper, layer: int, sheet: float, width: float) -> float:
+    """A second estimate, for information: a track's own heat through the laminate to the nearest layer (taken as a plane), degC.
+
+    No limit is judged by it. Heat along the track, to the air and to the far plane is left out; the plane's own rise too."""
+    z = cu.stack.z
+    gap = min(abs(z[layer] - z[j]) for j in range(len(z)) if j != layer)
+    ohm = cu.stack.rho / (cu.stack.um[layer] * 1e-3)
+    return sheet ** 2 * ohm * width * gap / (FR4 * 1e-3 * (width + 2 * gap))
 
 
 def returned(rails: dict, takes: set, name: str) -> float:
@@ -297,7 +307,8 @@ def shorts(cu: Copper, spec: dict, res: Result, only: set[str] | None = None) ->
                     over = (start + rise) / top
                     if worst is None or over > worst["over"]:
                         worst = {"rail": name, "pin": pin, "amps": amps, "s": sec, "temp": start + rise, "top": top, "over": over,
-                                 "layer": layer, "x": x, "y": y, "width": 1 / k}
+                                 "layer": layer, "x": x, "y": y, "width": 1 / k,
+                                 "second": start + laminate_rise(cu, cu.board.copper.index(layer), amps * k, 1 / k) if layer != "hole" else None}
             res.shorts.append(worst)
             if worst["over"] > 1:
                 res.faults.append(f"{name} shorted at {pin}: copper to {worst['temp']:.0f} degC at {worst['amps']:g} A for {worst['s']:g} s, limit {worst['top']:g}")
@@ -357,13 +368,34 @@ def heat(cu: Copper, res: Result, step: float = 1.0) -> None:
 
 
 def lockout(limits: dict, watts: float, copper_ohm: float) -> tuple[float, float]:
-    """The bus's voltage with the pack at its "critical" reading, and its margin over the converter's lockout."""
+    """The least pack that still carries `watts` at the converter's lockout, and the "critical" warning's margin over it, V."""
     p = limits["pack"]
-    v = p["critical_v"]
-    r = p["loop_ohm"] + copper_ohm
-    root = v * v - 4 * watts * r
-    bus = (v + math.sqrt(root)) / 2 if root > 0 else 0.0
-    return bus, bus - p["lockout_v"]
+    need = p["lockout_v"] + watts / p["lockout_v"] * (p["loop_ohm"] + copper_ohm)
+    return need, p["critical_v"] - need
+
+
+def path_ohm(cu: Copper, one: str, two: str, seen: str | None = None) -> float:
+    """Ohms of copper from pin `one` to `two`; with `seen`, as far as the current's way there is shared."""
+    mesh = cu.mesh(one)
+    b = np.zeros(mesh.n)
+    cu.put(mesh, b, [one], 1.0)
+    cu.put(mesh, b, [two], -1.0)
+    v = mesh.solve(b)
+    return float(np.mean(cu.volts(mesh, v, one)) - np.mean(cu.volts(mesh, v, seen or two)))
+
+
+def pack(cu: Copper, spec: dict, res: Result, gnd: list[tuple]) -> None:
+    """Does "critical" show before the converter stops, with this board's copper in the pack's way?"""
+    p = spec["pack"]
+    gm, gv, amps = gnd[0]
+    back = abs(np.mean(cu.volts(gm, gv, p["sense_gnd"])) - np.mean(cu.volts(gm, gv, p["return"]))) / amps
+    for bay, (one, two, on) in p["bays"].items():
+        ohm = path_ohm(cu, one, two) + path_ohm(cu, on, p["load"], p["sense"]) + back
+        for what, w in p["watts"].items():
+            need, margin = lockout(cu.limits, w, ohm)
+            res.lines.append(f"pack in {bay}, {what}, {w:g} W: {ohm * 1000:.0f} mohm of copper ({back * 1000:.1f} of it the return); it stops at a pack of {need:.2f} V, \"critical\" {margin * 1000:+.0f} mV before")
+            if margin < 0:
+                res.faults.append(f"pack in {bay}, {what}: the hub may stop {-margin * 1000:.0f} mV before \"critical\" shows")
 
 
 def check(name: str, files: dict[str, str] | None = None, limits: dict | None = None, faults: bool = True) -> Result:
@@ -381,6 +413,8 @@ def check(name: str, files: dict[str, str] | None = None, limits: dict | None = 
     drops(cu, spec, res, gnd)
     if faults:
         shorts(cu, spec, res)
+    if "pack" in spec:
+        pack(cu, spec, res, gnd)
     heat(cu, res)
     return res
 
@@ -394,10 +428,10 @@ def show(name: str, res: Result) -> None:
         print(f"    {d['rail']:9} {d['pin']:9} {d['ma']:7.1f} mA  {d['fall']:6.2f} + {d['rise']:5.2f}  {at:24} margin {d['margin']:7.1f} mV  {d['why']}")
     print(f"{name}: necks and holes, warmest first")
     for n in sorted(res.necks, key=lambda n: -n["rise"]):
-        print(f"    {n['net']:9} {n['layer']:6} ({n['x']:7.2f}, {n['y']:7.2f})  {n['amps']:.3f} A, as {n['width']:.2f} mm: {n['rise']:.1f} degC")
+        print(f"    {n['net']:9} {n['layer']:6} ({n['x']:7.2f}, {n['y']:7.2f})  {n['amps']:.3f} A, as {n['width']:.2f} mm: {n['rise']:.1f} degC" + (f"; through the laminate {n['second']:.1f}" if "second" in n else ""))
     print(f"{name}: shorts, worst first")
     for s in sorted(res.shorts, key=lambda s: -s["over"]):
-        print(f"    {s['rail']:9} {s['pin']:9} {s['amps']:5.2f} A {s['s']:6g} s  {s['temp']:7.0f} of {s['top']:g} degC at {s['layer']} ({s['x']:.2f}, {s['y']:.2f}), as {s['width']:.2f} mm")
+        print(f"    {s['rail']:9} {s['pin']:9} {s['amps']:5.2f} A {s['s']:6g} s  {s['temp']:7.0f} of {s['top']:g} degC at {s['layer']} ({s['x']:.2f}, {s['y']:.2f}), as {s['width']:.2f} mm" + (f"; through the laminate {s['second']:.0f}" if s["second"] is not None else ""))
     for p in res.parts:
         print(f"    {p['ref']:6} {p['mw']:4} mW  board {p['board']:.0f}, part {p['model']:.0f}; by still air {p['still']:.0f}; limit {p['max']:g} degC")
     for f in res.faults:

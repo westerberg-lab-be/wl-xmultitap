@@ -193,6 +193,17 @@ take = [
   { pins = ["L103.2"], rail = "-14V" },
 ]
 
+# The low-battery question: the pack's way to the converter's own sense of VBUS (R107). Not a limit: which pins, and the two
+# loads. 5.96 W is the repository's bound for the greatest load (tests/test_schematic.py), 5.68 W what its swap bench draws;
+# with the add-on, the loads above through both efficiencies (ARITH). Added after the first solve, 2026-12-26.
+[hub.pack]
+sense = "R107.1"
+load = "U103.6"
+sense_gnd = "U103.4"
+return = "J101.2"
+watts = { "swap bench" = 5.68, "bound" = 5.96, "add-on" = 6.35 }
+bays = { "bay A" = ["J101.1", "Q101.2", "Q101.3"], "bay B" = ["J101.4", "Q102.2", "Q102.3"] }
+
 [amb.rail.SENS_5V]
 source = ["J101.4", "J101.5"]
 v = 4.30                # 4.80 V at the hub less 0.5 V of cable, 110 mA through 4.5 ohm [call]; the cable's length is not fixed
