@@ -59,7 +59,7 @@ def main() -> int:
             m = margins(b, w, case)
             raised = ""
             if m["take-over margin"] < 0:
-                raised = f"; the threshold would have to be {b['threshold_v'] - m['take-over margin'] * b['reading_high']:.2f} V"
+                raised = f"; the threshold would have to be {math.ceil((b['threshold_v'] - m['take-over margin'] * b['reading_high']) * 100) / 100:.2f} V"
             print(f"{what:24} {w:4.2f} W {case:8} take-over: stops at {m['take-over']:.2f} V of pack, warning {m['take-over margin'] * 1000:+5.0f} mV before{raised}; "
                   f"in use: stops at {m['in use']:.2f} V at J101, warning {m['in use margin'] * 1000:+5.0f} mV before")
     return 0

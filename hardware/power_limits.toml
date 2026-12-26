@@ -258,7 +258,10 @@ take = [{ pins = ["J101.3"], rail = "AIR_VDD" }]
 # Hot parts: heat in mW at the loads above, the resistance to the air, the greatest junction (or body) temperature.
 [hot]
 hub = [
-  { ref = "U103", mw = 950, ja = 87.7, jb = 22.2, max_c = 125, why = "TPS62913: 6.3 W in at 85 %; part of it is L101's (SLVSFP4B p.5)" },
+  # U103 was declared at 950 mW, 85 %. Corrected 2026-12-26 after a review: 5.37 W out at 90 %, which the sheet calls "an conservative
+  # assumption" (SLVSFP4B section 8.2.2). Its Figure 8-7 (5.4 V out, 2.2 MHz, 12 V in, 25 degC) shows 95 % at 1.1 A; no curve for 5 V
+  # out from 6 to 8 V in: UNVERIFIED there. Part of the loss is L101's; all of it is put into U103.
+  { ref = "U103", mw = 600, ja = 87.7, jb = 22.2, max_c = 125, why = "TPS62913: 5.37 W out at 90 %", cases = { "95 %, the sheet's curve" = 285, "90 %, cautious" = 600, "85 %, as first declared" = 950 } },
   { ref = "U104", mw = 750, ja = 34.1, jb = 12.3, max_c = 125, why = "TPS65131: 3.0 W in at 75 %, the coils' and diodes' share included (SLVS493E p.5)" },
   { ref = "U105", mw = 180, ja = 63.4, jb = 37.1, max_c = 125, why = "TPS7A4901, +12V_A: 62.4 mA, 14.8 to 12.05 V (SBVS121E p.6)" },
   { ref = "U106", mw = 200, ja = 63.4, jb = 37.1, max_c = 125, why = "+12V_PH, both microphones' pins shorted: 70.6 mA" },
@@ -285,7 +288,7 @@ air = []
 stop_v = [5.30, 5.52]        # the bus at which the converter stops (parts.md, "The rails")
 critical_v = [6.60, 6.41]    # the voltage behind a reading of 6.60 V: exact, and 3 % high
 sensed_after = ["pack", "resistor", "fuse", "cable and contacts"]  # the board reads each bay at J101 (R101 to R104)
-watts = { "typical use" = 2.0, "everything on" = 5.68, "everything on, add-on" = 6.50 }  # case design, section 7; the swap bench; 0.82 W more
+watts = { "typical use" = 2.0, "everything on" = 5.68, "everything on, add-on" = 6.50, "everything on, 95 %" = 5.08, "everything on, add-on, 95 %" = 5.82 }  # case design, section 7; the swap bench; 0.82 W more; the last two at the sheet's 95 % instead of 85
 threshold_v = 6.60           # firmware/core/src/battery.rs, PROVISIONAL
 reading_high = 1.03
 [low_battery.ohm]
