@@ -13,6 +13,7 @@
 use xmultitap_core::ambient::{DEFAULT_CONVERSION_FIELD, conversion_time_ns};
 use xmultitap_core::battery::{Battery, PROVISIONAL};
 use xmultitap_core::link_state::{FRAME_NS, Watch, WatchAction};
+use xmultitap_core::supply::PhantomPair;
 use xmultitap_link::slow::bus::{NORMAL, STOPPED};
 
 use crate::TICK_N;
@@ -65,6 +66,7 @@ pub struct Core1 {
     ticks: Count<TICK_N>,
     answered: u32,
     battery: Battery,
+    phantoms: PhantomPair,
     shared: Shared,
     bus: Bus,
     dac: ThresholdDac,
@@ -83,6 +85,7 @@ impl Core1 {
             ticks: Count::from(chip.tick_pos()),
             answered: cross.ticks_answered(),
             battery: Battery::new(&PROVISIONAL),
+            phantoms: PhantomPair::new(),
             shared: Shared::NOTHING,
             bus: Bus::new(),
             dac: ThresholdDac::new(),
@@ -147,7 +150,9 @@ impl Core1 {
             self.next_house = now + HOUSE_PERIOD_NS;
             let h = chip.house();
             let bay_mv = h.bays.map(|c| c.map(house::bay_mv));
-            self.shared.phantom_100ua = h.mics.map(|c| c.map_or(0, house::phantom_100ua));
+            let phantom = h.mics.map(|c| c.map(house::phantom_100ua));
+            self.shared.phantom_100ua = phantom.map(|i| i.unwrap_or(0));
+            self.shared.phantoms_gone = self.phantoms.update(phantom);
             if let Some(code) = h.temp {
                 self.shared.temp_decic = house::temp_decic(code);
             }

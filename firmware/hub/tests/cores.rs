@@ -5,8 +5,9 @@
 
 mod sim;
 
-use sim::{Converter, FRAME_NS, Sim, World, gpio};
+use sim::{Converter, FRAME_NS, Sent, Sim, World, fault_line, gpio};
 use xmultitap_core::hub::Hub;
+use xmultitap_core::supply::START_NS;
 use xmultitap_core::unit::UnitBlock;
 use xmultitap_fw::bus::Lines;
 use xmultitap_fw::busy::Busy;
@@ -121,6 +122,189 @@ fn a_failed_start_up_check_costs_the_adc_channels_and_not_the_button() {
     assert!(OTHERS.iter().all(|&ch| f.data.channels[ch] == NOT_MEASURED));
     assert_eq!(f.data.digital, LEVER_NM | BUTTON);
     assert_eq!((s.last_slow(20, 28 * MS), s.last_slow(27, 28 * MS)), (0x5555, 0x0005), "reason 5");
+}
+
+// --- the ±14 V supply's switch (XH-150) -------------------------------------------------------------
+
+/// The tick at which these tests' events begin, and its time.
+const T0: u64 = 1_000;
+const LATE: u64 = World::tick_ns(T0);
+
+/// A hub that started `START_NS` before its first tick, until `ms` after `LATE`.
+fn run_late(change: impl FnOnce(&mut World), ms: u64) -> Sim {
+    let mut w = World::new(T0 + ms * 50 + 100);
+    w.epoch = START_NS;
+    w.gpio = Box::new(|_| at_rest());
+    change(&mut w);
+    let mut s = Sim::new(w);
+    s.run(LATE + ms * MS);
+    s
+}
+
+/// The booth at rest, both plugs in, the button held.
+fn at_rest() -> u32 {
+    gpio(true, [true; 2], true, true)
+}
+
+/// Every analog channel that hangs on ±14 V not measured, the light and the button as they are.
+fn supply_channels_are_lost(f: &Sent) {
+    for ch in OTHERS {
+        assert_eq!(f.data.channels[ch], NOT_MEASURED, "tick {}, channel {ch}", f.tick);
+    }
+    assert_ne!(f.data.channels[7], NOT_MEASURED, "the light doesn't hang on it");
+    assert_eq!(f.data.digital, LEVER_NM | BUTTON, "tick {}: the lever's bit goes with it, the button stays", f.tick);
+}
+
+/// Every channel measured.
+fn all_is_measured(f: &Sent) {
+    assert!(f.data.channels.iter().take(9).all(|&c| c != NOT_MEASURED), "tick {}: {:?}", f.tick, f.data.channels);
+    assert_eq!(f.data.digital, BUTTON, "tick {}", f.tick);
+}
+
+/// Sub-slots 20, 21 and 27 as last sent by `until`: channel k's reason in nibble k mod 4.
+fn reasons(s: &Sim, until: u64) -> [u16; 3] {
+    [20, 21, 27].map(|sub| s.last_slow(sub, until))
+}
+
+/// The supply off: reason 2 on channels 0 to 6 and the lever, none on the light.
+const SUPPLY_OFF: [u16; 3] = [0x2222, 0x0222, 0x0002];
+
+#[test]
+fn a_tripped_supply_marks_every_analog_channel_from_its_first_sign_on() {
+    // The supply dies, FAULT falls 11 ms later (the sheet's longest) at each of a tick's three conversions, and the ADC
+    // goes on converting: zeros that nothing but the line shows to be wrong. The line rises again 5 ms on, and for
+    // 99 ms that proves nothing.
+    for phase in 0..3 {
+        let dead = LATE + 500;
+        let first_low = T0 + 550;
+        let low = World::tick_ns(first_low) + phase * FRAME_NS / 3 - 500;
+        let s = run_late(
+            |w| {
+                w.supply_dead_from = dead;
+                w.gpio = Box::new(move |t| fault_line(at_rest(), (low..low + 5 * MS).contains(&t)));
+            },
+            114,
+        );
+        let frames: Vec<_> = s.frames().into_iter().filter(|f| f.tick > T0 - 300).collect();
+        assert!(frames.last().unwrap().tick > T0 + 5_600);
+        for f in &frames {
+            // A tick's own three records hold the conversions before, at and after it.
+            let first = if phase < 2 { first_low } else { first_low + 1 };
+            if f.tick < first { all_is_measured(f) } else { supply_channels_are_lost(f) }
+        }
+        assert_eq!(reasons(&s, u64::MAX), SUPPLY_OFF);
+        s.never_near_a_restart();
+        // The unmarked wrong samples the design states: those between the collapse and the line.
+        let wrong = frames.iter().filter(|f| f.data.channels[3] == 0 && f.tick >= T0).count() as u64;
+        assert!((540..=551).contains(&wrong), "{wrong} frames");
+    }
+}
+
+#[test]
+fn a_supply_that_comes_back_is_measured_once_proven_good() {
+    // A switch that starts again by itself: the line low for 5 ms and high after.
+    let back = LATE + 5 * MS;
+    let s = run_late(|w| w.gpio = Box::new(move |t| fault_line(at_rest(), (LATE..back).contains(&t))), 125);
+    for f in s.frames().iter().filter(|f| f.tick > T0 - 300) {
+        match World::tick_ns(f.tick) {
+            t if t + FRAME_NS < LATE => all_is_measured(f),
+            t if (LATE..back + 99 * MS).contains(&t) => supply_channels_are_lost(f),
+            t if t > back + 110 * MS => all_is_measured(f),
+            _ => {}
+        }
+    }
+}
+
+#[test]
+fn a_glitch_on_the_fault_line_costs_its_own_tick_and_no_more() {
+    for (conversions, void) in [(1, vec![T0]), (2, vec![T0, T0 + 1])] {
+        // Tick T0's record k + 1, and tick T0 + 1's k - 1 after it.
+        let at = LATE + FRAME_NS / 3;
+        let glitch = at - 500..at + (conversions - 1) * FRAME_NS / 3 + 500;
+        let s = run_late(|w| w.gpio = Box::new(move |t| fault_line(at_rest(), glitch.contains(&t))), 8);
+        for f in s.frames().iter().filter(|f| f.tick >= T0 - 100) {
+            if void.contains(&f.tick) { supply_channels_are_lost(f) } else { all_is_measured(f) }
+        }
+    }
+}
+
+#[test]
+fn a_trip_that_silences_the_adc_too_is_still_called_the_supply() {
+    let s = run_late(
+        |w| {
+            w.adc_stops_at = Some(T0);
+            w.gpio = Box::new(|t| fault_line(at_rest(), t > LATE + 5 * MS));
+        },
+        20,
+    );
+    assert_eq!(reasons(&s, LATE + 5 * MS), [0x4444, 0x0444, 0x0004], "no record and no line yet: an ADC fault");
+    assert_eq!(reasons(&s, u64::MAX), SUPPLY_OFF);
+    s.frames().iter().filter(|f| f.tick > T0 + 2).for_each(supply_channels_are_lost);
+}
+
+#[test]
+fn a_supply_off_at_the_start_is_not_measured_yet_and_then_a_fault() {
+    let mut w = World::new(1_500);
+    w.epoch = START_NS - 15 * MS;
+    w.adc_stops_at = Some(0);
+    w.mics = Box::new(|_| [Some(0); 2]);
+    w.gpio = Box::new(|_| fault_line(at_rest(), true));
+    let mut s = Sim::with_adc(w, false);
+    s.run(29 * MS);
+    let [r20, r21, _] = reasons(&s, 14 * MS);
+    assert_eq!((r20, r21 & 0xFFF), (0x3333, 0x333), "stale: not yet, neither a trip nor a broken ADC");
+    assert_eq!(reasons(&s, u64::MAX), SUPPLY_OFF);
+    s.frames().iter().for_each(|f| assert!(OTHERS.iter().all(|&ch| f.data.channels[ch] == NOT_MEASURED)));
+}
+
+#[test]
+fn an_unplugged_lever_stays_absent_through_a_trip() {
+    let s = run_late(|w| w.gpio = Box::new(|t| fault_line(gpio(true, [false, true], false, true), t > LATE)), 20);
+    assert_eq!(reasons(&s, u64::MAX), [0x2222, 0x0222, 0x0001]);
+}
+
+#[test]
+fn both_phantom_currents_gone_mark_every_analog_channel_without_the_line() {
+    // The line stuck high, the ADC converting zeros. Core 1 reads the currents every millisecond.
+    let (dead, back) = (LATE + 300_000, LATE + 60 * MS);
+    let s = run_late(
+        |w| {
+            w.supply_dead_from = dead;
+            w.mics = Box::new(move |t| if (dead..back).contains(&t) { [Some(0); 2] } else { [Some(596); 2] });
+        },
+        175,
+    );
+    let frames = s.frames();
+    let first = frames.iter().find(|f| f.data.channels[3] == NOT_MEASURED && f.tick > T0).expect("it is seen");
+    let first = World::tick_ns(first.tick);
+    assert!((dead..dead + 2 * MS).contains(&first), "{} ns after the collapse", first as i64 - dead as i64);
+    for f in &frames {
+        match World::tick_ns(f.tick) {
+            t if (first..back + 99 * MS).contains(&t) => supply_channels_are_lost(f),
+            t if t > back + 110 * MS => all_is_measured(f),
+            _ => {}
+        }
+    }
+    assert_eq!(reasons(&s, back), SUPPLY_OFF);
+}
+
+#[test]
+fn unplugged_mics_cost_the_other_channels_nothing() {
+    type Mics = fn(u64) -> [Option<u16>; 2];
+    let cases: [(&str, Mics); 4] = [
+        ("never any", |_| [Some(0); 2]),
+        ("one alone", |t| [Some(596), Some(if t > LATE { 0 } else { 596 })]),
+        ("one after the other", |t| [0, 20].map(|at| Some(if t > LATE + at * MS { 0 } else { 596 }))),
+        ("not read", |t| if t > LATE { [None; 2] } else { [Some(596); 2] }),
+    ];
+    for (name, mics) in cases {
+        let s = run_late(|w| w.mics = Box::new(mics), 40);
+        for f in s.frames().iter().filter(|f| f.tick > T0 - 300) {
+            for ch in [2, 3, 4, 5, 6, 7, 8] {
+                assert_ne!(f.data.channels[ch], NOT_MEASURED, "{name}: tick {}, channel {ch}", f.tick);
+            }
+        }
+    }
 }
 
 /// The booth's two fault lines and the not-measured bit each may set: the lever's, then the button's.

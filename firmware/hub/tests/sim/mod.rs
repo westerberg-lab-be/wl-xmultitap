@@ -24,6 +24,11 @@ const TICK_LANDS: u64 = 400;
 /// From a conversion's start to each of its record's words in the ring.
 const WORD_LANDS: [u64; 5] = [70, 950, 1_800, 2_650, 3_500];
 
+/// `g` with the ±14 V switch's FAULT line low while `low`.
+pub fn fault_line(g: u32, low: bool) -> u32 {
+    g & !((low as u32) << pins::P14_FAULT_N)
+}
+
 /// Every GPIO's level with the booth so; every other pin high.
 pub fn gpio(button: bool, present: [bool; 2], lever_ok: bool, button_ok: bool) -> u32 {
     let mut g = u32::MAX;
@@ -50,6 +55,12 @@ pub struct World {
     /// Ticks whose count neither is the one predicted nor follows the last received.
     pub out_of_step: Range<u64>,
     pub adc_stops_at: Option<u64>,
+    /// The hub's own clock at the world's time 0, ns after its start.
+    pub epoch: u64,
+    /// The ±14 V supply's voltage is gone from here on, ns: the ADC, if it converts at all, gives zeros.
+    pub supply_dead_from: u64,
+    /// The two phantom currents' codes at a time, `None` where the chip's ADC gives none.
+    pub mics: Box<dyn Fn(u64) -> [Option<u16>; 2]>,
     pub gpio: Box<dyn Fn(u64) -> u32>,
 }
 
@@ -62,6 +73,9 @@ impl World {
             bad_stop_every: None,
             out_of_step: 0..0,
             adc_stops_at: None,
+            epoch: 0,
+            supply_dead_from: u64::MAX,
+            mics: Box::new(|_| [Some(596); 2]), // 4.8 mA
             gpio: Box::new(|_| gpio(false, [true; 2], true, true)),
         }
     }
@@ -105,7 +119,8 @@ impl World {
             // Conversion c − 1's inputs: 0 V, but joystick X (input 4), 1 past its tick's code for a
             // conversion that is not the tick's own.
             let own = c.wrapping_sub(1);
-            let v = |input: usize| if input == 4 && c > 0 { self.joystick(own / 3) + (own % 3 != 0) as i16 } else { 0 };
+            let dead = start.saturating_sub(FRAME_NS / 3) >= self.supply_dead_from;
+            let v = |input: usize| if input == 4 && c > 0 && !dead { self.joystick(own / 3) + (own % 3 != 0) as i16 } else { 0 };
             let (a, b) = (v(w) as u16 as u32, v(w + 4) as u16 as u32);
             (0..16).fold(0, |x, i| x | (a >> (15 - i) & 1) << (2 * i) | (b >> (15 - i) & 1) << (2 * i + 1))
         };
@@ -140,7 +155,7 @@ impl core0::Chip for Chip0 {
     fn now_ns(&self) -> u64 {
         self.t.set(self.t.get() + 100);
         self.clock.set(self.t.get());
-        self.t.get()
+        self.t.get() + self.world.epoch
     }
     fn tick_pos(&self) -> usize {
         self.world.ticks_landed(self.t.get()) as usize % TICK_N
@@ -597,7 +612,7 @@ impl Lines for Chip1 {
     }
     fn now_ns(&self) -> u64 {
         self.t.set(self.t.get() + 100);
-        self.t.get()
+        self.t.get() + self.world.epoch
     }
 }
 
@@ -617,8 +632,8 @@ impl core1::Chip for Chip1 {
     }
     fn house(&mut self) -> HouseCodes {
         self.t.set(self.t.get() + 12_000);
-        // 7.4 V in bay A, none in B; both mics drawing 4.8 mA.
-        HouseCodes { bays: self.bays, mics: [Some(596); 2], temp: Some(870), usb: false }
+        // 7.4 V in bay A, none in B.
+        HouseCodes { bays: self.bays, mics: (self.world.mics)(self.t.get()), temp: Some(870), usb: false }
     }
 }
 

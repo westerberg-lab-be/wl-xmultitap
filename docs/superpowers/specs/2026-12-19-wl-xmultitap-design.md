@@ -977,6 +977,7 @@ the power being the fills (Task 15d).
 | Slow bus quieted by SLOW_BUS (§8.5) | the booth words not measured, reason 7; stopped, the light goes stale (reason 3); it ends by itself | slow word 18 |
 | Mic absent (phantom current low) | `0x8000` on that mic, reason code | that mic ≤ −4.90 V |
 | ADC fault, stopped converter or self-check failure | `0x8000` on the ADC's channels (all but ch 7), reason 4 or 5; bit 8 set. The button is read from its pin at each tick, both fault lines with it (§5.6), and stays measured, up to two ticks late | those channels ≤ −4.90 V; the button as it is |
+| The ±14 V supply's switch tripped (a short circuit in or behind the joystick, the lever, a mic or the hub; `P14_FAULT_N` low, or both phantom currents ended together) | `0x8000` on channels 0–6 and 8, reason 2 (an unplugged lever stays 1), whatever the ADC gives; bit 8 set. It lasts until the line is high, the ADC converts and a mic draws its current, all for 100 ms, or the hub restarts. In the hub's first 0.6 s it is reason 3, not measured yet. The firmware never restarts the supply | those channels ≤ −4.90 V. **Up to 11 ms before them can be wrong and unmarked** (below); the button, the light, the edges and the link as they are |
 | I²C line held low, or a part on it stuck | `0x8000` on ch 7, reason 2; the bus is freed when the line lets go. Thresholds already set stay; from power-up they are never set, and read `0x8000` in sub-slots 11–12 | AMB ≤ −4.90 V; no restart |
 | Threshold DAC silent or holding another value | nothing on the channels; `0x8000` in sub-slot 11 or 12 (§8.5); retried | the PD edges are not to be trusted; the waveforms are |
 | Bad ticks from the clock fiber | no frame for each tick refused; thresholds kept (§7) | lost ticks counted |
@@ -998,6 +999,15 @@ reports a still chair and does not gate the task. The record shows the level; du
 only live sign is the console's "not measured" warning (§12; wl-xcon tracks its side as XC-893;
 wl-xtilt's interface note at `431b0ed`).
 
+**The supply's trip and the milliseconds before it** (XH-150). The switch reports a short 3 to 11 ms after it begins (TI SLVS841G, p. 6), and the
+rails may be gone at once. The samples of that time go out as measured. They can't be held back: a frame leaves within its 20 µs, and 11 ms of delay
+would be 11 ms on every channel, always. They can't be marked afterwards: format v1.3 has no word for it. **So whoever reads a record distrusts the
+20 ms before the first frame with reason 2 on channels 0–6.** From the line's fall the hub is at most a tick late (simulated). With both mics plugged
+in, their currents can tell sooner: core 1 reads them every millisecond.
+No other cause gives channels 0–6 reason 2, so all of them with it means the supply. One or two low readings of the line (under 14 µs) void only the
+ticks they lie in; up to 1 ms, as long as they last. A line stuck low is a false alarm: the phantom currents (sub-slot 23) then still read as before.
+A word of its own waits for format v1.4 (XH-164).
+
 Reason codes **[call]**: 1 sensor absent, 2 sensor fault, 3 stale reading, 4 ADC fault, 5 self-check,
 6 phantom fault, 7 slow bus quieted by command (v1.3), 8 implausible value (v1.3); others reserved.
 
@@ -1008,6 +1018,7 @@ Reason codes **[call]**: 1 sensor absent, 2 sensor fault, 3 stale reading, 4 ADC
   unit ID.
 - **PD thresholds** in force, in volts, marked "hub default" until wl-xcon's setting is acked; the
   **lever's threshold and hysteresis** in force, in ADC codes, marked the same way.
+- **The sensor supply off** (reason 2 on every one of channels 0–6): a message with what to do (`docs/asks/wl-xcon.md`).
 - Per-channel "not measured" with its reason; mic phantom current; USB-present and temperature
   warnings. All are warnings, not refusals.
 

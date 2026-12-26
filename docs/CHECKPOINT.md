@@ -27,7 +27,7 @@ The design and the plan are approved (2026-12-19), and the build (`build-1`, wit
   ground. Carried into the routed board without a new route (`route_pcb.py --carry`); [parts.md](hardware/parts.md), "The expansion header, J601".
 - **The hub was repaired before its first order (2026-12-26), and is not cleared to order:** three checks had failed it
   ([checks-2026-12.md](hardware/checks-2026-12.md)). It has wider battery copper, the LM74700 in the package that is in stock, and a switch (U110) that
-  ends a short of +14 V and locks off until the hub's power is taken away (XH-150). The switch's FAULT line now reaches the MCU's GPIO16; the firmware doesn't read it yet. Someone else repeats the checks (XH-152). But for BUTTON_N under the MCU, every other track stayed in its place
+  ends a short of +14 V and locks off until the hub's power is taken away (XH-150). The switch's FAULT line reaches the MCU's GPIO16; the firmware reads it and marks every analog channel but the light "not measured" (design §11), in simulation only. Someone else repeats the checks (XH-152). But for BUTTON_N under the MCU, every other track stayed in its place
   (`route_pcb.py --rework`).
 - **The BNCs are Amphenol RF 31-5431 since 2026-12-25,** on the same land: no copper, hole or placement changed ([parts.md](hardware/parts.md), "The BNC sockets").
 - **Firmware:** `firmware/link` (the link's format), `core` (the hub's logic), `pio`, `sim`, `hub` and `standin`. It builds for

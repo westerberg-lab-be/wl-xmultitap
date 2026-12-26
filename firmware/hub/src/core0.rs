@@ -105,7 +105,7 @@ impl<F: FnMut(bool)> Core0<F> {
         self.idle_poll = false;
         let Core0 { hub, front, assoc, ambient, shared, last_seq, adc_words, consumed, frames, which, busy, .. } = self;
         busy.tick(|busy| {
-            // The booth's pins now, for ticks whose records never come.
+            // The booth's pins and the supply's FAULT line now, for ticks whose records never come.
             let gpio = chip.gpio();
             if total - *consumed > TICK_N as u64 / 2 {
                 // Too far behind to trust the ring: take only the newest tick (the skipped ones
@@ -144,7 +144,7 @@ impl<F: FnMut(bool)> Core0<F> {
                     }
                 }
             }
-            let ts = front.on_tick(now, recs.as_ref(), gpio, shared.phantom_100ua, ambient.sample(now));
+            let ts = front.on_tick(now, recs.as_ref(), gpio, shared.phantom_100ua, shared.phantoms_gone, ambient.sample(now));
             if word & FRAMING_ERROR != 0 {
                 // A tick whose stop bit was dark: its byte is not trusted, so it gets no frame and
                 // the link counts it lost at the next; its conversions still went to the mics.

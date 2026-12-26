@@ -567,18 +567,18 @@ end it (checks-2026-12.md, check E). U110 stands before all of that converter, i
   (48.8 uF) and -14 V (28.8 uF) takes 7.6 mJ, about 10 mJ at 75 %: 1.8 ms at 1.19 A and 4.8 V, with nothing taken off for the capacitors' loss under
   voltage. The regulators behind start slower than that. At its limit the switch itself takes several watts for those moments, and it turns off when its
   die reaches 135 degC or more (p.15); how warm it gets in 2 ms no sheet says. Bring-up watches it at full load.
-- **How the hub notices** (XH-150). The ADC's own 5 V, +5V_A, is made from +14 V, so a latched switch takes the ADC's supply away as well. No conversion, no
-  record: the firmware then marks every ADC channel (both microphones, light, joystick, tilt, lever) "not measured", reason 4, in every frame; the button and
-  the edges stay. A session doesn't record false values as true ones, but reason 4 doesn't say that the supply is the cause. **Two limits:** for the few milliseconds the rails take to fall, readings
-  can be wrong and unmarked; and TI's sheet doesn't say what the ADC's BUSY pin does with its digital supply on and its analog supply gone (SBAS642A asks for DVDD at or under AVDD, p.7), so that it
-  stands still is very likely, not proven: bring-up step 1.3 forces it. The second sign is separate from the ADC: the current monitors of both microphones, on +5V_A and read by the
-  MCU's own converter, fall to zero together.
+- **How the hub notices** (XH-150; `firmware/core/src/supply.rs`, in simulation only). From FAULT's third low reading in a row the firmware marks both microphones, the
+  photodiodes' waveforms, joystick, tilt and lever "not measured", reason 2, in every frame, whatever the ADC gives; the button, the light and the edges stay. A trip ends only when FAULT is high, the ADC converts and a microphone draws its current, all
+  for 100 ms, or when the hub restarts. The firmware never starts the supply again. In the hub's first 0.6 s it is "not measured yet", reason 3. Two more signs, for a FAULT line that is broken: the ADC's own 5 V, +5V_A, is made from +14 V, so
+  without it there should be no conversion and no record (reason 4); and the current monitors of both microphones, on +5V_A and read by the MCU's own converter, fall to zero together (reason 2; it takes two microphones). **Two limits:** for the
+  milliseconds before the first sign readings can be wrong and unmarked (design §11); and TI's sheet doesn't say what the ADC's BUSY pin does with its digital supply on and its analog supply gone (SBAS642A asks
+  for DVDD at or under AVDD, p.7), so that it stands still is very likely, not proven: bring-up step 1.3 forces it.
 - **FAULT goes to the MCU's GPIO16** (pin 27, net P14_FAULT_N), 10 kOhm (R124) up to the MCU's own +3V3, never to 5 V. It "remains asserted while the part is
   latched-off" (p.15), so low = no +-14 V until the hub loses power. It comes 3 to 11 ms after the fault begins (p.6), so readings of those milliseconds can be
   wrong before it. Low it sinks 0.33 mA (10 mA allowed, p.5; 180 mV at most at 1 mA, p.7).
   - *Before the firmware runs* the pin is an input with the chip's own pull-down (RP2350 data sheet, pad reset value; 36 to 113 kOhm at 3.3 V): the line stands at
     2.58 V or more when all is well (ARITH; a sure high begins at 2.0 V) and under 0.2 V when latched. Nothing drives it either way.
-  - *Stuck low* (a short to ground): a false alarm on a healthy supply; the ADC goes on converting, which tells the two apart. *Stuck high* (an open track): it says
+  - *Stuck low* (a short to ground): a false alarm on a healthy supply, and those channels stay "not measured"; the microphones' currents go on, which tells the two apart. *Stuck high* (an open track): it says
     nothing, and the two signs above remain.
   - *The way there:* the finished fan-out shut the pin in, so one track gave way: BUTTON_N on B.Cu under the MCU, 0.8 mm further north for 3 mm
     (`gen_pcb.fault_line`). Its least distance to every microphone, joystick, lever and light track is what it was; its filter and protection stand before U901, untouched.

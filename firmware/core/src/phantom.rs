@@ -7,7 +7,7 @@
 use crate::sample::Reason;
 
 /// Below this (1.0 mA, in 0.1 mA) the mic is absent.
-const ABSENT_BELOW: u16 = 10;
+pub const ABSENT_BELOW: u16 = 10;
 /// Up to this (3.0 mA) a current is too low for a working mic: a phantom fault.
 const LOW_UP_TO: u16 = 30;
 /// Above this (7.0 mA) a current is too high for one: a phantom fault.

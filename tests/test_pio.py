@@ -655,7 +655,7 @@ def test_pins_from_the_pinmap_build(tmp_path):
     assert proc.returncode == 0, proc.stderr
 
 
-@pytest.mark.parametrize("net", [*BOOTH, "EXP_CONVST", "TICK_RX", "CONVST", "LINK_TX", "ADC_BUSY", "ADC_DOUTA", "ADC_CS"])
+@pytest.mark.parametrize("net", [*BOOTH, "P14_FAULT_N", "EXP_CONVST", "TICK_RX", "CONVST", "LINK_TX", "ADC_BUSY", "ADC_DOUTA", "ADC_CS"])
 def test_pins_from_the_pinmap(tmp_path, net):
     """A net the firmware uses, gone from pinmap.toml, fails the build and the failure names it:
     the booth's five included (brief, Task 16)."""
@@ -665,14 +665,14 @@ def test_pins_from_the_pinmap(tmp_path, net):
 
 
 @pytest.mark.parametrize("net, gpio, says", [
-    ("ADC_BUSY", 16, "ADC_BUSY must be ADC_DOUTA + ADC_BUSY_INDEX"),
-    ("ADC_DOUTB", 16, "ADC_DOUTB must be the GPIO after ADC_DOUTA"),
-    *((net, 25, f"{net} must lie within ADC_DOUTA") for net in BOOTH),
+    ("ADC_BUSY", 12, "ADC_BUSY must be ADC_DOUTA + ADC_BUSY_INDEX"),
+    ("ADC_DOUTB", 12, "ADC_DOUTB must be the GPIO after ADC_DOUTA"),
+    *((net, 25, f"{net} must lie within ADC_DOUTA") for net in (*BOOTH, "P14_FAULT_N")),
     ("BOOTH_FAULT_N", 3, "CONVST and BOOTH_FAULT_N are both GPIO3"),
 ])
 def test_pins_the_programs_cannot_run_on_fail_the_build(tmp_path, net, gpio, says):
     """A map that names every net but puts one where a PIO program cannot read it fails too."""
-    text = _moved(PINMAP_TEXT, "EXP_CONVST", 16) if gpio == 25 else PINMAP_TEXT  # GPIO25 made free
+    text = _moved(PINMAP_TEXT, "EXP_CONVST", 12) if gpio == 25 else PINMAP_TEXT  # GPIO25 made free
     proc = _check_hub_fw(_moved(text, net, gpio), tmp_path)
     assert proc.returncode != 0
     assert says in proc.stderr, proc.stderr[-2000:]

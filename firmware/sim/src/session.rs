@@ -624,7 +624,7 @@ impl Sensors {
         i.samples[6] = Sample::Value(if (k / 4_100) % 2 == 0 { 200 } else { 13_107 });
         i.samples[7] = Sample::Value(AMBIENT_CODE);
         let mut phantom = [48u8, 48];
-        let mut lever_reading = true;
+        let (mut lever_reading, mut supply_off) = (true, false);
         if cfg.sensor_absences {
             if k % 200_000 >= 100_000 && k % 200_000 < 101_000 {
                 i.samples[0] = Sample::NotMeasured(Reason::Absent);
@@ -643,6 +643,14 @@ impl Sensors {
                 }
                 lever_reading = false;
             }
+            // The ±14 V supply's switch tripped for 5 ms, as `front` gives it (XH-150).
+            supply_off = k % 300_000 >= 220_000 && k % 300_000 < 220_250;
+            if supply_off {
+                i.samples[..7].fill(Sample::NotMeasured(Reason::Fault));
+                i.clip_in = 0;
+                phantom = [0; 2];
+                lever_reading = false;
+            }
             if self.rng.chance(1e-3) {
                 lever_reading = false;
             }
@@ -651,6 +659,7 @@ impl Sensors {
         if !lever_reading {
             i.booth.lever_code = None;
         }
+        i.booth.lever_ok &= !supply_off;
         let report = self.battery.update([Some(7_400), Some(7_350)], [true, false], false);
         i.hk = Housekeeping {
             pd_in_force: [PD_NOT_IN_FORCE; 2],

@@ -218,6 +218,20 @@ def test_a_mic_without_its_load_is_refused_with_what_is_missing(phantom, mic, wh
             assert w in text, (test, w, text)
 
 
+def test_a_mic_whose_supply_tripped_is_refused_with_what_to_do(tmp_path):
+    """XH-150, through the stand-in: channels 0-6 and the lever not measured, reason 2, from the middle of the run on."""
+    n = FIRST + 2 * FS
+    a = quiet(n)
+    a["ch"][:, :2] = np.where(np.arange(n) % 2, 1, -1)[:, None]
+    off = slice(n // 2, None)
+    a["nm"][off], a["why"][off], a["lever"][off] = 0x7F, 2, bench.NOT_MEASURED
+    a["booth"][off] &= ~np.uint8(LEVER_OK)
+    rec = simulate(tmp_path / "off.rec", n, test="a1", inputs=a, drain=DRAIN)
+    rc, text = record_of(tmp_path, a1_mic_noise, [rec])
+    assert rc == 2 and "mic 1 is not measured" in text and "reason 2" in text, text
+    assert "tripped after a short circuit" in text and "switch the hub off and on" in text, text
+
+
 def test_a1_takes_the_test_plug_and_records_its_current(tmp_path):
     """The plug of the runbook's step 4.1 draws 4.8 mA (tests/test_spice.py), and the firmware's own limits, which
     the script quotes, let it through."""

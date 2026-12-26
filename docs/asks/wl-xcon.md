@@ -48,6 +48,21 @@ at Task 5b, the same day.
   reading, 4 ADC fault, 5 self-check, 6 phantom fault; **the lever's 1 and 2 need words of their own**, below); each mic's phantom current; USB power present
   (sub-slot 8, bit 8) and temperature warnings. All are warnings, not refusals.
 
+## The sensor supply off (XH-150, 2026-12-26)
+
+The hub's ±14 V supply has a switch that turns off after a short circuit. The joystick, the tilt, the lever, the photodiode waveforms and both microphones then give
+nothing; the button, the photodiode edges, the light and the link go on. Format v1.3 has no word of its own for it (v1.4: XH-164).
+
+- **How to tell:** reason 2 on **all** of channels 0 to 6 (sub-slot 20 = `0x2222`, sub-slot 21's low three digits = `222`), in two slow-word cycles running
+  (2.6 ms). Nothing else gives those channels reason 2. A single cycle is a glitch: no message.
+- **Show this, at once and until it ends:** "The hub switched off its sensor supply after a short circuit. Unplug joystick, lever and microphones, switch the hub off and on, then plug them in one by one."
+- **While it lasts, one message:** not one more for each channel. A lever that is unplugged keeps reason 1.
+- **If sub-slot 23 still shows a phantom current of 3.1 to 7.0 mA** on a microphone, the supply is there and the hub's fault line is likely broken. Add: "The microphones still have
+  power, so this may be a fault inside the hub."
+- **The record:** the 20 ms before the first such frame can hold wrong values that were sent as measured (design §11). Mark them.
+- **It may end by itself,** 100 ms after everything is good again; keep in the record that it was there.
+- **Reason 3 on these channels in the hub's first 0.6 s** is "not measured yet", no fault.
+
 ## The lever's two reasons (channel 8; changed 2026-12-23)
 
 The codes, the format and the rule are as before: `0x8000` is never a position, bit 8 is set with it. What changed is which reason comes, and

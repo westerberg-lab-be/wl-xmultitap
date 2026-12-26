@@ -26,7 +26,7 @@ EXP_MISO = 12       # SPI1 on the expansion header (design section 10)
 EXP_CS = 13
 EXP_SCLK = 14
 EXP_MOSI = 15
-P14_FAULT_N = 16    # the +-14 V converter's switch (U110): low = it limits or has latched off, 10k to +3V3; no firmware reads it yet (XH-150)
+P14_FAULT_N = 16    # the +-14 V converter's switch (U110): low = it limits or has latched off, 10k to +3V3
 # GPIO17-21, the booth (sheet "booth", design section 5.6): all inside the word sampled at each conversion.
 BUTTON_FAULT_N = 17 # low = the button's wire is open or shorted: not measured
 BUTTON_N = 18       # the button, a normally closed contact: BUTTON_N high = pressed (a comparator's output, 10k to +3V3)
