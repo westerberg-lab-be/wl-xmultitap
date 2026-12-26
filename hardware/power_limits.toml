@@ -183,12 +183,12 @@ source = ["R511.2"]
 loads = [{ pins = ["U504.2"], gnd = [], ma = 85.5, why = "edge light 2" }]
 
 # The return: AGND and GND in one piece, joined at NT301. Each load above gives its current back at its `gnd` pins; the
-# sources take it here. What a converter draws from the pack comes back to the pack's pins.
+# sources take it here ("one": through one of the pins alone, the worse one). What a converter draws from the pack comes back to the pack's pins.
 [hub.return]
 nets = ["GND", "AGND"]
 take = [
   { pins = ["U103.4", "U103.7"], rail = "+5V0" },
-  { pins = ["J101.2", "J101.3"], rail = "VBUS" },
+  { pins = ["J101.2", "J101.3"], rail = "VBUS", one = true },
   { pins = ["U104.2", "U104.3"], rail = "+14V" },
   { pins = ["L103.2"], rail = "-14V" },
 ]
