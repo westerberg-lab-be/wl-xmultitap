@@ -3,7 +3,13 @@
 What is open, one line each: `- **XH-NNN** <title> — <date>, <link> — waits on: <what, or nothing>`.
 Closing one removes its line in the commit that does the work.
 
-**Next free ID: XH-126** (XH-160 to XH-164 are the battery warnings'; XH-070 to XH-074 are the case design's, its §10; XH-094 to XH-099 and XH-105 to XH-109 were held for work running beside this and not used).
+**Next free ID: XH-126** (XH-160 to XH-164 are the battery warnings', 160 to 163 used; XH-150 to XH-159 belong to the hub's repair, 150 to 152 used; XH-070 to XH-074 are the case design's, its §10; XH-094 to XH-099 and XH-105 to XH-109 were held for work running beside this and not used; XH-140 to XH-149 belong to the board checks).
+
+## The boards before the order
+- **XH-150** The firmware doesn't read the ±14 V switch's FAULT yet (P14_FAULT_N, GPIO16, low = latched off, the board pulls it up). Until it does, a latch should show only as "not measured", reason 4, on every analog channel (the ADC loses its 5 V), without the cause. **Firmware:** (1) GPIO16 a floating input, read with each ADC record's levels (`adc.pio` samples GPIO7-21): low in three records running, or low with no records = "±14 V off", and every analog channel is not measured until restart, whatever the ADC gives; (2) tell the host by a status of its own, "take the hub's power away and put it back", so that the recorder can distrust the 20 ms before. Second signs, for a FAULT line that is stuck: no ADC records (reason 4) and both phantom currents under 1.0 mA; FAULT low while both look healthy is a warning about the line. — 2026-12-26, [parts.md](hardware/parts.md), "The +-14 V converter's switch"; bring-up 1.3 — waits on: the firmware
+- **XH-151** That the ±14 V supply starts at full load without latching U110 is calculated (1.8 ms against 3 ms), not measured; nor is the switch's own heating in that time known. — 2026-12-26, [bring-up.md](bring-up.md), step 1.3 — waits on: unit 1
+- **XH-152** The checks on the repaired hub, by someone who did not build it: read-back, voltage drop and heat, stock. The builder's own run is in [checks-2026-12.md](hardware/checks-2026-12.md), "What the repair changed". — 2026-12-26 — waits on: nothing
+- **XH-142** Eleven order codes fail check A (`python3 tools/check_stock.py`): approve or refuse the proposed replacements, and look at the shops that refused to be read. — 2026-12-26, [checks-2026-12.md](hardware/checks-2026-12.md), "Check A" — waits on: the PI
 
 ## The booth's climate and door
 - **XH-121** The slow bus's noise in the microphones and the analog inputs, unmeasured for today's traffic too: bring-up 5.16 and 5.17 compare the bus idle, the light alone and everything on. SLOW_BUS quiets the bus (design §8.5). — 2026-12-25, [bring-up.md](bring-up.md) — waits on: unit 1

@@ -48,7 +48,7 @@ pub const LOW_PCT: u8 = 15;
 pub const CRITICAL_PCT: u8 = 5;
 /// "Critical" for a pack that may be resting, mV: what one must hold to take the whole load at once with every part at its
 /// worst, and the reading 3 % high (dividers 1.45 %, +3V3 1.5 %): 6.67 V with the add-on board, 6.55 V without. Calculated
-/// (5.52 V + 6.54 W / 5.52 V x 0.808 ohm), and **only for the board of the repair of 2026-12-26** (branch `hub-repair`), whose wider battery
+/// (5.52 V + 6.54 W / 5.52 V x 0.808 ohm), and **only for the board of the repair of 2026-12-26**, whose wider battery
 /// copper is 18 mohm at the most; with the 124 mohm before it, 6.79 V. The reserve is 0.13 V: 0.02 V is the chip's converter at 9 effective
 /// bits, the rest for its offset, which no sheet gives, and for a pack of more than the 0.2 ohm assumed (0.1 ohm more takes 0.12 V).
 /// Nothing tells the hub that the add-on board is there, so one figure serves for both.

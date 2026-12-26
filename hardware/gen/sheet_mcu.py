@@ -24,13 +24,13 @@ C0603 = "Capacitor_SMD:C_0603_1608Metric"
 R0402 = "Resistor_SMD:R_0402_1005Metric"
 CLOCK_R = "33"
 
-# GPIO -> net. Everything else on the MCU is in FIXED below; GPIO16 is spare.
+# GPIO -> net. Everything else on the MCU is in FIXED below. GPIO16 is the +-14 V converter's switch FAULT (sheet "power").
 # GPIO17-21 are the booth's inputs and their fault lines (sheet "booth"), all inside the word the ADC's
 # state machine samples at each conversion (GPIO7-21, firmware/pio/adc.pio); GPIO22 is the ambient cable's; GPIO28-29, ADC2-3, read the mics' phantom currents (sheet "mics").
 GPIO = {
     0: "I2C_SDA", 1: "I2C_SCL", 2: "TICK_RX", 3: "CONVST", 4: "LINK_TX", 5: "ADC_CS", 6: "ADC_SCLK",
     7: "ADC_DOUTA", 8: "ADC_DOUTB", 9: "ADC_BUSY", 10: "ADC_RESET", 11: "ADC_FRSTDATA",
-    12: "EXP_MISO", 13: "EXP_CS", 14: "EXP_SCLK", 15: "EXP_MOSI", 17: "BUTTON_FAULT_N",
+    12: "EXP_MISO", 13: "EXP_CS", 14: "EXP_SCLK", 15: "EXP_MOSI", 16: "P14_FAULT_N", 17: "BUTTON_FAULT_N",
     18: "BUTTON_N", 19: "LEVER_PRESENT_N", 20: "BUTTON_PRESENT_N", 21: "BOOTH_FAULT_N", 22: "AMB_FAULT_N",
     23: "USB_PRESENT", 24: "STATUS_LED", 25: "EXP_CONVST",
     26: "BAY_A_SENSE", 27: "BAY_B_SENSE", 28: "MIC1_PH_I", 29: "MIC2_PH_I",

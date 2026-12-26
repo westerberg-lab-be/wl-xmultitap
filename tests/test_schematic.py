@@ -280,7 +280,7 @@ def test_convst_has_one_driver(netlists):
 # Symbols, footprints and the data sheets' pin tables
 # --------------------------------------------------------------------------------------------------
 
-CHECKED_PARTS = ["ADS8588S", "RP2354A", "AFBR-1624Z", "AFBR-2624Z", "HFBR-1414TZ", "HFBR-2412TZ", "LM74700",
+CHECKED_PARTS = ["ADS8588S", "RP2354A", "AFBR-1624Z", "AFBR-2624Z", "HFBR-1414TZ", "HFBR-2412TZ", "LM74700DDF",
                  "OPA2197", "THAT1512", "INA181", "TPS2553", "TLV9024", "ESD2CAN24", "OPT4001", "PCA9615DP",
                  "TLA2024", "HDC3120", "USBLC6-2SC6"]
 
@@ -656,7 +656,7 @@ def test_phantom_feed_matches_parts_md(netlists):
 EN_ON, EN_OFF = (0.97, 1.01, 1.04), (0.87, 0.90, 0.93)
 EN_LEAK, PG_LEAK = 160e-9, 500e-9  # IEN,LKG and IPG,LKG, maximum
 EN_PULLDOWN = (500e3, 330e3)  # RPD inside EN/SYNC while the buck is off, typical and minimum
-# The greatest load, every part at its maximum (Task 15j's; the swap bench now draws 5.68 W from the bus, so it is a bound), and what lies between a pack's cells and VBUS (design
+# The greatest load, every part at its maximum (Task 15j's; the swap bench now draws 5.72 W from the bus, so it is a bound), and what lies between a pack's cells and VBUS (design
 # section 9; hardware/spice/gen_benches.py's LOADS, PACK_R and CABLE_R at their greatest with the FET).
 LOCKOUT_LOAD_W, LOCKOUT_LOOP_R = 5.96, 0.79
 CRITICAL_V = 6.60  # firmware/core/src/battery.rs CRITICAL_IN_USE_MV, the lower of the two

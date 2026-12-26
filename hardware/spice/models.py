@@ -80,6 +80,7 @@ MAKER_MODELS = (
 
 # Makers' models that exist but are not used, and why (read 2026-12-19). Each part has a stand-in.
 NOT_USED = {
+    "TPS2553-1": "a current switch, on in every bench: a stand-in of its resistance does",
     "LM74700-Q1": "TI's LM74700-Q1 PSpice Transient Model (SNOM667) is encrypted PSpice ($CDNENCSTART), "
                   "which ngspice cannot read",
     "TPS62913": "TI's TPS62913 PSpice Transient Model (SLVMDF8B) is encrypted PSpice ($CDNENCSTART_ADV2); its "

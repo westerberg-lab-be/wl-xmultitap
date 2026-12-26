@@ -1,0 +1,311 @@
+# Check E's limits and loads (the lab's board protocol, wl-pcbr docs/board-protocol.md), declared before anything was
+# computed. hardware/gen/power_mesh.py reads this file; docs/hardware/checks-2026-12.md gives the results.
+#
+# "parts.md" is docs/hardware/parts.md, which cites each data sheet by page. A figure read for this check names its sheet and
+# the date. [call] is a choice of this check. UNVERIFIED is a figure nobody has read or measured.
+# Currents are in mA, voltages in V, lengths in mm, temperatures in degC.
+
+[copper]
+# Least finished copper: 1 oz inside after processing, and 0.5 oz plated up outside (the stack-up of parts.md). IPC-6012's
+# least values as other pages quote them (the standard itself was not read: UNVERIFIED), 2026-12-25.
+inner_um = 24.9
+outer_um = 33.4
+# Least hole plating: PCBWay's capabilities page, "18 to 25 um" for normal through holes, read 2026-12-25.
+barrel_um = 18.0
+rho_20 = 1.724e-5       # ohm mm, annealed copper (IACS)
+alpha = 0.0039          # per degC, the protocol's figure
+hot_c = 85.0            # the copper's temperature for every resistance here: the air below plus 40 degC [call]
+
+[limits]
+air_c = 45.0            # inside the case: assumed in parts.md, no measurement (XH-089). The add-on's design took 40
+rise_c = 20.0           # greatest steady rise of any copper over the board round it [call]
+neck_report_c = 1.0     # every place above this rise is listed
+fault_short_c = 260.0   # copper while a fuse opens, up to 5 s: a soldering temperature [call]
+fault_long_c = 130.0    # copper in a fault of a minute or more: the least Tg of plain FR-4 [call], PCBWay's Tg UNVERIFIED
+board_c = 105.0         # the laminate anywhere, steady [call]
+analog_drop_mv = 50.0   # greatest copper loss, supply and return, where a sheet gives no tight least supply [call]
+
+[fuse]                  # Littelfuse 0287003.PXCN, 3 A, in each bay's lead, off the board (case design, section 7)
+rating_a = 3.0
+# percent of rating, longest opening time in s. Search extracts of the 287 series' table, 2026-12-25; the 350 % row is also
+# in the case design, read from the sheet of 2024-09-27
+rows = [[110, inf], [135, 600.0], [160, 50.0], [200, 5.0], [350, 0.5]]
+dead_short_a = 13.5     # 8.4 V over 0.62 ohm (case design, section 7)
+melt_a2s = 7.4          # typical
+
+[pack]
+critical_v = 6.41       # the pack when "critical" shows, the reading 3 % high (parts.md, "The rails")
+full_v = 8.4
+loop_ohm = 0.79         # pack, cable, fuse, resistor and FET to the bus, at their greatest (tests/test_schematic.py)
+lockout_v = 5.52        # the bus voltage that may stop the hub, at the worst corner (parts.md)
+buck_eff = 0.85         # UNVERIFIED (hardware/spice/gen_benches.py)
+boost_eff = 0.75        # UNVERIFIED (the same)
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Every supply: `v` its lowest at the regulator's output, `need` the least a load's pin may see. Loads as [pin, mA]; the
+# same current comes back by the `gnd` pins. All run together: every socket loaded, link up, both edge lights lit, the
+# lever's cable shorted, and the add-on board of 2026-12-25 on J601 ("+addon": left out in the case without it).
+[hub.rail."+3V3"]
+source = ["U109.5"]
+v = 3.2505              # 3.3 V - 1.5 % over load, line and temperature (SBVS338H p.6, read 2026-12-25)
+limit_ma = 730          # its greatest current limit (the same sheet), for a fault
+loads = [
+  { pins = ["U201.1", "U201.11", "U201.20", "U201.30", "U201.38", "U201.44", "U201.45", "U201.49", "U201.53", "U201.54"], gnd = ["U201.61"], ma = 50.0, need = 3.135, why = "RP2354A: gen_benches.LOADS, UNVERIFIED; VREG_AVDD's 3.135 V (parts.md) taken for every pin" },
+  { pins = ["R403.1"], gnd = ["U402.3"], ma = 31.0, need = 3.223, why = "AFBR-1624Z 3.135 V (AV02-4369EN p.8), and its 1.01 ohm, 1.24 x 238 mohm in series before it" },
+  { pins = ["R402.1"], gnd = ["U401.2"], ma = 30.0, need = 3.220, why = "AFBR-2624Z, the same" },
+  { pins = ["U502.8"], gnd = ["U502.5"], ma = 10.0, need = 2.7, why = "TLV3502 (SBOS321E): its least supply is not in parts.md, 2.7 V UNVERIFIED" },
+  { pins = ["U501.1"], gnd = ["U501.10"], ma = 1.4, need = 2.7, why = "MCP4728: least supply not in parts.md, 2.7 V UNVERIFIED" },
+  { pins = ["U301.23"], gnd = ["U301.26"], ma = 0.3, need = 2.3, why = "ADS8588S DVDD (SBAS642A p.8, read 2026-12-25)" },
+  { pins = ["U901.3"], gnd = ["U901.12"], ma = 4.0, need = 1.65, why = "TLV9024 and the button's loop (SNOSDA3H p.6)" },
+  { pins = ["R211.1", "R212.1"], gnd = ["U201.61"], ma = 1.4, need = 0.0, why = "I2C pull-ups" },
+  { pins = ["U1002.1"], gnd = ["U1002.5"], ma = 0.1, need = 2.3, why = "PCA9615 VDD(A), 16 uA (Rev. 2, read 2026-12-25)" },
+  { pins = ["J601.8"], gnd = ["J601.2", "J601.4"], ma = 27.3, need = 3.135, why = "+addon: its greatest (add-on design, section 2); 3.135 V [call]" },
+]
+[hub.rail."+5V0"]
+source = ["L101.2"]
+v = 4.852               # parts.md, "LED current"
+limit_ma = 5100         # TPS62913's greatest peak limit (SLVSFP4B p.6), for a fault
+loads = [
+  { pins = ["U109.1", "U109.3"], gnd = [], ma = 157.5, need = 3.445, why = "TPS7A2033: all of +3V3 and its own 2 mA; its return is +3V3's loads'", from = "+3V3" },
+  { pins = ["R506.1"], gnd = ["Q501.2"], ma = 85.5, need = 4.70, why = "edge light 1: 60 mA at least through 43.4 ohm at 2.09 V (parts.md)" },
+  { pins = ["R511.1"], gnd = ["Q502.2"], ma = 85.5, need = 4.70, why = "edge light 2" },
+  { pins = ["U1001.1"], gnd = ["J1001.7", "J1001.8"], ma = 150.0, need = 2.5, why = "the ambient cable's switch at its greatest limit (SLVS841G p.4, p.7)" },
+  { pins = ["U110.1"], gnd = [], ma = 601.0, need = 4.5, why = "the +-14 V converter's switch, TPS2553-1: all of P14_5V; 4.5 V [call]", from = "P14_5V" },
+]
+[hub.rail.P14_5V]       # behind the switch, since the repair of 2026-12-26
+source = ["U110.6"]
+v = 4.766               # +5V0's lowest less 0.135 ohm x 601 mA (SLVS841G p.6) and 5 mV of the hub's copper
+limit_ma = 1375         # the switch's greatest limit with 20 kohm (SLVS841G p.7), for 11 ms at most: then it latches off
+loads = [
+  { pins = ["L102.1"], gnd = ["U104.2", "U104.3"], ma = 482.0, need = 2.7, why = "TPS65131's boost: +14V's load over its efficiency (SLVS493E p.4)", from = "+14V" },
+  { pins = ["U104.5", "U104.6"], gnd = ["L103.2"], ma = 119.0, need = 2.7, why = "TPS65131's inverter: -14V's load over its efficiency", from = "-14V" },
+]
+[hub.rail.P5V0_SW]
+source = ["U103.2"]
+limit_ma = 5100
+loads = [{ pins = ["L101.1"], gnd = [], ma = 1078.0, need = 0.0, why = "all of +5V0" }]
+[hub.rail.VBUS]
+source = ["Q101.3"]
+v = 5.52
+fused = true
+loads = [{ pins = ["U103.6", "U103.10"], gnd = ["U103.4", "U103.7"], ma = 1150.0, need = 3.0, why = "TPS62913 VIN at the lowest pack (SLVSFP4B p.4)" }]
+[hub.rail.BAY_A]
+source = ["J101.1"]
+fused = true
+loads = [{ pins = ["Q101.2"], gnd = [], ma = 1150.0, need = 3.0, why = "the whole hub from bay A" }]
+[hub.rail.BAY_B]
+source = ["J101.4"]
+fused = true
+loads = [{ pins = ["Q102.2"], gnd = [], ma = 1150.0, need = 3.0, why = "the whole hub from bay B" }]
+[hub.rail.P14_LP]
+source = ["L102.2"]
+limit_ma = 2200         # SLVS493E p.5
+loads = [
+  { pins = ["U104.1", "U104.24"], gnd = [], ma = 354.0, need = 0.0, why = "the boost's switch, mean" },
+  { pins = ["D101.2"], gnd = [], ma = 128.0, need = 0.0, why = "the boost's rectifier, mean" },
+]
+[hub.rail.P14_LN]
+source = ["U104.13", "U104.14"]
+limit_ma = 2200
+loads = [
+  { pins = ["L103.1"], gnd = [], ma = 150.4, need = 0.0, why = "the inverter's coil, mean" },
+  { pins = ["D102.1"], gnd = [], ma = -31.4, need = 0.0, why = "the inverter's rectifier, mean" },
+]
+[hub.rail."+14V"]
+source = ["D101.1"]
+v = 13.25               # 13.95 V less 3 % (SLVS493E p.5) and 2 % of its divider
+limit_ma = 2200
+loads = [
+  { pins = ["U105.8", "U105.5"], gnd = [], ma = 62.4, need = 13.13, why = "+12V_A's regulator: 12.05 V + 4 % and 0.6 V of dropout (SBVS121E p.6)", from = "+12V_A" },
+  { pins = ["U106.8", "U106.5"], gnd = [], ma = 9.9, need = 13.13, why = "+12V_PH's regulator", from = "+12V_PH" },
+  { pins = ["U107.8", "U107.5"], gnd = [], ma = 55.4, need = 5.86, why = "+5V_A's regulator, the add-on included", from = "+5V_A" },
+]
+[hub.rail."-14V"]
+source = ["D102.2"]
+v = -13.28
+limit_ma = 2200
+loads = [{ pins = ["U108.8", "U108.5"], gnd = [], ma = -31.4, need = -13.24, why = "-12V_A's regulator: 12.16 V + 4 % and 0.6 V (SBVS125D p.7)", from = "-12V_A" }]
+[hub.rail."+12V_A"]
+source = ["U105.1"]
+limit_ma = 500          # SBVS121E p.6
+loads = [
+  { pins = ["U702.7"], gnd = ["U702.5"], ma = 7.9, why = "THAT 1512" },
+  { pins = ["U704.7"], gnd = ["U704.5"], ma = 7.9, why = "THAT 1512" },
+  { pins = ["U705.8", "U801.8", "U802.8", "U804.8", "U803.8"], gnd = ["U803.3"], ma = 15.6, why = "OPA2197, 2.6 mA each, and one more" },
+  { pins = ["R914.1"], gnd = ["J901.8"], ma = 31.0, why = "the lever's supply, its cable shorted" },
+]
+[hub.rail."-12V_A"]
+source = ["U108.1"]
+limit_ma = 500          # SBVS125D p.7
+loads = [
+  { pins = ["U702.4"], gnd = ["U702.5"], ma = -7.9, why = "THAT 1512" },
+  { pins = ["U704.4"], gnd = ["U704.5"], ma = -7.9, why = "THAT 1512" },
+  { pins = ["U705.4", "U801.4", "U802.4", "U804.4", "U803.4"], gnd = ["U803.3"], ma = -15.6, why = "OPA2197" },
+]
+[hub.rail."+12V_PH"]
+source = ["U106.1"]
+limit_ma = 500
+loads = [
+  { pins = ["R701.1"], gnd = ["J701.1"], ma = 35.3, why = "microphone 1's pins shorted to ground (parts.md); 4.9 in use" },
+  { pins = ["R713.1"], gnd = ["J702.1"], ma = 35.3, why = "microphone 2's, the same" },
+]
+[hub.rail."+5V_A"]
+source = ["U107.1"]
+v = 4.857               # 5.06 V less 2.5 % (SBVS121E p.6) and 1.5 % of its divider
+limit_ma = 500
+loads = [
+  { pins = ["U301.1", "U301.37", "U301.38", "U301.48"], gnd = ["U301.2", "U301.40", "U301.41", "U301.47"], ma = 24.0, need = 4.75, why = "ADS8588S AVDD (SBAS642A p.8, p.10, read 2026-12-25)" },
+  { pins = ["U701.6"], gnd = ["U701.2"], ma = 0.26, need = 2.7, why = "INA181 (parts.md)" },
+  { pins = ["U703.6"], gnd = ["U703.2"], ma = 0.26, need = 2.7, why = "INA181" },
+  { pins = ["U903.3"], gnd = ["U903.12"], ma = 0.7, need = 1.65, why = "TLV9024" },
+  { pins = ["J601.9"], gnd = ["J601.10"], ma = 30.2, need = 4.75, why = "+addon: its greatest (add-on design, section 2); 4.75 V [call]" },
+]
+[hub.rail.BOOTH_VIN]
+source = ["R914.2"]
+loads = [{ pins = ["U902.8", "U902.5"], gnd = [], ma = 31.0, why = "the lever's regulator, its cable shorted" }]
+[hub.rail.BOOTH_5V]
+source = ["U902.1"]
+loads = [{ pins = ["J901.6"], gnd = [], ma = 31.0, why = "the lever's cable, shorted" }]
+[hub.rail.AMB_5V]
+source = ["U1001.6"]
+v = 4.80                # +5V0's lowest less 0.135 ohm x 150 mA and the hub's copper
+loads = [{ pins = ["J1001.4", "J1001.5"], gnd = [], ma = 150.0, need = 4.5, why = "the cable, at the switch's greatest limit; 4.5 V at the socket [call]" }]
+[hub.rail."+1V1"]
+source = ["L201.1"]
+loads = [{ pins = ["U201.6", "U201.23", "U201.39"], gnd = [], ma = 130.0, why = "RP2354A's core: 50 mA at 3.3 V through its own converter (ARITH), UNVERIFIED" }]
+[hub.rail.MCU_VREG_LX]
+source = ["U201.48"]
+loads = [{ pins = ["L201.2"], gnd = [], ma = 130.0, why = "the same" }]
+[hub.rail.EDGE1_K]
+source = ["U503.3"]
+loads = [{ pins = ["Q501.3"], gnd = [], ma = 85.5, why = "edge light 1" }]
+[hub.rail.EDGE2_K]
+source = ["U504.3"]
+loads = [{ pins = ["Q502.3"], gnd = [], ma = 85.5, why = "edge light 2" }]
+[hub.rail.EDGE1_A]
+source = ["R506.2"]
+loads = [{ pins = ["U503.2"], gnd = [], ma = 85.5, why = "edge light 1" }]
+[hub.rail.EDGE2_A]
+source = ["R511.2"]
+loads = [{ pins = ["U504.2"], gnd = [], ma = 85.5, why = "edge light 2" }]
+
+[hub]
+# The worst short of each rail that power_mesh.py failed, for board_heat.py's second opinion. Added after the first solve.
+# A dead short of +14V is fed past the TPS65131, by L102 and D101 (SLVS493E section 7.3.4). Until 2026-12-26 it took up to 5.1 A from
+# +5V0 for ever; since the repair U110 stands before them: 1.375 A at the most, for 11 ms at the most. The 2.2 A case is kept.
+short_cases = [["BAY_A", "Q101.2", 4.8], ["BAY_B", "R103.1", 4.8], ["VBUS", "C105.1", 4.8], ["VBUS", "U103.6", 4.8], ["+5V0", "R511.1", 5.1], ["+3V3", "U301.34", 0.73], ["+14V", "C129.1", 2.2], ["P14_5V", "R109.1", 1.375]]
+# A part that carries a short: +14V's rectifier with +14V at ground, 1.375 A x about 0.55 V (its sheet: 0.51 V at 1.1 A), as if for
+# ever though U110 ends it within 11 ms, and its junction-to-solder 10 degC/W (DS30446 p.2). Before the repair: 5.1 A, 2.6 W.
+short_parts = [{ ref = "D101", mw = 760, jb = 10, max_c = 125 }]
+
+# The return: AGND and GND in one piece, joined at NT301. Each load above gives its current back at its `gnd` pins; the
+# sources take it here ("one": through one of the pins alone, the worse one). What a converter draws from the pack comes back to the pack's pins.
+[hub.return]
+nets = ["GND", "AGND"]
+take = [
+  { pins = ["U103.4", "U103.7"], rail = "+5V0" },
+  { pins = ["J101.2", "J101.3"], rail = "VBUS", one = true },
+  { pins = ["U104.2", "U104.3"], rail = "+14V" },
+  { pins = ["L103.2"], rail = "-14V" },
+]
+
+# The low-battery question: the pack's way to the converter's own sense of VBUS (R107). Not a limit: which pins, and the two
+# loads. 5.96 W is the repository's bound for the greatest load (tests/test_schematic.py), 5.72 W what its swap bench draws;
+# with the add-on, 0.82 W more: its loads above through both efficiencies (ARITH). Added after the first solve, 2026-12-26.
+[hub.pack]
+sense = "R107.1"
+load = "U103.6"
+sense_gnd = "U103.4"
+return = "J101.2"
+watts = { "swap bench" = 5.72, "bound" = 5.96, "add-on" = 6.54 }
+bays = { "bay A" = ["J101.1", "Q101.2", "Q101.3"], "bay B" = ["J101.4", "Q102.2", "Q102.3"] }
+
+[amb.rail.SENS_5V]
+source = ["J101.4", "J101.5"]
+v = 4.30                # 4.80 V at the hub less 0.5 V of cable, 110 mA through 4.5 ohm [call]; the cable's length is not fixed
+limit_ma = 150          # the hub's switch
+loads = [
+  { pins = ["U102.1", "U102.3"], gnd = [], ma = 57.0, need = 3.445, why = "TPS7A2033: all of +3V3 below", from = "+3V3" },
+  { pins = ["U101.10"], gnd = ["U101.5"], ma = 53.0, need = 3.0, why = "PCA9615's line side and its terminations: what is left of the switch's least limit, 110 mA; the part itself 1.8 mA (Rev. 2)" },
+]
+[amb.rail."+3V3"]
+source = ["U102.5"]
+v = 3.2505
+limit_ma = 730
+loads = [
+  { pins = ["R110.1"], gnd = ["J102.3"], ma = 15.0, need = 3.0, why = "the air sensor's lead, shorted; 3.00 V is the firmware's supply band (XH-125)" },
+  { pins = ["R120.1"], gnd = ["J105.1"], ma = 28.0, need = 3.0, why = "the spare bus, shorted" },
+  { pins = ["R116.1"], gnd = ["J103.2"], ma = 3.3, need = 3.0, why = "the door's lead, shorted" },
+  { pins = ["R118.1"], gnd = ["J104.2"], ma = 3.3, need = 3.0, why = "the spare switch's lead, shorted" },
+  { pins = ["U103.1"], gnd = ["U103.4"], ma = 0.1, need = 1.6, why = "OPT4001 (SBOS993A p.5); current [call]" },
+  { pins = ["U104.8"], gnd = ["U104.3"], ma = 0.5, need = 2.0, why = "TLA2024: 2 V by DigiKey's record; current [call]" },
+  { pins = ["U105.8"], gnd = ["U105.3"], ma = 0.5, need = 2.0, why = "TLA2024" },
+  { pins = ["R107.1", "R108.1", "R109.1"], gnd = ["U101.5"], ma = 2.4, need = 3.0, why = "pull-ups, every line low" },
+  { pins = ["U101.1"], gnd = ["U101.5"], ma = 0.1, need = 2.3, why = "PCA9615 VDD(A)" },
+]
+[amb.rail.AIR_VDD]
+source = ["R110.2"]
+loads = [{ pins = ["J102.1"], gnd = [], ma = 15.0, why = "the air sensor's lead, shorted" }]
+[amb.rail.BUS_3V3]
+source = ["R120.2"]
+loads = [{ pins = ["J105.2"], gnd = [], ma = 28.0, why = "the spare bus, shorted" }]
+[amb.return]
+nets = ["GND"]
+take = [{ pins = ["J101.7", "J101.8"], rail = "SENS_5V" }]
+
+[air.rail.AIR_VDD]
+source = ["J101.1"]
+v = 3.14                # 3.2505 V less 0.48 mA through 222 ohm
+limit_ma = 15
+loads = [{ pins = ["U101.5"], gnd = ["U101.9"], ma = 0.48, need = 1.62, why = "HDC3120 (SNAS758A p.6, p.7, read 2026-12-25)" }]
+[air.return]
+nets = ["GND"]
+take = [{ pins = ["J101.3"], rail = "AIR_VDD" }]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Hot parts: heat in mW at the loads above, the resistance to the air, the greatest junction (or body) temperature.
+[hot]
+hub = [
+  # U103 was declared at 950 mW, 85 %. Corrected 2026-12-26 after a review: 5.37 W out at 90 %, which the sheet calls "an conservative
+  # assumption" (SLVSFP4B section 8.2.2). Its Figure 8-7 (5.4 V out, 2.2 MHz, 12 V in, 25 degC) shows 95 % at 1.1 A; no curve for 5 V
+  # out from 6 to 8 V in: UNVERIFIED there. Part of the loss is L101's; all of it is put into U103.
+  { ref = "U103", mw = 600, ja = 87.7, jb = 22.2, max_c = 125, why = "TPS62913: 5.37 W out at 90 %", cases = { "95 %, the sheet's curve" = 285, "90 %, cautious" = 600, "85 %, as first declared" = 950 } },
+  { ref = "U104", mw = 750, ja = 34.1, jb = 12.3, max_c = 125, why = "TPS65131: 3.0 W in at 75 %, the coils' and diodes' share included (SLVS493E p.5)" },
+  { ref = "U105", mw = 180, ja = 63.4, jb = 37.1, max_c = 125, why = "TPS7A4901, +12V_A: 62.4 mA, 14.8 to 12.05 V (SBVS121E p.6)" },
+  { ref = "U106", mw = 200, ja = 63.4, jb = 37.1, max_c = 125, why = "+12V_PH, both microphones' pins shorted: 70.6 mA" },
+  { ref = "U107", mw = 540, ja = 63.4, jb = 37.1, max_c = 125, why = "+5V_A, the add-on included: 55.4 mA, 14.8 to 5.06 V" },
+  { ref = "U108", mw = 90, ja = 63.4, jb = 37.1, max_c = 125, why = "TPS7A3001: 31.4 mA (SBVS125D p.6)" },
+  { ref = "U109", mw = 295, ja = 187.1, jb = 54.1, max_c = 125, why = "TPS7A2033: 157.5 mA, 5.12 to 3.25 V (SBVS338H p.5)" },
+  { ref = "U902", mw = 0, ja = 63.4, jb = 37.1, max_c = 125, why = "the lever's regulator: starved when its cable is shorted, 20 mW in use" },
+  { ref = "U1001", mw = 3, ja = 182.6, jb = 28.9, max_c = 125, why = "TPS2553 in use, 135 mohm (SLVS841G p.5); a shorted cable: it limits and cuts out at 135 degC by itself" },
+  { ref = "U301", mw = 125, ja = 46.0, jb = 19.6, max_c = 125, why = "ADS8588S: 24 mA at 5.2 V (SBAS642A p.8); its working range ends at 125 degC of air, the junction at 150" },
+  { ref = "Q101", mw = 80, ja = 100, jb = 100, max_c = 150, why = "IRLML0030: 1.15 A squared x 40 mohm x 1.5 when hot; 100 degC/W, UNVERIFIED" },
+  { ref = "R506", mw = 314, ja = 145, jb = 145, max_c = 155, why = "43 ohm 2010, 0.75 W at 70 degC: 145 degC/W from full rating at 70 to none at 155, an upper bound (its sheet's derating UNVERIFIED)" },
+  { ref = "R511", mw = 314, ja = 145, jb = 145, max_c = 155, why = "the same" },
+  { ref = "R914", mw = 375, ja = 145, jb = 145, max_c = 155, why = "390 ohm 2010, the lever's cable shorted" },
+]
+amb = [
+  { ref = "U102", mw = 105, ja = 187.1, jb = 54.1, max_c = 125, why = "TPS7A2033: 57 mA, 5.1 to 3.25 V" },
+  { ref = "R120", mw = 94, ja = 600, jb = 600, max_c = 155, why = "120 ohm 0603, 0.1 W at 70 degC, the spare bus shorted (its derating UNVERIFIED)" },
+]
+air = []
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The low-battery sum (hardware/gen/low_battery.py): each piece of the pack's way, ohm, typical and worst. Added 2026-12-26.
+[low_battery]
+stop_v = [5.30, 5.52]        # the bus at which the converter stops (parts.md, "The rails")
+critical_v = [6.60, 6.41]    # the voltage behind a reading of 6.60 V: exact, and 3 % high
+sensed_after = ["pack", "resistor", "fuse", "cable and contacts"]  # the board reads each bay at J101 (R101 to R104)
+watts = { "typical use" = 2.0, "everything on" = 5.72, "everything on, add-on" = 6.54, "everything on, 95 %" = 5.12, "everything on, add-on, 95 %" = 5.85 }  # case design, section 7; the swap bench; 0.82 W more; the last two at the sheet's 95 % instead of 85
+threshold_v = 6.60           # firmware/core/src/battery.rs, CRITICAL_IN_USE_MV; a pack that may be resting has warned from 6.80 V since 2026-12-26
+reading_high = 1.03
+[low_battery.ohm]
+pack = { typical = 0.20, worst = 0.20, why = "gen_benches.PACK_R, UNVERIFIED: no pack was measured, so no worst is known" }
+resistor = { typical = 0.39, worst = 0.4095, why = "AC03 0.39 ohm, 5 % (case design, section 7)" }
+fuse = { typical = 0.0311, worst = 0.0467, why = "typical when cold (Littelfuse ATOF sheet, 2024-09-27, p.2); hot, half as much again [call]" }
+"cable and contacts" = { typical = 0.030, worst = 0.093, why = "worst: what is left of the repository's 0.79 ohm; typical [call]; UNVERIFIED" }
+MOSFET = { typical = 0.027, worst = 0.0405, why = "IRLML0030 at 10 V, its greatest at 25 degC (PD-96278B p.1); hot, half as much again [call]" }
+# worst from power_mesh.py: thinnest copper at 85 degC; typical 0.87 of it: 35 um outside, at 55 degC
+"bay copper" = { typical = 0.0066, worst = 0.0076, why = "bay B, J101 to Q102; bay A 0.0040. Before the repair of 2026-12-26: 0.0440" }
+"VBUS copper" = { typical = 0.0088, worst = 0.0101, why = "Q102 to the converter's sense, R107; from Q101 0.0098. Before the repair: 0.0801" }
+"return copper" = { typical = 0.0006, worst = 0.0007, why = "the converter's ground pin to J101" }
