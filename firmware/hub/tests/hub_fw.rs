@@ -320,6 +320,22 @@ fn after_a_supply_that_was_off_a_mics_filter_starts_afresh() {
 }
 
 #[test]
+fn a_silent_adc_never_proves_the_supply_good() {
+    // Tripped, then the line high and both mics drawing, but no record for twice the time of a proof.
+    let ok = levels(false, false, false, true, true);
+    let mut f = Front::new(true);
+    f.on_tick(LATE * FRAME_NS, None, GPIO_OK, PH_OK, true, AMB);
+    let back = LATE + 2 * PROVEN_TICKS as u64;
+    for n in LATE + 1..back {
+        f.on_tick(n * FRAME_NS, None, GPIO_OK, PH_OK, false, AMB);
+    }
+    for n in 0..PROVEN_TICKS as u64 {
+        let s = f.on_tick((back + n) * FRAME_NS, Some(&recs_at(9 + 3 * n, |_| ok)), GPIO_OK, PH_OK, false, AMB);
+        assert_eq!(s.samples[3] == Sample::NotMeasured(Reason::Fault), n + 1 < PROVEN_TICKS as u64, "record {n}");
+    }
+}
+
+#[test]
 fn a_supply_that_is_not_up_yet_is_stale_and_not_a_fault() {
     let low = GPIO_OK & !(1 << pins::P14_FAULT_N);
     for adc_ok in [true, false] {
