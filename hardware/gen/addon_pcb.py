@@ -49,7 +49,7 @@ LEAD_GAP = 3.0  # the design, section 7
 CRACK_HOLE, CRACK_EDGE, CRACK_HEADER = 6.0, 5.0, 2.5
 
 board_rules.CLASSES[NAME] = {
-    "RAIL": (0.3, 0.15, ["+5V_A", "+3V3", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_RTN", "FORCE_RTN", "PRESS_RTN", "ADC_VBD", "VREF1", "VREF2"]),
+    "RAIL": (0.3, 0.15, ["+5V_A", "+3V3", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_RTN", "FORCE_RTN", "PRESS_RTN", "ADC_VBD", "VREF1", "VREF2"]),
     "GROUND": (0.3, 0.15, ["AGND", "GND"]),
 }
 for table, value in ((board_rules.TRACK, 0.2), (board_rules.HOLE_TO_HOLE, 0.3), (board_rules.ANNULAR, 0.15), (board_rules.OWN_HOLES, []),
@@ -201,12 +201,13 @@ def plan(comps):
                       and comps[ic].pads["1"] in comps[r].pads.values())
             beside(rg, [(comps[ic].pads["1"], pin(ic, "1")), (comps[ic].pads["8"], pin(ic, "8"))])
     # The two sensor switches, each with its input capacitor at its pin.
-    for net, rail, region in (("SENS_5V", "+5V_A", (76.0, 11.0, 96.0, 30.0)), ("CELL_3V3", "+3V3", (134.0, 24.0, 142.0, 34.5))):
+    for net, rail, region in (("SENS_SW", "+5V_A", (76.0, 11.0, 96.0, 30.0)), ("CELL_3V3", "+3V3", (134.0, 24.0, 142.0, 34.5))):
         ic = next(r for r in left() if comps[r].value.startswith("TPS2294") and net in comps[r].pads.values())
         p.place_free({ic: region})
         cap_at(ic, rail, "1u")
-        if net == "SENS_5V":
+        if net == "SENS_SW":
             cap_at(ic, net, "1u")
+            beside(_by(comps, p, "R", "SENS_SW", "SENS_5V"), [(net, pin(ic, "1"))], 9.0)
     # The cells' regulator beside their switch, the watcher by the converters, each with its own capacitors.
     for start, region, caps in (("LP5907", (130.0, 24.0, 146.0, 42.0), (("CELL_3V3", "1u", "1u"), ("CELL_2V5", "1u", "1u"))),
                                 ("TPS3839", (168.0, 32.6, 187.0, 43.0), (("+5V_A", "100n"),))):

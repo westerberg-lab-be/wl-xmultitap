@@ -170,7 +170,7 @@ def test_no_socket_gives_more_than_its_supply(net):
     """Section 0's table of shorted cables, and the return resistors of inputs 14 and 16."""
     f, p = net.fn("lever force"), net.fn("breath pressure")
     sens, = [u for u in net.of("TPS22941") if net.at(u, 5) == "+5V_A"]
-    assert net.at(f, 1) == net.at(p, 1) == net.at(sens, 1) and net.at(sens, 4) == "AGND"  # ON is active low
+    assert net.at(f, 1) == net.at(p, 1) == "SENS_5V" and net.between(net.at(sens, 1), "SENS_5V") == ["10"] and net.at(sens, 4) == "AGND"  # ON is active low
     # Force's return goes through pressure's: 22.1 ohm for force, 4.7 for pressure, summed at input 14.
     assert net.between(net.at(f, 3), net.at(p, 5)) == ["17.4"] and net.between(net.at(p, 5), "AGND") == ["4.7"]
     assert not net.between(net.at(f, 3), "AGND") and net.between(net.at(f, 3), adc_net(net, 14)) == ["100"]
@@ -265,7 +265,7 @@ def test_the_parts_drawn_are_the_parts_listed(net):
 CHIP_PINS = {
     "TPS3839DBZ": [{1: "AGND", 2: "A5_GOOD", 3: "+5V_A"}],  # SBVS193D
     "TPS22943": [{1: "ADC_VBD", 2: "AGND", 3: "-", 4: "A5_GOOD", 5: "+3V3"}],
-    "TPS22941": [{1: "SENS_5V", 2: "AGND", 3: "-", 4: "AGND", 5: "+5V_A"}, {1: "CELL_3V3", 2: "AGND", 3: "-", 4: "AGND", 5: "+3V3"}],  # SLVS832D
+    "TPS22941": [{1: "SENS_SW", 2: "AGND", 3: "-", 4: "AGND", 5: "+5V_A"}, {1: "CELL_3V3", 2: "AGND", 3: "-", 4: "AGND", 5: "+3V3"}],  # SLVS832D
     "LP5907MFX-2.5": [{1: "CELL_3V3", 2: "AGND", 3: "CELL_3V3", 4: "-", 5: "CELL_2V5"}],
     "REF3440T": [{1: "-", 2: "AGND", 3: "-", 4: "+5V_A", 5: "-", 6: "VREF1"}, {1: "-", 2: "AGND", 3: "-", 4: "+5V_A", 5: "-", 6: "VREF2"}],  # SBAS804G, Figure 5-2
     "ADS8332": [{8: "ADC_RESET_N", 10: "ADC_SCLK", 11: "ADC_CS", 12: "ADC_MOSI", 14: "AGND", 15: "ADC_CONVST", 16: "ADC_VBD",
@@ -409,11 +409,11 @@ def test_no_input_floats_and_every_supply_has_its_capacitors(net):
                             (net.at(second, 13), "AGND", "100k")):
         assert net.between(name, rail) == [ohm], name
     assert net.between(net.at(second, 13), "EXP_MISO") == ["33"]
-    caps = {n: net.between(n, "AGND", "C") for n in ("+5V_A", "ADC_VBD", "VREF1", "VREF2", "SENS_5V", "CELL_3V3", "CELL_2V5", "+3V3")}
+    caps = {n: net.between(n, "AGND", "C") for n in ("+5V_A", "ADC_VBD", "VREF1", "VREF2", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "+3V3")}
     assert net.between("ADC_VBD", "AGND") == ["2.2k"] and caps["ADC_VBD"] == ["100n", "100n", "1u", "1u"]
     assert caps["VREF1"] == caps["VREF2"] == ["100n", "100n", "10u"]  # SBAS363E 9.4.1; SBAS804G 9.2.2.1
     assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 1 + 2 + 2 + 5 + 3 + 1  # watcher, references, converters, INA188, MCP6004, MCP6001
-    assert caps["SENS_5V"] == ["1u"] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u", "1u"]  # the LP5907: 0.7 uF at the least, under 10 behind its switch
+    assert caps["SENS_SW"] == caps["SENS_5V"] == ["1u"] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u", "1u"]  # the LP5907: 0.7 uF at the least, under 10 behind its switch
 
 
 def test_a_shorted_cable_overheats_no_resistor(net):
@@ -447,7 +447,7 @@ OUTPUTS = {"MCP6004": (1, 7, 8, 14), "MCP6001": (1,), "INA188": (1, 6, 8), "TLV3
 def test_a_lead_near_the_animal_may_only_stand_beside_harmless_nets(net):
     """What the 3 mm rule lets near a lead (addon_pcb.LEADS): no supply, no chip's output, and no amplifier's input pin past both of
     a wire's resistors. The far end of the lead's own single resistor is the exception: a bridge there shorts only that one."""
-    supplies = {"+5V_A", "+3V3", "SENS_5V", "CELL_3V3", "CELL_2V5", "ADC_VBD", "VREF1", "VREF2", "V1R0", "V2R0", "CLIPA_FEED", "MOD_5V"}
+    supplies = {"+5V_A", "+3V3", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "ADC_VBD", "VREF1", "VREF2", "V1R0", "V2R0", "CLIPA_FEED", "MOD_5V"}
     driven = {net.at(u, pin) for part, pins in OUTPUTS.items() for u in net.of(part) for pin in pins}
     inputs = {net.at(u, pin) for u in net.of("INA188") for pin in (2, 3)}
     middles = {"PROBE_PM", "PROBE_NM", "PROBE_SM", "CLIPA_LEAD", "CLIPA_BACK"}
@@ -477,7 +477,7 @@ def test_every_supply_capacitor_is_soft_ended(net):
             assert d["fields"]["MPN"] == soft[d["value"]] and d["fields"]["Termination"].startswith("soft"), ref
             assert d["footprint"].endswith("1210_3225Metric" if d["value"] == "10u" else "0603_1608Metric"), ref
         else:
-            assert not nets & {"+5V_A", "+3V3", "ADC_VBD", "VREF1", "VREF2", "SENS_5V", "CELL_3V3", "CELL_2V5"}, (ref, nets)
+            assert not nets & {"+5V_A", "+3V3", "ADC_VBD", "VREF1", "VREF2", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5"}, (ref, nets)
     assert seen > 30
 
 

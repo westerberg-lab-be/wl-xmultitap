@@ -91,6 +91,21 @@ def sensor_short_ma() -> tuple[float, float]:
     return rest + CELL_LIM, rest + CELL_LIM * CELL_ON / (CELL_ON + CELL_OFF)
 
 
+# A leak just under the switch's limit never trips it. The 10 ohm behind the force and pressure switch shows it on input 2.
+SENS_R, SENS_USE, A5_MAX, BAND = 10.0, 3.0 + 5.5, 5.27, 0.05  # ohm; mA in use; +5V_A at most; input 2's valid band (section 1)
+V14_MAX = 14.84  # V: the hub's highest, from its own check's 129 degC at 136 mA and 45 degC (wl-xcon, 2026-12-27)
+
+
+def leak_seen_ma() -> float:
+    """The leak (mA) from which input 2 is out of its band on the board that shows it last, one with the highest +5V_A."""
+    return (A5_MAX - 5.06 * (1 - BAND)) / SENS_R * 1e3 - SENS_USE
+
+
+def leak_c(ma: float) -> float:
+    """The +5V_A regulator's junction with that leak, at the highest +14 V."""
+    return CASE_C + (hub_load("+5V_A") + addon_load("+5V_A", 2) + ma) / 1e3 * (V14_MAX - 5.06) * THETA["+5V_A"]
+
+
 def watts(radar: bool = False, col: int = 1) -> float:
     return sum(row[col] * COST[row[0]] for row in ADDON + ((RADAR,) if radar else ())) / 1e3
 
@@ -420,6 +435,7 @@ def main() -> None:
     for r in (False, True):
         ma = hub_load("+3V3") + addon_load("+3V3", 2, r)
         print(f"+3V3 regulator at {ma:.0f} mA{' (radar)' if r else ''}: junction {junction_c('+3V3', ma):.0f} degC")
+    print(f"a leak on the force or pressure cable shows from {leak_seen_ma():.0f} mA, at {leak_c(leak_seen_ma()):.0f} degC and the highest +14 V; at 80 mA {leak_c(80):.0f} degC")
     peak, mean = cell_short_ma()
     print(f"a chair-cell cable shorted: +3V3 at {peak:.0f} mA for {CELL_ON * 1e3:.0f} ms at most, {mean:.0f} mA on average; "
           f"junction {junction_c('+3V3', mean):.0f} degC on the average, {junction_c('+3V3', peak):.0f} if it stayed on")

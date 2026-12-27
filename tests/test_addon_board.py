@@ -43,6 +43,9 @@ def test_a_hard_short_of_a_cable_takes_no_rail_down():
     peak, mean = ab.sensor_short_ma()
     assert peak < ab.LDO_MAX["+5V_A"] and ab.junction_c("+5V_A", mean) < ab.junction_c("+5V_A", peak) < ab.TJ_MAX
     assert f"{peak:.0f} mA of 150 for 20 ms and {mean:.0f} mA on average" in DOC and f"about {ab.junction_c('+5V_A', mean):.0f} °C on the average" in DOC
+    # A leak under the limit: seen well before the TPS7A49's absolute maximum of 125 degC (SBVS121E 6.1), and said so.
+    assert ab.leak_c(ab.leak_seen_ma()) < 110 and ab.leak_c(73) < ab.TJ_MAX < ab.leak_c(75) < ab.leak_c(80) < 129.5
+    assert f"a leak of {ab.leak_seen_ma():.0f} mA on" in DOC and f"about {ab.leak_c(ab.leak_seen_ma()):.0f} °C and the highest" in DOC
     # Both switches retry (TPS22941): the regulator's rating holds while it conducts, its heat on the average.
     peak, mean = ab.cell_short_ma()
     assert peak < ab.LDO_MAX["+3V3"] and ab.junction_c("+3V3", mean) < ab.TJ_MAX < ab.junction_c("+3V3", peak)

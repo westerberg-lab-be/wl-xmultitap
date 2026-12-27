@@ -186,8 +186,12 @@ def build(s: Sheet) -> None:
 
     # --- Lever force and breath pressure: one switch that retries, as the cells' does (steady, a short would hold the hub's
     # regulator at 122 degC in 45 degC air); each its own return resistor.
-    b.u("TPS22941", {"5": "+5V_A", "4": "AGND", "2": "AGND", "1": "SENS_5V", "3": None}, "Package_TO_SOT_SMD:SOT-353_SC-70-5", "TPS22941DCKR", TI)
+    b.u("TPS22941", {"5": "+5V_A", "4": "AGND", "2": "AGND", "1": "SENS_SW", "3": None}, "Package_TO_SOT_SMD:SOT-353_SC-70-5", "TPS22941DCKR", TI)
     b.c("1u", "+5V_A", "AGND")
+    b.c("1u", "SENS_SW", "AGND")
+    # A leak under the switch's limit (80 mA) never trips it and heats the hub's regulator: across 10 ohm it takes input 2 out of
+    # its band, so that the hub can say "unplug the sensors now". In use the sensors' 9 mA drop 0.09 V, which input 2 divides out.
+    b.r("10", "SENS_SW", "SENS_5V")
     b.c("1u", "SENS_5V", "AGND")
     b.header("xh", "lever force", ["SENS_5V", "FORCE_SIG", "FORCE_RTN"])
     b.header("xh", "breath pressure", ["SENS_5V", None, "PRESS_SIG", None, "PRESS_RTN"])

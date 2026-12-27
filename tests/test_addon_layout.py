@@ -105,7 +105,7 @@ def test_every_chip_has_its_capacitor_at_the_pin():
 
     for u in (r for r in b["fps"] if r[0] == "U"):
         for pad in b["fps"][u]["pads"]:
-            if str(pad["net"]) in ("+5V_A", "+3V3", "ADC_VBD", "VREF1", "VREF2", "CELL_3V3", "CELL_2V5", "SENS_5V"):
+            if str(pad["net"]) in ("+5V_A", "+3V3", "ADC_VBD", "VREF1", "VREF2", "CELL_3V3", "CELL_2V5", "SENS_SW"):
                 assert near(pad) <= 5.0, (u, pad["num"], pad["net"], near(pad))
             if u in ("U104", "U105") and str(pad["net"]).endswith("_F"):
                 assert near(pad) <= 9.0, (u, pad["num"], near(pad))
