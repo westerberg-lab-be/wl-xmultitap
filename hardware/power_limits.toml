@@ -369,6 +369,7 @@ addon = [
   { ref = "U108", mw = 65, ja = 193.4, jb = 45.3, max_c = 125, why = "LP5907-2.5: 80 mA through 0.8 V" },
   { ref = "U104", mw = 39, ja = 100, jb = 50, max_c = 125, why = "ADS8332 awake all the time: 7.75 mA at 5.06 V; its resistances [call]" },
   { ref = "U105", mw = 39, ja = 100, jb = 50, max_c = 125, why = "the second" },
+  { ref = "R219", mw = 82, ja = 113, jb = 113, max_c = 155, why = "1 ohm 1206, 0.75 W at 70 degC (113 degC/W from full rating at 70 to none at 155), with +3V3 shorted on this board: 286 mA on average, the hub's regulator cycling" },
   { ref = "R117", mw = 64, ja = 600, jb = 600, max_c = 155, why = "10 ohm 0603 at 80 mA, 0.1 W at 70 degC: a leak just under the limit" },
 ]
 

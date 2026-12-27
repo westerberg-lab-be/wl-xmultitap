@@ -50,6 +50,8 @@ class Addon:
 
     def r(self, value: str, a: str, b: str, version: str | None = None, size: str = "0603") -> str:
         props = {"MPN": f"RC{size}FR-07{_code(value)}L", "Manufacturer": YAGEO, "Tolerance": "1%"}
+        if value == "1":  # pulse-rated, 0.75 W, the hub's own choice for its end of the ribbon (its sheet read by wl-xcon, 2026-12-28)
+            props = {"MPN": "CRCW12061R00FKEAHP", "Manufacturer": "Vishay Dale", "Tolerance": "1%"}
         if value == "150":  # YAGEO's: none at DigiKey, 2026-12-26 (hub_common._PRECISE)
             props = {"MPN": "ERA-3AEB151V", "Manufacturer": PANASONIC, "Tolerance": "0.1%"}
         if value == "0":

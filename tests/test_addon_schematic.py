@@ -490,7 +490,7 @@ def test_a_shorted_ribbon_leaves_this_boards_supplies_above_ground(net):
         assert net.at(j, pin) == hub and net.between(hub, rail) == ["1"]
         r, = [r for r, _ in net.nets[hub] if not r.startswith("#") and r != j]
         assert net.parts[r]["footprint"].endswith("R_1206_3216Metric")
-        assert 0.110 ** 2 * 1.01 < 0.25 / 2
+        assert net.parts[r]["fields"]["MPN"] == "CRCW12061R00FKEAHP"  # 0.75 W: the hub's regulator can put 0.74 into it, shorted
 
 
 def test_every_supply_capacitor_is_soft_ended(net):

@@ -24340,11 +24340,11 @@
 			(at 83.82 947.42 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "RC1206FR-071RL"
+		(property "MPN" "CRCW12061R00FKEAHP"
 			(at 83.82 947.42 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Vishay Dale"
 			(at 83.82 947.42 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -24407,11 +24407,11 @@
 			(at 139.7 947.42 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "RC1206FR-071RL"
+		(property "MPN" "CRCW12061R00FKEAHP"
 			(at 139.7 947.42 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Vishay Dale"
 			(at 139.7 947.42 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
