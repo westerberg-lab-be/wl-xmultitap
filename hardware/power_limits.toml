@@ -288,8 +288,8 @@ loads = [{ pins = ["R117.1"], gnd = [], ma = 80.0, why = "a cable shorted", from
 source = ["R117.2"]
 limit_ma = 80
 loads = [
-  { pins = ["J102.1"], gnd = ["R118.2"], ma = 80.0, why = "the force cable shorted; back through R118" },
-  { pins = ["J103.1"], gnd = ["R118.2"], ma = 5.5, why = "the pressure sensor" },
+  { pins = ["J102.1"], gnd = ["R119.2"], ma = 80.0, why = "the force cable shorted; back through R118 and R119" },
+  { pins = ["J103.1"], gnd = ["R119.2"], ma = 5.5, why = "the pressure sensor" },
 ]
 [addon.rail."+3V3"]
 source = ["J101.8"]
@@ -308,8 +308,8 @@ loads = [{ pins = ["U108.1", "U108.3"], gnd = [], ma = 80.0, why = "the cells' r
 source = ["U108.5"]
 limit_ma = 80
 loads = [
-  { pins = ["J104.1"], gnd = ["R128.2"], ma = 12.6, why = "two bridges, 402 ohm" },
-  { pins = ["J105.1"], gnd = ["R128.2"], ma = 80.0, why = "the other socket's cable shorted; back through R127 and R128" },
+  { pins = ["J104.1"], gnd = ["R127.2"], ma = 12.6, why = "two bridges, 402 ohm" },
+  { pins = ["J105.1"], gnd = ["R127.2"], ma = 80.0, why = "the other socket's cable shorted; back through R127" },
 ]
 [addon.rail.ADC_VBD]
 source = ["U102.1"]
