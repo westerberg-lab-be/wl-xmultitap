@@ -17,6 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "hardware" / "gen"), str(ROOT / "tests")]
 
+import addon_pcb  # noqa: E402
 import gen_addon  # noqa: E402
 from hub_common import footprint_dir  # noqa: E402
 from test_schematic import Netlist, parse_sexpr  # noqa: E402
@@ -65,7 +66,7 @@ def net(tmp_path_factory) -> Net:
 
 def path(net: Net, start: str, goal: str, through: str = "R") -> list[str]:
     """The nets from start to goal through series resistors and amplifiers (INA188 in to out, MCP6004 in+ to out)."""
-    stop = {"AGND", "GND", "+5V_A", "+3V3", "CELL_2V5", "SENS_5V", "V2R0", "V0R5", "VREF"}
+    stop = {"AGND", "GND", "+5V_A", "+3V3", "CELL_2V5", "SENS_5V", "V2R0", "V0R5", "VREF1", "VREF2"}
     amp = {("INA188", "3"): "6", ("INA188", "2"): "6", ("MCP6004", "3"): "1", ("MCP6004", "5"): "7", ("MCP6004", "10"): "8", ("MCP6004", "12"): "14"}
     seen, todo = {start: None}, deque([start])
     while todo:
@@ -143,11 +144,13 @@ def test_the_chain_the_supplies_and_the_reference(net):
     assert net.between(net.at(first, 9), "AGND") == ["10k"]
     for u in (first, second):
         assert net.at(u, 22) == net.at(u, 21) and {net.at(u, p) for p in (14, 19, 20, 23)} == {"AGND"}
-        assert net.at(u, 17) == "+5V_A" and net.at(u, 18) == "VREF"
+        assert net.at(u, 17) == "+5V_A"
         for pin, hub in ((15, "EXP_CONVST"), (10, "EXP_SCLK"), (12, "EXP_MOSI"), (11, "EXP_CS")):
             assert net.between(net.at(u, pin), hub) == ["330"]
-    ref, = net.of("REF3440T")
-    assert (net.at(ref, 4), net.at(ref, 2), net.at(ref, 6)) == ("+5V_A", "AGND", "VREF")
+    # A reference of its own for each: 10 uF is required at REF+, and one REF3440 takes 10 at most.
+    refs = net.of("REF3440T")
+    assert [net.at(first, 18), net.at(second, 18)] == ["VREF1", "VREF2"] == sorted(net.at(r, 6) for r in refs)
+    assert {(net.at(r, 4), net.at(r, 2)) for r in refs} == {("+5V_A", "AGND")}
     # VBD only behind a switch that the 4.38 V watcher of +5V_A opens (SBAS363E p.44).
     sup, = net.of("TPS3839DBZ")
     sw, = [u for u in net.of("TPS22943") if net.at(u, 1) == net.at(first, 16)]
@@ -264,9 +267,9 @@ CHIP_PINS = {
     "TPS22943": [{1: "ADC_VBD", 2: "AGND", 3: "-", 4: "A5_GOOD", 5: "+3V3"}, {1: "SENS_5V", 2: "AGND", 3: "-", 4: "+5V_A", 5: "+5V_A"}],
     "TPS22941": [{1: "CELL_3V3", 2: "AGND", 3: "-", 4: "AGND", 5: "+3V3"}],  # SLVS832D
     "LP5907MFX-2.5": [{1: "CELL_3V3", 2: "AGND", 3: "CELL_3V3", 4: "-", 5: "CELL_2V5"}],
-    "REF3440T": [{1: "-", 2: "AGND", 3: "-", 4: "+5V_A", 5: "-", 6: "VREF"}],  # SBAS804G, Figure 5-2
-    "ADS8332": 2 * [{8: "ADC_RESET_N", 10: "ADC_SCLK", 11: "ADC_CS", 12: "ADC_MOSI", 14: "AGND", 15: "ADC_CONVST", 16: "ADC_VBD",
-                     17: "+5V_A", 18: "VREF", 19: "AGND", 20: "AGND", 23: "AGND"}],
+    "REF3440T": [{1: "-", 2: "AGND", 3: "-", 4: "+5V_A", 5: "-", 6: "VREF1"}, {1: "-", 2: "AGND", 3: "-", 4: "+5V_A", 5: "-", 6: "VREF2"}],  # SBAS804G, Figure 5-2
+    "ADS8332": [{8: "ADC_RESET_N", 10: "ADC_SCLK", 11: "ADC_CS", 12: "ADC_MOSI", 14: "AGND", 15: "ADC_CONVST", 16: "ADC_VBD",
+                 17: "+5V_A", 18: ref, 19: "AGND", 20: "AGND", 23: "AGND"} for ref in ("VREF1", "VREF2")],
     "INA188": 4 * [{4: "AGND", 5: "V1R0", 7: "+5V_A"}] + [{4: "AGND", 5: "V2R0", 7: "+5V_A"}],  # SBOS632 p.3
     "MCP6004": 3 * [{4: "+5V_A", 11: "AGND"}],  # DS20001733L Table 3-1
 }
@@ -392,7 +395,7 @@ def test_the_dividers_and_the_reference_voltages(net):
         buf, = [u for u in net.of("MCP6004") for a, b, o in ((3, 2, 1), (5, 6, 7), (10, 9, 8), (12, 13, 14))
                 if net.at(u, o) == name and net.at(u, b) == name]
         node, = [net.at(buf, a) for a, b, o in ((3, 2, 1), (5, 6, 7), (10, 9, 8), (12, 13, 14)) if net.at(buf, o) == name]
-        assert net.between(node, "VREF") == ["10k"] and net.between(node, "AGND") == [low]
+        assert net.between(node, "VREF1") == ["10k"] and net.between(node, "AGND") == [low]
         k = float(low[:-1])
         assert abs(4.096 * k / (10 + k) - volts) < 0.002
 
@@ -404,9 +407,10 @@ def test_no_input_floats_and_every_supply_has_its_capacitors(net):
                             (net.at(second, 13), "AGND", "100k")):
         assert net.between(name, rail) == [ohm], name
     assert net.between(net.at(second, 13), "EXP_MISO") == ["33"]
-    caps = {n: net.between(n, "AGND", "C") for n in ("+5V_A", "ADC_VBD", "VREF", "SENS_5V", "CELL_3V3", "CELL_2V5", "+3V3")}
-    assert net.between("ADC_VBD", "AGND") == ["2.2k"] and caps["ADC_VBD"] == ["100n", "100n", "1u", "1u"] and caps["VREF"] == ["100n"] + 6 * ["1u"]  # 6.7 uF at +10 %: under the 10 uF limit
-    assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 2 + 2 + 5 + 3 + 1  # watcher, reference, converters, INA188, MCP6004, MCP6001
+    caps = {n: net.between(n, "AGND", "C") for n in ("+5V_A", "ADC_VBD", "VREF1", "VREF2", "SENS_5V", "CELL_3V3", "CELL_2V5", "+3V3")}
+    assert net.between("ADC_VBD", "AGND") == ["2.2k"] and caps["ADC_VBD"] == ["100n", "100n", "1u", "1u"]
+    assert caps["VREF1"] == caps["VREF2"] == ["100n", "10u"]  # SBAS363E 9.4.1; SBAS804G 9.2.2.1
+    assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 1 + 2 + 2 + 5 + 3 + 1  # watcher, references, converters, INA188, MCP6004, MCP6001
     assert caps["SENS_5V"] == ["1u"] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u", "1u"]  # the LP5907: 0.7 uF at the least, under 10 behind its switch
 
 
@@ -434,6 +438,27 @@ def test_a_cut_or_shorted_cell_wire_never_reads_as_a_load(net):
     assert low < cf.output("minus cut", 100, cf.STOPS[-1], **cf.BEFORE) < high
 
 
+OUTPUTS = {"MCP6004": (1, 7, 8, 14), "MCP6001": (1,), "INA188": (6,), "TLV3012": (1, 5), "REF3440T": (6,), "ADS8332": (13, 21, 22),
+           "TPS22943": (1,), "TPS22941": (1,), "LP5907MFX-2.5": (5,), "TPS3839DBZ": (2,)}
+
+
+def test_a_lead_near_the_animal_may_only_stand_beside_harmless_nets(net):
+    """What the 3 mm rule lets near a lead (addon_pcb.LEADS): no supply, no chip's output, and no amplifier's input pin past both of
+    a wire's resistors. The far end of the lead's own single resistor is the exception: a bridge there shorts only that one."""
+    supplies = {"+5V_A", "+3V3", "SENS_5V", "CELL_3V3", "CELL_2V5", "ADC_VBD", "VREF1", "VREF2", "V1R0", "V2R0", "CLIPA_FEED", "MOD_5V"}
+    driven = {net.at(u, pin) for part, pins in OUTPUTS.items() for u in net.of(part) for pin in pins}
+    inputs = {net.at(u, pin) for u in net.of("INA188") for pin in (2, 3)}
+    middles = {"PROBE_PM", "PROBE_NM", "CLIPA_LEAD", "CLIPA_BACK"}
+    on_socket = {net.at(net.fn("breath probe"), 1), net.at(net.fn("breath probe"), 2)} | {net.at(net.fn("clip, version A"), p) for p in (1, 3, 5)}
+    assert set(addon_pcb.LEADS) == on_socket | middles
+    for lead, near in addon_pcb.LEADS.items():
+        for other in near:
+            assert other in net.nets, (lead, other)
+            assert other not in supplies | driven, (lead, other)
+            assert lead in middles or other not in inputs, (lead, other)
+    assert "PULSE_1" not in addon_pcb.LEADS["CLIPA_SIG"]
+
+
 def test_every_supply_capacitor_is_soft_ended(net):
     """The lab's standard for new boards (2026-12-27): a cracked capacitor on a supply must not become a heater. Every other
     capacitor stands behind a resistor."""
@@ -448,7 +473,7 @@ def test_every_supply_capacitor_is_soft_ended(net):
             assert d["fields"]["MPN"] == soft[d["value"]] and d["fields"]["Termination"].startswith("soft"), ref
             assert d["footprint"].endswith("1210_3225Metric" if d["value"] == "10u" else "0603_1608Metric"), ref
         else:
-            assert not nets & {"+5V_A", "+3V3", "ADC_VBD", "VREF", "SENS_5V", "CELL_3V3", "CELL_2V5"}, (ref, nets)
+            assert not nets & {"+5V_A", "+3V3", "ADC_VBD", "VREF1", "VREF2", "SENS_5V", "CELL_3V3", "CELL_2V5"}, (ref, nets)
     assert seen > 30
 
 

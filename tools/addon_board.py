@@ -47,7 +47,7 @@ A_MA = (A_RAIL - A_CLAMP) / A_FEED * 1e3  # drawn whatever the clip takes
 # (rail, typical mA, greatest mA in use, what); the clip as version A
 ADDON = (
     ("+5V_A", 2 * adc_ma(IA_ON, IA_NAP), 2 * adc_ma(IA_ON_MAX, IA_NAP_MAX), "two ADS8332 at 50 kS/s, auto-nap"),
-    ("+5V_A", 0.07 + 0.41, 0.095 + 0.41, "REF3440 and the converters' two 20 kOhm reference inputs"),
+    ("+5V_A", 2 * 0.07 + 0.41, 2 * 0.095 + 0.41, "two REF3440 and the converters' two 20 kOhm reference inputs"),
     ("+5V_A", 5 * 1.4, 5 * 1.6, "five INA188"),
     ("+5V_A", 13 * 0.10, 13 * 0.17, "three MCP6004 and the probe's MCP6001"),
     ("+5V_A", 3.0 + 3.8, 3.0 + 5.5, "lever force and breath pressure"),
@@ -321,7 +321,7 @@ def barrier_ua(c: float, v: float = MAINS_V, f: float = MAINS_HZ) -> float:
 
 # --- Parts (one board; DigiKey, one piece, USD, read 2026-12-25; the design's section 10 is held to this list) ------
 PARTS = (
-    ("ADS8332IPW", 2, 23.02), ("INA188IDR", 5, 5.01), ("MCP6004-I/ST", 3, 0.53), ("REF3440TIDBVR", 1, 4.32),
+    ("ADS8332IPW", 2, 23.02), ("INA188IDR", 5, 5.01), ("MCP6004-I/ST", 3, 0.53), ("REF3440TIDBVR", 2, 4.32),
     ("TPS22943DCKR", 2, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("LP5907MFX-2.5/NOPB", 1, 0.89),
     ("BAV199LT1G", 14, 0.16),
     ("BHR-12-VUA", 1, 0.61), ("FCS-12-SG", 2, 0.43), ("HR30-6R-6S(71)", 1, 11.76),

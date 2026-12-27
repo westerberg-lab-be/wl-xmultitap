@@ -95,6 +95,11 @@ class Addon:
         """Low-leakage diodes from `net` to AGND and to +5V_A."""
         self.u("BAV199", {"3": net, "2": "+5V_A", "1": "AGND"}, SOT23, "BAV199LT1G", "onsemi", "D", version=version)
 
+    def reference(self, net: str) -> None:
+        """One converter's own 4.096 V; its output's capacitors stand at the converter's REF+."""
+        self.u("REF3440T", {"4": "+5V_A", "3": None, "1": None, "6": net, "5": None, "2": "AGND"}, "Package_TO_SOT_SMD:SOT-23-6", "REF3440TIDBVR", TI)
+        self.c("100n", "+5V_A", "AGND")
+
     def divider(self, sensor: str, node: str) -> None:
         """x 0.80 into the filter's first node: 78.7 k and 316 k look like 63.0 k."""
         self.r("78.7k", sensor, node)
@@ -127,7 +132,7 @@ class Addon:
 
 def build(s: Sheet) -> None:
     b = Addon(s)
-    # --- J601's ribbon. The nets on it carry the hub's names; behind 330 ohm (10 mA into a converter without supply) this board's.
+    # --- J601's ribbon. The nets on it carry the hub's names; behind 330 ohm (10 mA into a converter without supply; its sheet gives no such limit, UNVERIFIED) this board's.
     b.s.part("Connector_Generic", "Conn_02x06_Odd_Even", "hub J601", dict(HEADER), "Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical", "J",
              {"MPN": "BHR-12-VUA", "Function": "hub J601"})
     for net in ("+5V_A", "+3V3", "AGND", "GND"):
@@ -141,28 +146,27 @@ def build(s: Sheet) -> None:
     b.c("10u", "+3V3", "AGND")
     s.newline()
 
-    # --- The converters' supplies: VBD only once +5V_A stands (SBAS363E p.44), and the reference.
+    # --- The converters' supplies: VBD only once +5V_A stands (SBAS363E p.44).
     b.u("TPS3839DBZ", {"1": "AGND", "2": "A5_GOOD", "3": "+5V_A"}, SOT23, "TPS3839K50DBZR", TI, lib="Power_Supervisor")
     b.c("100n", "+5V_A", "AGND")
     b.r("100k", "A5_GOOD", "AGND")  # with no +5V_A the watcher's output is undefined: VBD stays off
     b.u("TPS22943", {"5": "+3V3", "4": "A5_GOOD", "2": "AGND", "1": "ADC_VBD", "3": None}, "Package_TO_SOT_SMD:SOT-353_SC-70-5", "TPS22943DCKR", TI)
     b.c("1u", "+3V3", "AGND")
-    b.u("REF3440T", {"4": "+5V_A", "3": None, "1": None, "6": "VREF", "5": None, "2": "AGND"}, "Package_TO_SOT_SMD:SOT-23-6", "REF3440TIDBVR", TI)
-    b.c("100n", "+5V_A", "AGND")
-    b.c("100n", "VREF", "AGND")
+    b.reference("VREF1")
     s.newline()
 
     # --- The two converters. Chip 1's result goes through chip 2: SDO -> 1 k -> CDI, pin 9.
     for chip, (cdi, sdo) in enumerate((("CHAIN_IN", "CHAIN_1"), ("CHAIN_2", "ADC_SDO"))):
         nets = {pin: INPUTS[8 * chip + i + 1] for i, pin in enumerate(IN_PINS)}
         mux = f"MUX{chip + 1}"
-        b.u("ADS8332", {**nets, "23": "AGND", "22": mux, "21": mux, "18": "VREF", "19": "AGND", "17": "+5V_A", "16": "ADC_VBD",
+        b.u("ADS8332", {**nets, "23": "AGND", "22": mux, "21": mux, "18": f"VREF{chip + 1}", "19": "AGND", "17": "+5V_A", "16": "ADC_VBD",
                         "8": "ADC_RESET_N", "15": "ADC_CONVST", "11": "ADC_CS", "10": "ADC_SCLK", "12": "ADC_MOSI", "13": sdo, "9": cdi,
                         "20": "AGND", "14": "AGND"}, "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", "ADS8332IPW", TI)
-        # 1 uF at VBD, not the sheet's 10: with the 2.2 k below it is then gone as soon as +5V_A at power-down (VBD at most VA + 0.2 V).
-        # 3 x 1 uF each at REF+, not the sheet's 22: the reference is stable with 10 uF at most (SBAS804G p.7), and two of
-        # 4.7 uF at +10 % are more.
-        for net, val in (("+5V_A", "10u"), ("+5V_A", "100n"), ("ADC_VBD", "1u"), ("ADC_VBD", "100n"), *[("VREF", "1u")] * 3):
+        # 1 uF at VBD, not the sheet's 10: with the 2.2 k below it then falls with +5V_A at power-down
+        # (over it by 0.4 to 0.8 V for some milliseconds at the very end, calculated; bring-up measures it).
+        # The capacitors of its reference, which is its own: 10 uF is required at REF+ (SBAS363E 9.4.1), and one REF3440 is stable with
+        # 10 uF at most (SBAS804G p.7), beside the 0.1 uF its own sheet asks for (9.2.2.1).
+        for net, val in (("+5V_A", "10u"), ("+5V_A", "100n"), ("ADC_VBD", "1u"), ("ADC_VBD", "100n"), (f"VREF{chip + 1}", "10u"), (f"VREF{chip + 1}", "100n")):
             b.c(val, net, "AGND")
     b.r("10k", "CHAIN_IN", "AGND")
     b.r("1k", "CHAIN_1", "CHAIN_2")
@@ -268,10 +272,10 @@ def build(s: Sheet) -> None:
     b.r("330", "PROBE_LEVEL", "PROBE_LV_F")
     b.c("1n", "PROBE_LV_F", "AGND")
     # Half the reference, and 1.0 V under the cells: each behind an amplifier, since the INA188's REF pin needs a stiff source.
-    b.r("10k", "VREF", "V2R0_IN")
+    b.r("10k", "VREF1", "V2R0_IN")
     b.r("10k", "V2R0_IN", "AGND")
     b.c("100n", "V2R0_IN", "AGND")
-    b.r("10k", "VREF", "V1R0_IN")
+    b.r("10k", "VREF1", "V1R0_IN")
     b.r("3.24k", "V1R0_IN", "AGND")
     b.c("100n", "V1R0_IN", "AGND")
     s.newline()
@@ -301,8 +305,9 @@ def build(s: Sheet) -> None:
     amps += [("V2R0_IN", "V2R0", "V2R0"), ("V1R0_IN", "V1R0", "V1R0")]
     for i in range(0, 12, 4):
         b.quad(amps[i:i + 4])
+    b.reference("VREF2")  # last, so that every other chip keeps its number
     s.newline()
-    for net in ("+5V_A", "ADC_VBD", "VREF", "V2R0", "V1R0", "SENS_5V", "CELL_3V3", "CELL_2V5", "CLIPA_REF", "+3V3",
+    for net in ("+5V_A", "ADC_VBD", "VREF1", "VREF2", "V2R0", "V1R0", "SENS_5V", "CELL_3V3", "CELL_2V5", "CLIPA_REF", "+3V3",
                 "A5_GOOD", "SENS_I_M", "CELL_I_M", "ADC_CONVST", "ADC_SCLK", "ADC_MOSI", "ADC_CS", "ADC_SDO", "AGND", "GND"):
         s.part("Connector", "TestPoint", net, {"1": net}, "TestPoint:TestPoint_Pad_D1.5mm", "TP")
     s.note("wl-xmultitap add-on board: the booth's sensors on the hub's J601. Generated by hardware/gen/gen_addon.py.",

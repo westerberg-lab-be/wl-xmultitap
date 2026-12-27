@@ -33,16 +33,22 @@ HEADERS = ("J108", "J109", "J106", "J102", "J103", "J104", "J105", "J107")  # le
 CLIP_X = 57.0  # the clip's end of the board: left of this, no +5V_A plane
 # Each net that a sensor's lead near the animal hangs on, and the only nets that may come near it: its ground, its partners and
 # what stands behind a limiting resistor of its own. Everything else, driven outputs and supplies alike, stays LEAD_GAP away.
-_CLIP = ("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN", "CLIPA_LEAD", "CLIPA_BACK", "CLIPA_MID", "WATCH_MID", "WATCH_IN", "PULSE_1", "CLIP_M")
-_PROBE = ("PROBE_P", "PROBE_N", "PROBE_PM", "PROBE_NM", "PROBE_PA", "PROBE_NA", "PROBE_UP1", "PROBE_UP2", "PROBE_DN")
-LEADS = {**dict.fromkeys(("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN"), _CLIP), **dict.fromkeys(("PROBE_P", "PROBE_N", "PROBE_PM", "PROBE_NM"), _PROBE)}
+# A bridge past both of a wire's resistors shows nowhere in use, so the far end of a pair is kept off the lead as well.
+_CLIP = ("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN", "CLIPA_LEAD", "CLIPA_BACK", "CLIPA_MID", "WATCH_MID", "WATCH_IN", "CLIP_M")
+_PROBE = ("PROBE_P", "PROBE_N", "PROBE_PM", "PROBE_NM", "PROBE_UP1", "PROBE_UP2", "PROBE_DN")
+LEADS = {
+    "CLIPA_VP": (*_CLIP, "PULSE_1"), "CLIPA_SIG": _CLIP, "CLIPA_RTN": _CLIP, "CLIPA_LEAD": (*_CLIP, "CLIPA_REF", "PULSE_1"), "CLIPA_BACK": _CLIP,
+    "PROBE_P": _PROBE, "PROBE_N": _PROBE, "PROBE_PM": (*_PROBE, "PROBE_PA", "PROBE_NA"), "PROBE_NM": (*_PROBE, "PROBE_PA", "PROBE_NA"),
+}
+PROBE_CUT = (72.0, 23.0)  # no +5V_A plane under the probe's leads: left of this x, above this y
+LANE = 1.8  # mm kept free beside the converters' control pins
 LEAD_GAP = 3.0  # the design, section 7
 # A capacitor straight across +5V_A or +3V3 can crack into a soft short that only the hub's regulator limits: it stands off
 # the screws, the board's edges and the headers people push plugs onto (courtyard to courtyard, mm).
 CRACK_HOLE, CRACK_EDGE, CRACK_HEADER = 6.0, 5.0, 2.5
 
 board_rules.CLASSES[NAME] = {
-    "RAIL": (0.3, 0.15, ["+5V_A", "+3V3", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_RTN", "FORCE_RTN", "PRESS_RTN", "ADC_VBD", "VREF"]),
+    "RAIL": (0.3, 0.15, ["+5V_A", "+3V3", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_RTN", "FORCE_RTN", "PRESS_RTN", "ADC_VBD", "VREF1", "VREF2"]),
     "GROUND": (0.3, 0.15, ["AGND", "GND"]),
 }
 for table, value in ((board_rules.TRACK, 0.2), (board_rules.HOLE_TO_HOLE, 0.3), (board_rules.ANNULAR, 0.15), (board_rules.OWN_HOLES, []),
@@ -75,10 +81,10 @@ g.SILK[NAME] = (("CLIP: VERSION A OR A MODULE, NEVER BOTH", 34.5, H - 1.9, 1.0),
 
 # The test points in a row along the bottom edge, each with its name over it: net -> (name, x).
 _ROW = (("AGND", "AGND"), ("GND", "GND"), ("V2R0", "2V0"), ("SENS_5V", "SENS5V"), ("SENS_I_M", "I SENS"), ("+5V_A", "5V A"), ("CELL_3V3", "CELL3V"),
-        ("CELL_2V5", "CELL2V"), ("CELL_I_M", "I CELL"), ("V1R0", "1V0"), ("VREF", "VREF"), ("ADC_VBD", "VBD"), ("A5_GOOD", "5V OK"), ("+3V3", "3V3"),
+        ("CELL_2V5", "CELL2V"), ("CELL_I_M", "I CELL"), ("V1R0", "1V0"), ("VREF1", "VREF1"), ("VREF2", "VREF2"), ("ADC_VBD", "VBD"), ("A5_GOOD", "5V OK"), ("+3V3", "3V3"),
         ("ADC_SDO", "SDO"), ("ADC_CONVST", "CONV"), ("ADC_SCLK", "SCLK"), ("ADC_MOSI", "MOSI"), ("ADC_CS", "CS"))
 TEST_Y = 45.1
-TESTS = {"CLIPA_REF": ("A REF", 20.0), **{net: (name, round(60.0 + 6.2 * i, 1)) for i, (net, name) in enumerate(_ROW)}}
+TESTS = {"CLIPA_REF": ("A REF", 20.0), **{net: (name, round(60.0 + 5.9 * i, 1)) for i, (net, name) in enumerate(_ROW)}}
 g.SILK[NAME] += tuple((name, x, TEST_Y - 1.75, 0.8) for name, x in TESTS.values())
 
 # The chips and the clip's ladder, each at a place of its own: (x, y, rotation).
@@ -160,11 +166,26 @@ def plan(comps):
         p.relax(ic, 0.25, 1)
 
     # The converters first: their own capacitors, then the last RC of every input at its pin.
-    for ic in ("U104", "U105"):
-        cap_at(ic, "VREF", "1u", "1u", "1u")
-        cap_at(ic, "+5V_A", "100n", "10u")
+    ref_net = {ic: comps[ic].pads["18"] for ic in ("U104", "U105")}
+    for ic, net in ref_net.items():
+        cap_at(ic, net, "100n", "10u")
+        cap_at(ic, "+5V_A", "100n")
         cap_at(ic, "ADC_VBD", "100n", "1u")
-    for ic in ("U104", "U105"):
+        if ic == "U105":  # VBD's switch, at the capacitors of the converter beside it
+            sw = next(r for r in left() if comps[r].value == "TPS22943" and "ADC_VBD" in comps[r].pads.values())
+            vbd = [pin(q, pad_of(q, "ADC_VBD")) for q in p.at if q[0] == "C" and "ADC_VBD" in comps[q].pads.values() and p.at[q][1] > 27]
+            p.place_near(sw, [[(pad_of(sw, "ADC_VBD"), at)] for at in vbd], everywhere, radius=8.0)
+            cap_at(sw, "+3V3", "1u")
+        # Its reference stands at that 10 uF, before the supply's bulkier capacitor takes the room.
+        ref = next(r for r in left() if comps[r].value == "REF3440T" and net in comps[r].pads.values())
+        big = next(q for q in p.at if q[0] == "C" and comps[q].value == "10u" and net in comps[q].pads.values())
+        p.place_near(ref, [[(pad_of(ref, net), pin(big, pad_of(big, net)))]], everywhere, radius=14.0)
+        cap_at(ref, "+5V_A", "100n")
+        cap_at(ic, "+5V_A", "10u")
+    for ic in ref_net:  # a lane for the control lines before the filters close in
+        x0, y0, _, y1 = p._box_of(ic)
+        p.block((x0 - LANE, y0, x0, y1))
+    for ic in ref_net:
         for num, net in sorted(comps[ic].pads.items(), key=lambda kv: int(kv[0])):
             if not net.endswith("_F"):
                 continue
@@ -177,15 +198,15 @@ def plan(comps):
             rg = next(r for r in left() if r[0] == "R" and any(n.endswith("_RGA") for n in comps[r].pads.values())
                       and comps[ic].pads["1"] in comps[r].pads.values())
             beside(rg, [(comps[ic].pads["1"], pin(ic, "1")), (comps[ic].pads["8"], pin(ic, "8"))])
-    # The three current-limited switches, each with its input capacitor at its pin.
-    for net, rail, region in (("SENS_5V", "+5V_A", (76.0, 11.0, 96.0, 30.0)), ("CELL_3V3", "+3V3", (134.0, 24.0, 142.0, 34.5)),
-                              ("ADC_VBD", "+3V3", (168.0, 32.6, 186.0, 42.0))):
+    # The two sensor switches, each with its input capacitor at its pin.
+    for net, rail, region in (("SENS_5V", "+5V_A", (76.0, 11.0, 96.0, 30.0)), ("CELL_3V3", "+3V3", (134.0, 24.0, 142.0, 34.5))):
         ic = next(r for r in left() if comps[r].value.startswith("TPS2294") and net in comps[r].pads.values())
         p.place_free({ic: region})
         cap_at(ic, rail, "1u")
-    # The cells' regulator beside their switch, the reference and the watcher by the converters, each with its own capacitors.
+        if net == "SENS_5V":
+            cap_at(ic, net, "1u")
+    # The cells' regulator beside their switch, the watcher by the converters, each with its own capacitors.
     for start, region, caps in (("LP5907", (130.0, 24.0, 146.0, 42.0), (("CELL_3V3", "1u", "1u"), ("CELL_2V5", "1u", "1u"))),
-                                ("REF3440", (168.0, 32.6, 186.0, 42.5), (("+5V_A", "100n"), ("VREF", "100n"))),
                                 ("TPS3839", (168.0, 32.6, 187.0, 43.0), (("+5V_A", "100n"),))):
         ic = next(r for r in left() if comps[r].value.startswith(start))
         p.place_free({ic: region})
@@ -217,7 +238,8 @@ def plan(comps):
     p.at.update({r: (x, y, 0) for r, (x, y) in {**HOLES, **FIDS}.items()})
     e = board_rules.EDGE
     whole = [(e, e), (W - e, e), (W - e, H - e), (e, H - e)]
-    right = [(CLIP_X, e), (W - e, e), (W - e, H - e), (CLIP_X, H - e)]
+    cx, cy = PROBE_CUT
+    right = [(cx, e), (W - e, e), (W - e, H - e), (CLIP_X, H - e), (CLIP_X, cy), (cx, cy)]
     zones = [("AGND", "In1.Cu", whole, "AGND In1.Cu", 0), ("+5V_A", "In2.Cu", right, "+5V_A In2.Cu", 0),
              ("AGND", "B.Cu", whole, "AGND B.Cu", 0), ("AGND", "F.Cu", whole, "AGND F.Cu", 0), *zones]
     return p.at, W, H, 4, STACKUP, zones, fanout.Copper(fanout.PadField([]))

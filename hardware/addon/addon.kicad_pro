@@ -152,7 +152,11 @@
       },
       {
         "netclass": "RAIL",
-        "pattern": "VREF"
+        "pattern": "VREF1"
+      },
+      {
+        "netclass": "RAIL",
+        "pattern": "VREF2"
       }
     ]
   },

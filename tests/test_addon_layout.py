@@ -45,17 +45,22 @@ def test_drc_is_clean_with_this_boards_rules(tmp_path):
     assert r["unconnected_items"] == [] and r["schematic_parity"] == []
 
 
-@pytest.mark.parametrize("lead, other, dx", [("CLIPA_VP", "+5V_A", 0), ("PROBE_P", "PROBE_A", 0), ("PROBE_N", "ADC_SCLK", -2.7)])  # KiCad
-# reports a track once, so the one beside PROBE_N lies out of PROBE_P's reach
-def test_a_driven_net_beside_a_lead_is_caught(tmp_path, lead, other, dx):
-    """The control for the 3 mm rule: a supply's, an amplifier's or a clock's track laid beside a lead's contact."""
-    x, y = next((p["x"], p["y"]) for f in board("addon")["fps"].values() for p in f["pads"] if p["net"] == lead and p["type"] == "thru_hole")
+PLANTS = [(lead, "ADC_SCLK") for lead in addon_pcb.LEADS] + [("CLIPA_VP", "+5V_A"), ("PROBE_P", "PROBE_A"), ("CLIPA_SIG", "PULSE_1"),
+                                                            ("PROBE_P", "PROBE_PA"), ("PROBE_N", "PROBE_NA")]
+
+
+@pytest.mark.parametrize("lead, other", PLANTS)
+def test_a_driven_net_beside_a_lead_is_caught(tmp_path, lead, other):
+    """The control for the 3 mm rule, for every lead: short tracks of a net that may not be there, laid all round each of its
+    pads. KiCad names a track once, for the first lead it meets, so one of them has to name this lead."""
+    pads = [p for f in board("addon")["fps"].values() for p in f["pads"] if p["net"] == lead]
+    spots = [(p["x"] + 2.2 * math.cos(a), p["y"] + 2.2 * math.sin(a)) for p in pads for a in (k * math.pi / 4 for k in range(8))]
 
     def plant(text: str) -> str:
         number = re.search(r'\(net (\d+) "' + re.escape(other) + r'"\)', text)  # a placed board has numbers, a saved one names
         net = f"(net {number[1]})" if number else f'(net "{other}")'
-        seg = (f'\t(segment\n\t\t(start {x + dx - 0.4} {y + 3.2})\n\t\t(end {x + dx + 0.4} {y + 3.2})\n\t\t(width 0.3)\n\t\t(layer "B.Cu")\n\t\t{net}\n'
-               '\t\t(uuid "00000000-0000-4000-8000-00000000c11b")\n\t)\n')
+        seg = "".join(f'\t(segment\n\t\t(start {x - 0.1:.3f} {y:.3f})\n\t\t(end {x + 0.1:.3f} {y:.3f})\n\t\t(width 0.2)\n\t\t(layer "F.Cu")\n\t\t{net}\n'
+                      f'\t\t(uuid "00000000-0000-4000-8000-{i:012x}")\n\t)\n' for i, (x, y) in enumerate(spots, 0xC11B0000))
         return text.rstrip()[:-1] + seg + ")\n"
 
     assert any(f"lead {lead} alone" in v["description"] for v in drc(tmp_path, plant)["violations"])
@@ -100,8 +105,9 @@ def test_every_chip_has_its_capacitor_at_the_pin():
 
     for u in (r for r in b["fps"] if r[0] == "U"):
         for pad in b["fps"][u]["pads"]:
-            if str(pad["net"]) in ("+5V_A", "+3V3", "ADC_VBD", "VREF", "CELL_3V3", "CELL_2V5"):
-                assert near(pad) <= 5.0, (u, pad["num"], pad["net"], near(pad))
+            if str(pad["net"]) in ("+5V_A", "+3V3", "ADC_VBD", "VREF1", "VREF2", "CELL_3V3", "CELL_2V5", "SENS_5V"):
+                # A reference's 10 uF stands at the converter's REF+ first, where the fast current is; the reference itself is slow.
+                assert near(pad) <= (6.0 if str(pad["net"]).startswith("VREF") and u in ("U103", "U120") else 5.0), (u, pad["num"], pad["net"], near(pad))
             if u in ("U104", "U105") and str(pad["net"]).endswith("_F"):
                 assert near(pad) <= 9.0, (u, pad["num"], near(pad))
 
@@ -115,6 +121,17 @@ def test_the_grounds_meet_at_the_hub_header():
         assert min(math.dist(a, (p["x"], p["y"])) for a in gnd for p in b["fps"][r]["pads"] if p["net"] == "GND") < 13, r
 
 
-def test_no_5_volt_plane_under_the_clips_end():
-    zones = [z for z in board("addon")["zones"] if z["net"] == "+5V_A"]
-    assert zones and all(min(x for x, _ in z["pts"]) >= addon_pcb.CLIP_X for z in zones)
+def inside(x, y, pts) -> bool:
+    hit = False
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            hit = not hit
+    return hit
+
+
+def test_no_5_volt_plane_under_the_leads_near_the_animal():
+    b = board("addon")
+    planes = [[tuple(p) for p in z["pts"]] for z in b["zones"] if z["net"] == "+5V_A"]
+    assert planes and any(inside(100, 25, p) for p in planes)
+    pads = [(p["x"], p["y"]) for f in b["fps"].values() for p in f["pads"] if p["net"] in addon_pcb.LEADS]
+    assert len(pads) >= 20 and not [at for at in pads for p in planes if inside(*at, p)]
