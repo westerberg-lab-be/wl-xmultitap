@@ -36,12 +36,12 @@ samples out over optical fiber.**
 | Circuit drawn | yes | yes | yes | yes | yes | no parts on it |
 | Laid out and wired | yes | yes | yes | yes | yes | first drawing |
 | Files for the board maker | being revised | being revised | being revised | yes | draft | no |
-| Last review before the order | open | open | open | open | open | no |
+| Independent review of the layout | open | open | open | open | done twice, nothing serious open | no |
 | Built and tested | no | no | no | no | no | no |
 
 "Being revised" means that parts are still changing before the order: capacitors with soft ends, a plug for the light sensor and the
-size of some fuses. The add-on carries the sensors for force, pulse, breath and the chair's load; bench tests come before its order. The
-panel waits for [measurements on received parts](docs/hardware/front-panel-needs.md). The [order page](docs/hardware/order-2026-12.md) lists what is open.
+size of some fuses. The add-on carries the sensors for force, pulse, breath and the chair's load; bench tests come before its order, and
+its firmware isn't finished. The panel waits for [measurements on received parts](docs/hardware/front-panel-needs.md). The [order page](docs/hardware/order-2026-12.md) lists what is open.
 
 ## Documentation
 
