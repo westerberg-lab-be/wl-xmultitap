@@ -6,7 +6,7 @@ The bench: a generator drives both XLR inputs through the test plug of docs/brin
 nothing, and the hub then calls the mic not measured, which is REFUSED with what is missing. The stand-in records with `tools/standin.py record
 --test a2`. A tones file (JSON) says what was applied when, in seconds from the run's first frame:
 
-    {"segments": [{"from_s": 0.1, "to_s": 0.3, "hz": 1000, "vin_rms": 0.01},
+    {"segments": [{"from_s": 0.1, "to_s": 0.3, "hz": 1000, "vin_rms": 0.05},
                   ...,
                   {"from_s": 2.0, "to_s": 2.2, "hz": 1000, "clip": true}]}
 

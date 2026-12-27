@@ -1052,7 +1052,7 @@ Results go under the repository's `docs/measurements/`, each from a script in `t
      against the ×34 gain he chose).
    - **A2 Mic gain and band:** ×34 within ±2 %; 20 Hz–20 kHz flat within ±0.5 dB; tones 30–100 kHz
      ≥ 60 dB down **[call]**; clean clipping at ±5 V.
-   - **A3 Tilt DC accuracy.** A calibrated source at the BNC at 0.000, 0.125, 0.250, 1.000, 4.000 and
+   - **A3 Tilt DC accuracy.** A steady supply, read by a multimeter whose own error comes off the limit, at the BNC at 0.000, 0.125, 0.250, 1.000, 4.000 and
      5.000 V: error ≤ 2 mV at the link, ≤ 5 mV at the NI; an open BNC reads ≤ 5 mV; the 0 / 0.125 /
      ≥ 0.250 V levels classify correctly through the comparator thresholds.
    - **A4 Photodiodes:** waveform scale; edge delay from an LED step to the board's receiver over
@@ -1064,7 +1064,7 @@ Results go under the repository's `docs/measurements/`, each from a script in `t
      reading if larger **[call]**. A failure goes to the PI, since the OPT4001 was chosen on this
      condition.
    - **A6 Lever and button (booth inputs):** read from the link's channel 8 and digital word. The
-     lever input driven by a calibrated source in place of the sensor: channel 8 follows it as A3's
+     lever input driven by a steady supply, read by the same meter, in place of the sensor: channel 8 follows it as A3's
      levels do; swept up and down through the threshold, bit 0 sets at or above the threshold and
      clears at or below the threshold minus the hysteresis, each onset in the frame it was sampled
      in; a LEVER_THRESH round trip, acked, with sub-slots 24–25 following. The button closed and

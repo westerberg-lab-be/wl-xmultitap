@@ -332,7 +332,16 @@ def test_a3_levels_classify(tmp_path):
     # 1.000 V read 3 mV high: beyond ±2 mV.
     out = a3_tilt_dc.analyze(*a3_recording(tmp_path / "high.rec", {1.0: 0.003}))
     assert out.verdict == bench.FAIL and len(out.reasons) == 1, out.reasons
-    assert out.reasons[0].startswith("1.000 V: error +2.9") and out.reasons[0].endswith("beyond ±2 mV")
+    assert out.reasons[0].startswith("1.000 V: error +2.9") and out.reasons[0].endswith("beyond ±1.86 mV")
+    # The meter's own error is taken off the 2 mV: 1.8 mV off at 5 V fails, 1.6 passes, and with a perfect meter 1.8 passes.
+    rec = a3_recording(tmp_path / "five.rec", {5.0: -0.0018})
+    out = a3_tilt_dc.analyze(*rec)
+    assert out.verdict == bench.FAIL and len(out.reasons) == 1 and out.reasons[0].startswith("5.000 V"), out.reasons
+    assert out.reasons[0].endswith("beyond ±1.70 mV")
+    assert a3_tilt_dc.analyze(*rec, meter=(0.0, 0.0)).verdict == bench.PASS
+    assert a3_tilt_dc.analyze(*a3_recording(tmp_path / "ok.rec", {5.0: -0.0016})).verdict == bench.PASS
+    with pytest.raises(bench.Refused, match="cannot judge"):
+        a3_tilt_dc.analyze(*rec, meter=(0.0, 0.003))
     # 0.125 V read 63 mV low lands below the 62 mV threshold: misread as 0.
     out = a3_tilt_dc.analyze(*a3_recording(tmp_path / "low.rec", {0.125: -0.063}))
     assert out.verdict == bench.FAIL and any("classifies as 0, not 0.125" in r for r in out.reasons), out.reasons

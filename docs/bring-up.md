@@ -60,8 +60,9 @@ MEASURED. REFUSED means the recording was not good enough to judge: record again
 
 Bench supply with a current limit, its output floating from earth; a second one for step 1.6. Multimeter that reads
 microamperes. Scope, 200 MHz or more, with short ground springs (the bandwidth is the builder's call: the shortest
-pulse is 27 ns). An electronic load that sinks up to 20 mA (step 5.12). Signal generator to 100 kHz. Calibrated DC source, 0 to 5 V, good to 0.2 mV (a tenth of A3's limit,
-the builder's call). SWD debug probe. The stand-in: a Pico 2 on its adapter board. Two 1 mm plastic fibers with
+pulse is 27 ns). An electronic load that sinks up to 20 mA (step 5.12). Signal generator to 100 kHz.
+The lab's meter is a **Rigol DM3068**, within a year of its calibration and within 5 °C of its calibration temperature; its case is on the mains.
+A **Rigol DP932E** supply serves the Tilt input (5.1) and the bond test (7.3). Light meter: **Thorlabs PM16-120 with the S120-ST adapter**. SWD debug probe. The stand-in: a Pico 2 on its adapter board. Two 1 mm plastic fibers with
 Versatile Link plugs; two 50/125 µm glass fibers with ST plugs. The harness from J901 to the two booth sockets, and two booth plugs: one that carries a lever, one that carries a button. The sockets stay loose on the bench until the front panel is made. The
 ambient sensor's board and its cable, the air sensor's board and its lead, and the leads of step 5.14. From stage 3: two battery packs and the fused battery cable (XH-073).
 
@@ -451,9 +452,10 @@ From here the hub runs on its packs, joined to the bench by fiber only. No USB c
 **4.3 A2: gain and band** (XH-020). Do it before A1, which uses the gain.
 - *Do:* take the 150 Ω out of the plugs. Drive pins 2 and 3 from a balanced generator of about 150 Ω, through one capacitor of
   220 µF, 25 V or more in each leg, plus side to the hub: the pins stand at 10.4 V. Measure `vin_rms` **at the pins**, with
-  a floating meter good to 0.5 %. Play 1 kHz at 10 mV rms, then tones from 20 Hz to 20 kHz, then 30 to 99 kHz (not 50 or
-  100 kHz: they fold to zero), then 1 kHz at 150 mV rms to clip. Write the tones file.
-  Record with `--test a2`; `python3 tools/a2_mic_band.py --tones tones.json a2.rec`.
+  the DM3068, 0.22 % there. Play 1 kHz at 50 mV rms (1.69 V rms out, 2.39 V peak, against +5.00 and -4.75 V [calc]), then tones from 20 Hz to 20 kHz
+  at the same 50 mV, then 30 to 99 kHz (not 50 or 100 kHz: they fold to zero), then 1 kHz at 150 mV rms to clip. Write the tones file.
+  **Unplug the meter once during the 1 kHz tone: the hub's reading must not change.** The meter's case is on the mains, so a change means it feeds hum or
+  loads the pins. Record with `--test a2`; `python3 tools/a2_mic_band.py --tones tones.json a2.rec`.
 - *Good:* PASS: gain ×34 ± 2 % (33.83 [calc]); flat within ±0.5 dB from 20 Hz to 20 kHz; 30 to 100 kHz at least 60 dB down;
   clean clipping at both ends, to code 32767 and to -31129, never "not measured" [target, §13].
 - *If not:* a droop or rise near 20 kHz: this ADC's own filter differs from its typical value. The filter taps are then
@@ -493,12 +495,13 @@ From here the hub runs on its packs, joined to the bench by fiber only. No USB c
 ## Stage 5: the other inputs, and P2 (Tasks 20 and 21)
 
 **5.1 A3: the Tilt input.**
-- *Do:* the calibrated source on J801. Record `--test a3` while you apply 0.000, 0.125, 0.250, 1.000, 4.000 and
-  5.000 V, then an open input, at least 1 s each. Write the steps file. `python3 tools/a3_tilt_dc.py --steps
-  steps.json a3.rec`. From the first run take the two readings at 0.125 and 4.000 V, in codes (volts × 32768 / 5).
+- *Do:* a steady supply of 0 to 5 V on J801, the DM3068 across it on its 20 V range: **the meter is the reference, not the supply's display.** Record `--test a3` while you apply 0.000, 0.125, 0.250, 1.000, 4.000 and
+  5.000 V, each within 10 mV and the last not above 5.000 V, then an open input, at least 1 s each. Write the steps file, with the meter's readings as `volts`. `python3 tools/a3_tilt_dc.py --steps
+  steps.json a3.rec`. From the first run take the two readings at 0.125 and 4.000 V, in codes (volts × 32768 / 5),
+  each corrected to exactly 0.125 and 4.000 V: add 6553.6 × (0.125 or 4.000 minus the meter's reading).
   Write them: `python3 tools/unit_block.py write --base unit-1.bin --tilt <a> <b> --out unit-1.bin`, load it as in
   2.13, and run A3 again.
-- *Good:* the second run PASSes: within **2 mV** at every voltage, an open input within 5 mV, the three levels told
+- *Good:* the second run PASSes: within **2 mV less the meter's own error** at every voltage (1.7 mV at 5 V; 0.004 % of the reading and 0.0005 % of the 20 V range [sheet]), an open input within 5 mV, the three levels told
   apart [target, §13].
 - *If not:* the block is refused if a point is more than 0.25 V out: then the input itself is wrong. An open input over 5 mV:
   the 1 MΩ to ground or a leaking protection part.
@@ -763,9 +766,10 @@ case before stage 8.
 - *If not:* fit the upper frame after the board. If that fails too, use the taller case of case design §5.
 
 **7.3 Bond and isolation** (XH-071, XH-059, XH-040, XH-085).
-- *Do:* panel on, all screws in. Four-wire: panel copper to case body, at each edge, and at the two short edges where no screw is. Then take
+- *Do:* panel on, all screws in. Set the DP932E to 1 A and at most 1 V, and send the 1 A through each joint: panel copper to case body, at each edge, and at
+  the two short edges where no screw is. Read the voltage right at the joint with the DM3068, on leads of its own. Then take
   H301's screw out, all cables off: AGND (TP305) to the case. Put the screw back.
-- *Good:* bond under **10 mΩ** everywhere (case design §5). Isolation: open circuit. With the screw back: under 1 Ω. H301's screw has a head of
+- *Good:* **10 mV or less** at 1 A everywhere, so 10 mΩ (case design §5). Isolation: open circuit. With the screw back: under 1 Ω. H301's screw has a head of
   6 mm or less and no washer.
 - *If not:* a poor bond is paint or a missing gasket. No isolation: a connector shell touches the panel. Check the BNCs first.
 
