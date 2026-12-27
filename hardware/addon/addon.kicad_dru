@@ -43,17 +43,25 @@
   (constraint clearance (min 3.0mm)))
 
 (rule "lead PROBE_P alone"
-  (condition "A.NetName == 'PROBE_P' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN')")
+  (condition "A.NetName == 'PROBE_P' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN' || B.NetName == 'PROBE_SH' || B.NetName == 'PROBE_SM')")
   (constraint clearance (min 3.0mm)))
 
 (rule "lead PROBE_N alone"
-  (condition "A.NetName == 'PROBE_N' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN')")
+  (condition "A.NetName == 'PROBE_N' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN' || B.NetName == 'PROBE_SH' || B.NetName == 'PROBE_SM')")
+  (constraint clearance (min 3.0mm)))
+
+(rule "lead PROBE_SH alone"
+  (condition "A.NetName == 'PROBE_SH' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN' || B.NetName == 'PROBE_SH' || B.NetName == 'PROBE_SM')")
+  (constraint clearance (min 3.0mm)))
+
+(rule "lead PROBE_SM alone"
+  (condition "A.NetName == 'PROBE_SM' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN' || B.NetName == 'PROBE_SH' || B.NetName == 'PROBE_SM' || B.NetName == 'PROBE_NA')")
   (constraint clearance (min 3.0mm)))
 
 (rule "lead PROBE_PM alone"
-  (condition "A.NetName == 'PROBE_PM' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN' || B.NetName == 'PROBE_PA' || B.NetName == 'PROBE_NA')")
+  (condition "A.NetName == 'PROBE_PM' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN' || B.NetName == 'PROBE_SH' || B.NetName == 'PROBE_SM' || B.NetName == 'PROBE_PA' || B.NetName == 'PROBE_NA')")
   (constraint clearance (min 3.0mm)))
 
 (rule "lead PROBE_NM alone"
-  (condition "A.NetName == 'PROBE_NM' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN' || B.NetName == 'PROBE_PA' || B.NetName == 'PROBE_NA')")
+  (condition "A.NetName == 'PROBE_NM' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN' || B.NetName == 'PROBE_SH' || B.NetName == 'PROBE_SM' || B.NetName == 'PROBE_PA' || B.NetName == 'PROBE_NA')")
   (constraint clearance (min 3.0mm)))

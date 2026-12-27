@@ -169,12 +169,12 @@ def test_the_two_grounds_meet_only_in_the_diodes_and_one_capacitor(net):
 def test_no_socket_gives_more_than_its_supply(net):
     """Section 0's table of shorted cables, and the return resistors of inputs 14 and 16."""
     f, p = net.fn("lever force"), net.fn("breath pressure")
-    sens, = [u for u in net.of("TPS22943") if net.at(u, 5) == "+5V_A"]
-    assert net.at(f, 1) == net.at(p, 1) == net.at(sens, 1) and net.at(sens, 4) == "+5V_A"
+    sens, = [u for u in net.of("TPS22941") if net.at(u, 5) == "+5V_A"]
+    assert net.at(f, 1) == net.at(p, 1) == net.at(sens, 1) and net.at(sens, 4) == "AGND"  # ON is active low
     # Force's return goes through pressure's: 22.1 ohm for force, 4.7 for pressure, summed at input 14.
     assert net.between(net.at(f, 3), net.at(p, 5)) == ["17.4"] and net.between(net.at(p, 5), "AGND") == ["4.7"]
     assert not net.between(net.at(f, 3), "AGND") and net.between(net.at(f, 3), adc_net(net, 14)) == ["100"]
-    cell, = net.of("TPS22941")
+    cell, = [u for u in net.of("TPS22941") if u != sens]
     ldo, = net.of("LP5907MFX-2.5")
     assert net.at(cell, 5) == "+3V3" and net.at(cell, 4) == "AGND"  # ON is active low
     assert net.at(ldo, 1) == net.at(cell, 1)
@@ -264,8 +264,8 @@ def test_the_parts_drawn_are_the_parts_listed(net):
 # by the number in its maker's sheet. "-" is a pin left open.
 CHIP_PINS = {
     "TPS3839DBZ": [{1: "AGND", 2: "A5_GOOD", 3: "+5V_A"}],  # SBVS193D
-    "TPS22943": [{1: "ADC_VBD", 2: "AGND", 3: "-", 4: "A5_GOOD", 5: "+3V3"}, {1: "SENS_5V", 2: "AGND", 3: "-", 4: "+5V_A", 5: "+5V_A"}],
-    "TPS22941": [{1: "CELL_3V3", 2: "AGND", 3: "-", 4: "AGND", 5: "+3V3"}],  # SLVS832D
+    "TPS22943": [{1: "ADC_VBD", 2: "AGND", 3: "-", 4: "A5_GOOD", 5: "+3V3"}],
+    "TPS22941": [{1: "SENS_5V", 2: "AGND", 3: "-", 4: "AGND", 5: "+5V_A"}, {1: "CELL_3V3", 2: "AGND", 3: "-", 4: "AGND", 5: "+3V3"}],  # SLVS832D
     "LP5907MFX-2.5": [{1: "CELL_3V3", 2: "AGND", 3: "CELL_3V3", 4: "-", 5: "CELL_2V5"}],
     "REF3440T": [{1: "-", 2: "AGND", 3: "-", 4: "+5V_A", 5: "-", 6: "VREF1"}, {1: "-", 2: "AGND", 3: "-", 4: "+5V_A", 5: "-", 6: "VREF2"}],  # SBAS804G, Figure 5-2
     "ADS8332": [{8: "ADC_RESET_N", 10: "ADC_SCLK", 11: "ADC_CS", 12: "ADC_MOSI", 14: "AGND", 15: "ADC_CONVST", 16: "ADC_VBD",
@@ -304,7 +304,7 @@ def test_each_cell_and_the_probe_have_their_own_amplifier_the_right_way_round(ne
                 clamped(net, net.at(u, pin))
     assert len(amps) == 5
     j = net.fn("breath probe")
-    assert net.at(j, 3) == "AGND"
+    assert net.at(j, 3) == "PROBE_SH"
 
 
 def clamped(net, name: str) -> None:
@@ -344,6 +344,8 @@ def test_the_breath_probe_can_send_little_into_an_animal_and_tells_a_touching_ti
         return []
 
     assert far(plus, "+5V_A") == ["10M"] * 3 and far(minus, "AGND") == ["10M"] * 2
+    shield = net.at(j, 3)  # through as much as a wire: nothing on the socket is the hub's ground itself
+    assert far(shield, "AGND") == ["100k"] * 2 and {net.parts[r]["part"] for r, _ in net.nets[shield]} <= {"R", "ESD2CANFD24", net.parts[j]["part"]}
     for w in (plus, minus):
         others = {net.parts[r]["part"] for r, _ in net.nets[w]} - {"R", "TestPoint", "ESD2CANFD24", net.parts[j]["part"]}
         assert others <= {"C"} and sum(net.parts[r]["part"] == "R" for r, _ in net.nets[w]) == 2
@@ -448,8 +450,8 @@ def test_a_lead_near_the_animal_may_only_stand_beside_harmless_nets(net):
     supplies = {"+5V_A", "+3V3", "SENS_5V", "CELL_3V3", "CELL_2V5", "ADC_VBD", "VREF1", "VREF2", "V1R0", "V2R0", "CLIPA_FEED", "MOD_5V"}
     driven = {net.at(u, pin) for part, pins in OUTPUTS.items() for u in net.of(part) for pin in pins}
     inputs = {net.at(u, pin) for u in net.of("INA188") for pin in (2, 3)}
-    middles = {"PROBE_PM", "PROBE_NM", "CLIPA_LEAD", "CLIPA_BACK"}
-    on_socket = {net.at(net.fn("breath probe"), 1), net.at(net.fn("breath probe"), 2)} | {net.at(net.fn("clip, version A"), p) for p in (1, 3, 5)}
+    middles = {"PROBE_PM", "PROBE_NM", "PROBE_SM", "CLIPA_LEAD", "CLIPA_BACK"}
+    on_socket = {net.at(net.fn("breath probe"), p) for p in (1, 2, 3)} | {net.at(net.fn("clip, version A"), p) for p in (1, 3, 5)}
     assert set(addon_pcb.LEADS) == on_socket | middles
     for lead, near in addon_pcb.LEADS.items():
         for other in near:

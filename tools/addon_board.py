@@ -59,8 +59,8 @@ RADAR = ("+3V3", 75.0, 75.0, "the radar, if the hub fed it")
 LDO_MAX = {"+5V_A": 150.0, "+12V_A": 150.0, "-12V_A": 200.0, "+3V3": 300.0}  # mA, data sheets p.1
 THETA = {"+5V_A": 63.4, "+12V_A": 63.4, "+3V3": 249.2}  # degC/W: TPS7A49 DGN, TLV702 DBV (SLVSAG6D p.4)
 DROP = {"+5V_A": V14 - 5.06, "+12V_A": V14 - 12.05, "+3V3": V5 - 3.3}
-CASE_C, TJ_MAX = 40.0, 125.0  # the air in the case [call]
-# The chair cells' switch, TPS22941 (SLVS832D p.4, 5): mA at most; s on at most and off at least while a short lasts.
+CASE_C, TJ_MAX = 45.0, 125.0  # the air in the case [call], as the hub's own checks take it
+# The two sensor switches (the cells', and force and pressure's), TPS22941 (SLVS832D p.4, 5): mA at most; s on at most and off at least while a short lasts.
 CELL_LIM, CELL_ON, CELL_OFF = 80.0, 20e-3, 40e-3
 
 
@@ -82,6 +82,12 @@ def cell_short_ma() -> tuple[float, float]:
     """mA on +3V3 with a chair-cell cable shorted: while the switch conducts, and averaged over its retries. The
     limit holds for both cell sockets together, so the bridges' own current is inside it."""
     rest = hub_load("+3V3") + addon_load("+3V3", 2) - BRIDGES_MA * 1.02 * 402 / 396
+    return rest + CELL_LIM, rest + CELL_LIM * CELL_ON / (CELL_ON + CELL_OFF)
+
+
+def sensor_short_ma() -> tuple[float, float]:
+    """The same on +5V_A with a force or pressure cable shorted (the two sensors' own current counted on top)."""
+    rest = hub_load("+5V_A") + addon_load("+5V_A", 2)
     return rest + CELL_LIM, rest + CELL_LIM * CELL_ON / (CELL_ON + CELL_OFF)
 
 
@@ -322,12 +328,12 @@ def barrier_ua(c: float, v: float = MAINS_V, f: float = MAINS_HZ) -> float:
 # --- Parts (one board; DigiKey, one piece, USD, read 2026-12-25; the design's section 10 is held to this list) ------
 PARTS = (
     ("ADS8332IPW", 2, 23.02), ("INA188IDR", 5, 5.01), ("MCP6004-I/ST", 3, 0.53), ("REF3440TIDBVR", 2, 4.32),
-    ("TPS22943DCKR", 2, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("LP5907MFX-2.5/NOPB", 1, 0.89),
+    ("TPS22943DCKR", 1, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("LP5907MFX-2.5/NOPB", 1, 0.89),
     ("BAV199LT1G", 14, 0.16),
     ("BHR-12-VUA", 1, 0.61), ("FCS-12-SG", 2, 0.43), ("HR30-6R-6S(71)", 1, 11.76),
     ("MPJ-T-F", 1, 5.71),
 )
-UNPRICED = (("TPS22941DCKR", 1), ("MCP6001T-I/OT", 1), ("B3B-PH-K", 1), ("ESD2CANFD24DBZRQ1", 9))  # no price or stock read at DigiKey
+UNPRICED = (("TPS22941DCKR", 2), ("MCP6001T-I/OT", 1), ("B3B-PH-K", 1), ("ESD2CANFD24DBZRQ1", 10))  # no price or stock read at DigiKey
 M12_SOCKETS, M12_EACH = 5, 25.18  # Phoenix 1419690, proposed for the lab; RSP Supply's page, 2026-12-27
 PARTS_A = (("LM4040B41IDBZR", 1, 0.84), ("BZT52C5V1-TP", 2, 0.14))
 PARTS_B = (
@@ -402,7 +408,9 @@ def main() -> None:
     print(f"cells clip at {cell_clip_n(INA_G_CELL):.0f} N ({cell_clip_n(1 + 50e3 / 124):.0f} at a gain of 404); link's greatest sum {4.75 / 4e-3:.0f} N")
     print(f"amplifier's own delay: probe {ina_delay(INA_G_TC) * 1e3:.3f} ms, total {(total_delay(10, True)[0] + ina_delay(INA_G_TC)) * 1e3:.2f}; "
           f"cells {ina_delay(INA_G_CELL) * 1e3:.3f} ms, total {(total_delay(10)[0] + ina_delay(INA_G_CELL)) * 1e3:.2f}")
-    print(f"+5V_A with one sensor cable shorted: {hub_load('+5V_A') + addon_load('+5V_A', 2) + 80:.0f} mA, {junction_c('+5V_A', hub_load('+5V_A') + addon_load('+5V_A', 2) + 80):.0f} degC")
+    peak, mean = sensor_short_ma()
+    print(f"+5V_A with one sensor cable shorted: {peak:.0f} mA for {CELL_ON * 1e3:.0f} ms at most, {mean:.0f} mA on average; "
+          f"junction {junction_c('+5V_A', mean):.0f} degC on the average, {junction_c('+5V_A', peak):.0f} if it stayed on")
     print(f"drift for 10 degC: {INA_DRIFT * 10 / (CELL_UV_N * 1e-6):.2f} N a cell; INA826 {2e-6 * 10 / (CELL_UV_N * 1e-6):.1f} N; "
           f"probe {INA_DRIFT * 10 / TYPE_T:.3f} degC; range +-{(VREF / 2 - 0.25) / INA_G_TC / TYPE_T:.0f} degC, "
           f"less {INA_IOS * TC_RS / TYPE_T:.0f} degC of offset at most from the amplifier's own input currents")

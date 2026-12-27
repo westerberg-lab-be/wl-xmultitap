@@ -184,8 +184,9 @@ def build(s: Sheet) -> None:
     b.r("100k", "ADC_MOSI", "AGND")
     s.newline()
 
-    # --- Lever force and breath pressure: one switch, each its own return resistor.
-    b.u("TPS22943", {"5": "+5V_A", "4": "+5V_A", "2": "AGND", "1": "SENS_5V", "3": None}, "Package_TO_SOT_SMD:SOT-353_SC-70-5", "TPS22943DCKR", TI)
+    # --- Lever force and breath pressure: one switch that retries, as the cells' does (steady, a short would hold the hub's
+    # regulator at 122 degC in 45 degC air); each its own return resistor.
+    b.u("TPS22941", {"5": "+5V_A", "4": "AGND", "2": "AGND", "1": "SENS_5V", "3": None}, "Package_TO_SOT_SMD:SOT-353_SC-70-5", "TPS22941DCKR", TI)
     b.c("1u", "+5V_A", "AGND")
     b.c("1u", "SENS_5V", "AGND")
     b.header("xh", "lever force", ["SENS_5V", "FORCE_SIG", "FORCE_RTN"])
@@ -246,7 +247,7 @@ def build(s: Sheet) -> None:
     # --- The breath probe, a thermocouple, drawn as if its tip were bare and touched an animal at the hub's ground. 30 M to
     # +5V_A and 20 M to AGND set its level (2.0 V) and pull a cut lead apart; 200 k a wire limit what a failed amplifier can
     # send. No clamps to +5V_A here: each would be one more part whose failure feeds the lead, and 200 k protects as well.
-    b.header("ph", "breath probe", ["PROBE_P", "PROBE_N", "AGND"])
+    b.header("ph", "breath probe", ["PROBE_P", "PROBE_N", "PROBE_SH"])  # the shield, through resistors of its own (drawn last)
     b.esd("PROBE_P", "PROBE_N")
     b.r("10M", "+5V_A", "PROBE_UP1")
     b.r("10M", "PROBE_UP1", "PROBE_UP2")
@@ -307,6 +308,11 @@ def build(s: Sheet) -> None:
     for i in range(0, 12, 4):
         b.quad(amps[i:i + 4])
     b.reference("VREF2")  # last, so that every other chip keeps its number
+    # The probe's shield, last for the same reason: 200 k to AGND, as each of its wires has, so that a hub ground gone wrong
+    # sends microamperes and not a milliampere through an animal that touches it (wl-xspectator's question, 2026-12-27).
+    b.r("100k", "PROBE_SH", "PROBE_SM")
+    b.r("100k", "PROBE_SM", "AGND")
+    b.esd("PROBE_SH", "PROBE_SH")
     s.newline()
     for net in ("+5V_A", "ADC_VBD", "VREF1", "VREF2", "V2R0", "V1R0", "SENS_5V", "CELL_3V3", "CELL_2V5", "CLIPA_REF", "+3V3",
                 "A5_GOOD", "SENS_I_M", "CELL_I_M", "ADC_CONVST", "ADC_SCLK", "ADC_MOSI", "ADC_CS", "ADC_SDO", "AGND", "GND"):

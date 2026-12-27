@@ -35,10 +35,11 @@ CLIP_X = 57.0  # the clip's end of the board: left of this, no +5V_A plane
 # what stands behind a limiting resistor of its own. Everything else, driven outputs and supplies alike, stays LEAD_GAP away.
 # A bridge past both of a wire's resistors shows nowhere in use, so the far end of a pair is kept off the lead as well.
 _CLIP = ("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN", "CLIPA_LEAD", "CLIPA_BACK", "CLIPA_MID", "WATCH_MID", "WATCH_IN", "CLIP_M")
-_PROBE = ("PROBE_P", "PROBE_N", "PROBE_PM", "PROBE_NM", "PROBE_UP1", "PROBE_UP2", "PROBE_DN")
+_PROBE = ("PROBE_P", "PROBE_N", "PROBE_PM", "PROBE_NM", "PROBE_UP1", "PROBE_UP2", "PROBE_DN", "PROBE_SH", "PROBE_SM")
 LEADS = {
     "CLIPA_VP": (*_CLIP, "PULSE_1"), "CLIPA_SIG": _CLIP, "CLIPA_RTN": _CLIP, "CLIPA_LEAD": (*_CLIP, "CLIPA_REF", "PULSE_1"), "CLIPA_BACK": _CLIP,
-    "PROBE_P": _PROBE, "PROBE_N": _PROBE, "PROBE_PM": (*_PROBE, "PROBE_PA", "PROBE_NA"), "PROBE_NM": (*_PROBE, "PROBE_PA", "PROBE_NA"),
+    "PROBE_P": _PROBE, "PROBE_N": _PROBE, "PROBE_SH": _PROBE, "PROBE_SM": (*_PROBE, "PROBE_NA"),
+    "PROBE_PM": (*_PROBE, "PROBE_PA", "PROBE_NA"), "PROBE_NM": (*_PROBE, "PROBE_PA", "PROBE_NA"),
 }
 PROBE_CUT = (72.0, 23.0)  # no +5V_A plane under the probe's leads: left of this x, above this y
 LANE = 1.8  # mm kept free beside the converters' control pins
@@ -217,7 +218,8 @@ def plan(comps):
     for ref in [r for r in left() if set(comps[r].pads.values()) == {"AGND", "GND"} and r[0] in "CD"]:
         num = next(n for n, m in comps[ref].pads.items() if m == "GND")
         p.place_near(ref, [[(num, pin("J101", "2" if ref[0] == "C" else "4"))]], everywhere, radius=12.0)
-    # Each socket's suppressor at its header.
+    # Each socket's suppressor at its header; the probe's shield has the narrow place between the headers.
+    p.fix(next(r for r in left() if r[0] == "D" and set(comps[r].pads.values()) == {"PROBE_SH", "AGND"}), 60.0, 9.9, 0)
     for d in sorted((r for r in left() if comps[r].value == "ESD2CANFD24"), key=g._refkey):
         nets = [comps[d].pads["1"], comps[d].pads["2"]]
         j = next(j for j in HEADERS if set(nets) <= set(comps[j].pads.values()))
@@ -292,8 +294,8 @@ def _by(comps, p, kind, *nets):
 
 
 def probe_ladder(comps, p) -> None:
-    """The probe's limiting resistors in four columns under its header, each column's lead end at the top."""
-    for kind, a, b, x, y in (("R", "PROBE_N", "PROBE_NM", 59.0, 16.2), ("R", "PROBE_NM", "PROBE_NA", 59.0, 20.6),
+    """The probe's limiting resistors in five columns under its header, each column's lead end at the top."""
+    for kind, a, b, x, y in (("R", "PROBE_SH", "PROBE_SM", 56.3, 16.2), ("R", "PROBE_SM", "AGND", 56.3, 20.6), ("R", "PROBE_N", "PROBE_NM", 59.0, 16.2), ("R", "PROBE_NM", "PROBE_NA", 59.0, 20.6),
                              ("C", "PROBE_N", "AGND", 60.7, 16.2), ("R", "PROBE_N", "PROBE_DN", 62.4, 16.2), ("R", "PROBE_DN", "AGND", 62.4, 20.6),
                              ("R", "PROBE_P", "PROBE_PM", 66.0, 16.2), ("R", "PROBE_PM", "PROBE_PA", 66.0, 20.6),
                              ("R", "PROBE_P", "PROBE_UP2", 69.0, 16.2), ("R", "PROBE_UP2", "PROBE_UP1", 69.0, 20.6), ("R", "PROBE_UP1", "+5V_A", 69.0, 25.0)):
