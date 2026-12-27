@@ -254,6 +254,12 @@ def ground_vias(comps, at, zones) -> fanout.Copper:
     pads = fanout.board_pads(comps, at)
     cu = fanout.Copper(fanout.PadField(pads))
     centers = {ref: at[ref][:2] for ref in comps}
+    # Each converter's VBD pin to its capacitor, under the chip's body: every trial left one of the two open.
+    where = {(q.ref, q.num): (q.x, q.y) for q in pads}
+    for ic in ("U104", "U105"):
+        x, y = where[ic, "16"]
+        cx, cy = min(((q.x, q.y) for q in pads if q.ref[0] == "C" and q.net == "ADC_VBD" and abs(q.x - at[ic][0]) < 2.5), key=lambda c: abs(c[1] - y))
+        fanout.power_joins(cu, [("ADC_VBD", [(x, y), (cx, y), (cx, cy)], 0.3)])
     for ref in ("U104", "U105", "U117", "U118", "U119"):  # the close-pitched chips' own ways out stay free
         fanout.signal_rays(cu, [q for q in pads if q.ref == ref and q.net != "AGND"], centers[ref], 1.6)
     kept = [[(min(x for x, _ in z[2]), min(y for _, y in z[2])), (max(x for x, _ in z[2]), max(y for _, y in z[2]))]
@@ -324,8 +330,8 @@ def clip_ladder(comps, p) -> None:
 g.SMALL_MOUNT.setdefault(NAME, g.MOUNT)
 g.PLANS[NAME] = plan
 # Signals on F.Cu and B.Cu, and where those are full on In2.Cu, across the +5V_A plane, which carries 30 mA. On two layers ten
-# connections stayed open (the trial of 2026-12-27). The router's own costs, three times F.Cu's for every other layer, crowd the top.
-route_pcb.LAYERS[NAME] = ["--layers", "F.Cu", "In2.Cu", "B.Cu", "--layer-costs", "1", "3", "1.2", "--no-power-tap-neckdown"]
+# connections stayed open (the trial of 2026-12-27). Equal costs left the fewest open (3 of 3 to 10, the same evening).
+route_pcb.LAYERS[NAME] = ["--layers", "F.Cu", "In2.Cu", "B.Cu", "--layer-costs", "1", "1", "1", "--no-power-tap-neckdown"]
 route_pcb.FIRST[NAME] = []
 
 _shared_build = g.build
