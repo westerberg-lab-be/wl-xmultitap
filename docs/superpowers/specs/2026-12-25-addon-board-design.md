@@ -180,32 +180,34 @@ By the lab's rule of 2026-12-27 (one connector type per job): **sensors on M12, 
 - **The clip keeps a plug that fits no other socket on the hub** (the PI, 2026-12-27), so it can never reach another sensor's 5 V. Drawn as Hirose HR30, 6-way; the hub's lever leaves that family. The part is not final: version B needs a plastic socket rated for its barrier (section 7), and the HR30's mating plug, HR30-6P-6P(31), showed no stock.
 - **The breath probe keeps its miniature type T plug [call]:** it comes on the probe's own lead, and contacts of another metal would add thermocouples of their own.
 
-**All M12 plugs of this kind fit each other, so the contacts make a mix-up harmless and visible:** supply and return lie on the same contacts everywhere, and each sensor's signal on its own. The lever's column is wl-xcon's proposal for the hub's front panel, to be checked again once that is on `main`.
+**All M12 plugs of this kind fit each other, so the contacts make a mix-up harmless and visible:** supply and return lie on the same contacts everywhere, and each sensor's signal on its own. **Changed on 2026-12-28:** the supply is on 3 and the return on 5, 7 and 8, as at the hub's lever (`docs/hardware/parts.md`) and at the kiosk's front socket (wl-xarcade's `sensors.kicad_sch`: 3 its 5 V, 4 an output, 5 an input, 7 and 8 ground; 1, 2 and 6 spare). With the earlier plan, supply 1 and return 4, 6 and 8, a plug in the kiosk's socket or the other way round would have shorted a 5 V supply. **No lead is made to the earlier plan.**
 
 | Contact | Lever force | Breath pressure | Cells (two sockets) | Trial | Hub's lever |
 |---|---|---|---|---|---|
-| 1 | supply, 5 V | supply, 5 V | supply, 2.5 V | empty | supply, 5 V |
+| 1 | signal | empty | signal, first cell − | empty | presence |
 | 2 | empty | signal | signal, first cell + | signal, radar 1 | supply sense |
-| 3 | empty | empty | signal, first cell − | empty | presence |
-| 5 | empty | empty | signal, second cell + | empty | signal |
-| 7 | signal | empty | signal, second cell − | signal, radar 2 | empty |
-| 4, 6 and 8 | return | return | return | return | return |
+| 3 | supply, 5 V | supply, 5 V | supply, 2.4 V | empty | supply, 5 V |
+| 4 | empty | empty | signal, second cell − | empty | empty |
+| 6 | empty | empty | signal, second cell + | signal, radar 2 | signal |
+| 5, 7 and 8 | return | return | return | return | return |
 
 **A plug in the wrong socket** (from the circuit, to be tried on the first unit):
 
 | Plug | In the socket of | What the hub sees |
 |---|---|---|
-| Force, pressure, lever | another of these three | the signal contact is open or at the supply, or presence is open: not measured |
+| Force, pressure, lever | another of these three | the signal contact is open, at the supply or at the return, or the lever's sense wire is open: not measured |
 | Force, pressure, lever | cells | an open cell wire: that amplifier at its low end, not measured |
 | Cells | force | about 2.5 V, **a believable force**, but input 14 rises from 66 to about 550 mV: over its upper limit, not measured |
 | Cells | pressure | about 2.5 V, but about 117 mV of input 14 are this plug's, where pressure gives 18 to 26: over the upper limit, not measured |
-| Cells | hub's lever | two bridges pull that supply down to about 4 V, and the sense wire shows 2 V instead of 5: its fault line, not measured |
+| Cells | hub's lever | two bridges pull that supply down to about 4 V, and the sense wire shows a cell's 2 V instead of 5: its fault line, not measured |
 | Cells, first pair | second pair | the sum is right; a dead cell is named wrongly |
-| Trial (radar, own battery) | force | a voltage in the band, but the 66 mV on input 14 are missing: not measured |
-| Trial | pressure | the same, with 18 to 26 mV missing: **the narrowest check here** † |
+| Trial (radar, own battery) | force | the signal contact is open: not measured |
+| Trial | pressure | a voltage in the band, but the 18 to 26 mV on input 14 are missing: **the narrowest check here** † |
 | Trial | cells | two of that pair's four wires are open: both amplifiers at their low end, and input 16 lacks 60 mV: not measured |
-| Trial | hub's lever | presence and position open: not measured |
+| Trial | hub's lever | presence open: not measured |
 | Any sensor | trial | no supply there. **A trial input has no check of its own** and shows some level |
+| Any of these | the kiosk's front | its 5 V on the plug's supply, ground on the return, and its input at ground. Only a cell's wire meets its output, a passive bridge. Nothing is shorted, and the kiosk's own sensor is missing |
+| The kiosk's | any of these | supply and ground meet their own; its output is held at the return. The signal contacts of force and pressure stay open, and the cells' first pair too: not measured |
 
 **Input 14's rule for the firmware.** It adds two sensors, so its window depends on which are there [call]; limits are set after test I:
 
