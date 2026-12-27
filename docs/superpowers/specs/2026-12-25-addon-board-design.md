@@ -483,4 +483,6 @@ Settled 2026-12-27: the clip's plug is of its own kind, and the rear panel becom
 
 **For the sensors' session:** does the clip give enough signal at 3.1 V? Settled: relative breath temperature, one summed chair force with a dead cell flagged, nothing above 100 Hz, the radar on its own battery.
 
+**A spike above the supply, not settled** (2026-12-28): when a short begins at the plug itself, tracks and a chip's own capacitance can ring for some nanoseconds. With an instant, perfect short and 50 pF in the chip, +5V_A reaches 5.9 V at the most with 12 nH of track; the farthest supply pin is 4.4 mm from its capacitor, about 4 nH (SIMULATED, an upper bound). The chips allow 6 V (TPS22941, SLVS832D p. 3, the tightest), 7 V (ADS8332, SBAS363E p. 6; MCP6001/4, DS20001733L p. 3; TPS3839, its sheet's p. 6) and 40 V (INA188, SBOS632 p. 4), all read 2026-12-28. **The REF3440T's limit is not read:** its sheet was not to be had that day. A probe on +5V_A at U106 and U103 while the ribbon is shorted settles it on the bench.
+
 **Not checked:** the type T slope and the IT-18's plug are UNVERIFIED; only the chair cells' and the probe's wire faults were simulated, on idealized amplifiers; the battery's capacity and the clip's current at 3 V are assumed.
