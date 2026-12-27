@@ -67,8 +67,8 @@ def _mic(s: Sheet, n: int, opamp_pins: tuple[str, str, str]) -> dict[str, str]:
            "Connector_Audio:Jack_XLR_Neutrik_NC3FAAH2_Horizontal", "J",
            {"MPN": "NC3FAAH2", "Function": f"mic {n}, XLR pin 2 +",
             "Note": "the panel fit read from Neutrik's ST-NC3FAAH2 drawing (parts.md)"})
-    s.part("wl-xmultitap", "ESD2CAN24", "ESD2CAN24", {"1": hot, "2": cold, "3": "AGND"},
-           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CAN24DBZRQ1"})
+    s.part("wl-xmultitap", "ESD2CANFD24", "ESD2CANFD24", {"1": hot, "2": cold, "3": "AGND"},
+           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CANFD24DBZRQ1"})
     # RF network at the jack (Figure 5's C1, C2, C3): 470 pF across each leg to a node, 47 pF to the case.
     s.c("470p", cold, f"{m}_RF", C0603)
     s.c("470p", f"{m}_RF", hot, C0603)
@@ -85,7 +85,7 @@ def _mic(s: Sheet, n: int, opamp_pins: tuple[str, str, str]) -> dict[str, str]:
     # pins taking no more than 3.3 V.
     s.part("wl-xmultitap", "INA181", "INA181A1", {"3": "+12V_PH", "4": f"{m}_PH", "5": "AGND", "6": "+5V_A",
                                               "1": f"{m}_PHI_OUT", "2": "AGND"},
-           "Package_TO_SOT_SMD:SOT-23-6", "U", {"MPN": "INA181A1IDBVR"})
+           "Package_TO_SOT_SMD:SOT-23-6", "U", {"MPN": "INA181A1IDBVT"})
     s.c("100n", "+5V_A", "AGND", C0603)
     s.r("10k", f"{m}_PHI_OUT", f"{m}_PH_I")
     s.c("100n", f"{m}_PH_I", "GND", C0603)
@@ -97,11 +97,11 @@ def _mic(s: Sheet, n: int, opamp_pins: tuple[str, str, str]) -> dict[str, str]:
     s.r(LEG, f"{m}_COLD_C", f"{m}_INM")
     # D1-D4 (1N4004GP): each input to both supplies.
     for net in (f"{m}_INP", f"{m}_INM"):
-        s.two("D", "1N4004GP", "+12V_A", net, DO41, "D", {"MPN": "1N4004GP-E3/54"})
-        s.two("D", "1N4004GP", net, "-12V_A", DO41, "D", {"MPN": "1N4004GP-E3/54"})
+        s.two("D", "1N4004GP", "+12V_A", net, DO41, "D", {"MPN": "1N4004GP-E3/73"})
+        s.two("D", "1N4004GP", net, "-12V_A", DO41, "D", {"MPN": "1N4004GP-E3/73"})
     # D5, D6 (1N4148): anode RG1 -> -In, anode RG2 -> +In.
-    s.two("D", "1N4148W", f"{m}_INM", f"{m}_RG1", "Diode_SMD:D_SOD-123", "D", {"MPN": "1N4148W-7-F"})
-    s.two("D", "1N4148W", f"{m}_INP", f"{m}_RG2", "Diode_SMD:D_SOD-123", "D", {"MPN": "1N4148W-7-F"})
+    s.two("D", "1N4148W", f"{m}_INM", f"{m}_RG1", "Diode_SMD:D_SOD-123", "D", {"MPN": "1N4148W-E3-08"})
+    s.two("D", "1N4148W", f"{m}_INP", f"{m}_RG2", "Diode_SMD:D_SOD-123", "D", {"MPN": "1N4148W-E3-08"})
     # T-bias (R1, R2, R7).
     s.r(BIAS, f"{m}_INM", f"{m}_TB")
     s.r(BIAS, f"{m}_INP", f"{m}_TB")
@@ -131,7 +131,7 @@ def build(s: Sheet) -> None:
     nets.update(_mic(s, 2, ("5", "6", "7")))
     s.newline()
     s.part("wl-xmultitap", "OPA2197", "OPA2197", nets, "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "U",
-           {"MPN": "OPA2197IDR"})
+           {"MPN": "OPA2197ID"})
     s.c("100n", "+12V_A", "AGND", C0603)
     s.c("100n", "-12V_A", "AGND", C0603)
     s.c("10u 25V", "+12V_PH", "AGND", C1206)

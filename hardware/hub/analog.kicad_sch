@@ -191,7 +191,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "wl-xmultitap:ESD2CAN24"
+(symbol "wl-xmultitap:ESD2CANFD24"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -203,7 +203,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at -5.08 -6.35 0)
 			(effects
 				(font
@@ -229,7 +229,7 @@
 				)
 			)
 		)
-		(property "Description" "Two-channel bidirectional ESD diode, 24 V working, 3 pF, SOT-23"
+		(property "Description" "Two-channel bidirectional ESD diode, 24 V working, 2.5 pF, SOT-23"
 			(at 0 0 0)
 			(hide yes)
 			(effects
@@ -238,7 +238,7 @@
 				)
 			)
 		)
-		(symbol "ESD2CAN24_0_1"
+		(symbol "ESD2CANFD24_0_1"
 			(rectangle
 				(start -5.08 2.54)
 				(end 5.08 -5.08)
@@ -251,7 +251,7 @@
 				)
 			)
 		)
-		(symbol "ESD2CAN24_1_1"
+		(symbol "ESD2CANFD24_1_1"
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
@@ -1008,7 +1008,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 96.52 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -1020,7 +1020,7 @@
 			(at 98.55199999999999 45.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 98.55199999999999 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -1032,7 +1032,7 @@
 			(at 96.52 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 96.52 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -1419,7 +1419,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 452.12 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -1431,7 +1431,7 @@
 			(at 454.152 45.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 454.152 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -1443,7 +1443,7 @@
 			(at 452.12 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 452.12 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -1645,7 +1645,7 @@
 			(at 637.54 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "OPA2197IDR"
+		(property "MPN" "OPA2197ID"
 			(at 637.54 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -1947,7 +1947,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 96.52 114.3 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -1959,7 +1959,7 @@
 			(at 98.55199999999999 114.3 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 98.55199999999999 116.84 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -1971,7 +1971,7 @@
 			(at 96.52 114.3 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 96.52 114.3 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2307,7 +2307,7 @@
 			(at 393.7 119.38 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "OPA2197IDR"
+		(property "MPN" "OPA2197ID"
 			(at 393.7 119.38 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2609,7 +2609,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 96.52 154.94 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -2621,7 +2621,7 @@
 			(at 98.55199999999999 154.94 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 98.55199999999999 157.48 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -2633,7 +2633,7 @@
 			(at 96.52 154.94 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 96.52 154.94 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3288,7 +3288,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 96.52 193.04 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -3300,7 +3300,7 @@
 			(at 98.55199999999999 193.04 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 98.55199999999999 195.57999999999998 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -3312,7 +3312,7 @@
 			(at 96.52 193.04 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 96.52 193.04 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3920,7 +3920,7 @@
 			(at 38.1 236.22 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "OPA2197IDR"
+		(property "MPN" "OPA2197ID"
 			(at 38.1 236.22 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4175,7 +4175,7 @@
 			(at 226.06 236.22 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "OPA2197IDR"
+		(property "MPN" "OPA2197ID"
 			(at 226.06 236.22 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

@@ -57,7 +57,7 @@ ADDON = (
 )
 RADAR = ("+3V3", 75.0, 75.0, "the radar, if the hub fed it")
 LDO_MAX = {"+5V_A": 150.0, "+12V_A": 150.0, "-12V_A": 200.0, "+3V3": 300.0}  # mA, data sheets p.1
-THETA = {"+5V_A": 63.4, "+12V_A": 63.4, "+3V3": 187.1}  # degC/W: TPS7A49 DGN, TPS7A20 DBV
+THETA = {"+5V_A": 63.4, "+12V_A": 63.4, "+3V3": 249.2}  # degC/W: TPS7A49 DGN, TLV702 DBV (SLVSAG6D p.4)
 DROP = {"+5V_A": V14 - 5.06, "+12V_A": V14 - 12.05, "+3V3": V5 - 3.3}
 CASE_C, TJ_MAX = 40.0, 125.0  # the air in the case [call]
 

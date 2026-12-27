@@ -955,7 +955,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "wl-xmultitap:ESD2CAN24"
+(symbol "wl-xmultitap:ESD2CANFD24"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -967,7 +967,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at -5.08 -6.35 0)
 			(effects
 				(font
@@ -993,7 +993,7 @@
 				)
 			)
 		)
-		(property "Description" "Two-channel bidirectional ESD diode, 24 V working, 3 pF, SOT-23"
+		(property "Description" "Two-channel bidirectional ESD diode, 24 V working, 2.5 pF, SOT-23"
 			(at 0 0 0)
 			(hide yes)
 			(effects
@@ -1002,7 +1002,7 @@
 				)
 			)
 		)
-		(symbol "ESD2CAN24_0_1"
+		(symbol "ESD2CANFD24_0_1"
 			(rectangle
 				(start -5.08 2.54)
 				(end 5.08 -5.08)
@@ -1015,7 +1015,7 @@
 				)
 			)
 		)
-		(symbol "ESD2CAN24_1_1"
+		(symbol "ESD2CANFD24_1_1"
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
@@ -1188,7 +1188,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "Regulator_Linear:TPS7A20xxxDBV"
+(symbol "Regulator_Linear:LP5907MFX-3.3"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1204,7 +1204,7 @@
 				)
 			)
 		)
-		(property "Value" "TPS7A20xxxDBV"
+		(property "Value" "LP5907MFX-3.3"
 			(at 6.35 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1225,7 +1225,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps7a20.pdf"
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lp5907.pdf"
 			(at 0 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1236,7 +1236,7 @@
 				)
 			)
 		)
-		(property "Description" "300 mA Low Dropout Voltage Regulator, Fixed Output, 1.6..6.0Vin, Low-Noise (7μV RMS), 6.5μA IQ LDO, SOT-23"
+		(property "Description" "250-mA Ultra-Low-Noise Low-IQ LDO, 3.3V, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1247,7 +1247,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq Texas-Instruments"
+		(property "ki_keywords" "Single Output LDO Low-Noise"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1258,7 +1258,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SOT?23*"
+		(property "ki_fp_filters" "SOT?23*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1269,7 +1269,7 @@
 				)
 			)
 		)
-		(symbol "TPS7A20xxxDBV_0_1"
+		(symbol "LP5907MFX-3.3_0_1"
 			(rectangle
 				(start -5.08 -5.08)
 				(end 5.08 5.08)
@@ -3791,7 +3791,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 629.92 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -3803,7 +3803,7 @@
 			(at 631.952 45.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 631.952 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -3815,7 +3815,7 @@
 			(at 629.92 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 629.92 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3865,7 +3865,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 35.56 88.9 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -3877,7 +3877,7 @@
 			(at 37.592 88.9 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 37.592 91.44000000000001 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -3889,7 +3889,7 @@
 			(at 35.56 88.9 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 35.56 88.9 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4027,7 +4027,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Regulator_Linear:TPS7A20xxxDBV")
+		(lib_id "Regulator_Linear:LP5907MFX-3.3")
 		(at 35.56 124.46 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4039,7 +4039,7 @@
 			(at 37.592 124.46 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "TPS7A2033"
+		(property "Value" "LP5907"
 			(at 37.592 127.0 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -4051,7 +4051,7 @@
 			(at 35.56 124.46 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "TPS7A2033PDBVR"
+		(property "MPN" "LP5907MFX-3.3/NOPB"
 			(at 35.56 124.46 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5693,7 +5693,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 599.44 205.74 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5705,7 +5705,7 @@
 			(at 601.4720000000001 205.74 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 601.4720000000001 208.28 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -5717,7 +5717,7 @@
 			(at 599.44 205.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 599.44 205.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5767,7 +5767,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 670.56 205.74 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5779,7 +5779,7 @@
 			(at 672.592 205.74 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 672.592 208.28 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -5791,7 +5791,7 @@
 			(at 670.56 205.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 670.56 205.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -6181,7 +6181,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 325.12 248.92 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -6193,7 +6193,7 @@
 			(at 327.152 248.92 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 327.152 251.45999999999998 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -6205,7 +6205,7 @@
 			(at 325.12 248.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 325.12 248.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -6438,7 +6438,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 563.88 248.92 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -6450,7 +6450,7 @@
 			(at 565.912 248.92 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 565.912 251.45999999999998 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -6462,7 +6462,7 @@
 			(at 563.88 248.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 563.88 248.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

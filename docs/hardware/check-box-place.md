@@ -1,30 +1,37 @@
-# Check 2: does the hub's box fit at the booth?
+# Check 2: where can the hub's box stand?
 
-**10 minutes, at the booth. You need a tape measure and a phone. You need no knowledge of electronics.** The box holds the electronics that
-collect the animal's signals. Its size is fixed by the circuit board, so we must know the place is large enough before the board is ordered.
+**Since 2026-12-27 the order no longer waits for this.** The box can stand in three quite different ways; which one is chosen when the first unit is there. Nobody
+has measured the booth yet, so **one risk is left: if none of the three fits, room must be made in the booth.** The box can't be smaller: 36 × 16 × 7 cm, fixed by the circuit board.
 
-**The place:** low on the booth's frame, near the plate that holds the cameras, where the animal cannot see it. Later a second box, for the eye
-cameras, goes there too, and the hub's box stands on top of it. So the free height matters most.
+| | **1. Flat, low on the frame** (as designed) | **2. Upright against a post or side of the frame** | **3. Flat on a shelf or stand of its own** |
+|---|---|---|---|
+| How | On its bottom, over the later eye-camera box | Its bottom screwed to the post, sockets facing **down**; or turned, 36 high, sockets facing sideways | On its bottom, anywhere in the booth, also near the floor |
+| Free space, in cm | **36 wide, 31 deep, 18 high** | **36 wide, 31 high, 18 out from the post;** turned: 31 wide, 36 high, 18 out | **36 wide, 31 deep, 18 high** |
+| What the 31 and 18 are | 5 behind, 16 box, 10 plugs; 3 gap, 7 box, 8 batteries | the same, turned | the same |
+| Only here | Needs the room of the second box below it later | Must be **screwed**, not leaned. The batteries slide sideways, so their plates are fitted with the stop at the lower end | Not where the floor is washed or water stands; the box is not sealed |
+| Changes to the design | none | none to the box: the same four holes and standoffs | the eye-camera box stands apart |
 
 ![The space the box needs, from the front and from the side, in centimeters](img/box-place.svg)
 
-1. **Choose the place** and take one photo from the front and one from the side, with the tape measure in the picture. No animal and no people in the photo.
-2. **Measure the free space** and write it in the table. Measure to the nearest thing in the way, such as a bar, a cable or a wall.
-3. **Try the size:** cut or fold cardboard to 36 × 16 cm and hold it there. Can you still reach what is in front of it and above it?
+**Not possible:** sockets facing **up** (juice and water would run into them); outside the booth (its cables would cross the wall in copper).
+The box's position makes no difference to its electronics: it has no fan and no vents, and gives off 2 to 6 W.
 
-| | Needed, cm | You measured, cm |
+**Every place must also keep these.** The figures marked † are the builder's judgment, not a calculation.
+
+| | Limit | From |
 |---|---|---|
-| **Width,** left to right | **36** | |
-| **Depth,** front to back: 5 for a cable behind, 16 for the box, 10 for plugs in front | **31** | |
-| **Height:** 3 free under the box, 7 for the box, 8 for battery packs on top | **18** | |
-| **Height from the surface up to the next thing above it** (the second box needs part of this) | write it down | |
+| Light-spot cables from the screen (PD1, PD2) | up to about **6 m**; shorter is quieter | simulated with 1 nF, about 6 m of cable (`hardware/spice/gen_benches.py`) |
+| Lever and button cables | up to about **5 m** | 500 pF at most to the shield ([parts.md](parts.md), "The booth's inputs") |
+| Light sensor's network cable | keep under **3 m** † | not calculated |
+| Fibers, from the hub to the sync box | **5 m** in all, the part outside the booth included | the light budget (design §3) |
+| Microphone, tilt and joystick cables | **3 m** † | not calculated; test B1 listens in place |
+| Hum | **30 cm** † from power supplies, motors and the speakers' receiver; not beside the eye-camera box's power entry | aluminum does not stop low-frequency magnetic fields; only distance does. Test B1 measures it |
+| The animal | out of its sight and reach, cables too | design §10 |
+| Batteries | both reachable by hand without moving the box, about once in 20 hours | design §9, §10 |
+| Case | touches no metal of the booth: the insulating standoffs, 3 cm | case design §4 |
 
-The box itself, 36 × 16 × 7 cm with 3 cm free under it, cannot be smaller. The room for plugs, cable and battery packs is our estimate: if only
-that is short, write down by how much.
+Inside one booth, 2 to 3 m from the sensors to the wall (design §3), every place keeps the cable lengths. **No new part is needed:** the standoffs and a bracket were planned for
+place 1 too; places 2 and 3 use the same standoffs. A shelf, if none is there, is ordinary lab furniture.
 
-**What to answer:** the four numbers, the two photos, and one of these:
-- "It fits."
-- "It is too tight:" and where, for example "only 12 cm high on the left".
-- "There is no such place there, but there is one" and where.
-
-Send the photos with your answer; please do not put them into the repository.
+**When the first unit is there** (bring-up step 8.1): hold the closed box in place 1, then 2, then 3; take the first that has the free space above, with a hand able to reach both batteries. Plugs and cables may
+need less than the 10 and 5 cm allowed here, which are estimates.

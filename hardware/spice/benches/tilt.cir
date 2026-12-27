@@ -7,7 +7,7 @@ wl-xmultitap bench: Tilt
 * then `.tran` from 5 V with the cable pulled at 1 ms, to 100 ms, for the open input's settling.
 *
 * Parts and the model each runs on (resistors, capacitors and inductors are ideal, at their drawn value):
-*   D801 ESD2CAN24 (ESD2CAN24): stand-in ESD2CAN24_SI
+*   D801 ESD2CANFD24 (ESD2CANFD24): stand-in ESD2CANFD24_SI
 *   U301 ADS8588S (ADS8588S): stand-in ADS8588S_AIN
 *   U801 OPA2197 (OPA2197): maker OPAx197 (opa197)
 * Terminals (the bench drives their nets): J801 (Tilt)
@@ -20,7 +20,7 @@ RR801 N_TILT_IN 0 1e+06
 RR802 N_TILT_IN N_TILT_BUF_IN 10000
 RR803 N_TILT_BUF N_ADC_TILT 1000
 XU301_3 N_ADC_TILT 0 CODE_ADC_TILT ADS8588S_AIN params: FC=16k
-XD801 N_TILT_IN N_unconnected__D801_IO_Pad2_ 0 ESD2CAN24_SI
+XD801 N_TILT_IN N_unconnected__D801_IO_Pad2_ 0 ESD2CANFD24_SI
 XU801A N_TILT_BUF_IN N_TILT_BUF N_P12V_A N_M12V_A N_TILT_BUF OPAx197
 
 * --- rails at their set points (from the regulators' dividers in the netlist) ---

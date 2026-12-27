@@ -405,7 +405,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "wl-xmultitap:ESD2CAN24"
+(symbol "wl-xmultitap:ESD2CANFD24"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -417,7 +417,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at -5.08 -6.35 0)
 			(effects
 				(font
@@ -443,7 +443,7 @@
 				)
 			)
 		)
-		(property "Description" "Two-channel bidirectional ESD diode, 24 V working, 3 pF, SOT-23"
+		(property "Description" "Two-channel bidirectional ESD diode, 24 V working, 2.5 pF, SOT-23"
 			(at 0 0 0)
 			(hide yes)
 			(effects
@@ -452,7 +452,7 @@
 				)
 			)
 		)
-		(symbol "ESD2CAN24_0_1"
+		(symbol "ESD2CANFD24_0_1"
 			(rectangle
 				(start -5.08 2.54)
 				(end 5.08 -5.08)
@@ -465,7 +465,7 @@
 				)
 			)
 		)
-		(symbol "ESD2CAN24_1_1"
+		(symbol "ESD2CANFD24_1_1"
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
@@ -2251,7 +2251,7 @@
 		(uuid "4aefaadc-a8b8-54f0-8211-c740a00246f9")
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 96.52 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -2263,7 +2263,7 @@
 			(at 98.55199999999999 45.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 98.55199999999999 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -2275,7 +2275,7 @@
 			(at 96.52 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 96.52 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2325,7 +2325,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 167.64 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -2337,7 +2337,7 @@
 			(at 169.672 45.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 169.672 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -2349,7 +2349,7 @@
 			(at 167.64 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 167.64 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2393,7 +2393,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 238.76 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -2405,7 +2405,7 @@
 			(at 240.792 45.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 240.792 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -2417,7 +2417,7 @@
 			(at 238.76 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 238.76 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2467,7 +2467,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 309.88 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -2479,7 +2479,7 @@
 			(at 311.912 45.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 311.912 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -2491,7 +2491,7 @@
 			(at 309.88 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 309.88 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2689,11 +2689,11 @@
 			(at 147.32 101.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 147.32 101.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 147.32 101.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2889,11 +2889,11 @@
 			(at 330.2 101.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 330.2 101.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 330.2 101.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3089,11 +3089,11 @@
 			(at 513.08 101.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 513.08 101.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 513.08 101.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4755,11 +4755,11 @@
 			(at 91.44 226.06 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 91.44 226.06 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 91.44 226.06 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5097,11 +5097,11 @@
 			(at 386.08 226.06 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 386.08 226.06 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 386.08 226.06 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5506,11 +5506,11 @@
 			(at 35.56 254.0 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 35.56 254.0 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 35.56 254.0 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

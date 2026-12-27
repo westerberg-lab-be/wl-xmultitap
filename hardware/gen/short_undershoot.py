@@ -132,7 +132,7 @@ def run(short: str, near: bool, far: bool, celsius: float = 25.0, *, trip=0.5e-6
 
 
 def drop(i: float) -> float:
-    """D101's forward voltage, DFLS140: 0.51 V at 1 A (DS30446 p.2); above 2 A UNVERIFIED."""
+    """D101's forward voltage as the DFLS140's, 0.51 V at 1 A (DS30446 p.2); the DFLS160 on the board since 2026-12-27 has 0.50 (DS30548 p.2). Above 2 A UNVERIFIED."""
     return 0.0 if i <= 0 else min(0.3, 3 * i) if i < 0.1 else 0.51 + 0.06 * log(i) + 0.035 * i if i > 0.4 else 0.3 + (i - 0.1) * 0.57
 
 

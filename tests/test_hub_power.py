@@ -481,7 +481,7 @@ def test_each_check_sees_its_break():
 
     b = tl.board("hub")
     assert "'1': 'GND'" in clamp_faults(parts("D106", pins={"1": "GND", "2": AFTER}), b)[0]
-    assert "DFLS140-7" in clamp_faults(parts("D106", mpn="DFLS140-7"), b)[0]
+    assert "DFLS160-7" in clamp_faults(parts("D106", mpn="DFLS160-7"), b)[0]
     assert clamp_faults(parts("D106", pins={"1": "+5V0"}), b) == ["across P14_5V: "]
     far = copy.deepcopy(b)
     for p in far["fps"]["D106"]["pads"]:

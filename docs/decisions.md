@@ -90,3 +90,13 @@ Asked whether the order of the hub, `amb` and `air` may be prepared on these ter
 He was also told that two checks remain for someone in the lab: the network socket's drawing and the box's place.
 Not asked yet, and to come with the price: the thin noise and delay margins, and no start on a battery under about 7.1 V
 ([order-2026-12.md](hardware/order-2026-12.md)).
+
+## The parts out of stock, and the two checks, 2026-12-27
+Asked about replacement parts, the PI answered: "Yes, all eight (Recommended)". **It is not the order: he sees PCBWay's price first.**
+- **Eight part numbers are replaced,** by nine: the 3.3 V regulator became a TLV70233 on the hub and an LP5907 on `amb` ([order-2026-12.md](hardware/order-2026-12.md)).
+- He was told that the hub's new regulator gives a rougher supply, that the microphones don't run on it, that the first board measures whether its noise reaches the recorded signals, and that the
+  part is swapped if so; and that the new spark protection takes a smaller surge.
+- **Not part of it:** the three parts that wait for a delivery.
+
+Asked for someone to compare the network socket with its drawing and to measure the box's place, he answered: "find a way to do it yourself please." Both are
+answered from other sources and by leaving the place open: [check-network-socket.md](hardware/check-network-socket.md), [check-box-place.md](hardware/check-box-place.md).

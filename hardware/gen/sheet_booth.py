@@ -100,7 +100,7 @@ def _string(s: Sheet, values: tuple[str, ...], nets: tuple[str, ...]) -> None:
 
 
 def _clamp(s: Sheet, net: str, low: str, high: str) -> None:
-    s.part("Diode", "BAT54S", "BAT54S", {"1": low, "2": high, "3": net}, SOT23, "D", {"MPN": "BAT54S-7-F"})
+    s.part("Diode", "BAT54S", "BAT54S", {"1": low, "2": high, "3": net}, SOT23, "D", {"MPN": "BAT54S-E3-08"})
 
 
 def _quad(s: Sheet, supply: str, ground: str, units: tuple[tuple[str, str, str], ...]) -> None:
@@ -129,8 +129,8 @@ def build(s: Sheet) -> None:
     # ESD at the connector: the digital pins' to GND, the lever's to AGND.
     for a, b, g in (("BOOTH_BUTTON_PRES", "BOOTH_BUTTON", "GND"), ("BOOTH_LEVER_PRES", None, "GND"),
                     ("BOOTH_5V", "BOOTH_5V_SENSE", "AGND"), ("LEVER_POS", None, "AGND")):
-        s.part("wl-xmultitap", "ESD2CAN24", "ESD2CAN24", {"1": a, "2": b, "3": g}, SOT23, "D",
-               {"MPN": "ESD2CAN24DBZRQ1"})
+        s.part("wl-xmultitap", "ESD2CANFD24", "ESD2CANFD24", {"1": a, "2": b, "3": g}, SOT23, "D",
+               {"MPN": "ESD2CANFD24DBZRQ1"})
     s.newline()
 
     # The button's loop and the digital side's comparators.

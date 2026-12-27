@@ -281,7 +281,7 @@ def test_convst_has_one_driver(netlists):
 # --------------------------------------------------------------------------------------------------
 
 CHECKED_PARTS = ["ADS8588S", "RP2354A", "AFBR-1624Z", "AFBR-2624Z", "HFBR-1414TZ", "HFBR-2412TZ", "LM74700DDF",
-                 "OPA2197", "THAT1512", "INA181", "TPS2553", "TLV9024", "ESD2CAN24", "OPT4001", "PCA9615DP",
+                 "OPA2197", "THAT1512", "INA181", "TPS2553", "TLV9024", "ESD2CANFD24", "OPT4001", "PCA9615DP",
                  "TLA2024", "HDC3120", "USBLC6-2SC6"]
 
 
@@ -461,7 +461,7 @@ def test_tilt_has_1M_pulldown_and_one_load(netlists):
     assert fe["to_ground"] == [(1e6, "AGND")], fe
     assert fe["into"] == 1, fe
     kinds = sorted(net.parts[r]["part"] for r, _, _, _ in net.nets[inp])
-    assert kinds == ["Conn_Coaxial", "ESD2CAN24", "R", "R"], kinds
+    assert kinds == ["Conn_Coaxial", "ESD2CANFD24", "R", "R"], kinds
     # The follower drives the first-order filter, whose capacitor is the ADC's input's only other load.
     rs = [(v, far) for _, v, far in _resistors(net, fe["out"])]
     assert len(rs) == 1 and rs[0][1] == "ADC_TILT", rs
@@ -533,7 +533,7 @@ def test_every_analog_connector_is_protected(netlists):
                 continue
             checked += 1
             # ESD: a diode at the connector, on the net itself.
-            assert _on(net, name, "ESD2CAN24"), f"{j} pin {pin} ({name}): no ESD diode"
+            assert _on(net, name, "ESD2CANFD24"), f"{j} pin {pin} ({name}): no ESD diode"
             if not analog:
                 continue
             # +-15 V: walk from the connector through resistors under 1 kOhm and through capacitors;
@@ -551,7 +551,7 @@ def test_every_analog_connector_is_protected(netlists):
                             continue  # current-limited from here on
                         seen.add(far)
                         todo.append((far, blocked or part != "R"))
-                    elif part in ("ESD2CAN24", "D", "BAT54S") or ref == j:
+                    elif part in ("ESD2CANFD24", "D", "BAT54S") or ref == j:
                         continue
                     elif part == "TestPoint":  # a bare pad for a probe (Task 15e, M-7): no part to harm
                         continue
@@ -716,7 +716,7 @@ def test_the_mic_rails_are_held_through_a_fault(netlists):
     a pin of a hub that is off cannot stand U106's output over its input; -12V_A returns to -14V the same
     way, and a 12 V TVS from AGND holds it when a mic pin goes to -15 V at once."""
     net = netlists["hub"]
-    for part, anode, cathode in (("MBR0520L", "+12V_PH", "+14V"), ("DFLS140", "-14V", "-12V_A"),
+    for part, anode, cathode in (("MBR0520L", "+12V_PH", "+14V"), ("DFLS160", "-14V", "-12V_A"),
                                  ("SMBJ12A", "-12V_A", "AGND")):
         got = [r for r, p in net.parts.items() if p["value"] == part
                and (net.net_of(r, "2"), net.net_of(r, "1")) == (anode, cathode)]
@@ -826,7 +826,7 @@ def test_booth_inputs_are_protected_and_in_series(netlists):
             "lever supply sense": ("LEVER_V93", {"AGND", "+5V_A"})}
     for signal, (inner, rails) in want.items():
         name = _booth_net(net, signal)
-        assert _on(net, name, "ESD2CAN24"), f"{name}: no ESD"
+        assert _on(net, name, "ESD2CANFD24"), f"{name}: no ESD"
         series = [v for _, v, far in _resistors(net, name) if far == inner]
         assert len(series) == 1 and series[0] >= 1.4e3, f"{name}: {series}"
         clamps = [r for r, _, f, _ in _on(net, inner, "BAT54S") if f == "COM"]
@@ -879,7 +879,7 @@ def test_the_lever_is_ratiometric_and_its_window_follows_its_own_supply(netlists
     fb = {far: v for _, v, far in _resistors(net, net.net_of(ldo, pins["FB"]))}
     assert abs(1.194 * (1 + fb[supply] / fb["AGND"]) - 5.0) < 0.05, fb  # SBVS121E Equation 2
     # nothing of the hub's loads the sensed wire but its divider
-    assert {net.parts[r]["part"] for r, _, _, _ in net.nets[sense]} == {"Conn_01x09_MountingPin", "ESD2CAN24", "R"}
+    assert {net.parts[r]["part"] for r, _, _, _ in net.nets[sense]} == {"Conn_01x09_MountingPin", "ESD2CANFD24", "R"}
     level = _string_levels(net, sense, "AGND")
     assert abs(level["LEVER_V93"] - 0.93) < 0.005 and abs(level["LEVER_V07"] - 0.07) < 0.005, level
     assert abs(level["LEVER_V50"] - 0.5) < 0.001

@@ -2720,14 +2720,17 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "Regulator_Linear:TPS7A20xxxDBV"
+(symbol "Regulator_Linear:TLV70233_SOT23-5"
+		(pin_names
+			(offset 0.254)
+		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -3.81 6.35 0)
+			(at -3.81 5.715 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2736,18 +2739,31 @@
 				)
 			)
 		)
-		(property "Value" "TPS7A20xxxDBV"
-			(at 6.35 6.35 0)
+		(property "Value" "TLV70233_SOT23-5"
+			(at 0 5.715 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
-			(at 0 8.89 0)
+			(at 0 8.255 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv702.pdf"
+			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2757,18 +2773,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps7a20.pdf"
-			(at 0 12.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "300 mA Low Dropout Voltage Regulator, Fixed Output, 1.6..6.0Vin, Low-Noise (7μV RMS), 6.5μA IQ LDO, SOT-23"
+		(property "Description" "300mA Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2779,7 +2784,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Output LDO Low-Iq Texas-Instruments"
+		(property "ki_keywords" "300mA LDO Regulator Fixed Positive"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2790,7 +2795,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SOT?23*"
+		(property "ki_fp_filters" "SOT?23*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2801,10 +2806,10 @@
 				)
 			)
 		)
-		(symbol "TPS7A20xxxDBV_0_1"
+		(symbol "TLV70233_SOT23-5_0_1"
 			(rectangle
-				(start -5.08 -5.08)
-				(end 5.08 5.08)
+				(start -5.08 4.445)
+				(end 5.08 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -2813,6 +2818,8 @@
 					(type background)
 				)
 			)
+		)
+		(symbol "TLV70233_SOT23-5_1_1"
 			(pin power_in line
 				(at -7.62 2.54 0)
 				(length 2.54)
@@ -6402,7 +6409,7 @@
 			(at 443.99199999999996 195.58 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "DFLS140"
+		(property "Value" "DFLS160"
 			(at 443.99199999999996 198.12 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -6414,7 +6421,7 @@
 			(at 441.96 195.58 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "DFLS140-7"
+		(property "MPN" "DFLS160-7"
 			(at 441.96 195.58 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -7095,7 +7102,7 @@
 			(at 367.792 256.54 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "DFLS140"
+		(property "Value" "DFLS160"
 			(at 367.792 259.08000000000004 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -7107,7 +7114,7 @@
 			(at 365.76 256.54 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "DFLS140-7"
+		(property "MPN" "DFLS160-7"
 			(at 365.76 256.54 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -9762,7 +9769,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Regulator_Linear:TPS7A20xxxDBV")
+		(lib_id "Regulator_Linear:TLV70233_SOT23-5")
 		(at 259.08 386.08 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -9774,7 +9781,7 @@
 			(at 261.11199999999997 386.08 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "TPS7A2033"
+		(property "Value" "TLV70233"
 			(at 261.11199999999997 388.62 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -9786,7 +9793,7 @@
 			(at 259.08 386.08 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "TPS7A2033PDBVR"
+		(property "MPN" "TLV70233DBVR"
 			(at 259.08 386.08 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -10521,7 +10528,7 @@
 			(at 543.052 454.66 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "DFLS140"
+		(property "Value" "DFLS160"
 			(at 543.052 457.20000000000005 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -10533,7 +10540,7 @@
 			(at 541.02 454.66 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "DFLS140-7"
+		(property "MPN" "DFLS160-7"
 			(at 541.02 454.66 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

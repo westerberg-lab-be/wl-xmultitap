@@ -27,15 +27,15 @@ Line#,Qty,Designator,MPN,Manufacturer,Description,Package,Type,Substitutes
 26,2,"C806,C809",C0603C100J5GACTU,KEMET,10 pF +-5 % 50V C0G 0603 (C0G required),C_0603_1608Metric,SMD,Yes
 27,2,"C807,C810",GCM1885C1H332JA16D,Murata Electronics,3300 pF +-5 % 50V C0G 0603 (C0G required),C_0603_1608Metric,SMD,Yes
 28,1,C1002,GCM21BR71H105KA03L,Murata Electronics,"1 uF +-10 % 50V X7R 0805 (X7R required, not X5R)",C_0805_2012Metric,SMD,Yes
-29,5,"D101,D102,D104,D715,D716",DFLS140-7,Diodes Incorporated,Schottky diode 40 V 1.1 A PowerDI123,D_PowerDI-123,SMD,No
+29,5,"D101,D102,D104,D715,D716",DFLS160-7,Diodes Incorporated,Schottky diode 60 V 1 A PowerDI123,D_PowerDI-123,SMD,No
 30,2,"D103,D908",MBR0520LT1G,onsemi,"Schottky diode 20 V 0.5 A, 0.300 V at most at 0.1 A, SOD-123",D_SOD-123,SMD,No
 31,1,D105,SMBJ12A-E3/52,Vishay General Semiconductor,"TVS diode, unidirectional, 12 V standoff, 13.3 to 14.7 V breakdown, 600 W, SMB (DO-214AA)",D_SMB,SMD,No
 32,1,D106,STPS30L30DJF-TR,STMicroelectronics,"Schottky diode 30 V 30 A, PowerFLAT 5x6, one diode; 0.44 V at most at 15 A",D_PowerFLAT_5x6,SMD,No
 33,1,D601,APT1608EC,Kingbright,"LED, red, 0603",LED_0603_1608Metric,SMD,No
-34,14,"D701,D708,D801,D802,D803,D804,D805,D901,D902,D903,D904,D1001,D1002,D1003",ESD2CAN24DBZRQ1,Texas Instruments,"TVS diode, 2 lines, 24 V standoff, 3 pF, SOT-23-3 (TI SLVSFW5D)",SOT-23,SMD,No
-35,8,"D702,D703,D704,D705,D709,D710,D711,D712",1N4004GP-E3/54,Vishay General Semiconductor,"Rectifier 400 V 1 A, glass passivated, DO-41 (the maker lists it ""Not For New Designs"")",D_DO-41_SOD81_P10.16mm_Horizontal,THT,No
-36,4,"D706,D707,D713,D714",1N4148W-7-F,Diodes Incorporated,Diode 100 V 300mA Surface Mount SOD-123,D_SOD-123,SMD,No
-37,6,"D905,D906,D907,D909,D910,D911",BAT54S-7-F,Diodes Incorporated,"Diode Array 1 Pair Series Connection 30 V 200mA (DC) Surface Mount TO-236-3, SC-59, SOT-23-3",SOT-23,SMD,No
+34,14,"D701,D708,D801,D802,D803,D804,D805,D901,D902,D903,D904,D1001,D1002,D1003",ESD2CANFD24DBZRQ1,Texas Instruments,"TVS diode, 2 lines, 24 V standoff, 2.5 pF, SOT-23-3 (TI SLVSFW5D)",SOT-23,SMD,No
+35,8,"D702,D703,D704,D705,D709,D710,D711,D712",1N4004GP-E3/73,Vishay General Semiconductor,"Rectifier 400 V 1 A, glass passivated, DO-41",D_DO-41_SOD81_P10.16mm_Horizontal,THT,No
+36,4,"D706,D707,D713,D714",1N4148W-E3-08,Vishay General Semiconductor,Diode 100 V 300mA Surface Mount SOD-123,D_SOD-123,SMD,No
+37,6,"D905,D906,D907,D909,D910,D911",BAT54S-E3-08,Vishay General Semiconductor,"Diode Array 1 Pair Series Connection 30 V 200mA (DC) Surface Mount TO-236-3, SC-59, SOT-23-3",SOT-23,SMD,No
 38,1,J101,B4B-XH-A,JST,"Connector Header Through Hole 4 position 0.098"" (2.50mm)",JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,THT,No
 39,1,J201,SM03B-SRSS-TB,JST,"Connector Header Surface Mount, Right Angle 3 position 0.039"" (1.00mm)",JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal,SMD,No
 40,1,J202,USB4105-GF-A,GCT,"USB-C (USB TYPE-C) USB 2.0 Receptacle Connector 24 (16+8 Dummy) Position Surface Mount, Right Angle; Through Hole",USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,SMD,No
@@ -108,7 +108,7 @@ Line#,Qty,Designator,MPN,Manufacturer,Description,Package,Type,Substitutes
 107,1,U104,TPS65131RGER,Texas Instruments,"Boost, Buck-Boost Switching Regulator IC Positive and Negative (Dual Rail) Adjustable 3.2V, -2V 2 Output 1.8A (Switch) 24-VFQFN Exposed Pad",VQFN-24-1EP_4x4mm_P0.5mm_EP2.45x2.45mm_PasteOffVias,SMD,No
 108,4,"U105,U106,U107,U902",TPS7A4901DGNR,Texas Instruments,Linear Voltage Regulator IC Positive Adjustable 1 Output 150mA 8-HVSSOP,HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm_TIVias,SMD,No
 109,1,U108,TPS7A3001DGNR,Texas Instruments,Linear Voltage Regulator IC Negative Adjustable 1 Output 200mA 8-HVSSOP,HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm_TIVias,SMD,No
-110,1,U109,TPS7A2033PDBVR,Texas Instruments,Linear Voltage Regulator IC Positive Fixed 1 Output 300mA SOT-23-5,SOT-23-5,SMD,No
+110,1,U109,TLV70233DBVR,Texas Instruments,Linear Voltage Regulator IC Positive Fixed 3.3V 1 Output 300mA SOT-23-5,SOT-23-5,SMD,No
 111,1,U110,TPS259474LRPWR,Texas Instruments,"IC Electronic Fuse 2.7 to 23 V 5.5 A, circuit breaker, latches off, VQFN-HR-10 2x2 mm (the L in ...4L is the latch)",RPW0010A,SMD,No
 112,1,U111,TLV809EC26DBZR,Texas Instruments,"IC Supervisor 2.64 V, 10 ms, push-pull, active low, SOT-23 (threshold and delay are in the part number)",SOT-23,SMD,No
 113,1,U201,RP2354A,Raspberry Pi,"RP2350-family microcontroller with 2 MB flash inside, QFN-60 7 x 7 mm (Raspberry Pi order code SC1511-A4, 7 in reel, or SC1511(13)-A4)",QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm_RP2350Vias,SMD,No
@@ -119,9 +119,9 @@ Line#,Qty,Designator,MPN,Manufacturer,Description,Package,Type,Substitutes
 118,1,U501,MCP4728-E/UN,Microchip Technology,12 Bit Digital to Analog Converter 4 10-MSOP,MSOP-10_3x3mm_P0.5mm,SMD,No
 119,1,U502,TLV3502AIDCNR,Texas Instruments,"Comparator Standard (General Purpose) CMOS, Push-Pull, Rail-to-Rail, TTL SOT-23-8",SOT-23-8,SMD,No
 120,2,"U503,U504",HFBR-1414TZ,Broadcom,Fiber Optic Transmitter 820nm 1.7V 100 mA ST,HFBR_ST,THT,No
-121,2,"U701,U703",INA181A1IDBVR,Texas Instruments,Current Sense Amplifier 1 Circuit Rail-to-Rail SOT-23-6,SOT-23-6,SMD,No
+121,2,"U701,U703",INA181A1IDBVT,Texas Instruments,Current Sense Amplifier 1 Circuit Rail-to-Rail SOT-23-6,SOT-23-6,SMD,No
 122,2,"U702,U704",1512S08-U,THAT Corporation,"THAT 1512 microphone preamplifier, SOIC-8 narrow; sold as THAT1512S08-U (Farnell, element14 1354163)",SOIC-8_3.9x4.9mm_P1.27mm,SMD,No
-123,5,"U705,U801,U802,U803,U804",OPA2197IDR,Texas Instruments,Standard (General Purpose) Amplifier 2 Circuit Rail-to-Rail 8-SOIC,SOIC-8_3.9x4.9mm_P1.27mm,SMD,No
+123,5,"U705,U801,U802,U803,U804",OPA2197ID,Texas Instruments,Standard (General Purpose) Amplifier 2 Circuit Rail-to-Rail 8-SOIC,SOIC-8_3.9x4.9mm_P1.27mm,SMD,No
 124,2,"U901,U903",TLV9024PWR,Texas Instruments,"Quad comparator, open drain, 1.65 V to 5.5 V, TSSOP-14 (alternate: TLV9024QPWRQ1)",TSSOP-14_4.4x5mm_P0.65mm,SMD,No
 125,1,U1001,TPS2553DBVR,Texas Instruments,IC Power Switch N-Channel High Side 1.5A SOT-23-6,SOT-23-6,SMD,No
 126,1,U1002,PCA9615DPZ,NXP Semiconductors,"Differential I2C-bus buffer, TSSOP-10 (the maker's replacement for the discontinued PCA9615DPJ)",TSSOP-10_3x3mm_P0.5mm,SMD,No

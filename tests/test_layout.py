@@ -958,7 +958,7 @@ def test_esd_at_its_connector():
     bad = []
     for j in ("J701", "J702", "J801", "J802", "J803", "J804", "J805"):
         signals = {p["net"] for p in b["fps"][j]["pads"] if p["net"] and p["net"] not in ("AGND", "GND", "CASE")}
-        esd = {r for net in signals for r, _ in by_net[net] if b["fps"][r]["value"] == "ESD2CAN24"}
+        esd = {r for net in signals for r, _ in by_net[net] if b["fps"][r]["value"] == "ESD2CANFD24"}
         assert len(esd) == 1, f"{j}: ESD parts {esd}"
         ref = esd.pop()
         for p in b["fps"][ref]["pads"]:
@@ -984,7 +984,7 @@ def test_booth_esd_at_its_header():
     split = b["fps"]["NT301"]["x"]
     signals = {p["net"] for p in b["fps"]["J901"]["pads"] if p["net"] and p["net"] not in ("AGND", "GND", "CASE")
                and not p["net"].startswith("unconnected")}
-    esd = sorted({r for net in signals for r, _ in by_net[net] if b["fps"][r]["value"] == "ESD2CAN24"})
+    esd = sorted({r for net in signals for r, _ in by_net[net] if b["fps"][r]["value"] == "ESD2CANFD24"})
     assert len(esd) == 4, esd
     bad = []
     for ref in esd:
@@ -1015,7 +1015,7 @@ def test_ambient_esd_at_its_connector():
     b = board("hub")
     by_net = _hub_net_pads()
     signals = {p["net"] for p in b["fps"]["J1001"]["pads"] if p["net"] and p["net"] not in ("AGND", "GND", "CASE")}
-    esd = sorted({r for net in signals for r, _ in by_net[net] if b["fps"][r]["value"] == "ESD2CAN24"})
+    esd = sorted({r for net in signals for r, _ in by_net[net] if b["fps"][r]["value"] == "ESD2CANFD24"})
     assert len(esd) == 3, esd
     bad = []
     for ref in esd:
@@ -1923,7 +1923,7 @@ LINK_INPUT_CAP_MM = 6.0   # M-13: the fiber parts' supply-side 10 uF from its in
 def test_third_review_minors_at_their_pins():
     """(Review 3's M-1, M-2, M-12, M-13) The ADC's DVDD pin (23) and its corner AVDD pin (1) each with
     a 1 uF of its own supply within THIRD_REVIEW_CAP_MM, joined to the pin on F.Cu alone (DVDD's was
-    19.2 mm of track away); the TPS7A20's (U109) input (1) and output (5) and the ambient load switch's
+    19.2 mm of track away); the 3.3 V regulator's (U109) input (1) and output (5) and the ambient load switch's
     (U1001) output (6, both capacitors) within THIRD_REVIEW_CAP_MM; and each fiber part's supply a
     10 uF on each side of its 1 uH (AV02-4369EN Figure 2), the new one within LINK_INPUT_CAP_MM of
     the inductor's supply-side pad."""

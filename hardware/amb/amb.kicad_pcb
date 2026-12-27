@@ -1382,7 +1382,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -1418,7 +1418,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3339,7 +3339,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -3375,7 +3375,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4841,7 +4841,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4877,7 +4877,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5225,7 +5225,7 @@
 				)
 			)
 		)
-		(property "Value" "TPS7A2033"
+		(property "Value" "LP5907"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -5261,7 +5261,7 @@
 				)
 			)
 		)
-		(property "MPN" "TPS7A2033PDBVR"
+		(property "MPN" "LP5907MFX-3.3/NOPB"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6215,7 +6215,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -6251,7 +6251,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -8689,7 +8689,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -8725,7 +8725,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10423,7 +10423,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10459,7 +10459,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

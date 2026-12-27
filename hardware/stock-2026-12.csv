@@ -27,14 +27,14 @@ GRM31C5C1H154JE02L,hub,no,8215,4638,4638,Active,17,2026-12-27,"Newark, the same 
 C0603C100J5GACTU,hub,no,238912,58449,58449,Active,22,2026-12-27,"Newark, the same code"
 GCM1885C1H332JA16D,hub,no,42113,4677,4677,Active,21,2026-12-27,"Newark, the same code"
 GCM21BR71H105KA03L,hub,no,107244,11845,11845,Active,21,2026-12-27,"Newark, the same code"
-DFLS140-7,hub,yes,0,0,0,Active,44,2026-12-27,"DFLS160-7, proposed"
+DFLS160-7,hub,yes,14646,0,not read,Active,44,2026-12-27,none
 MBR0520LT1G,hub,yes,27966,1385,0,Active,63,2026-12-27,"Newark, the same code"
 SMBJ12A-E3/52,hub,yes,30655,4426,3415,Active,16,2026-12-27,"Newark, the same code"
 APT1608EC,hub,yes,433438,not listed,not listed,Active,7,2026-12-27,none
-ESD2CAN24DBZRQ1,hub+amb,yes,0,not listed,not listed,Active,26,2026-12-27,"ESD2CANFD24DBZRQ1, proposed"
-1N4004GP-E3/54,hub,yes,8582,6651,3674,Not For New Designs,22,2026-12-27,"1N4004GP-E3/73, the same part in another packing"
-1N4148W-7-F,hub,yes,0,0,0,Active,40,2026-12-27,"1N4148W-E3-08, proposed"
-BAT54S-7-F,hub,yes,0,0,0,Active,44,2026-12-27,"BAT54S-E3-08, proposed"
+ESD2CANFD24DBZRQ1,hub+amb,yes,49178,not listed,not listed,Active,26,2026-12-27,none
+1N4004GP-E3/73,hub,yes,14005,0,not read,Active,22,2026-12-27,none
+1N4148W-E3-08,hub,yes,13413,56892,not read,Active,71,2026-12-27,"Newark, the same code"
+BAT54S-E3-08,hub,yes,307491,12000,not read,Active,43,2026-12-27,"Newark, the same code"
 B4B-XH-A,hub,yes,66034,not listed,not listed,Active,16,2026-12-27,none
 SM03B-SRSS-TB,hub,yes,63757,not listed,not listed,Active,16,2026-12-27,none
 USB4105-GF-A,hub,yes,275480,32161,32161,Active,7,2026-12-27,"Newark, the same code"
@@ -106,7 +106,8 @@ TPS62913RPUR,hub,yes,2631,not listed,not listed,Active,26,2026-12-27,none
 TPS65131RGER,hub,yes,298,not listed,not listed,Active,26,2026-12-27,none
 TPS7A4901DGNR,hub,yes,9453,1528,1528,Active,26,2026-12-27,"Newark, the same code"
 TPS7A3001DGNR,hub,yes,0,not listed,0,Active,26,2026-12-27,"TPS7A3001MDGNTEP, proposed"
-TPS7A2033PDBVR,hub+amb,yes,0,not listed,not listed,Active,26,2026-12-27,"amb: LP5907MFX-3.3/NOPB, proposed; hub: TLV75733PDBVR, not proven"
+TLV70233DBVR,hub,yes,56677,not read,not read,Active,26,2026-12-27,none
+LP5907MFX-3.3/NOPB,amb,yes,205790,6956,not read,Active,26,2026-12-27,"Newark, the same code"
 RP2354A,hub,yes,4326,0,0,Active,22,2026-12-27,"SC1511(13)-A4, the same chip on a large reel"
 USBLC6-2SC6,hub+amb,yes,53239,68565,14944,Active,25,2026-12-27,"Newark, the same code"
 ADS8588SIPMR,hub,yes,859,not listed,not listed,Active,26,2026-12-27,none
@@ -115,9 +116,9 @@ AFBR-1624Z,hub,yes,6292,3966,3888,Active,18,2026-12-27,"Newark, the same code"
 MCP4728-E/UN,hub,yes,3373,11412,11412,Active,10,2026-12-27,"Newark, the same code"
 TLV3502AIDCNR,hub,yes,0,not listed,2786,Active,26,2026-12-27,"Farnell, the same code"
 HFBR-1414TZ,hub,yes,2990,3359,2495,Active,18,2026-12-27,"Newark, the same code"
-INA181A1IDBVR,hub,yes,0,not listed,not listed,Active,26,2026-12-27,"INA181A1IDBVT, the same chip on a small reel"
+INA181A1IDBVT,hub,yes,259,not listed,not read,Active,26,2026-12-27,none
 1512S08-U,hub,yes,not listed,338,332,Active,,2026-12-27,"Newark, the same code"
-OPA2197IDR,hub,yes,0,7,0,Active,26,2026-12-27,"OPA2197ID, the same chip in a tube"
+OPA2197ID,hub,yes,1098,not listed,not read,Active,26,2026-12-27,none
 TLV9024PWR,hub,yes,1465,not listed,not listed,Active,26,2026-12-27,none
 TPS2553DBVR,hub,yes,0,6052,0,Active,26,2026-12-27,"Newark, the same code"
 PCA9615DPZ,hub+amb,yes,0,21429,21429,Active,30,2026-12-27,"Newark, the same code"

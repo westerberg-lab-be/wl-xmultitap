@@ -43,8 +43,8 @@ the board.
 
 - C707, C708, C709, C720, C721 and C722 are **bipolar** electrolytics, marked BP on the drawing: no polarity.
 - R812 and R817 are drawn but **not fitted**, and are on no list.
-- Pin 1 or the cathode of every directional part is on `hub-assembly.pdf`. Ask for photographs of D103, D104
-  and D105 before reflow: a reversed one shorts a rail.
+- Pin 1 or the cathode of every directional part is on `hub-assembly.pdf`. Ask for photographs of D101 to D106
+  and U110 before reflow: a reversed one shorts a rail.
 - The five BNCs are Amphenol RF 31-5431, at DigiKey, **not 031-5431-10RFX**, which does not fit the front panel. Pack their loose nuts and washers with the boards.
 - The RP2354A is Raspberry Pi's order code SC1511-A4. It arrives blank; the lab loads it. No function test.
 

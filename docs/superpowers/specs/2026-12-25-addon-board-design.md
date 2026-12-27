@@ -29,19 +29,22 @@ From `hardware/gen/sheet_panel.py`, `hardware/spice/gen_benches.py` and the desi
 
 | Rail | Regulator, rating | Hub now | Room | Add-on, typical / greatest | Cost at the pack |
 |---|---|---|---|---|---|
-| +3V3 | TPS7A2033, 300 | 129.5 | 141 | 25.5 / 27.3 | 5.9 mW per mA |
+| +3V3 | TLV70233, 300 | 129.5 | 73 | 25.5 / 27.3 | 5.9 mW per mA |
 | +5V_A | TPS7A4901, 150 | 25.2 | 125 | 24.8 / 30.2 | 21.9 mW per mA |
 | ±12V_A | — | 62.4 and 31.4 | not used | 0 | — |
 
 Room is the lower of the rating and the heat limit (125 °C junction, 40 °C air [call]), less the hub's load. The cost uses the bench file's converter efficiencies, 0.75 and 0.85 (UNVERIFIED). The boost converter would carry at most 128 mA (ARITH) of about 200 mA (its sheet's front page; its curves were not read closely).
+
+**Since 2026-12-27 the hub's 3.3 V regulator is a TLV70233**, which sheds heat worse (249 °C/W, SLVSAG6D p.4, instead of 187). In use the add-on still fits. **A shorted
+chair-cell cable no longer does:** with it +3V3 carries 237 mA, and the formula gives about 140 °C, 125 allowed. Feed the cells' switch from the header's +5 V, or limit it lower, before this board is drawn (XH-167).
 
 **A shorted cable** (greatest current, DATA SHEET or ARITH):
 
 | Socket | Limited by | Shorted | Room |
 |---|---|---|---|
 | Lever force and breath pressure | one TPS22943 switch for both, from +5V_A | 80 mA, one or both | 125 |
-| Chair cells | a TPS22943 before their regulator, from +3V3 | 80 mA | 141 |
-| Chair motion | 470 Ω before its regulator, from +3V3 | 7 mA | 141 |
+| Chair cells | a TPS22943 before their regulator, from +3V3 | 80 mA | **73: too much, XH-167** |
+| Chair motion | 470 Ω before its regulator, from +3V3 | 7 mA | 73 |
 | Clip, version A | its resistors | 7 mA | 125 |
 | Probe, trial | no supply on the socket | — | — |
 

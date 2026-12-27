@@ -15,7 +15,7 @@ numbers or footprint do not match the data sheet as read:
 - (Task 13) OPA2197, INA181, THAT 1512: the library's name their pins "+", "-", "~" or "", or type
   the 1512's Ref pin, an input, as an output; these carry the data sheets' names and types. One
   OPA2197 symbol holds both amplifiers, as TLV3502's does;
-- (Task 13) TPS2553, ESD2CAN24, OPT4001, and TLV9024: no symbol in the library.
+- (Task 13) TPS2553, ESD2CANFD24, OPT4001, and TLV9024: no symbol in the library.
 
 The HFBR parts' threaded-ST footprint is written here too (KiCad has none): AV02-0176EN p.10. So is
 the OPT4001's DTS0008A land pattern (SBOS993A p.49): KiCad's SOT-583-8 puts its pad rows 1.48 mm
@@ -259,10 +259,10 @@ LM74700DDF = Part(
     right=(_n("8", "CATHODE", PAS), _n("6", "GATE", OUT), _n("7", "NC", NC), _n("2", "GND", PI)),
 )
 
-# --- TI ESD2CAN24-Q1, SLVSFW5D (April 2022, revised March 2026), DBZ (SOT-23), Table 4-1 p.3.
-ESD2CAN24 = Part(
-    "ESD2CAN24", "D", "Package_TO_SOT_SMD:SOT-23",
-    "Two-channel bidirectional ESD diode, 24 V working, 3 pF, SOT-23", "TI SLVSFW5D p.3",
+# --- TI ESD2CANFD24-Q1 (until 2026-12-27 ESD2CAN24-Q1: the same sheet, pins and land), SLVSFW5D (April 2022, revised March 2026), DBZ (SOT-23), Table 4-1 p.3.
+ESD2CANFD24 = Part(
+    "ESD2CANFD24", "D", "Package_TO_SOT_SMD:SOT-23",
+    "Two-channel bidirectional ESD diode, 24 V working, 2.5 pF, SOT-23", "TI SLVSFW5D p.3",
     left=(_n("1", "IO", PAS), _n("2", "IO", PAS)),
     right=(_n("3", "GND", PAS),),
 )
@@ -293,7 +293,7 @@ HDC3120 = Part(
 )
 
 PARTS = (ADS8588S, TPS65131, TPS7A4901, TPS7A3001, TLV3502, TLV9024, AFBR_1624Z, AFBR_2624Z, HFBR_1414TZ, HFBR_2412TZ, IRLML0030,
-         OPA2197, THAT1512, INA181, TPS2553, TPS259474L, TLV809E, LM74700DDF, ESD2CAN24, OPT4001,
+         OPA2197, THAT1512, INA181, TPS2553, TPS259474L, TLV809E, LM74700DDF, ESD2CANFD24, OPT4001,
          TLA2024, HDC3120)
 
 

@@ -13,7 +13,7 @@ The cable is a shielded Cat 5 patch cable with locking plugs (T568B pairs): SCL 
 (Rev. 2, p.9) gives for VDD(B) = 5 V and Cat 5: 600 ohm (604, E96) from VDD(B) to D+, 120 ohm across,
 600 ohm from D- to ground, 100 ohm in parallel. VDD(B) is 5 V at both ends: the hub's +5V0 through its
 own TPS2553 (130 mA, FAULT on GPIO22), so a shorted cable cannot pull +5V0 down. The sensor board makes
-its 3.3 V with a TPS7A2033 (SBVS338H), as the hub does.
+its 3.3 V with an LP5907 (SNVS798Q), whose 10 uF at most the hub's +3V3 is over.
 
 The cable's ground is the hub's GND, which meets AGND only at the star point (design section 11); the
 shield is CASE at the hub and left open at the sensor, so it carries no ground current.
@@ -55,16 +55,16 @@ def dic_end(s: Sheet, side: str, vdd_a: str, vdd_b: str, sda: str, scl: str, shi
         s.r(R_BIAS, vdd_b, d[p], props={"Tolerance": "1%"})
         s.r(R_TERM, d[p], d[m], props={"Tolerance": "1%"})
         s.r(R_BIAS, d[m], "GND", props={"Tolerance": "1%"})
-    s.part("wl-xmultitap", "ESD2CAN24", "ESD2CAN24", {"1": d["DSCLP"], "2": d["DSCLM"], "3": "GND"},
-           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CAN24DBZRQ1"})
-    s.part("wl-xmultitap", "ESD2CAN24", "ESD2CAN24", {"1": d["DSDAP"], "2": d["DSDAM"], "3": "GND"},
-           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CAN24DBZRQ1"})
+    s.part("wl-xmultitap", "ESD2CANFD24", "ESD2CANFD24", {"1": d["DSCLP"], "2": d["DSCLM"], "3": "GND"},
+           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CANFD24DBZRQ1"})
+    s.part("wl-xmultitap", "ESD2CANFD24", "ESD2CANFD24", {"1": d["DSDAP"], "2": d["DSDAM"], "3": "GND"},
+           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CANFD24DBZRQ1"})
 
 
 def build(s: Sheet) -> None:
     current_limited_switch(s, "AMB_5V", "AMB_FAULT_N")
-    s.part("wl-xmultitap", "ESD2CAN24", "ESD2CAN24", {"1": "AMB_5V", "2": None, "3": "GND"},
-           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CAN24DBZRQ1"})
+    s.part("wl-xmultitap", "ESD2CANFD24", "ESD2CANFD24", {"1": "AMB_5V", "2": None, "3": "GND"},
+           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CANFD24DBZRQ1"})
     s.newline()
     dic_end(s, "AMB", "+3V3", "AMB_5V", "I2C_SDA", "I2C_SCL", "CASE")
     s.note("Ambient light sensor's cable: shielded Cat 5, locking RJ45 plugs; the sensor board is hardware/amb/.",
@@ -98,8 +98,8 @@ def _lead(s: Sheet, pins: int, value: str, nets: dict, footprint: str, mpn: str,
 
 
 def _clamp(s: Sheet, one: str, two: str | None) -> None:
-    s.part("wl-xmultitap", "ESD2CAN24", "ESD2CAN24", {"1": one, "2": two, "3": "GND"},
-           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CAN24DBZRQ1"})
+    s.part("wl-xmultitap", "ESD2CANFD24", "ESD2CANFD24", {"1": one, "2": two, "3": "GND"},
+           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CANFD24DBZRQ1"})
 
 
 def _converter(s: Sheet, addr: str, inputs: tuple[str, str, str, str]) -> None:
@@ -121,9 +121,9 @@ def build_board(s: Sheet) -> None:
     s.flag("SENS_5V")  # supplied over the cable
     s.flag("GND")
     s.newline()
-    s.part("Regulator_Linear", "TPS7A20xxxDBV", "TPS7A2033",
+    s.part("Regulator_Linear", "LP5907MFX-3.3", "LP5907",
            {"1": "SENS_5V", "2": "GND", "3": "SENS_5V", "4": None, "5": "+3V3"},
-           "Package_TO_SOT_SMD:SOT-23-5", "U", {"MPN": "TPS7A2033PDBVR"})
+           "Package_TO_SOT_SMD:SOT-23-5", "U", {"MPN": "LP5907MFX-3.3/NOPB"})
     s.c("1u", "SENS_5V", "GND")
     s.c("1u", "+3V3", "GND")
     s.part("wl-xmultitap", "OPT4001", "OPT4001", {"1": "+3V3", "2": "GND", "3": None, "4": "GND", "5": "SENS_SCL",

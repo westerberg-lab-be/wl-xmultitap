@@ -376,7 +376,7 @@ def test_a_lever_plugged_in_live_is_flagged_until_it_reads_true():
 # The least headroom each regulator needs (data sheets' maxima, read 2026-12-19):
 TPS62913_EN_OFF_MAX = 0.93  # SLVSFP4B p.5, VL_EN: the buck stops below it
 TPS65131_UVLO_MAX = 2.7  # SLVS493E p.5: the boost and inverter stop below it
-TPS7A2033_VDO_MAX = 0.145  # SBVS338H p.6, DBV, 2.5 V <= VOUT < 5.5 V, 300 mA
+TLV70233_VDO_MAX = 0.375  # SLVSAG6D p.5, 300 mA
 TPS7A49_VDO_MAX = 0.600  # SBVS121E p.6, 150 mA
 TPS7A30_VDO_MAX = 0.600  # SBVS125D p.7, 200 mA
 TPS259474L_LIMIT_MIN = 1.459  # SLVSFC9C p.9, RILM 2 kOhm, over temperature (hardware/gen/breaker_start.py)
@@ -412,7 +412,7 @@ def test_pulling_the_supplying_pack_keeps_every_rail_up(net, pulled):
         en = t[f"v({gen_benches.node('P5V0_EN')})"][after].min()
         assert en > TPS62913_EN_OFF_MAX, f"{case}: the buck's EN fell to {en:.3f} V"
         assert low_of("+5V0") > TPS65131_UVLO_MAX
-        assert low_of("+5V0") >= sets["+3V3"] + TPS7A2033_VDO_MAX, f"{case}: +5V0 {low_of('+5V0'):.3f} V"
+        assert low_of("+5V0") >= sets["+3V3"] + TLV70233_VDO_MAX, f"{case}: +5V0 {low_of('+5V0'):.3f} V"
         for rail in ("+12V_A", "+12V_PH", "+5V_A"):
             assert low_of("+14V") >= sets[rail] + TPS7A49_VDO_MAX, f"{case}: +14V too low for {rail}"
         assert low_of("-14V") <= sets["-12V_A"] - TPS7A30_VDO_MAX, f"{case}: -14V {low_of('-14V'):.3f} V"

@@ -2,8 +2,8 @@
 
 Ready to copy, one block for each of the three order lines. **Nothing has been sent.** The files to upload, with their marks, and the form's
 settings are in [order-2026-12.md](order-2026-12.md); the source of each note is `hardware/<board>/fab/README.md`.
-Written for the hub as repaired on 2026-12-26, `amb` revision B and `air` of 2026-12-25; read again on 2026-12-27. **Not to be sent yet:** the owner has still to decide on the parts
-without stock, and part 4 then changes with the parts lists. Before paying, a person checks the preview as the order sheet's part 1 says.
+Written for the hub as repaired on 2026-12-26, `amb` revision B and `air` of 2026-12-25; read again on 2026-12-27. **Not to be sent yet:** three parts wait
+for a delivery, and the owner sees the price first. Before paying, a person checks the preview as the order sheet's part 1 says.
 
 ## 1. Hub
 
@@ -88,7 +88,7 @@ Before payment, please tell us for each protected part whether you have a source
 
 ## 4. The protected parts
 
-To paste where PCBWay asks which parts must not change. Maker, part number, board: 67 parts, the lines marked "No" in the three parts lists
+To paste where PCBWay asks which parts must not change. Maker, part number, board: 68 parts, the lines marked "No" in the three parts lists
 (`tests/test_fab.py` holds the two together).
 
 ```text
@@ -102,9 +102,7 @@ Broadcom | AFBR-1624Z | hub
 Broadcom | AFBR-2624Z | hub
 Broadcom | HFBR-1414TZ | hub
 C&K | KMR211NG LFS | hub
-Diodes Incorporated | 1N4148W-7-F | hub
-Diodes Incorporated | BAT54S-7-F | hub
-Diodes Incorporated | DFLS140-7 | hub
+Diodes Incorporated | DFLS160-7 | hub
 GCT | USB4105-GF-A | hub
 Infineon Technologies | IRLML0030TRPBF | hub
 JST | B4B-XH-A | hub
@@ -138,25 +136,28 @@ STMicroelectronics | USBLC6-2SC6 | hub, amb
 Susumu | HRG3216P-3400-B-T1 | hub
 TDK Electronics | B82462G4472M000 | hub
 Texas Instruments | ADS8588SIPMR | hub
-Texas Instruments | ESD2CAN24DBZRQ1 | hub, amb
+Texas Instruments | ESD2CANFD24DBZRQ1 | hub, amb
 Texas Instruments | HDC3120DEFR | air
-Texas Instruments | INA181A1IDBVR | hub
+Texas Instruments | INA181A1IDBVT | hub
 Texas Instruments | LM74700QDDFRQ1 | hub
-Texas Instruments | OPA2197IDR | hub
+Texas Instruments | LP5907MFX-3.3/NOPB | amb
+Texas Instruments | OPA2197ID | hub
 Texas Instruments | OPT4001DTSR | amb
 Texas Instruments | TLA2024IRUGR | amb
 Texas Instruments | TLV3502AIDCNR | hub
+Texas Instruments | TLV70233DBVR | hub
+Texas Instruments | TLV809EC26DBZR | hub
 Texas Instruments | TLV9024PWR | hub
 Texas Instruments | TPS2553DBVR | hub
 Texas Instruments | TPS259474LRPWR | hub
-Texas Instruments | TLV809EC26DBZR | hub
 Texas Instruments | TPS62913RPUR | hub
 Texas Instruments | TPS65131RGER | hub
-Texas Instruments | TPS7A2033PDBVR | hub, amb
 Texas Instruments | TPS7A3001DGNR | hub
 Texas Instruments | TPS7A4901DGNR | hub
 THAT Corporation | 1512S08-U | hub
-Vishay General Semiconductor | 1N4004GP-E3/54 | hub
+Vishay General Semiconductor | 1N4004GP-E3/73 | hub
+Vishay General Semiconductor | 1N4148W-E3-08 | hub
+Vishay General Semiconductor | BAT54S-E3-08 | hub
 Vishay General Semiconductor | SMBJ12A-E3/52 | hub
 Wurth Elektronik | 865250543005 | hub
 ```

@@ -1264,7 +1264,7 @@ def hub_plan(comps):
     # the ADC's lines' test points north of the corridor's mouth, clear of the supplies' run south-east
     # from it to J601 and the switchers (Task 15e's eighth trial: south of it, two were left open)
     put([f"TP{n}" for n in range(306, 312)], rect(split + 14.5, 45, split + 30, lo - 1.5))  # the ADC's lines'
-    put(["C145", "C146", "C147"], rect(W - 32, 66, W - 18, 80))  # U109's (TPS7A2033) own capacitors
+    put(["C145", "C146", "C147"], rect(W - 32, 66, W - 18, 80))  # U109's (TLV70233) own capacitors
     put(phantom_out, rect(168, 46, 200, 66))
     put(["U705"], rect(mic_r - 8, 50, mic_r + 20, 80))
     # Each feed's shunt, sense amplifier and their capacitors in its mic's front third, nearer the
@@ -1305,7 +1305,7 @@ def hub_plan(comps):
         ground_left = "AGND" in c.pads.values()
         return (not own or any(o != ground_left for o in own), _refkey(ref))
 
-    for ref in sorted((r for r, c in comps.items() if c.value == "ESD2CAN24" and r not in p.at), key=esd_order):
+    for ref in sorted((r for r, c in comps.items() if c.value == "ESD2CANFD24" and r not in p.at), key=esd_order):
         c = comps[ref]
         pulls = []
         for num, net in c.pads.items():
@@ -1363,7 +1363,7 @@ def hub_plan(comps):
                  digital_side, radius=5.0)
     p.relax("U202", SATELLITE_GAP, +1)
     p.place_free({r: v for r, v in regions.items() if r.startswith("U") and r not in p.at})
-    # Task 15g (hardware review 3, M-12): the TPS7A20's (U109) input (pin 1) and output (pin 5)
+    # Task 15g (hardware review 3, M-12): the 3.3 V regulator's (U109) input (pin 1) and output (pin 5)
     # capacitors and the ambient load switch's (U1001) two output capacitors (pin 6) at their pins,
     # before anything else takes that room (they stood 3.9 to 12.1 mm off: C145-C147's block was
     # beside the part, not at it, and C1002 and C1004 found room only past the booth's parts).
@@ -2123,7 +2123,7 @@ def amb_plan(comps):
     for where, refs in ((left, ("D102", "R105", "R104", "R106")), (right, ("D101", "R102", "R101", "R103"))):
         for ref in refs:
             p.place_free({ref: where})
-    for j, value, nets in (("J102", "ESD2CAN24", ("AIR_RH", "AIR_T")), ("J102", "ESD2CAN24", ("AIR_VDD",)),
+    for j, value, nets in (("J102", "ESD2CANFD24", ("AIR_RH", "AIR_T")), ("J102", "ESD2CANFD24", ("AIR_VDD",)),
                            ("J105", "USBLC6-2SC6", ("BUS_SDA", "BUS_SCL"))):
         ref = part(value, *nets)
         p.place_near(ref, [[(n, pad(j, m)) for n, m in comps[ref].pads.items() if m in nets]], room)

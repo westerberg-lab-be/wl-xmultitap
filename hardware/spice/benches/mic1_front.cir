@@ -10,14 +10,14 @@ wl-xmultitap bench: mic 1, XLR to the THAT 1512
 * at MIC1_PRE; mic1_back.cir is the other half.
 *
 * Parts and the model each runs on (resistors, capacitors and inductors are ideal, at their drawn value):
-*   D701 ESD2CAN24 (ESD2CAN24): stand-in ESD2CAN24_SI
+*   D701 ESD2CANFD24 (ESD2CANFD24): stand-in ESD2CANFD24_SI
 *   D702 1N4004GP (D): stand-in D_RECT_SI
 *   D703 1N4004GP (D): stand-in D_RECT_SI
 *   D704 1N4004GP (D): stand-in D_RECT_SI
 *   D705 1N4004GP (D): stand-in D_RECT_SI
 *   D706 1N4148W (D): stand-in D_SIG_SI
 *   D707 1N4148W (D): stand-in D_SIG_SI
-*   D715 DFLS140 (D_Schottky): stand-in D_SCHOTTKY_SI
+*   D715 DFLS160 (D_Schottky): stand-in D_SCHOTTKY_SI
 *   U701 INA181A1 (INA181): stand-in INA181_IN_SI
 *   U702 THAT1512 (THAT1512): maker THAT1512 (that1512)
 * Terminals (the bench drives their nets): J701 (mic 1)
@@ -50,7 +50,7 @@ RR709 N_MIC1_TB 0 22000
 RR710 N_MIC1_RG1 N_MIC1_CG 150
 RR727 N_MIC1_HOT_FEED N_MIC1_HOT 340
 RR728 N_MIC1_COLD_FEED N_MIC1_COLD 340
-XD701 N_MIC1_HOT N_MIC1_COLD 0 ESD2CAN24_SI
+XD701 N_MIC1_HOT N_MIC1_COLD 0 ESD2CANFD24_SI
 XU701 N_P12V_PH N_MIC1_PH 0 INA181_IN_SI
 XU702 N_MIC1_INP N_MIC1_RG1 N_MIC1_RG2 N_MIC1_INM 0 N_MIC1_PRE N_P12V_A N_M12V_A THAT1512
 

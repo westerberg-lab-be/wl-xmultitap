@@ -88,7 +88,7 @@ SPECS: dict[tuple[str, str], Spec] = {
                                    "maker:tps7a3001"),
     ("wl-xmultitap", "IRLML0030"): Spec({"": ["3", "1", "2"]}, "IRLML0030_SI", "standin"),
     ("wl-xmultitap", "HFBR-1414TZ"): Spec({"": ["2", "3"]}, "HFBR1414_SI", "standin"),
-    ("wl-xmultitap", "ESD2CAN24"): Spec({"": ["1", "2", "3"]}, "ESD2CAN24_SI", "standin"),
+    ("wl-xmultitap", "ESD2CANFD24"): Spec({"": ["1", "2", "3"]}, "ESD2CANFD24_SI", "standin"),
     ("wl-xmultitap", "TLV9024"): Spec({"1": ["5", "4", "3", "12", "2"], "2": ["7", "6", "3", "12", "1"],
                                        "3": ["9", "8", "3", "12", "14"], "4": ["11", "10", "3", "12", "13"]},
                                       "TLV9024_SI", "standin"),
@@ -100,9 +100,9 @@ SPECS: dict[tuple[str, str], Spec] = {
     ("wl-xmultitap", "TLV809E"): Spec({"": ["1", "2", "3"]}, "TLV809E_SI", "standin"),
     ("Regulator_Switching", "TPS62913"): Spec({"": [str(i) for i in range(1, 11)]}, "TPS62913_SI", "standin"),
     ("wl-xmultitap", "TPS65131"): Spec({"": [str(i) for i in range(1, 26)]}, "TPS65131_SI", "standin"),
-    ("Regulator_Linear", "TPS7A20xxxDBV"): Spec({"": ["1", "2", "3", "4", "5"]}, "TPS7A2033_SI", "standin"),
+    ("Regulator_Linear", "TLV70233_SOT23-5"): Spec({"": ["1", "2", "3", "4", "5"]}, "TLV70233_SI", "standin"),
 }
-DIODES = {"1N4004GP": "D_RECT_SI", "1N4148W": "D_SIG_SI", "DFLS140": "D_SCHOTTKY_SI",
+DIODES = {"1N4004GP": "D_RECT_SI", "1N4148W": "D_SIG_SI", "DFLS160": "D_SCHOTTKY_SI",
           "MBR0520L": "D_SCHOTTKY_SI", "STPS30L30DJF": "D_SCHOTTKY_SI", "SMBJ12A": "D_TVS12_SI"}
 DIODE_SYMBOLS = ("D", "D_Schottky", "D_Zener")
 TWO_PIN = {("Device", "R"): "R", ("Device", "C"): "C", ("Device", "C_Polarized"): "C", ("Device", "L"): "L"}
@@ -292,8 +292,8 @@ def setpoint(net: nl.Netlist, ref: str) -> tuple[str, float]:
         out, fb = p.pins[names["VO"]], p.pins[names["FB"]]
         top, bot = _divider(net, out, fb, "GND")
         return out, VREF[p.part] * (1 + top / bot)
-    if p.part == "TPS7A20xxxDBV":
-        return p.pins[names["OUT"]], 3.3  # TPS7A2033, fixed (SBVS338H)
+    if p.part == "TLV70233_SOT23-5":
+        return p.pins[names["OUT"]], 3.3  # TLV70233, fixed (SLVSAG6D)
     raise KeyError(ref)
 
 
@@ -310,7 +310,7 @@ def tps65131_setpoints(net: nl.Netlist, ref: str) -> tuple[float, float]:
 
 def rail_voltages(net: nl.Netlist) -> dict[str, float]:
     out = {}
-    for part in ("TPS7A4901", "TPS7A3001", "TPS62913", "TPS7A20xxxDBV"):
+    for part in ("TPS7A4901", "TPS7A3001", "TPS62913", "TLV70233_SOT23-5"):
         for ref in net.refs_of(part):
             rail, v = setpoint(net, ref)
             out[rail] = v

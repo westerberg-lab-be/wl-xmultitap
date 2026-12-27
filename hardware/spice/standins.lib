@@ -27,16 +27,16 @@ Eout CODE AING b4 AING 1
 .ends ADS8588S_AIN
 
 * ---------------------------------------------------------------------------------------------
-* ESD2CAN24-Q1: STAND-IN. Ports 1 IO, 2 IO, 3 GND (SLVSFW5D).
-* Models: each IO's line capacitance to GND, 3 pF typical (p.1), and a leakage of 1 nA at 24 V
+* ESD2CANFD24-Q1: STAND-IN. Ports 1 IO, 2 IO, 3 GND (SLVSFW5D).
+* Models: each IO's line capacitance to GND, 2.5 pF typical (p.1), and a leakage of 1 nA at 24 V
 * ("ILEAK is less than 1 nA at -55 C and 25 C", Figure 5-6). Leaves out: breakdown (25.5 V minimum,
 * p.6); no bench drives an IO past its 24 V stand-off.
-.subckt ESD2CAN24_SI IO1 IO2 GND
-C1 IO1 GND 3p
+.subckt ESD2CANFD24_SI IO1 IO2 GND
+C1 IO1 GND 2.5p
 R1 IO1 GND 24G
-C2 IO2 GND 3p
+C2 IO2 GND 2.5p
 R2 IO2 GND 24G
-.ends ESD2CAN24_SI
+.ends ESD2CANFD24_SI
 
 * ---------------------------------------------------------------------------------------------
 * Diodes: STAND-INS, generic silicon (rectifier, signal) and Schottky. Their data sheets are not read
@@ -49,8 +49,8 @@ R2 IO2 GND 24G
 * its highest breakdown, and Rs through the clamping point (ARITH: (19.9 - 14.7) / 30.2 = 0.172 ohm).
 .model D_TVS12_SI D(Is=1e-14 BV=14.7 IBV=1m Rs=0.172 Cjo=2n)
 
-* BAT54S: STAND-IN. Ports 1 (lower anode), 2 (upper cathode), 3 (the middle). Diodes Incorporated DS11005
-* Rev. 35 p.2: VF 400 mV at most at 10 mA; 30 V at least; IR 2 uA at most at 25 V; 10 pF at most at 1 V.
+* BAT54S: STAND-IN. Ports 1 (lower anode), 2 (upper cathode), 3 (the middle). Vishay 86410 Rev. 1.1
+* p.2: VF 400 mV at most at 10 mA; 30 V at least; IR 2 uA at most at 25 V; 10 pF at most at 1 V.
 * Is, N and Rs are the builder's, about the maximum at 10 mA.
 .subckt BAT54S_SI A1 K2 M
 D1 A1 M D_BAT54_SI
@@ -202,15 +202,15 @@ Bin INN1 PGND1 I = V(ppf,PGND1) / (EFF * max(V(INN1,PGND1), 0.5))
 .ends TPS65131_SI
 
 * ---------------------------------------------------------------------------------------------
-* TPS7A2033 (fixed 3.3 V): STAND-IN. Ports in KiCad pin order 1 IN, 2 GND, 3 EN, 4 NC, 5 OUT
-* (SBVS338H p.4). Models: OUT = min(3.3 V, IN - VDO) while EN is high, VDO 145 mV (maximum at 300 mA,
-* VOUT 2.5-5.5 V, DBV, p.6); input current = output current. Leaves out: its own 6.5 uA, PSRR,
+* TLV70233 (fixed 3.3 V): STAND-IN. Ports in KiCad pin order 1 IN, 2 GND, 3 EN, 4 NC, 5 OUT
+* (SLVSAG6D p.3). Models: OUT = min(3.3 V, IN - VDO) while EN is high, VDO 375 mV (maximum at 300 mA,
+* p.5); input current = output current. Leaves out: its own 35 uA, PSRR,
 * noise, current limit, the loop.
-.subckt TPS7A2033_SI IN GND EN NC OUT
-Bo o GND V = V(EN,GND) > 0.9 ? max(min(3.3, V(IN,GND) - 0.145), 0) : 0
+.subckt TLV70233_SI IN GND EN NC OUT
+Bo o GND V = V(EN,GND) > 0.9 ? max(min(3.3, V(IN,GND) - 0.375), 0) : 0
 Vo o OUT 0
 Bi IN GND I = max(I(Vo), 0)
-.ends TPS7A2033_SI
+.ends TLV70233_SI
 
 * ---------------------------------------------------------------------------------------------
 * INA181A1's inputs only: STAND-IN. Ports 3 IN+, 4 IN-, 2 GND (SBOS793H). Models: the input bias

@@ -45,7 +45,7 @@ def test_with_it_out_stays_above_the_pulse_limit(celsius):
 
 
 def test_a_small_diode_would_not_do():
-    """The DFLS140 that is on the board already: 0.51 V at 1 A, some 0.05 ohm on (DS30446)."""
+    """A part of the size the board has already (DFLS160: 0.50 V at 1 A, DS30548; here the DFLS140's 0.51 and some 0.05 ohm on, DS30446)."""
     small = su.diode((0.30, 0.51, 0.75, 1.0), (0.05, 1.0, 5.0, 10.0))
     assert su.run("+14V", True, False, law=small)["out"] < OUT_PULSE_MIN
 

@@ -8,7 +8,7 @@ in docs/hardware/parts.md ("Power"); the arithmetic is there too.
     P14_5V -> TPS65131 boost and inverter, power save off -> +14V, -14V
     +14V -> TPS7A4901 x3 -> +12V_A (analog), +12V_PH (phantom, sheet "mics"), +5V_A (ADC)
     -14V -> TPS7A3001 -> -12V_A
-    +5V0 -> TPS7A2033 -> +3V3 (MCU, fiber link, DAC, comparators); +5V0 also lights the edge LEDs
+    +5V0 -> TLV70233 -> +3V3 (MCU, fiber link, DAC, comparators); +5V0 also lights the edge LEDs
 
 The four analog regulators' grounds (their GND pins, pads, dividers and capacitors) are AGND: they
 stand on the analog side, in the ADC's corner, and only the pre-regulated +-14 V crosses the split
@@ -33,10 +33,10 @@ C1210 = "Capacitor_SMD:C_1210_3225Metric"
 # 125 C, three keep about 48 uF (ARITH; parts.md; closes XH-058).
 COUT = "22u 10V"
 # The boost's and the inverter's rectifiers (Task 15e, review M-9): the inverter's sees VIN + |VNEG|,
-# 5 + 14 = 19 V, against the MBRM120's 20 V. DFLS140 (Diodes Inc., DS30446 Rev. 9-2, August 2022):
-# 40 V VRRM and 1.1 A IF(AV) (p.2), PowerDI123, the large pad the cathode (p.4, "Suggested Pad
+# 5 + 14 = 19 V, against the MBRM120's 20 V. DFLS160 (Diodes Inc., DS30548 Rev. 10-2, November 2026;
+# DFLS140 until 2026-12-27, out of stock): 60 V VRRM and 1.0 A IF(AV) (p.2), PowerDI123, the large pad the cathode (p.4, "Suggested Pad
 # Layout": X1 2.40 cathode, X 1.05 anode), KiCad's D_PowerDI-123 alike.
-RECTIFIER = ("DFLS140", {"MPN": "DFLS140-7"})
+RECTIFIER = ("DFLS160", {"MPN": "DFLS160-7"})
 BACKFEED = ("MBR0520L", {"MPN": "MBR0520LT1G"})
 # SMBJ12A (Vishay 88392): 12 V standoff, 13.3 to 14.7 V at 1 mA, 19.9 V at 30.2 A.
 TVS = ("SMBJ12A", {"MPN": "SMBJ12A-E3/52"})
@@ -169,10 +169,11 @@ def build(s: Sheet) -> None:
     s.r("93.1k", "-12V_A", "P12VN_FB")
     s.r("10k", "P12VN_FB", "AGND")
     s.c("10n", "-12V_A", "P12VN_FB")
-    # +3V3: TPS7A2033 from +5V0 (SBVS338H: IN 1, GND 2, EN 3, NC 4, OUT 5).
-    s.part("Regulator_Linear", "TPS7A20xxxDBV", "TPS7A2033",
+    # +3V3: TLV70233 from +5V0 (SLVSAG6D p.3: IN 1, GND 2, EN 3, NC 4, OUT 5); a TPS7A2033, the same pins, until
+    # 2026-12-27 (out of stock until May 2027; parts.md, "The replacements").
+    s.part("Regulator_Linear", "TLV70233_SOT23-5", "TLV70233",
            {"1": "+5V0", "2": "GND", "3": "+5V0", "4": None, "5": "+3V3"},
-           "Package_TO_SOT_SMD:SOT-23-5", "U", {"MPN": "TPS7A2033PDBVR"})
+           "Package_TO_SOT_SMD:SOT-23-5", "U", {"MPN": "TLV70233DBVR"})
     s.c("1u", "+5V0", "GND")
     s.c("1u", "+3V3", "GND")
     s.c("10u", "+3V3", "GND", C0805)

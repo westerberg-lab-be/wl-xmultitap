@@ -72,7 +72,7 @@ def test_the_door_and_the_spare_switch(netlists):
         assert net.net_of(j, "1") == name and net.net_of(j, "2") == "GND"
         assert _filter(net, ref, pin, bi.SWITCH_FILTER) == name
         assert [v for _, v, far in _resistors(net, name) if far == "+3V3"] == [bi.PULLUP]
-        assert _on(net, name, "ESD2CAN24")
+        assert _on(net, name, "ESD2CANFD24")
     assert {net.net_of(conv["0x48"], p) for p in ("5", "6", "7")} == {"GND"}
 
 
@@ -100,7 +100,7 @@ def test_the_air_sensor(netlists):
         if r in ("humidity", "temperature"):
             assert pulls == [{"humidity": (1e6, "GND"), "temperature": (3.3e5, supply)}[r]], r
         if r != "ground":
-            assert _on(net, n, "ESD2CAN24"), r
+            assert _on(net, n, "ESD2CANFD24"), r
     # HEAT_EN to ground: the heater would warm the air it reads (SNAS758A p.5)
     assert {air.net_of(hdc, p) for p in ("2", "3", "7", "8", "9")} == {"GND"}
     assert air.net_of(hdc, "6") == air.net_of(hdc, "5")
@@ -173,8 +173,8 @@ def test_shorts_and_faults_stay_within_the_parts():
 # What each drawn resistor may dissipate for as long as it likes, by its part number (YAGEO RC series; Susumu's 1 W HRG in the
 # microphones' feed has its own test, test_schematic.test_phantom_feed_matches_parts_md), and each supply at its most.
 RATED = {"RC0402": 0.063, "RC0603": 0.1, "RC1206": 0.25, "RC2010FK": 0.75}
-SUPPLY = {"+3V3": 3.35, "AMB_5V": 5.25, "SENS_5V": 5.25, "+12V_A": 12.4, "BOOTH_5V": 5.45, "BOOTH_5V_SENSE": 5.45,
-          "AIR_VDD": 3.35, "BUS_3V3": 3.35}
+SUPPLY = {"+3V3": 3.37, "AMB_5V": 5.25, "SENS_5V": 5.25, "+12V_A": 12.4, "BOOTH_5V": 5.45, "BOOTH_5V_SENSE": 5.45,
+          "AIR_VDD": 3.37, "BUS_3V3": 3.37}
 
 
 def _power(net, ref: str, volts: float) -> tuple[float, float]:
@@ -356,7 +356,7 @@ def test_the_air_sensor_stands_off_the_boards_copper():
 def test_each_ic_has_its_capacitor(name):
     """A 100 nF or 1 uF on the supply pin's own net within 3 mm of each IC's supply pin."""
     b = board(name)
-    pins = {"OPT4001": "1", "TLA2024": "8", "HDC3120": "5", "PCA9615": "1", "TPS7A2033": "1"}
+    pins = {"OPT4001": "1", "TLA2024": "8", "HDC3120": "5", "PCA9615": "1", "LP5907": "1"}
     seen = 0
     for ref, fp in b["fps"].items():
         if fp["value"] not in pins:
@@ -399,7 +399,7 @@ def test_esd_parts_at_their_connectors(netlists):
     for function in LEADS:
         j = _by_function(net, function)
         for p in b["fps"][j]["pads"]:
-            clamps = [q for r, fp in b["fps"].items() if net.parts.get(r, {}).get("part") in ("ESD2CAN24", "USBLC6-2SC6")
+            clamps = [q for r, fp in b["fps"].items() if net.parts.get(r, {}).get("part") in ("ESD2CANFD24", "USBLC6-2SC6")
                       for q in fp["pads"] if q["net"] == p["net"]] if p["net"] not in (None, "GND", "BUS_3V3") else None
             if clamps is not None and not p["net"].startswith("unconnected-"):
                 d = min((math.dist((p["x"], p["y"]), (q["x"], q["y"])) for q in clamps), default=99)

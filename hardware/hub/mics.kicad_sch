@@ -286,7 +286,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "wl-xmultitap:ESD2CAN24"
+(symbol "wl-xmultitap:ESD2CANFD24"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -298,7 +298,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at -5.08 -6.35 0)
 			(effects
 				(font
@@ -324,7 +324,7 @@
 				)
 			)
 		)
-		(property "Description" "Two-channel bidirectional ESD diode, 24 V working, 3 pF, SOT-23"
+		(property "Description" "Two-channel bidirectional ESD diode, 24 V working, 2.5 pF, SOT-23"
 			(at 0 0 0)
 			(hide yes)
 			(effects
@@ -333,7 +333,7 @@
 				)
 			)
 		)
-		(symbol "ESD2CAN24_0_1"
+		(symbol "ESD2CANFD24_0_1"
 			(rectangle
 				(start -5.08 2.54)
 				(end 5.08 -5.08)
@@ -346,7 +346,7 @@
 				)
 			)
 		)
-		(symbol "ESD2CAN24_1_1"
+		(symbol "ESD2CANFD24_1_1"
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
@@ -1736,7 +1736,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 106.68 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -1748,7 +1748,7 @@
 			(at 108.712 45.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 108.712 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -1760,7 +1760,7 @@
 			(at 106.68 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 106.68 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2303,7 +2303,7 @@
 			(at 568.96 48.26 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "INA181A1IDBVR"
+		(property "MPN" "INA181A1IDBVT"
 			(at 568.96 48.26 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2859,7 +2859,7 @@
 			(at 254.0 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 254.0 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2922,7 +2922,7 @@
 			(at 317.5 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 317.5 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2985,7 +2985,7 @@
 			(at 381.0 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 381.0 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3048,7 +3048,7 @@
 			(at 447.04 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 447.04 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3111,11 +3111,11 @@
 			(at 508.0 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4148W-7-F"
+		(property "MPN" "1N4148W-E3-08"
 			(at 508.0 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 508.0 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3174,11 +3174,11 @@
 			(at 571.5 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4148W-7-F"
+		(property "MPN" "1N4148W-E3-08"
 			(at 571.5 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 571.5 111.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4160,7 +4160,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:ESD2CAN24")
+		(lib_id "wl-xmultitap:ESD2CANFD24")
 		(at 106.68 218.44 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4172,7 +4172,7 @@
 			(at 108.712 218.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 108.712 220.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -4184,7 +4184,7 @@
 			(at 106.68 218.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 106.68 218.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4727,7 +4727,7 @@
 			(at 568.96 220.98 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "INA181A1IDBVR"
+		(property "MPN" "INA181A1IDBVT"
 			(at 568.96 220.98 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5283,7 +5283,7 @@
 			(at 254.0 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 254.0 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5346,7 +5346,7 @@
 			(at 317.5 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 317.5 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5409,7 +5409,7 @@
 			(at 381.0 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 381.0 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5472,7 +5472,7 @@
 			(at 447.04 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 447.04 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5535,11 +5535,11 @@
 			(at 508.0 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4148W-7-F"
+		(property "MPN" "1N4148W-E3-08"
 			(at 508.0 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 508.0 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5598,11 +5598,11 @@
 			(at 571.5 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "1N4148W-7-F"
+		(property "MPN" "1N4148W-E3-08"
 			(at 571.5 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 571.5 284.48 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -6515,7 +6515,7 @@
 			(at 38.1 396.24 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "OPA2197IDR"
+		(property "MPN" "OPA2197ID"
 			(at 38.1 396.24 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -7262,7 +7262,7 @@
 			(at 367.792 452.12 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "DFLS140"
+		(property "Value" "DFLS160"
 			(at 367.792 454.66 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -7274,7 +7274,7 @@
 			(at 365.76 452.12 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "DFLS140-7"
+		(property "MPN" "DFLS160-7"
 			(at 365.76 452.12 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -7325,7 +7325,7 @@
 			(at 433.832 452.12 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "DFLS140"
+		(property "Value" "DFLS160"
 			(at 433.832 454.66 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -7337,7 +7337,7 @@
 			(at 431.8 452.12 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "DFLS140-7"
+		(property "MPN" "DFLS160-7"
 			(at 431.8 452.12 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

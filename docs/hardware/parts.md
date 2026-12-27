@@ -29,14 +29,15 @@ footprint's pads, so a symbol, a footprint and this page cannot disagree silentl
 | Boost and inverter | Texas Instruments | TPS65131RGER | SLVS493E, March 2004, revised April 2022 | power |
 | Positive LDO x4 | Texas Instruments | TPS7A4901DGNR | SBVS121E, August 2010, revised May 2015 | power, booth |
 | Negative LDO | Texas Instruments | TPS7A3001DGNR | SBVS125D, August 2010, revised June 2015 | power |
-| 3.3 V LDO | Texas Instruments | TPS7A2033PDBVR | SBVS338H, March 2020, revised July 2024 | power |
+| 3.3 V LDO, hub | Texas Instruments | TLV70233DBVR | SLVSAG6D, September 2010, revised July 2019 | power |
+| 3.3 V LDO, `amb` | Texas Instruments | LP5907MFX-3.3/NOPB | SNVS798Q, April 2012, revised July 2025 | amb |
 | Threshold DAC | Microchip | MCP4728-E/UN | DS22187E (2010) | edges |
 | Comparator | Texas Instruments | TLV3502AIDCNR | SBOS321E, March 2005, revised April 2016 | edges |
 | USB ESD | STMicroelectronics | USBLC6-2SC6 | DS4260 Rev 7, December 2021 | mcu, amb |
 | Status LED | Kingbright | APT1608EC | DSAD0924 Rev V.18A, 02/19/2022 | panel |
 | Mic preamp x2 | THAT Corporation | 1512S08-U | document 600031 Rev 09 (2017) | mics |
-| Op amp x6 | Texas Instruments | OPA2197IDR | SBOS737C, January 2016, revised March 2018 | mics, analog |
-| Phantom current sense x2 | Texas Instruments | INA181A1IDBVR | SBOS793H, April 2017, revised November 2023 | mics |
+| Op amp x6 | Texas Instruments | OPA2197ID | SBOS737C, January 2016, revised March 2018 | mics, analog |
+| Phantom current sense x2 | Texas Instruments | INA181A1IDBVT | SBOS793H, April 2017, revised November 2023 | mics |
 | Current-limited switch | Texas Instruments | TPS2553DBVR | SLVS841G, November 2008, revised October 2026 | ambient |
 | Electronic fuse, latches off | Texas Instruments | TPS259474LRPWR | SLVSFC9C, October 2020, revised May 2026 | power |
 | Supply supervisor, 2.64 V, 10 ms | Texas Instruments | TLV809EC26DBZR | SLVSES2J, August 2018, revised May 2021 | power |
@@ -44,7 +45,7 @@ footprint's pads, so a symbol, a footprint and this page cannot disagree silentl
 | Quad comparator x2 | Texas Instruments | TLV9024PWR | SNOSDA3H, June 2020, revised November 2025 | booth |
 | Humidity and temperature | Texas Instruments | HDC3120DEFR | SNAS758A, February 2025, revised June 2025 | air |
 | Converter x2 (door; air and spare switch) | Texas Instruments | TLA2024IRUGR | SBAS846, November 2017 | amb |
-| ESD diode (every connector) | Texas Instruments | ESD2CAN24DBZRQ1 | SLVSFW5D, April 2022, revised March 2026 | mics, analog, booth, ambient, amb |
+| ESD diode (every connector) | Texas Instruments | ESD2CANFD24DBZRQ1 | SLVSFW5D, April 2022, revised March 2026 | mics, analog, booth, ambient, amb |
 | Differential I2C buffer x2 | NXP | PCA9615DPZ | PCA9615 Product data sheet Rev. 2, 16 September 2021 | ambient, amb |
 | Ambient light sensor | Texas Instruments | OPT4001DTSR | SBOS993A, December 2021, revised December 2022 | amb |
 | Pico 2 (adapter) | Raspberry Pi | Pico 2 | Raspberry Pi Pico 2 Datasheet, build d4e0f1799616, 03/07/2026 | adapter |
@@ -62,7 +63,7 @@ LQM21PN1R0MC0D (L401, L402; JELF243B_0014R-01, p.2 and section 12.1: 2.0 x 1.25 
 sheet 2023-12-19: 0402, X7R, 10 V, 1.0 x 0.5 mm). `tests/test_layout.py`
 (`test_lands_fit_the_parts_ordered`) holds each inductor's courtyard to its body, and each connector's
 part number to its footprint. The stock footprints were read against the makers' drawings on 2026-12-23
-("The land patterns", below). (The TPS65131's rectifiers are the 40 V DFLS140, read below, not
+("The land patterns", below). (The TPS65131's rectifiers are the 60 V DFLS160, read below, not
 SLVS493E Table 8-2's MBRM120.) Not read, and UNVERIFIED until they are: the lands XH-102 lists, and
 the holders' and some connectors' drawings (XH-022, XH-031). Every fitted passive on the hub carries a part number
 (Task 15e, the review's M-10; `hardware/gen/hub_common.py`, from DigiKey's records of 2026-12-20,
@@ -75,8 +76,8 @@ chosen then, from DigiKey's listings of 2026-12-21: the P12 feed resistors and C
 phantom feed and its sense" and "THAT 1512"); J101 JST B4B-XH-A (Active), J201 JST SM03B-SRSS-TB
 (Active), J202 GCT USB4105-GF-A, J601 Adam Tech BHR-12-VUA (Active; a plain Wurth header until 2026-12-25), SW201 C&K KMR211NG LFS (Active),
 SW601 Nidec CHS-01TB (Active; on KiCad's Copal CHS-01B gull-wing land, the Nidec CHS catalog read
-2026-12-21); the diodes 1N4004GP-E3/54 (Vishay, "Not For New Designs" but stocked), 1N4148W-7-F and
-BAT54S-7-F (Diodes Incorporated); the five BNCs are Amphenol RF 31-5431, since 2026-12-25 (["The BNC sockets"](#the-bnc-sockets), below). Read
+2026-12-21); the diodes 1N4004GP-E3/73, 1N4148W-E3-08 and
+BAT54S-E3-08 (Vishay; others until 2026-12-27, ["The replacements"](#the-replacements-of-2026-12-27)); the five BNCs are Amphenol RF 31-5431, since 2026-12-25 (["The BNC sockets"](#the-bnc-sockets), below). Read
 since (Task 15e, 2026-12-20): the XLR's drawing, Neutrik ST-NC3FAAH2 index B (17.11.08), whose
 "PCB-Layout (component side)" puts pin 2 7.62 mm across and 0.635 mm behind pin 1, pin 3 3.81 across
 and 4.45 behind, G 4.44 the other way and 5.72 forward, the two 1.6 mm posts at 8.89 and 3.81 mm
@@ -125,12 +126,12 @@ None fails. "Covers" means the pad reaches past the part's terminal on every sid
 | R 0402, 0603, 1206, 2010 | YAGEO, chip resistor mounting V.10, Table 1 | its table | IPC lands | within it |
 | C 0402 to 1210 | Murata GCM/GRM, reflow land table | its ranges | up to 0.2 larger | good: a larger fillet |
 | L 0805 | Murata LQM21PN, JELF243B_0014R-01 | 1.0 wide, 1.2 apart | 1.25 apart | good |
-| SOD-123 | 1N4148W-7-F, DS30086 Rev. 32 p.4; MBR0520L, 98ASB42927B | 0.91 x 1.22 at 3.27 c-c | 0.9 x 1.2 at 3.3 | good |
-| PowerDI-123 | DFLS140, DS30446 Rev. 9-2 p.4 | 2.40 and 1.05 x 1.5, gap 0.65, overall 4.10 | the same | identical |
+| SOD-123 | 1N4148W-7-F, DS30086 Rev. 32 p.4 (the 1N4148W-E3-08 on the board is 3.70 across its leads); MBR0520L, 98ASB42927B | 0.91 x 1.22 at 3.27 c-c | 0.9 x 1.2 at 3.3 | good |
+| PowerDI-123 | DFLS140, DS30446 Rev. 9-2 p.4; the DFLS160 on the board has the same to 0.01 | 2.40 and 1.05 x 1.5, gap 0.65, overall 4.10 | the same | identical |
 | PowerFLAT 5x6, one diode | STPS30L30DJF, DS8955 Rev 2 p.6 | cathode 4.6 x 4.1 with four fingers, anodes 0.65 x 1.25 at 1.27, 6.7 overall | drawn to it (`hub_lib.py`) | the maker's; the middle fingers' width by scale |
 | SMB | Vishay SMB outline | its land | 2.5 x 2.3 at 4.3 c-c | good |
 | DO-204AL, axial | 1N4004GP | lead 0.71 to 0.86 | hole 1.1 | good |
-| SOT-23 | BAT54S, IRLML0030; ESD2CAN24 (TI DBZ0003A) | 1.3 x 0.6 at 2.1 c-c | 1.475 x 0.6 at 1.88 | good: longer toward the body |
+| SOT-23 | BAT54S, IRLML0030; ESD2CANFD24 (TI DBZ0003A) | 1.3 x 0.6 at 2.1 c-c | 1.475 x 0.6 at 1.88 | good: longer toward the body |
 | SOT-23-5, -6 | TI DBV; USBLC6-2SC6 | 1.1 x 0.6 at 2.6 c-c | 1.325 x 0.6 at 2.27 | good |
 | SOT-23-8 | TLV3502, 4211034/C | 1.1 x 0.45 at 2.6 c-c, pitch 0.65 | 1.325 x 0.5 at 2.27 | good |
 | SOIC-8, TSSOP-14, LQFP-64, VQFN-HR-10 | TI D0008A, PW0014A, PM0064A, RPU0010A | their examples | the same within 0.1 | good |
@@ -146,11 +147,27 @@ None fails. "Covers" means the pad reaches past the part's terminal on every sid
 | Push switch | C&K KMR2, 24 Aug 21, p.B-18, no ground pin | 0.9 x 1.0, 5.0 x 2.6 overall | the same | identical |
 | Versatile Link | Broadcom AV02-4369EN p.3 | pins 2.54 apart, rows 7.7 | the same | good |
 
-The RJHSE5380's drawing was tried again on 2026-12-25: Amphenol's server answers 403, and two distributors' copies did not answer. KiCad's land names
-that drawing as its source; nobody here has compared the two ([how to](check-network-socket.md)). Lay the part received on the bare board first.
+The RJHSE5380's drawing stays unread (Amphenol's server answers 403), but its holes are settled since 2026-12-27 by two libraries drawn apart, two older
+ones and a built board ([check-network-socket.md](check-network-socket.md)). Lay the part received on the bare board first.
 
 UNVERIFIED (XH-102): the RJHSE5380, the Susumu HRG3216P, the electrolytics' drawings, and the
 HFBR's land, whose footprint is drawn from the data sheet's pin positions. No maker's drawing was refetched after a refusal.
+
+## The replacements of 2026-12-27
+
+Eight part numbers without stock, or on their way out, were replaced on the owner's yes ([decisions.md](../decisions.md)): nine new ones, since the 3.3 V regulator
+became one on each board. **No copper, hole or place changed** (`board_diff.py`: only the parts' names; the Gerbers and placement files are the same bytes). How
+each compares with its data sheet: [checks-2026-12.md](checks-2026-12.md), "Replacements".
+
+**U109, the hub's 3.3 V regulator, is the one that is worse:** a TLV70233DBVR instead of a TPS7A2033PDBVR.
+- **Voltage:** at least 3.221 V (3.3 V - 2 %, less load and line; SLVSAG6D p.5). The fiber parts need 3.176 and 3.175 V at R403 and R402: 3.135 V (AV02-4369EN p.8) and
+  31 or 30 mA through 1.01 ohm (R402, R403: 1 ohm 1 %) and 1.24 x 238 mohm (L401, L402, hot): 1.305 ohm, 41 mV. `power_limits.toml` said 3.223 and
+  3.220 before, which would take 2.8 ohm: a wrong sum, not a requirement.
+- **A short** draws up to 860 mA instead of 730: [checks-2026-12.md](checks-2026-12.md), "The replacements on the board".
+- **Noise:** 48 uV rms from 100 Hz to 100 kHz at 1.8 V out; at 3.3 V none is given, about 88 uV if it grows with the voltage (ARITH, UNVERIFIED). The microphones do
+  not run on this rail, but the ADC's digital side does (DVDD, pin 23). At the ADC's input the microphones' noise may grow from 2.78 to 2.80 uV x 34, which leaves 11 uV for this:
+  **the ADC must hold 18 dB of it back** (ARITH), and its sheet gives no such figure for DVDD. Step 4.5 of [bring-up.md](../bring-up.md) measures it (XH-166).
+  If it fails: a TPS7A2033PDBVR on the same pads, when there is one.
 
 ## The expansion header, J601
 
@@ -603,7 +620,7 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   - **What is left over.** *+14 V:* the sheets' -0.3 V isn't held, by up to 0.2 V at U110 and 0.3 V at C114, for some 30 us a short. No diode in stock holds it at 15 A; a second one beside it would give -0.40 V. TI's own cure is a Schottky, and no
     Schottky holds 0.3 V at such a current; that the chips' insides carry little at half a volt is likely, and in no sheet. *P14_5V itself* (a slipped probe, a solder bridge at C114 or L102): for 0.3 us it goes past the pulse limit too. The
     calculation takes +5V0 as stiff and U110 as a plain resistor, so it is worse than the board; still, U110 may be lost, and no step of the bring-up makes this short.
-  - **Which.** 0.44 V at the most at 15 A and 25 degC, 0.35 V at 125 (table 3, p.2). *Not taken:* the board's own DFLS140 (over 0.8 V at such a current); V10PL45 (0.52 V at 10 A), SBR12U45LH1 (0.50 V at 12 A); MBRS410L (0.35 V at 8 A, but 100 mA of leakage at
+  - **Which.** 0.44 V at the most at 15 A and 25 degC, 0.35 V at 125 (table 3, p.2). *Not taken:* a DFLS140 (over 0.8 V at such a current); V10PL45 (0.52 V at 10 A), SBR12U45LH1 (0.50 V at 12 A); MBRS410L (0.35 V at 8 A, but 100 mA of leakage at
     100 degC). A diode's forward voltage grows by about 1 mV for each degree colder.
   - **Its leakage** at 5 V is about 0.1 mA at 25 degC, 2 mA at 75, 7 mA at 100 (typical, figure 5), against 1.46 A at the least before U110 counts.
   - **If it fails short** it is a short of P14_5V: U110 opens at once and stays off, +5V0 and the rest go on. If it comes off, all is as without it. Turned round it would short P14_5V at the first start: the bar on the board is its cathode.
@@ -672,7 +689,7 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 | +5V_A | TPS7A4901 | 1.194 V x (1 + 32.4k/10k) | 5.06 V |
 | BOOTH_5V, the lever's own | TPS7A4901, from +12V_A through 390 ohm | 1.194 V x (1 + 31.6k/10k) | 4.97 V |
 | -12V_A | TPS7A3001 | Table 2: 93.1k / 10k | -12 V |
-| +3V3 | TPS7A2033 | fixed | 3.3 V |
+| +3V3 | TLV70233 (hub), LP5907 (`amb`) | fixed | 3.3 V |
 
 - **The undervoltage lockout** (Task 15j, hardware review 5's m-4; ARITH, `tests/test_schematic.py::test_the_lockout_stops_below_critical_and_restarts_only_on_a_better_pack`):
   EN/SYNC from 49.9k over 10.2k, both 0.1 %, on VBUS, and 46.4k from EN to PG. PG is open while +5V0 is good
@@ -738,8 +755,8 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   L102 and L103 on TDK's own land (above), the stage laid out again round them (`gen_pcb.BOOST`), and
   C125/C126 under the part beside C115, their ground pads joined to C115's on F.Cu (2.8 mm), so the
   inverter's switching loop (C115, the switch from INN to LN, D102, C125/C126) closes on the top
-  layer on the digital side, not through the planes. The rectifiers are DFLS140-7 (Diodes Inc. DS30446 Rev. 9-2,
-  August 2022: "VRRM 40 V", "IO 1.1 A", PowerDI123), not Table 8-2's 20 V MBRM120: each sees about
+  layer on the digital side, not through the planes. The rectifiers are DFLS160-7 (Diodes Inc. DS30548 Rev. 10-2,
+  November 2026: 60 V, 1.0 A, PowerDI123), not Table 8-2's 20 V MBRM120: each sees about
   19 V (VIN + 14 V) reverse (review M-9).
 - **TPS7A4901** (SBVS121E): "VREF Internal reference ... 1.176 1.188 1.212 V" (p.6); "Adjustable
   Output: 1.194 V to 33 V" (p.1); "Output voltage range VIN >= VOUT(nom) + 1 V" (p.6): 13.95 V in for
@@ -748,8 +765,8 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   "The phantom feed and its sense" below).
 - **TPS7A3001** (SBVS125D): "VREF Internal reference ... -1.202 -1.179 -1.166 V" (p.7); Table 2 (p.17):
   "-12 93.1 10"; "The EN pin can be connected to IN, if not used" (p.4).
-- **TPS7A2033** (SBVS338H): pins (p.4) "IN 1", "GND 2", "EN 3", "N/C 4", "OUT 5"; KiCad's
-  `TPS7A20xxxDBV` matches.
+- **TLV70233** (SLVSAG6D): pins (p.3) 1 IN, 2 GND, 3 EN, 4 NC, 5 OUT; KiCad's `TLV70233_SOT23-5` matches. In place of a TPS7A2033 since
+  2026-12-27, with the same pins: ["The replacements"](#the-replacements-of-2026-12-27).
 - **Bulk** on VBUS: 2 x 470 uF. A pulled pack hands over to the other through the ideal diodes (no
   priority logic, design section 9); the bulk carries the hub through the controllers' turn-off. At
   0.3 A (design section 9's 2 W at 7 V) it falls 1 V in 3 ms (ARITH, 940 uF x 1 V / 0.3 A). Test P1
@@ -889,7 +906,7 @@ PD at the NI, 10 kHz: hub +0.10 + board -0.66 = -0.56 dB worst (-0.77 at -10 % A
   out of the unpowered +12V_PH, 43.5 mA with both legs (ARITH), and unclamped takes the feed's node and
   the rail far below ground. The TPS7A4901's output may go 0.3 V under it (SBVS121E, absolute maximum
   ratings), the INA181's inputs 0.3 V, or farther at 5 mA or less (SBOS793H, the same table, note 3). A
-  DFLS140-7 a mic, D715 and D716, from AGND to the feed's node carries it: about 0.31 V at 44 mA and 25
+  DFLS160-7 a mic, D715 and D716 (figures here and below read for the DFLS140 they replace), from AGND to the feed's node carries it: about 0.31 V at 44 mA and 25
   C, less when warm, 0.28 V with one leg (DS30446 Rev. 9-2, Fig. 1, typical; read off the curve). It
   stands ahead of the 10 ohm shunt, so the INA181's IN- sees that voltage and the rail less. **So the
   worst case, both pins at once and cold, sits at the 0.3 V limit, not under it with margin**; the diode
@@ -909,7 +926,7 @@ PD at the NI, 10 kHz: hub +0.10 + board -0.66 = -0.56 dB worst (-0.77 at -10 % A
   not given (UNVERIFIED). In use it stands 1.9 V in reverse. Its leakage (75 uA at most at 10 V and 25 C,
   5 mA at 100 C; about 230 uA at 45 C, ARITH by the same slope) flows into +12V_PH, whose own divider and the
   INA181s' inputs draw more, and upstream of both shunts, so the current sense does not see it.
-- **D715 and D716 stay DFLS140-7.** The DFLS130L-7 fits the same land and drops less (about 0.19 V at 44 mA),
+- **D715 and D716 are DFLS160-7** (DFLS140-7 until 2026-12-27; the new part leaks about 9 uA warm and 80 at worst, ARITH, of the 360 allowed below). The DFLS130L-7 fits the same land and drops less (about 0.19 V at 44 mA),
   but leaks about 0.1 mA at 12 V and 25 C, and at 45 C about 0.4 mA typical and 1.2 mA worst (ARITH from
   DS30492 Rev. 5-2's curves and maximum, doubling every 10 C). The sense must tell a mic drawing 4.8 mA from one drawing under
   3.0, 1.8 mA apart, and a fifth of that is 0.36 mA. The DFLS140 leaks about 0.9 uA at 25 C and 60 uA at 85 C (DS30446
@@ -917,7 +934,7 @@ PD at the NI, 10 kHz: hub +0.10 + board -0.66 = -0.56 dB worst (-0.77 at -10 % A
 - **A sudden, stiff -15 V on every mic pin, the hub on** (review 5's m-3): the coupling capacitors empty into
   -12V_A, which without a guard is driven to -20.5 V and -14V to -19.9 V (SIMULATION), past the TPS65131's
   -17 V at VNEG (SLVS493E p.4). **D105, SMBJ12A-E3/52**, a 12 V TVS from AGND to -12V_A (Vishay 88392,
-  Rev. 09-Jan-2024: 13.3 to 14.7 V at 1 mA, 19.9 V at 30.2 A, 5 uA at 12 V), and **D104, DFLS140-7**, from
+  Rev. 09-Jan-2024: 13.3 to 14.7 V at 1 mA, 19.9 V at 30.2 A, 5 uA at 12 V), and **D104, DFLS160-7**, from
   -14V to -12V_A round the regulator, hold them to **-15.5 and -15.3 V** (`mic_fault.cir`, SIMULATION, the TVS
   at its highest breakdown). D104 stands 0.54 V at the peak and over the TPS7A3001's 0.3 V (SBVS125D p.5)
   for 24 us: outside that rating, briefly, in a fault no test applies on purpose; without D104 the
@@ -950,7 +967,7 @@ and the FIR's per-hub equalization (A2) takes both.
 1 MOhm 1 % from the BNC to AGND, ESD, 10 kOhm into an OPA2197 follower: the 1 MOhm is the only load
 Tilt sees (the follower's input draws "+-20 pA" at most). Then 1 kOhm and 150 nF (C0G) to AGND,
 1061 Hz first order, the ADC's own 1 MOhm input after it: 1 kOhm against it is a 0.1 % gain error,
-which the hub's two-point calibration removes (design section 5.2). The ESD2CAN24's leakage, "-50 5 50
+which the hub's two-point calibration removes (design section 5.2). The ESD2CANFD24's leakage, "-50 5 50
 nA" at +-24 V, through 1 MOhm is at most 50 mV, and only near 24 V; at 5 V it is far less (its Figure,
 p.7, "ILEAK is less than 1 nA at -55 C and 25 C").
 
@@ -1088,7 +1105,7 @@ with the supply dead, at 11.6 ms, 1.8 us earlier.
   meet the three-record rule for a hard short of the button's wire.
 
 **+-15 V on a wire** (ARITH): the button's 2.2 kOhm takes 8.3 mA, 152 mW of its 250; the other comparator inputs and the MCU's pins stand
-behind 10 kOhm, the sense divider behind 1.4 kOhm (10.5 mA, 0.15 W, a 1206), each with a BAT54S to its own chip's rails (DS11005 Rev. 35). A +15 V on the supply wire raises
+behind 10 kOhm, the sense divider behind 1.4 kOhm (10.5 mA, 0.15 W, a 1206), each with a BAT54S to its own chip's rails (Vishay 86410 Rev. 1.1). A +15 V on the supply wire raises
 BOOTH_VIN through D908, a MBR0520L, past the regulator's body diode, about at the 0.3 V its OUT may stand over its IN. **-15 V on the supply wire is not
 covered:** U902's OUT is rated -0.3 to 33 V against its GND (SBVS121E), and nothing clamps BOOTH_5V below ground. Nothing in the booth's cable makes
 15 V, so this limits what a bench may connect to pin 6, not the cable's own faults. Design section 5.6 asks +-15 V of the position input, which stands it.
@@ -1222,12 +1239,12 @@ would send one device's return through the other ground and the star point's str
 keeps them apart is the cable's: no device or cable may join pins 3 and 8 (review 2's N-12), and the
 booth cable's drawing marks it. Since 2026-12-23 each return has its own plug.
 
-### ESD2CAN24-Q1 (SLVSFW5D)
+### ESD2CANFD24-Q1 (SLVSFW5D)
 
 - Pins (Table 4-1, p.3, DBZ): 1 IO, 2 IO, 3 GND.
 - p.6: "VRWM Reverse stand-off voltage -24 24 V"; "VBRF Breakdown voltage ... 25.5 35.5 V"; "ILEAK
-  Leakage current VIO = +-24V ... -50 5 50 nA"; line capacitance 3 pF typical for the ESD2CAN24 (p.1:
-  "3pF (typical) or less"). +-15 V and every signal stay inside its working range, so it never conducts
+  Leakage current VIO = +-24V ... -50 5 50 nA"; line capacitance 2.5 pF typical, 4.2 at most. Its surge
+  rating is 3.5 A (8/20 us; the ESD2CAN24 there until 2026-12-27: 5.7 A). +-15 V and every signal stay inside its working range, so it never conducts
   but for ESD. One part at every connector pin of the four sheets that is not a ground.
 
 ### PCA9615 (NXP, Rev. 2) and the ambient cable
@@ -1241,12 +1258,12 @@ booth cable's drawing marks it. Since 2026-12-23 each return has its own plug.
   both ends of both pairs.
 - The cable: shielded Cat 5 with latching RJ45 plugs, T568B pairs: 1/2 DSCLP/DSCLM, 3/6 DSDAP/DSDAM,
   4 and 5 the 5 V, 7 and 8 ground; the shield on CASE at the hub and open at the sensor. Receptacle
-  Amphenol RJHSE-5380 (KiCad's footprint; drawing not read, XH-031).
+  Amphenol RJHSE-5380 (KiCad's footprint, held to other sources: [check-network-socket.md](check-network-socket.md)).
 
 ### OPT4001 (SBOS993A) and its board
 
 - Pins (Table 6-2, p.4, DTS): 1 VDD, 2 ADDR, 3 NC, 4 GND, 5 SCL, 6 NC, 7 INT, 8 SDA. "VDD Supply
-  voltage 1.6 3.6 V" (p.5): the board's own TPS7A2033 from the cable's 5 V.
+  voltage 1.6 3.6 V" (p.5): the board's own LP5907 from the cable's 5 V.
 - ADDR to GND: "GND 1000100" (p.21), address 0x44. SCL, SDA and INT each "Connect with a 10-kOhm
   resistor to a 1.6-V to 5.5-V supply" (p.4). INT has 10 kOhm; since revision B the two bus lines have 3.3 kOhm, for
   their edges with more parts on them (the next section).
@@ -1461,7 +1478,7 @@ in it: circuit boards, assembly, the leads and their housings (under $1 plus wir
 | 5 | ILIM | 210 kOhm to GND |
 | 6 | OUT | the switched 5 V |
 
-#### Pins: ESD2CAN24
+#### Pins: ESD2CANFD24
 
 | Pin | Name | Use |
 |---|---|---|
@@ -1593,7 +1610,7 @@ netlist (`tests/test_spice.py::test_benches_are_current`); the makers' models wh
 ngspice can read (OPA2197, THAT 1512, TLV3502, TPS7A4901, TPS7A3001: `docs/dependencies.md`, "SPICE
 models"), labeled stand-ins everywhere else (`hardware/spice/standins.lib`): the ADS8588S's input and
 filter (16 kHz, its typical corner; no limits given), the power converters (averaged), the LM74700-Q1, the TPS259474L,
-the TLV809E, the TPS2553, the IRLML0030, the diodes and the ESD2CAN24. `tests/test_spice.py` asserts every figure below against
+the TLV809E, the TPS2553, the IRLML0030, the diodes and the ESD2CANFD24. `tests/test_spice.py` asserts every figure below against
 its limit. A hub's own figures come from the bench tests (A2, A4, P1).
 
 - **Mics** (`mic1_front.cir`, `mic1_back.cir`; two halves cut at the THAT's output, XH-036): the
@@ -1625,7 +1642,7 @@ its limit. A hub's own figures come from the bench tests (A2, A4, P1).
   limits, 0.72 A from an 8.4 V pack, 5.72 W on the bus, 0.04 W of it in the +-14 V converter's switch, which carries 0.49 A): the supplying pack pulled, the other at 7.2 V, the bus
   falls to 6.624 V and the buck's EN to 1.124 V; at XH-010's 6.6 V, 5.960 V and 1.011 V, against EN's
   0.93 V maximum falling threshold (SLVSFP4B p.5; Task 15j's divider, before it 0.954 V). No rail moves by 1 %:
-  +5V0 4.984 V (the TPS7A2033 needs 3.445 V, the TPS65131 2.7 V), +3V3 3.300 V (the RP2350's VREG_AVDD
+  +5V0 4.984 V (the TLV70233 needs 3.675 V, the TPS65131 2.7 V), +3V3 3.300 V (the RP2350's VREG_AVDD
   needs 3.135 V), +14V 13.945 V and -14V -13.978 V (the LDOs need 12.65 V and -12.76 V with their
   600 mV dropouts), +12V_A 12.027 V, +12V_PH 12.028 V, +5V_A 5.056 V, -12V_A -12.156 V. Each pack 0.2
   ohm inside and 0.44 ohm of fuse and resistor in its cable (case design section 7; without them the bus
@@ -1666,16 +1683,15 @@ or on the later day the line gives. **"No stock figure" means out of stock** (an
 Stock of 2026-12-27: `hardware/stock-2026-12.csv`; prices and delivery dates: [order-2026-12.md](order-2026-12.md).
 **No substitute for two ceramic capacitors either,** since 2026-12-25: the 4.7 uF and 10 uF 1206 also stand on the ±14 V rails (C121 to C128; C129, C133, C137, C141), and
 a part of the same description can lose more capacitance at 14 V. The rule goes by part number, so the 10 uF is protected in its other 11 places too.
-Two part numbers were wrong until this table was made: TI's ESD2CAN24 in SOT-23 is ESD2CAN24**DBZRQ1**
-(SLVSFW5D's ordering table), not "...QDBZRQ1", and NXP discontinued PCA9615DPJ; PCA9615DPZ is its "drop in
-replacement" (PCA9615 Rev. 2, Table 2, note 2). 1N4004GP is not for new designs, but stocked.
+One part number was wrong until this table was made: NXP discontinued PCA9615DPJ; PCA9615DPZ is its "drop in
+replacement" (PCA9615 Rev. 2, Table 2, note 2).
 The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets.
 
 | Part number | Maker | Substitute | DigiKey, 2026-12-23 |
 |---|---|---|---|
 | 1512S08-U | THAT Corporation | No | no listing; Farnell and element14 1354163 as THAT1512S08-U (a search extract, their stock not read: UNVERIFIED) |
-| 1N4004GP-E3/54 | Vishay General Semiconductor | No | Not For New Designs, 8,582 |
-| 1N4148W-7-F | Diodes Incorporated | No | Active, no stock figure |
+| 1N4004GP-E3/73 | Vishay General Semiconductor | No | Active, 14,005 (2026-12-27) |
+| 1N4148W-E3-08 | Vishay General Semiconductor | No | Active, 13,413 (2026-12-27) |
 | 31-5431 | Amphenol RF | No | Active, 2,087, read 2026-12-25 |
 | 865250543005 | Wurth Elektronik | No | Active, 20,819 |
 | ABM8-272-T3 | Abracon | No | Active, 15,446 |
@@ -1686,7 +1702,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | APT1608EC | Kingbright | No | Active, 433,463 |
 | B4B-XH-A | JST | No | Active, 66,655 |
 | B82462G4472M000 | TDK Electronics | No | Active, 34,731 |
-| BAT54S-7-F | Diodes Incorporated | No | Active, no stock figure |
+| BAT54S-E3-08 | Vishay General Semiconductor | No | Active, 307,491 (2026-12-27) |
 | BHR-12-VUA | Adam Tech | No | Active, 4,442, read 2026-12-25 |
 | BM09B-GHS-TBT | JST | No | Active, 4,892 to 10,306 by region (search extracts, 2026-12-23) |
 | C0603C100J5GACTU | KEMET | Yes | Active, 243,383 |
@@ -1694,7 +1710,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | C0603C689D5GACTU | KEMET | Yes | Active, 4,324 |
 | C0603C759D5GACTU | KEMET | Yes | Active, 6,507 |
 | CHS-01TB | Nidec Components | No | Active, 55,222 |
-| DFLS140-7 | Diodes Incorporated | No | Active, no stock figure |
+| DFLS160-7 | Diodes Incorporated | No | Active, 14,646 (2026-12-27) |
 | ECE-A1AN471U | Panasonic Electronic Components | No | Active, 454 |
 | EEU-FR1E471 | Panasonic Electronic Components | No | Active, 3,670 |
 | ERA-3AEB1022V | Panasonic Electronic Components | No | Active, no stock figure |
@@ -1702,7 +1718,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | ERA-3AEB151V | Panasonic Electronic Components | No | Active, 39,601 |
 | ERA-3AEB202V | Panasonic Electronic Components | No | Active, 382,999, read 2026-12-26 |
 | ERA-3AEB4992V | Panasonic Electronic Components | No | Active, 108,351 |
-| ESD2CAN24DBZRQ1 | Texas Instruments | No | Active, no stock figure |
+| ESD2CANFD24DBZRQ1 | Texas Instruments | No | Active, 49,178 (2026-12-27) |
 | GCM1885C1H101JA16D | Murata Electronics | Yes | Active, 1,515,855 |
 | GCM1885C1H102JA16D | Murata Electronics | Yes | Active, 104,609 |
 | GCM1885C1H222JA16D | Murata Electronics | Yes | Active, 462,132 |
@@ -1726,7 +1742,8 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | HFBR-1414TZ | Broadcom | No | Active, 3,020 |
 | HFBR-2412TZ | Broadcom | No | Active, 1,998 |
 | HRG3216P-3400-B-T1 | Susumu | No | Active, 750 |
-| INA181A1IDBVR | Texas Instruments | No | Active, no stock figure |
+| INA181A1IDBVT | Texas Instruments | No | Active, 259 (2026-12-27) |
+| LP5907MFX-3.3/NOPB | Texas Instruments | No | Active, 205,790 (2026-12-27) |
 | IRLML0030TRPBF | Infineon Technologies | No | Active, 4,063 |
 | KAM05CR71A105KH | KYOCERA AVX | Yes | Active, 714 |
 | KMR211NG LFS | C&K | No | Active, 28,699 |
@@ -1735,7 +1752,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | MBR0520LT1G | onsemi | No | Active, 1,864 |
 | MCP4728-E/UN | Microchip Technology | No | Active, 3,376 |
 | NC3FAAH2 | Neutrik | No | Active, 4,478 |
-| OPA2197IDR | Texas Instruments | No | Active, no stock figure |
+| OPA2197ID | Texas Instruments | No | Active, 1,098 (2026-12-27) |
 | OPT4001DTSR | Texas Instruments | No | Active, no stock figure |
 | PCA9615DPZ | NXP Semiconductors | No | Active, no stock figure |
 | PPTC201LFBN-RC | Sullins Connector Solutions | Yes | Active, 19,625 |
@@ -1809,7 +1826,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | TPS259474LRPWR | Texas Instruments | No | Active, 40,796 (26 weeks from the factory), read 2026-12-26 |
 | TPS62913RPUR | Texas Instruments | No | Active, 2,662 |
 | TPS65131RGER | Texas Instruments | No | Active, 298 |
-| TPS7A2033PDBVR | Texas Instruments | No | Active, no stock figure |
+| TLV70233DBVR | Texas Instruments | No | Active, 56,677 (2026-12-27) |
 | TPS7A3001DGNR | Texas Instruments | No | Active, no stock figure |
 | TPS7A4901DGNR | Texas Instruments | No | Active, 9,600 |
 | USB4105-GF-A | GCT | No | Active, 283,381 |

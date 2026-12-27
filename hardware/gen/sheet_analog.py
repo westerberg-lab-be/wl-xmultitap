@@ -11,7 +11,7 @@ connector to its ADC input (design sections 5.2-5.4 and 5.6).
 
 Protection against +-15 V: each input reaches an op amp only through 10 kOhm (2.2 kOhm at a TIA), so
 +-15 V drives at most 1.45 mA (6.6 mA at a TIA) into the op amp's input clamps with its supplies off,
-inside the OPA2197's +-10 mA (SBOS737C p.5). ESD: an ESD2CAN24 at every connector, 24 V working, so
+inside the OPA2197's +-10 mA (SBOS737C p.5). ESD: an ESD2CANFD24 at every connector, 24 V working, so
 neither +-15 V nor the signal turns it on (SLVSFW5D p.6).
 
 The joystick's and the lever's anti-alias filter is the ADC's own (SBAS642A section 8.3.5: third-order
@@ -48,8 +48,8 @@ def _bnc(s: Sheet, net: str, function: str) -> None:
     s.part("Connector", "Conn_Coaxial", function, {"1": net, "2": "AGND"}, BNC, "J",
            {"MPN": "31-5431", "Function": function,
             "Note": "land and heights from its own drawing, rev L (XH-031)"})
-    s.part("wl-xmultitap", "ESD2CAN24", "ESD2CAN24", {"1": net, "2": None, "3": "AGND"},
-           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CAN24DBZRQ1"})
+    s.part("wl-xmultitap", "ESD2CANFD24", "ESD2CANFD24", {"1": net, "2": None, "3": "AGND"},
+           "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CANFD24DBZRQ1"})
 
 
 def follower_input(s: Sheet, inp: str, buf_in: str, pulldown: str = PULLDOWN) -> None:
@@ -62,7 +62,7 @@ def follower_input(s: Sheet, inp: str, buf_in: str, pulldown: str = PULLDOWN) ->
 def _opamp(s: Sheet, nets: dict[str, str | None]) -> None:
     nets = {"8": "+12V_A", "4": "-12V_A", **nets}
     s.part("wl-xmultitap", "OPA2197", "OPA2197", nets, "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "U",
-           {"MPN": "OPA2197IDR"})
+           {"MPN": "OPA2197ID"})
     s.c("100n", "+12V_A", "AGND", C0603)
     s.c("100n", "-12V_A", "AGND", C0603)
 

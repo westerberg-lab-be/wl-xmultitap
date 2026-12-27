@@ -40,7 +40,8 @@ case at one point, and the openings are small (§5). Being stock or custom chang
 
 - **Where:** on top of the eye box, which sits low on the booth frame near the camera plate (wl-xeyes
   eye-box design §5.1). One bracket holds both to the frame; its shape is fixed at the first install,
-  when the booth frame is known (XH-005, replaced: the size now follows the board, §6).
+  when the booth frame is known (XH-005, replaced: the size now follows the board, §6). Two other ways to
+  stand are open since 2026-12-27: [check-box-place.md](../../hardware/check-box-place.md).
 - **Insulated [call]:** the hub stands on insulating standoffs (G-10 or nylon) with a gap of at least
   30 mm to the eye box. The eye box is bonded to the booth's earth point; the hub floats, and its case
   stud stays open until test B2 decides (design §11). A metal-to-metal stack would settle B2 untested.

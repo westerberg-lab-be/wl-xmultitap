@@ -464,6 +464,17 @@ From here the hub runs on its packs, joined to the bench by fiber only. No USB c
   the phantom sense lines' coupling (XH-087); hum at the converters' beat is XH-024; noise that falls when
   the phantom draw is lowered (not under 3.1 mA) is the +12 V feed (XH-069).
 
+**4.5 Does the 3.3 V supply's noise reach the signals?** (XH-166)
+- *Why:* U109 is a TLV70233 since 2026-12-27, with more noise than the part it replaces: about 90 µV at 3.3 V [calc, from 48 µV at 1.8 V]. It feeds the ADC's digital side.
+  4.4 passes only if the ADC holds enough of that back, and no data sheet says how much it does.
+- *Do:* 4.4's set-up. Signal generator through 100 µF (plus toward the hub) and 47 Ω to TP105 (+3V3), its ground on AGND beside the ADC. At 1 kHz, raise it until the scope, AC-coupled at
+  TP105, shows a clean tone of about 1 mV rms; stay under 20 mA. Write the volts down, record 60 s, then `tone.py` on both microphone channels. The same at 100 Hz, 5 kHz and 15 kHz, and once with the
+  generator off.
+- *Good:* the tone in the record is at least **18 dB** under the one at TP105 (under an eighth) at each frequency, on both channels. Then 90 µV adds less than the 11 µV that 2.78 µV × 34 leaves under
+  2.8 µV × 34 [calc]. And 4.4 passes.
+- *If not:* note the frequencies, and compare 4.4's reading. If 4.4 fails too, U109 is swapped for a **TPS7A2033PDBVR** (same pins, same pads, 7 µV; due at DigiKey on 13 May 2027), and 4.4 and 4.5 are done again. If 4.4
+  passes all the same, write both down: the swap is then the PI's choice.
+
 ---
 
 ## Stage 5: the other inputs, and P2 (Tasks 20 and 21)
@@ -755,7 +766,7 @@ case before stage 8.
 Every step before this has passed. **Still no animal:** the lamps, the noise and the first record are tested in an empty booth.
 
 **8.1 Install.**
-- *Do:* measure the place at rig 1 (XH-005). Stand the hub on insulating standoffs, 30 mm or more above the eye box, away from the
+- *Do:* choose the place at rig 1 with the box in hand: three ways to stand, and what each needs, in [check-box-place.md](hardware/check-box-place.md) (XH-005). Stand the hub on insulating standoffs, 30 mm or more above the eye box, away from the
   eye box's power entry (case design §4). Run the fibers through the wall (XH-006). Check that the hub's case and
   the booth's earth are **not** joined. Leave the case strap off. Take the USB cable out.
 - *Good:* case to booth: open circuit. The link up, no error in 10 minutes (2.8, or the board's counters). No light from the hub to be seen from the

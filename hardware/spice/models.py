@@ -89,13 +89,13 @@ NOT_USED = {
     "TPS62913": "TI's TPS62913 PSpice Transient Model (SLVMDF8B) is encrypted PSpice ($CDNENCSTART_ADV2); its "
                 "other model (SLVMDI9C) is for SIMPLIS",
     "TPS65131": "TI's product page lists no simulation model",
-    "TPS7A2033": "TI's page lists only the adjustable TPS7A20's model (SBVM961), not the fixed 3.3 V part",
+    "TLV70233": "not searched for: a stand-in that follows its input and dropout is all the swap bench needs",
     "IRLML0030": "no model found on Infineon's pages by search (UNVERIFIED that none exists)",
     "ADS8588S": "TI's TINA-TI Transient Spice Model (SBAM312) is an encrypted TINA library; its IBIS model "
                 "(SBAM310) is digital I/O only",
-    "ESD2CAN24": "not searched for: the stand-in is the data sheet's capacitance and leakage, which is all a bench "
+    "ESD2CANFD24": "not searched for: the stand-in is the data sheet's capacitance and leakage, which is all a bench "
                  "below its 24 V stand-off sees",
-    "1N4004GP, 1N4148W, DFLS140, STPS30L30DJF": "not searched for (XH-031, XH-023): generic stand-ins, reverse-biased in every bench",
+    "1N4004GP, 1N4148W, DFLS160, STPS30L30DJF": "not searched for (XH-031, XH-023): generic stand-ins, reverse-biased in every bench",
     "HFBR-1414TZ": "not searched for: the stand-in is a diode fitted to the data sheet's forward voltage",
 }
 

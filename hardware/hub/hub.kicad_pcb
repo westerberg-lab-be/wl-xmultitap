@@ -1067,7 +1067,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3373,7 +3373,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3385,7 +3385,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4109,7 +4109,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4121,7 +4121,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6642,7 +6642,7 @@
 				)
 			)
 		)
-		(property "Value" "DFLS140"
+		(property "Value" "DFLS160"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -6678,7 +6678,7 @@
 				)
 			)
 		)
-		(property "MPN" "DFLS140-7"
+		(property "MPN" "DFLS160-7"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6980,7 +6980,7 @@
 				)
 			)
 		)
-		(property "MPN" "OPA2197IDR"
+		(property "MPN" "OPA2197ID"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10236,7 +10236,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4148W-7-F"
+		(property "MPN" "1N4148W-E3-08"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10248,7 +10248,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13057,7 +13057,7 @@
 				)
 			)
 		)
-		(property "MPN" "OPA2197IDR"
+		(property "MPN" "OPA2197ID"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13431,7 +13431,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4148W-7-F"
+		(property "MPN" "1N4148W-E3-08"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13443,7 +13443,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -15578,7 +15578,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -15614,7 +15614,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -17445,7 +17445,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -19009,7 +19009,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -19045,7 +19045,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -21124,7 +21124,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -21160,7 +21160,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -21984,7 +21984,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22020,7 +22020,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22696,7 +22696,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22732,7 +22732,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -23344,7 +23344,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -23380,7 +23380,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -24896,7 +24896,7 @@
 				)
 			)
 		)
-		(property "MPN" "INA181A1IDBVR"
+		(property "MPN" "INA181A1IDBVT"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -28951,7 +28951,7 @@
 				)
 			)
 		)
-		(property "Value" "DFLS140"
+		(property "Value" "DFLS160"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -28987,7 +28987,7 @@
 				)
 			)
 		)
-		(property "MPN" "DFLS140-7"
+		(property "MPN" "DFLS160-7"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -32090,7 +32090,7 @@
 				)
 			)
 		)
-		(property "Value" "DFLS140"
+		(property "Value" "DFLS160"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -32126,7 +32126,7 @@
 				)
 			)
 		)
-		(property "MPN" "DFLS140-7"
+		(property "MPN" "DFLS160-7"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -34125,7 +34125,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4148W-7-F"
+		(property "MPN" "1N4148W-E3-08"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -34137,7 +34137,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -36865,7 +36865,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -39378,7 +39378,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -39414,7 +39414,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -43067,7 +43067,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -43079,7 +43079,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -46363,7 +46363,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -49587,7 +49587,7 @@
 				)
 			)
 		)
-		(property "MPN" "OPA2197IDR"
+		(property "MPN" "OPA2197ID"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -54769,7 +54769,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -54805,7 +54805,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -56755,7 +56755,7 @@
 				)
 			)
 		)
-		(property "Value" "DFLS140"
+		(property "Value" "DFLS160"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -56791,7 +56791,7 @@
 				)
 			)
 		)
-		(property "MPN" "DFLS140-7"
+		(property "MPN" "DFLS160-7"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -58309,7 +58309,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -59369,7 +59369,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -59405,7 +59405,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -59753,7 +59753,7 @@
 				)
 			)
 		)
-		(property "Value" "DFLS140"
+		(property "Value" "DFLS160"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -59789,7 +59789,7 @@
 				)
 			)
 		)
-		(property "MPN" "DFLS140-7"
+		(property "MPN" "DFLS160-7"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -61412,7 +61412,7 @@
 				)
 			)
 		)
-		(property "Value" "TPS7A2033"
+		(property "Value" "TLV70233"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -61448,7 +61448,7 @@
 				)
 			)
 		)
-		(property "MPN" "TPS7A2033PDBVR"
+		(property "MPN" "TLV70233DBVR"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -65826,7 +65826,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -65862,7 +65862,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -67890,7 +67890,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -67902,7 +67902,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -68678,7 +68678,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -68714,7 +68714,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -70218,7 +70218,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -70230,7 +70230,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -74368,7 +74368,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -74648,7 +74648,7 @@
 				)
 			)
 		)
-		(property "MPN" "BAT54S-7-F"
+		(property "MPN" "BAT54S-E3-08"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -74660,7 +74660,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -75196,7 +75196,7 @@
 				)
 			)
 		)
-		(property "MPN" "OPA2197IDR"
+		(property "MPN" "OPA2197ID"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -76388,7 +76388,7 @@
 				)
 			)
 		)
-		(property "MPN" "INA181A1IDBVR"
+		(property "MPN" "INA181A1IDBVT"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -77110,7 +77110,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -77390,7 +77390,7 @@
 				)
 			)
 		)
-		(property "MPN" "OPA2197IDR"
+		(property "MPN" "OPA2197ID"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -77892,7 +77892,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -77928,7 +77928,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -81320,7 +81320,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4004GP-E3/54"
+		(property "MPN" "1N4004GP-E3/73"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -85263,7 +85263,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -85299,7 +85299,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -94422,7 +94422,7 @@
 				)
 			)
 		)
-		(property "Value" "ESD2CAN24"
+		(property "Value" "ESD2CANFD24"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -94458,7 +94458,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD2CAN24DBZRQ1"
+		(property "MPN" "ESD2CANFD24DBZRQ1"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -95339,7 +95339,7 @@
 				)
 			)
 		)
-		(property "MPN" "1N4148W-7-F"
+		(property "MPN" "1N4148W-E3-08"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -95351,7 +95351,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Vishay General Semiconductor"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
