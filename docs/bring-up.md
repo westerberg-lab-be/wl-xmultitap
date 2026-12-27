@@ -114,7 +114,8 @@ pins 2 and 3 minus, pin 4 bay B plus.
   harness made to the 8-pin one puts wires on the wrong pins: cut its plug off, so that nobody can plug it in.
 - *Do:* the two booth cables and the harness, wire by wire, against both tables in parts.md ("The booth connector"). Pin numbers here and below are J901's; the first table gives
   each one's contact in its plug. Button's plug: J901's pins 1 to 3. Lever's: 4 and 6 to 9. With both cables plugged into the harness and the harness off J901: pin 3 to pin 8. Each microphone cable: pin 1 to the plug's shell. The harness (XH-079): pin 5 empty, two
-  sleeved bundles, and HR30 contacts 2, 4 and 5 joined. The battery lead against J101's pins above (XH-022).
+  sleeved bundles, the lever's M12 contacts 5, 7 and 8 joined, 4 empty. The battery lead against J101's pins above (XH-022); **its plug must reach J101 and not J1001**, the ambient cable's 7-pole header of the same family: with force it might go in, and the pack would destroy the bus parts of both boards.
+  The ambient cable with both its leads, plug to plug, against the table in parts.md ("PCA9615"): pins 2 to 7 straight through, pin 1 empty at both ends.
 - *Good:* 3 to 8 open, and pin 1 to shell open. Either join would tie two grounds together a second time
   (parts.md, "Grounding and the case"). Every harness wire goes to its own number.
 - *Then the booth's devices, still cold, both cables plugged into the harness, the harness off J901, meter on its housing* [calc, 1 % parts]:
@@ -125,8 +126,10 @@ pins 2 and 3 minus, pin 4 bay B plus.
   | 2 to 3, button down | 6.63 kΩ | 5.9 kΩ: the 732 Ω is missing or bridged. Open: no resistor across the contact, and every press will read "not measured" |
   | 1 to 3; 4 to 8; 6 to 7 | under 5 Ω each | the join at the switch or the sensor is missing |
   | 2 to each of 4, 6, 7, 8 and 9 | open (over 1 MΩ), also while you bend the cables and squeeze the plugs | **2 to 9 matters most: the hub cannot see that short, and it reads as presses** |
-  | the button's shield to 3, the lever's to 8 | under 5 Ω each | join it at its own hub plug |
-  | one shield to the other; each to either plug's shell | open | it ties the two grounds together |
+  | the button's shield to 3 | under 5 Ω | join it at its own hub plug |
+  | the lever's shield to its M12 plug's shell | under 5 Ω | the shield is cut or not joined |
+  | the lever's shield and shell to each of 4, 6, 7, 8 and 9 | open | **a shield on the lever's return would tie a bare shell to it: cut it back at the lever** |
+  | one shield to the other; **the button's plug's metal to 3** | open | it ties the two grounds together, for the plug's metal is on the case |
 
 - *And look:* the button's two resistors sit **on the terminals of its normally closed contact**, not further down the cable. The button's three wires and the lever's five are in **two cables, each with its own jacket, shield and plug** (parts.md, "The two booth cables"). Neither plug goes into the other's
   socket: try it. One jacket for all eight: do not use the cable.
@@ -588,7 +591,11 @@ wl-sync's budget waits on it.
 **5.9 The joystick inputs and the ambient sensor.**
 - *Do:* 0, 2.5 and 5 V on J802 and J803; read whole frames with `python3 tools/standin.py record <port> 1 all.rec`. Unplug
   the ambient sensor, then plug it in again.
-- *Good:* channels 3 and 4 follow (no limit in the design; expect some mV). Without its sensor channel 7 reads "not measured",
+- **The ambient cable at its real length** (XH-170; it has no twisted pairs; parts.md, "PCA9615"). *Do:* with the final cable, sockets and leads, scope each pair's difference at both PCA9615s; then record whole frames for an hour with the lever, the
+  microphones and the radio devices running and the cable lying beside the others. Again with a 3 m cable, for margin.
+- *Good:* clean edges, each crossing zero once; not one "not measured" on channel 7, the climate or the door in the hour [call].
+- *If not:* load the slow build (`cargo build --release -p xmultitap-fw --features slow-bus --target thumbv8m.main-none-eabihf`, at most 111 kHz) and repeat. If that fails too, make a cable of shielded wire with four twisted pairs, 100 Ω, 26 AWG.
+- *Good for the rest:* channels 3 and 4 follow (no limit in the design; expect some mV). Without its sensor channel 7 reads "not measured",
   reason 1, never 0 lux. Plugged in again under room light, its first measured value is the room's, never 0 lux (XH-114). A whole-frame recording always has a `lost` count: USB is too slow for it.
 - *If not:* the I²C lines or the ambient cable (XH-046).
 
@@ -750,12 +757,14 @@ The second hub may be assembled after L1 to L4 pass (§3), when the PI orders it
 Do this when the case arrives; it may run beside stages 4 to 6. **Cut and drill nothing before 7.1 has passed.** The hub must be in its
 case before stage 8.
 
-**7.1 Measure the case and the connectors** (XH-084, XH-085, XH-031, XH-039).
-- *Do:* on the case: the front datum, the opening's height and center, the inside height. On real parts: the RJ45's body, the BNC's body and flat, the
-  two booth sockets, and both booth plugs side by side with a BNC between fingers (XH-104).
+**7.1 Measure the case and the connectors** (XH-084, XH-085, XH-039).
+- *Do:* on the case: the front datum, the opening's height and center, the inside height. On real parts: the BNC's body and flat, the
+  three round sockets, and their plugs side by side with a BNC between fingers (XH-104).
+- *Do, by hand, before any metal or panel is cut:* push the button's 3-pole M8 plug into the 8-pole M8 socket, and the ambient cable's 8-pole plug into the button's 3-pole socket, turning each gently. **Neither may go in far enough to touch a
+  contact** (a meter from pin to contact). Then mount one ambient socket in a scrap of the 2.4 mm panel, with and without a 1.6 mm FR4 ring behind it: Phoenix's drawing is unclear on the thickness.
 - *Good:* the panel's rear face 3.5 mm behind the case's outer front; the opening from 13.2 to 45.8 mm above the cover's inside; 59 mm inside; the
   2.4 mm panel fits between the corner blocks (made for 2 mm, UNVERIFIED). [calc, from the maker's drawings; case design §5.]
-- *If not:* correct the panel's drawing first (XH-072).
+- *If not:* correct the panel's drawing first (XH-072). If one M8 plug touches in the other's socket, one of the two must change its type. If the ambient socket holds only with the ring, order the ring with the panel.
 - *Then* the front panel is ordered. It is an order of its own, after the boards' (XH-118).
 
 **7.2 The XLR's tab and the tilted entry** (XH-084).
@@ -767,11 +776,11 @@ case before stage 8.
 
 **7.3 Bond and isolation** (XH-071, XH-059, XH-040, XH-085).
 - *Do:* panel on, all screws in. Set the DP932E to 1 A and at most 1 V, and send the 1 A through each joint: panel copper to case body, at each edge, and at
-  the two short edges where no screw is. Read the voltage right at the joint with the DM3068, on leads of its own. Then take
+  the two short edges where no screw is, and the shells of the three round sockets (lever, button, ambient sensor) to the panel. Read the voltage right at the joint with the DM3068, on leads of its own. Then take
   H301's screw out, all cables off: AGND (TP305) to the case. Put the screw back.
 - *Good:* **10 mV or less** at 1 A everywhere, so 10 mΩ (case design §5). Isolation: open circuit. With the screw back: under 1 Ω. H301's screw has a head of
   6 mm or less and no washer.
-- *If not:* a poor bond is paint or a missing gasket. No isolation: a connector shell touches the panel. Check the BNCs first.
+- *If not:* a poor bond is paint or a missing gasket. No isolation: a shell that must stay off the case touches the panel (the BNCs or the XLRs; **the three round sockets' belong on it**), the button's shield touches its plug's metal, or a lead was wired to J1001's pin 1. Check the BNCs first.
 
 **7.4 The rear.**
 - *Do:* reach the USB port and the light through the rear panel. The board stands 38 mm from it (XH-081).

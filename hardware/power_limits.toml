@@ -69,7 +69,7 @@ loads = [
   { pins = ["U109.1", "U109.3"], gnd = [], ma = 157.5, need = 3.675, why = "TLV70233, 3.3 V and 375 mV: all of +3V3 and its own 2 mA; its return is +3V3's loads'", from = "+3V3" },
   { pins = ["R506.1"], gnd = ["Q501.2"], ma = 85.5, need = 4.70, why = "edge light 1: 60 mA at least through 43.4 ohm at 2.09 V (parts.md)" },
   { pins = ["R511.1"], gnd = ["Q502.2"], ma = 85.5, need = 4.70, why = "edge light 2" },
-  { pins = ["U1001.1"], gnd = ["J1001.7", "J1001.8"], ma = 150.0, need = 2.5, why = "the ambient cable's switch at its greatest limit (SLVS841G p.4, p.7)" },
+  { pins = ["U1001.1"], gnd = ["J1001.4"], ma = 150.0, need = 2.5, why = "the ambient cable's switch at its greatest limit (SLVS841G p.4, p.7)" },
   { pins = ["U110.5"], gnd = [], ma = 601.0, need = 4.5, why = "the +-14 V converter's electronic fuse, TPS259474L: all of P14_5V; 4.5 V [call]", from = "P14_5V" },
 ]
 [hub.rail.P14_5V]       # behind the switch, since the repair of 2026-12-26
@@ -169,7 +169,7 @@ loads = [{ pins = ["J901.6"], gnd = [], ma = 31.0, why = "the lever's cable, sho
 [hub.rail.AMB_5V]
 source = ["U1001.6"]
 v = 4.80                # +5V0's lowest less 0.135 ohm x 150 mA and the hub's copper
-loads = [{ pins = ["J1001.4", "J1001.5"], gnd = [], ma = 150.0, need = 4.5, why = "the cable, at the switch's greatest limit; 4.5 V at the socket [call]" }]
+loads = [{ pins = ["J1001.7"], gnd = [], ma = 150.0, need = 4.5, why = "the cable, at the switch's greatest limit; 4.5 V at the socket [call]" }]
 [hub.rail."+1V1"]
 source = ["L201.1"]
 loads = [{ pins = ["U201.6", "U201.23", "U201.39"], gnd = [], ma = 130.0, why = "RP2354A's core: 50 mA at 3.3 V through its own converter (ARITH), UNVERIFIED" }]
@@ -224,7 +224,7 @@ watts = { "swap bench" = 5.72, "bound" = 5.96, "add-on" = 6.54 }
 bays = { "bay A" = ["J101.1", "Q101.2", "Q101.3"], "bay B" = ["J101.4", "Q102.2", "Q102.3"] }
 
 [amb.rail.SENS_5V]
-source = ["J101.4", "J101.5"]
+source = ["J101.7"]
 v = 4.30                # 4.80 V at the hub less 0.5 V of cable, 110 mA through 4.5 ohm [call]; the cable's length is not fixed
 limit_ma = 150          # the hub's switch
 loads = [
@@ -254,7 +254,7 @@ source = ["R120.2"]
 loads = [{ pins = ["J105.2"], gnd = [], ma = 28.0, why = "the spare bus, shorted" }]
 [amb.return]
 nets = ["GND"]
-take = [{ pins = ["J101.7", "J101.8"], rail = "SENS_5V" }]
+take = [{ pins = ["J101.4"], rail = "SENS_5V" }]
 
 [air.rail.AIR_VDD]
 source = ["J101.1"]

@@ -2,8 +2,8 @@
 
 Ready to copy, one block for each of the three order lines. **Nothing has been sent.** The files to upload, with their marks, and the form's
 settings are in [order-2026-12.md](order-2026-12.md); the source of each note is `hardware/<board>/fab/README.md`.
-Written for the hub as repaired on 2026-12-26, `amb` revision B and `air` of 2026-12-25; read again on 2026-12-27. **Not to be sent yet:** the outside connectors
-may still change, three parts wait for a delivery, the battery pack's full voltage is not measured, and the owner sees the price first. Before paying, a person checks the preview as the order sheet's part 1 says.
+Written for the hub as repaired on 2026-12-26, `amb` revision B and `air` of 2026-12-25; read again on 2026-12-27. **Not to be sent yet:** a check of the capacitors across the batteries
+may still change a few parts, three parts wait for a delivery, the battery pack's full voltage is not measured, and the owner sees the price first. Before paying, a person checks the preview as the order sheet's part 1 says.
 
 ## 1. Hub
 
@@ -46,7 +46,7 @@ Turnkey assembly, top side: you buy and solder every part on the parts list.
 Immersion gold, 1 oz copper, tented vias. No special via option. Least track and space 0.15 mm, least hole 0.3 mm.
 
 PANEL. Please make the panel: at least 50 x 50 mm, break-away rails along the panel's two longer edges, three fiducials on the rails.
-Sockets open at the board's long edges and the RJ45 at one short edge: place no tab at a socket's mouth. Send us the panel drawing before
+Sockets open at the board's long edges at both sides; the 7-pin header stands upright: place no tab at a socket's mouth. Send us the panel drawing before
 making it.
 
 ASSEMBLY.
@@ -95,7 +95,6 @@ To paste where PCBWay asks which parts must not change. Maker, part number, boar
 Abracon | ABM8-272-T3 | hub
 Abracon | AOTA-B201610S3R3-101-T | hub
 Adam Tech | BHR-12-VUA | hub
-Amphenol ICC | RJHSE5380 | hub, amb
 Amphenol RF | 31-5431 | hub
 Bourns | SRP3212A-2R2M | hub
 Broadcom | AFBR-1624Z | hub
@@ -106,6 +105,7 @@ Diodes Incorporated | DFLS160-7 | hub
 GCT | USB4105-GF-A | hub
 Infineon Technologies | IRLML0030TRPBF | hub
 JST | B4B-XH-A | hub
+JST | B7B-XH-A | hub, amb
 JST | BM09B-GHS-TBT | hub
 JST | SM02B-GHS-TB | amb
 JST | SM03B-GHS-TB | amb

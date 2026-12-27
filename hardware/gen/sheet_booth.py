@@ -122,9 +122,8 @@ def _fault_line(s: Sheet, net: str) -> None:
 def build(s: Sheet) -> None:
     s.part("Connector_Generic_MountingPin", "Conn_01x09_MountingPin", "booth", dict(CONNECTOR),
            "Connector_JST:JST_GH_BM09B-GHS-TBT_1x09-1MP_P1.25mm_Vertical", "J",
-           # The Note is out of date (two sockets since 2026-12-23, parts.md); it changes at the next re-route (XH-119).
            {"MPN": "BM09B-GHS-TBT",
-            "Note": "a harness to the face's Switchcraft EN3P9F26X (EN3 bulletin 602), pin n to pin n",
+            "Note": "a harness to the panel's two round sockets: parts.md, The booth connector",
             "Function": "booth: lever and button"})
     # ESD at the connector: the digital pins' to GND, the lever's to AGND.
     for a, b, g in (("BOOTH_BUTTON_PRES", "BOOTH_BUTTON", "GND"), ("BOOTH_LEVER_PRES", None, "GND"),

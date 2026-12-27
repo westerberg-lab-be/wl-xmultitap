@@ -202,7 +202,7 @@ MAKERS = (
     ("OPA2197", "Texas Instruments"), ("TLV3502", "Texas Instruments"), ("TLV9024", "Texas Instruments"), ("ESD2CANFD24", "Texas Instruments"),
     ("LM74700", "Texas Instruments"), ("TLV809", "Texas Instruments"), ("OPT4001", "Texas Instruments"), ("TLA2024", "Texas Instruments"), ("HDC3120", "Texas Instruments"), ("1512S08", "THAT Corporation"),
     ("ABM8-", "Abracon"), ("AOTA-", "Abracon"), ("AFBR-", "Broadcom"), ("HFBR-", "Broadcom"),
-    ("APT1608", "Kingbright"), ("31-5431", "Amphenol RF"), ("RJHSE", "Amphenol ICC"),
+    ("APT1608", "Kingbright"), ("31-5431", "Amphenol RF"), ("B7B-XH", "JST"),
     ("B82462", "TDK Electronics"), ("DFLS160", "Diodes Incorporated"), ("MBR0520", "onsemi"),
     ("SMBJ12A-E3", "Vishay General Semiconductor"), ("1N4148W-E3", "Vishay General Semiconductor"),
     ("BAT54S-E3", "Vishay General Semiconductor"), ("1N4004GP", "Vishay General Semiconductor"),

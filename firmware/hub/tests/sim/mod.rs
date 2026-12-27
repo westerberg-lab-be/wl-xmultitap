@@ -512,7 +512,8 @@ impl Part for Converter {
         self.got.push(b);
         self.pointer = self.got[0];
         assert!(self.pointer <= 1, "it has two registers");
-        if self.got.len() == 3 {
+        // While it jams, the zeros it holds on the line are no settings (the slow bus frees it often enough to clock in three bytes).
+        if self.got.len() == 3 && t >= self.jammed_until {
             assert_eq!((self.pointer, self.got[2] & 0x1F), (1, 0x03), "the reserved bits: always write 03h");
             self.config = u16::from_be_bytes([self.got[1], self.got[2]]);
             assert_eq!(self.config >> 9 & 0b111, 0b001, "the 4.096 V range");

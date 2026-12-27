@@ -12,7 +12,7 @@ the committed board; tests/test_layout.py holds the committed board's parts to t
 
 The floor plan of the hub (design sections 10 and 11; the plan's Task 15):
 - Every panel connector on the front edge (y = 0), its mating face out: the two XLR, the five BNC,
-  the booth connector's header, the ambient cable's RJ45, the two Versatile Link ports and the two ST
+  the booth connector's header, the two Versatile Link ports and the two ST
   ports, in that order from the left. Their bodies' fronts sit on the edge.
 - The analog half on the left, over a solid AGND plane: the mic front ends behind the XLR, the BNC
   front ends behind the BNC, the ADC at the half's right edge. The digital and power half on the
@@ -490,25 +490,26 @@ def _refkey(ref: str):
 # Each panel part: (ref, rotation, the footprint-local coordinate of its front face along the axis
 # that turns to the board's -y). Rotation 90 turns the footprint's +x to the board's -y; 0 keeps -y.
 # Read from each footprint's own drawing: the XLR's panel line (Dwgs.User, x = 12.7); the board's edge
-# at the BNC (y = -12.7, 7.62 in front of its posts; the 31-5431's body front is 0.25 behind it); the RJ45's body front (F.Fab, y = -8; its STEP model's opening is on that
-# face); the Versatile Link's housing before its nose (F.Fab, x = 9.4); the ST port's body front
+# at the BNC (y = -12.7, 7.62 in front of its posts; the 31-5431's body front is 0.25 behind it); the Versatile Link's housing before its nose (F.Fab, x = 9.4); the ST port's body front
 # (x = 8.89, AV02-0176EN p.10: the thread leaves the face beyond pins 5 to 8). BOOTH_FACE is not a
-# part on the board but the booth's room (below).
-BOOTH_FACE = "BOOTH"
+# part on the board but the booth's room (below), and AMBIENT_FACE the ambient socket's beside it.
+BOOTH_FACE, AMBIENT_FACE = "BOOTH", "AMBIENT"
 HUB_FRONT = [("J701", 90, 12.7), ("J702", 90, 12.7), ("J801", 0, 12.7), ("J802", 0, 12.7),
              ("J803", 0, 12.7), ("J804", 0, 12.7), ("J805", 0, 12.7), (BOOTH_FACE, None, None),
-             ("J1001", 0, 8.0), ("U401", 90, 9.4), ("U402", 90, 9.4), ("U503", 90, 8.89),
+             (AMBIENT_FACE, None, None), ("U401", 90, 9.4), ("U402", 90, 9.4), ("U503", 90, 8.89),
              ("U504", 90, 8.89)]
 HUB_FRONT_GAP = 2.0
 HUB_H = 115.0
 # The booth's two face sockets, the button's and the lever's (the PI, 2026-12-23; parts.md, "The booth
 # connector"), are mounted in the front panel above the board and wired by one short harness to J901, a
 # vertical JST GH header behind them. The board keeps their room along the front edge free: BOOTH_ROOM
-# wide and BOOTH_DEPTH deep, sized in Task 15f for one Switchcraft EN3 (review 2's N-4) and kept: the two,
-# staggered, take 26.3 mm over their nuts and 7.6 mm behind the panel (ARITH, case design section 6).
+# wide and BOOTH_DEPTH deep. The ambient cable's round socket (the PI, 2026-12-27: no RJ45) shares the panel's
+# length beside it: AMBIENT_ROOM more, 9.7 mm deep at the board, its header J1001 behind (case design section 6).
 # J901 stands behind that room, its pin 5 on the split.
 BOOTH_ROOM = 28.0
 BOOTH_DEPTH = 13.0
+AMBIENT_ROOM, AMBIENT_DEPTH = 19.56, 9.7
+AMBIENT_HEADER = (2.45, 12.6)  # J1001's pin 1: from the room's left edge, and from the front edge
 BOOTH_WINDOWS = (128.0, 30.0, 0)  # the lever's comparators (U903), in the room behind the TIA
 SPLIT_IN_ROOM = 5.355  # the split, from the room's left edge: where the 8-pin header's spare pin put it
 BOOTH_LDO = (-9.5, 33.0)  # the lever's regulator (U902): right of the split's x, from the front edge
@@ -518,9 +519,9 @@ def pack_front(comps, front, gap, x0=2.0):
     """x positions along the front edge, left to right, courtyards `gap` apart."""
     out, x = {}, x0
     for ref, rot, depth in front:
-        if ref == BOOTH_FACE:  # the booth's room, not a part: its left edge
+        if ref in (BOOTH_FACE, AMBIENT_FACE):  # a panel socket's room, not a part: its left edge
             out[ref] = (round(x, 3), None, None)
-            x += BOOTH_ROOM + gap
+            x += (BOOTH_ROOM if ref == BOOTH_FACE else AMBIENT_ROOM) + gap
             continue
         box, _ = geometry(comps[ref].lib, comps[ref].mod)
         pb = placed_box(box, 0, 0, rot)
@@ -1077,7 +1078,8 @@ def hub_plan(comps):
     margins = {r: 1.5 for r in comps if r.startswith("U")}
     margins.update({"U201": 2.6, "U301": 1.6})
     p = Placer(comps, W, H, margin=0.9, margins=margins)
-    room = front.pop(BOOTH_FACE)[0]
+    room, ambient = front.pop(BOOTH_FACE)[0], front.pop(AMBIENT_FACE)[0]
+    front["J1001"] = (round(ambient + AMBIENT_HEADER[0], 3), AMBIENT_HEADER[1], 0)
     j9 = comps["J901"]
     j9box = geometry(j9.lib, j9.mod)[0]
     # The planes split through the booth header at its spare pin 5 (Task 15e, review I-5): its analog
@@ -1090,6 +1092,7 @@ def hub_plan(comps):
     for ref, (x, y, rot) in front.items():
         p.fix(ref, x, y, rot)
     p.block((room, 0, room + BOOTH_ROOM, BOOTH_DEPTH))
+    p.block((ambient, 0, ambient + AMBIENT_ROOM, AMBIENT_DEPTH))
     xs = {r: front[r][0] for r in front}
     mic_r = (xs["J702"] + xs["J801"]) / 2 - 1.0
     e = board_rules.EDGE
@@ -1282,7 +1285,7 @@ def hub_plan(comps):
                                         for n in comps[r].pads.values())]
     put(lever, rect(mic_r + 25, 16, split - 1, 52))
     put(sheet(9), rect(split + 1, 17, split + 22, 52))
-    put(sheet(10), rect(split + 1, 17, xs["J1001"] + 16.8, 52))  # none over AGND
+    put(sheet(10), rect(split + 1, 17, xs["J1001"] + 20.57, 52))  # none over AGND
     put(sheet(4), rect(xs["U401"] - 4.6, 13, xs["U402"] + 10.2, 32))
     put(sheet(5), rect(split + 1, 26, W - 1, 60))
     put(sheet(2), rect(174, 54, 210, 90))
@@ -2081,7 +2084,7 @@ def amb_plan(comps):
         w, h = size * len(text) / 2, size / 2 + 0.2
         p.block((x - w, y - h, x + w, y + h))
         holes.append(_no_via(x - w, y - h, x + w, y + h, f"text {text}"))
-    p.fix("J101", W / 2 - 3.56, 8.0, 0)   # RJ45 in the middle of the front edge (y = 0), opening out
+    p.fix("J101", W / 2 + 7.5, 11.3, 180)  # the cable's header at the front edge, pin 1 at the right: each pair at its own side of U101
     p.fix("U103", W / 2, H - 4.0, 0)  # OPT4001, the board's far end, facing up
     p.fix("J102", 3.25, 25.0, 270)    # the air sensor's lead, out to the left
     p.fix("J105", 3.3, 35.5, 270)     # the spare bus's

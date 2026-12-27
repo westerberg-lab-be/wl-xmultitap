@@ -36,7 +36,7 @@ def test_a_moved_hole_is_found(found):
 
 def test_the_figures_are_the_designs():
     text = (ROOT / "docs/superpowers/specs/2026-12-20-hub-case-design.md").read_text()
-    for want in ("(142.85, 79)", "H1 (5, 104), H2 (219.5, 110.5) and H3 (253.5,", "176.5 to 196.1 mm on the board", "(198.1 to 210.3 and 212.3 to 224.5 mm)",
+    for want in ("(142.85, 79)", "H1 (5, 104), H2 (219.5, 110.5) and H3 (253.5,", "176.0 to 196.9 mm on the board", "(198.1 to 210.3 and 212.3 to 224.5 mm)",
                  "(226.5 to 240.2 and 242.2 to 255.9 mm)", "146.5 to 174.5", "302 ± 0.5"):
         assert want in text
 

@@ -21,7 +21,7 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "FID1","Fiducial_1mm_Mask2mm","Fiducial_1mm_Mask2mm",8.600000,-47.500000,0.000000,top
 "FID2","Fiducial_1mm_Mask2mm","Fiducial_1mm_Mask2mm",25.400000,-47.500000,0.000000,top
 "FID3","Fiducial_1mm_Mask2mm","Fiducial_1mm_Mask2mm",5.000000,-9.600000,0.000000,top
-"J101","ambient cable","RJ45_Amphenol_RJHSE5380",13.440000,-8.000000,0.000000,top
+"J101","ambient cable","JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical",24.500000,-11.300000,180.000000,top
 "J102","air sensor","JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal",3.250000,-25.000000,-90.000000,top
 "J103","door switch","JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal",30.750000,-21.200000,90.000000,top
 "J104","spare switch","JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal",30.750000,-31.800000,90.000000,top

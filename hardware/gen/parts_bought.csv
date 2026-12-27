@@ -11,6 +11,7 @@ AFBR-2624Z,Broadcom,"Fiber Optic Receiver General Purpose 50MBd 3.3V, 5V 20 mA",
 AOTA-B201610S3R3-101-T,Abracon,3.3 uH Shielded Molded Inductor 2.1 A 140mOhm Max 0806 (2016 Metric),No
 APT1608EC,Kingbright,"LED, red, 0603",No
 B4B-XH-A,JST,"Connector Header Through Hole 4 position 0.098"" (2.50mm)",No
+B7B-XH-A,JST,"Connector Header Through Hole 7 position 0.098"" (2.50mm)",No
 B82462G4472M000,TDK Electronics,"4.7 uH Shielded Drum Core, Wirewound Inductor 2 A 40mOhm Max Nonstandard",No
 BAT54S-E3-08,Vishay General Semiconductor,"Diode Array 1 Pair Series Connection 30 V 200mA (DC) Surface Mount TO-236-3, SC-59, SOT-23-3",No
 BHR-12-VUA,Adam Tech,"Box header, 2 x 6, 2.54 mm, straight, through-hole, center key, 0.64 mm square posts",No
@@ -114,7 +115,6 @@ RC1206FR-071K4L,YAGEO,"1.4 kohm +-1 % 0.25 W 1206, thick film",Yes
 RC1206FR-072K2L,YAGEO,"2.2 kohm +-1 % 0.25 W 1206, thick film",Yes
 RC2010FK-07390RL,YAGEO,"390 ohm +-1 % 0.75 W 2010, thick film",Yes
 RC2010FK-0743RL,YAGEO,"43 ohm +-1 % 0.75 W 2010, thick film",Yes
-RJHSE5380,Amphenol ICC,"Jack Modular Connector 8p8c (RJ45, Ethernet) right angle, Shielded, EMI Finger",No
 RP2354A,Raspberry Pi,"RP2350-family microcontroller with 2 MB flash inside, QFN-60 7 x 7 mm (Raspberry Pi order code SC1511-A4, 7 in reel, or SC1511(13)-A4)",No
 SC1631,Raspberry Pi,"Raspberry Pi Pico 2 module (no headers), plugged into the sockets on the board, not soldered to it",No
 SM02B-GHS-TB,JST,"Connector Header Surface Mount, Right Angle 2 position 0.049"" (1.25mm)",No

@@ -99,8 +99,12 @@ Asked about replacement parts, the PI answered: "Yes, all eight (Recommended)". 
 - **Not part of it:** the three parts that wait for a delivery.
 
 Asked for someone to compare the network socket with its drawing and to measure the box's place, he answered: "find a way to do it yourself please." Both are
-answered from other sources and by leaving the place open: [check-network-socket.md](hardware/check-network-socket.md), [check-box-place.md](hardware/check-box-place.md).
+answered from other sources and by leaving the place open: the socket's from two libraries drawn apart (no longer needed: the socket went the same day, below), the place's in [check-box-place.md](hardware/check-box-place.md).
 
 **The batteries, the same day.** Asked about the hub's packs, the PI chose **"V-mount, adapt the board (Recommended)"**: V-mount camera packs, 14.4 V, in place of NP-F, and only packs of 16.8 V at most when full.
 Then, for all three devices of the lab that run on packs, the pack **SWIT PB-M98S** (98 Wh), on SWIT S-7000S plates. A power socket on the pack is allowed: he tells people to plug nothing in while it is in use.
 The board's order rests on the first pack's measured full voltage (XH-168).
+
+**The outside connectors, the same day.** The lab's rule: an RJ45 only for networks; other wires on round screwed sockets, M12 or M8. Asked about the hub's light sensor and lever, the PI chose **"Change both"**. The light sensor's cable goes from an RJ45
+to a JST XH header on both boards and a round M8 socket in the panel; the lever's panel socket becomes an M12 with 8 poles, without a change of the board. The coordinator ruled that the lever's and the light sensor's shields end on the case, at the hub's end only, and that all three round sockets' shells, the button's too, sit on it.
+This closes XH-031 (the RJ45 whose drawing nobody could read) and XH-119.

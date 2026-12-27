@@ -23,13 +23,13 @@ STANDOFFS = {"H301": (142.85, 79.0), "H1": (5.0, 104.0), "H2": (219.5, 110.5), "
 HOLE = 1.6  # radius, M3's clearance
 # the panel's place for each connector that the design fixes in mm, and its holes: {radius: how many}
 SPANS = {
-    "J1001 (RJ45)": (176.5, 196.1, {1.625: 2, 0.785: 2, 0.445: 8}),
+    "J1001 (JST XH, behind the panel)": (176.0, 196.9, {0.475: 7}),
     "U401 or U402 (Versatile Link)": (198.1, 210.3, {0.6: 6}),
     "U401 or U402 (Versatile Link), second": (212.3, 224.5, {0.6: 6}),
     "U503 or U504 (ST)": (226.5, 240.2, {0.55: 8}),
     "U503 or U504 (ST), second": (242.2, 255.9, {0.55: 8}),
 }
-# the booth's sockets hang on the panel in this room: no connector's hole in it
+# the booth's sockets hang on the panel in this room (the ambient one beside it, before J1001): no connector's hole in it
 BOOTH = (146.5, 174.5, 13.0)
 XLR, BNC = (0.6, 0.8), (1.005, 0.445)  # hole radii
 

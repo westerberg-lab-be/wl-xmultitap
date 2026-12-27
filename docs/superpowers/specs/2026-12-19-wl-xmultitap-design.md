@@ -269,7 +269,7 @@ phantom feed and its sense").
   resolved at 100/s; **PI, 2026-12-19: 0.056 lux steps at 100/s are "Fine".** The conversion time is a hub setting reported in the slow word.
 - **[call]** The sensor sits on a small board on a cable from the hub, on I²C through a differential
   I²C buffer, since head height and the hub's place differ. *Task 13:* NXP PCA9615 at each end,
-  shielded Cat 5 with latching RJ45 plugs, its 5 V from the hub through a current-limited switch
+  a shielded M8 cable with 8 poles between round sockets since 2026-12-27 (the PI: "Change both"; an RJ45 before), its 5 V from the hub through a current-limited switch
   whose fault the MCU reads (GPIO22); the board is `hardware/amb/` (OPT4001 at address 0x44, its own
   3.3 V regulator).
 - **Scale on the link [call]:** V = 0.5 V × (log10(lux) + 4), clamped to 0–5 V: 0 V at 10⁻⁴ lux or
@@ -477,7 +477,8 @@ phantom feed and its sense").
 - **The I²C bus** (the threshold DAC, the ambient sensor) is driven by core 1 as two open-drain pins, not by the
   chip's I²C block, whose HAL waits without a limit. Each transfer, freeing the bus included, ends within
   0.6 ms **[call]**, at most one to a pass of core 1's loop. The bus is freed (nine clocks, then a stop) before the first
-  transfer after a start and before the first after a stuck one. Clock at most 333 kHz (ARITH, unmeasured).
+  transfer after a start and before the first after a stuck one. Clock at most 333 kHz (ARITH, unmeasured); a slow
+  build, for an ambient cable that fails at that speed, has at most 111 kHz and 1.05 ms a transfer (`slow-bus`).
 - Programming over SWD and USB; the USB port is covered and is for service only (§10).
 - **Sim first:** the frame builder, command parser, slow-word multiplexer and battery logic are plain
   Rust modules tested on the host against a simulated link, before any hardware exists.
