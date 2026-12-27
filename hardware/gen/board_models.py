@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -20,7 +21,8 @@ from pathlib import Path
 
 HARDWARE = Path(__file__).resolve().parents[1]
 BOARDS = ("hub", "amb", "air", "standin", "addon", "panel")
-SHARED = Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels")
+# KiCad's own bodies: its variable where that is set (another computer), else the Mac's KiCad.
+SHARED = Path(os.environ.get("KICAD10_3DMODEL_DIR", "/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels"))
 
 # Footprint -> (height in mm, color, where the height comes from). UNVERIFIED: taken from the part's name or class.
 BODIES = {
