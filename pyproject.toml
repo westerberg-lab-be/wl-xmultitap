@@ -19,6 +19,14 @@ dev = [
     # scipy: tools/design_fir.py's scipy.signal.firls; tests/test_bench_tools.py's scipy.integrate.quad.
     "scipy==1.16.3",
 ]
+# For looking at the boards only (hardware/gen/board_models.py, docs/figures/gen_pictures.py); no test, order file or firmware needs them.
+models = [
+    "build123d",  # draws a plain body for a part KiCad has none for
+    "trimesh",  # joins the shapes of one color, and writes the GLB and the STL
+    "fast-simplification",  # thins the round copper, so that GitHub's viewer takes the file
+    "pillow",  # finds the board in a picture, and writes the labeled ones
+    "numpy",  # their arithmetic
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

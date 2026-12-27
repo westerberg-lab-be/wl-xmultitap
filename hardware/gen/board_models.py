@@ -5,7 +5,8 @@
 
 KiCad's own library gives most bodies. A part it has none for gets a plain body: the outline of its footprint's fabrication
 drawing, as high as BODIES says and where that comes from. These are for looking at, not for measuring. No maker's own 3D file is
-used or needed. A part with neither a body nor an entry here stops the script, so that nothing goes missing unseen.
+used or needed. The files are kept small enough for GitHub's viewer: shapes of one color are joined, the round copper of tracks, vias and
+pads is drawn with fewer corners, and the STL holds the board and its parts without the copper. A part with neither a body nor an entry here stops the script, so that nothing goes missing unseen.
 """
 
 from __future__ import annotations
@@ -46,6 +47,7 @@ BODIES = {
 }
 # KiCad's own body under another name than the footprint asks for.
 RENAMED = {"RJ45_Amphenol_RJHSE5380": "Connector_RJ.3dshapes/RJ45_Amphenol_RJHSE538X.step"}
+FACES = 300_000  # triangles in a colored model: about 7 MB
 # Marks in the copper, not parts.
 MARKS = re.compile(r"^(Fiducial|MountingHole|NetTie|TestPoint|[HM]$)")  # H and M: the panel's screw holes
 
@@ -134,6 +136,43 @@ def frame(text: str, side: str, size: list[str], work: Path) -> dict:
     return {"board": box, "mm": [max(v) - min(v) for v in zip(*edge)]}
 
 
+def slim(glb: Path, stl: Path, name: str) -> None:
+    """Joins the shapes of one color in `glb`, thins the copper until the file has at most FACES triangles, and writes the board's body and
+    its parts as `stl`, in mm with the parts upward."""
+    import fast_simplification
+    import numpy as np
+    import trimesh
+
+    scene = trimesh.load(glb)
+    groups: dict[tuple, list] = {}
+    for node in scene.graph.nodes_geometry:
+        place, g = scene.graph[node]
+        mesh = scene.geometry[g]
+        kind = g.split("_")[1] if g.startswith(f"{name}_") else "part"
+        color = tuple(int(c) for c in mesh.visual.material.main_color)
+        groups.setdefault((kind in ("copper", "via", "pad"), kind in ("PCB", "part"), color), []).append((trimesh.transform_points(mesh.vertices, place), mesh.faces))
+    joined = {}
+    for key, shapes in groups.items():
+        steps = np.cumsum([0, *(len(v) for v, _ in shapes[:-1])])
+        mesh = trimesh.Trimesh(np.vstack([v for v, _ in shapes]), np.vstack([f + n for (_, f), n in zip(shapes, steps)]), process=False)
+        mesh.merge_vertices(merge_norm=True, merge_tex=True)
+        joined[key] = mesh
+    copper = sum(len(m.faces) for (c, _, _), m in joined.items() if c)
+    spare = max(FACES - sum(len(m.faces) for (c, _, _), m in joined.items() if not c), FACES // 4)
+    small = trimesh.Scene()
+    for i, (key, mesh) in enumerate(joined.items()):
+        if key[0] and copper > spare:
+            mesh = trimesh.Trimesh(*fast_simplification.simplify(mesh.vertices.astype("f4"), mesh.faces, 1 - spare / copper), process=False)
+        r, g, b, alpha = key[2]
+        mesh.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
+            baseColorFactor=key[2], metallicFactor=0.0, roughnessFactor=0.6, doubleSided=True, alphaMode="BLEND" if alpha < 255 else "OPAQUE"))
+        small.add_geometry(mesh, geom_name=f"{name}-{i}")
+    small.export(glb)
+    solid = trimesh.util.concatenate([trimesh.Trimesh(m.vertices, m.faces, process=False) for (_, keep, _), m in joined.items() if keep])
+    solid.vertices = np.column_stack([solid.vertices[:, 0], -solid.vertices[:, 2], solid.vertices[:, 1]]) * 1000  # from y up and meters
+    solid.export(stl)
+
+
 def make(name: str, out: Path, quality: str = "high", pictures: bool = True) -> None:
     source = HARDWARE / name / f"{name}.kicad_pcb"
     with tempfile.TemporaryDirectory() as tmp:
@@ -144,9 +183,11 @@ def make(name: str, out: Path, quality: str = "high", pictures: bool = True) -> 
         shared = ["-f", "--subst-models", "--user-origin", "0x0mm"]
         kicad("pcb", "export", "glb", *shared, "--include-tracks", "--include-pads", "--include-soldermask", "--include-silkscreen",
               "-o", str(out / f"{name}.glb"), str(pcb))
-        kicad("pcb", "export", "stl", *shared, "-o", str(out / f"{name}.stl"), str(pcb))
+        slim(out / f"{name}.glb", out / f"{name}.stl", name)
         for side in ("top", "bottom") if pictures else ():
             size = ["-w", "2400", "--height", "1400", "--zoom", "0.82"]
+            x0, y0, x1, y1 = frame(text, side, size, work)["board"]
+            size[-1] = f"{0.82 * min(2200 / (x1 - x0), 1200 / (y1 - y0)):.3f}"  # the board fills the picture, whatever its shape
             kicad("pcb", "render", "--side", side, *size, "--quality", quality, "--background", "transparent", "-o", str(out / f"{name}-{side}.png"), str(pcb))
             (out / f"{name}-{side}.json").write_text(json.dumps(frame(text, side, size, work)))
 

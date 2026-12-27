@@ -58,6 +58,23 @@ third_party:
       block to the writer tools/unit_block.py; the stand-in's example
       sim_recording reads the scenario the bench tools' tests write. With it come itoa, memchr, serde_core and zmij
       (docs/dependencies.md).
+  - name: build123d
+    why: >-
+      hardware/gen/board_models.py draws a plain body with it for each part
+      KiCad's library has none for. Pictures and 3D models only: no test,
+      order file or firmware needs it (the `models` extra in pyproject.toml).
+  - name: trimesh
+    why: >-
+      hardware/gen/board_models.py joins the shapes of a board's 3D model by
+      color with it and writes the files. Pictures and 3D models only.
+  - name: fast-simplification
+    why: >-
+      hardware/gen/board_models.py thins the round copper of a board's 3D
+      model with it, so the file is small enough for GitHub's viewer.
+  - name: pillow
+    why: >-
+      docs/figures/gen_pictures.py writes the labeled pictures of the boards
+      with it, and board_models.py finds the board in each. Pictures only.
   - name: libm
     constraint: "0.2"
     why: >-

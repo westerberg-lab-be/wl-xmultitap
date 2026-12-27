@@ -36,7 +36,7 @@ LABELS = {
         "J108": ("Pulse clip", "version A, not fitted"), "J109": ("Clip module", "not fitted"), "J106": ("Breath probe", "thermocouple"),
         "J102": ("Lever force", ""), "J103": ("Breath pressure", ""), "J104": ("Chair cells", "1 and 2"), "J105": ("Chair cells", "3 and 4"),
         "J107": ("Trial inputs", ""), "J101": ("To the hub", "ribbon cable"), "U113": ("Probe amplifier", "INA188"), "U110": ("Cell amplifiers", "four INA188"),
-        "U117": ("Buffers", "MCP6004"), "U104": ("Converter 1", "ADS8332"), "U105": ("Converter 2", "ADS8332"), "U103": ("Reference", "4.096 V")},
+        "U104": ("Converter 1", "ADS8332"), "U105": ("Converter 2", "ADS8332")},
     ("amb", "top"): {
         "J101": ("Cable to the hub", ""), "J102": ("Air sensor", ""), "J103": ("Door switch", ""), "J104": ("Spare switch", ""),
         "J105": ("Spare bus", "I2C"), "U103": ("Light sensor", "OPT4001"), "U101": ("Bus over the cable", "PCA9615")},
@@ -78,8 +78,8 @@ def picture(name: str, side: str, folder: Path) -> None:
     crop = img.getbbox()
     img = img.crop(crop)
     k = (W - 2 * MARGIN) / img.width
-    if img.height * k > 900:
-        k = 900 / img.height
+    if img.height * k > 640:
+        k = 640 / img.height
     iw, ih = img.width * k, img.height * k
     ox, oy = (W - iw) / 2, 150
     H = round(oy + ih + 150)
