@@ -269,7 +269,8 @@ take = [{ pins = ["J101.3"], rail = "AIR_VDD" }]
 [addon.rail."+5V_A"]
 source = ["J101.9"]
 v = 4.75                # what the hub's own entry for J601 asks for there
-limit_ma = 150          # the hub's TPS7A4901, in a fault
+limit_ma = 230          # shorted, the hub's TPS7A4901 gives up to 500 mA for a moment, then heats itself off and on: at 170 degC of junction (its
+                        # typical cut-off), 37.1 degC/W and 14.84 V no more than 227 mA stays on average (ARITH)
 loads = [
   { pins = ["U104.17"], gnd = ["U104.14", "U104.19", "U104.20"], ma = 7.75, need = 4.5, why = "ADS8332 awake: VA 4.5 V [call], at 7.75 mA (SBAS363E p.11)" },
   { pins = ["U105.17"], gnd = ["U105.14", "U105.19", "U105.20"], ma = 7.75, need = 4.5, why = "the second ADS8332" },
@@ -294,7 +295,7 @@ loads = [
 [addon.rail."+3V3"]
 source = ["J101.8"]
 v = 3.135               # what the hub's own entry for J601 asks for there
-limit_ma = 300          # TLV70233, in a fault
+limit_ma = 300          # the same for the hub's TLV70233: up to 860 mA for a moment; 170 degC, 85.3 degC/W and 5.12 V leave 286 mA (ARITH)
 loads = [
   { pins = ["U107.5"], gnd = [], ma = 80.0, need = 3.0, why = "TPS22941, a chair cell's cable shorted: its greatest limit, taken as steady; 3.0 V [call]", from = "CELL_3V3" },
   { pins = ["U102.5"], gnd = ["U102.2"], ma = 3.0, need = 3.0, why = "TPS22943: the converters' digital side and its bleeder; 3.0 V [call]" },
