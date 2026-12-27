@@ -36,10 +36,10 @@ W, HIGH, THICK = 309.5, case_fit.PANEL_HIGH, 2.4  # the AUPE66-36-16's stock pan
 CENTER = case_fit.OPENING_CENTER  # height of the panel's middle
 
 # The screws, M2.5: the stock panel's four at 286 x 45.5 mm, and the frames tapped between them about every 24 mm (section 5). Two
-# of the upper row's give way to the XLRs' PUSH notches; the gap there is 27.5 mm (a deviation from "about 25" [call], measured by test 4).
+# of the upper row's give way to the XLRs' PUSH notches; the gap over each is 26.6 mm (a deviation from "about 25" [call], measured by test 4).
 SCREW_X, SCREW_Y, SCREW_HOLE, LAND = 286.0, 45.5, 2.9, 6.5
 STEPS = 12
-UPPER_MOVED = {10: 252.0, 11: 279.5}  # the upper row's step, counted from the left end -> its panel x
+UPPER_MOVED = {10: 252.875, 11: 279.5}  # the upper row's step, counted from the left end -> its panel x
 
 NUT_BNC, NUT_ST = 20.0, 19.0  # the copper-free rings: over a nut and washer's corners and 1 mm more. UNVERIFIED, no nut read
 RING_XLR = 27.0  # square: the shell's 25 mm flange and 1 mm round it (Neutrik ST-NC3FAAH2 index B)

@@ -151,7 +151,7 @@
 		(attr exclude_from_pos_files exclude_from_bom)
 		(pad "1" thru_hole circle (at 0 0) (size 6.5 6.5) (drill 2.9) (layers "*.Cu" "*.Mask") (net 1 "CASE") (zone_connect 2) (uuid "f358cf6a-013c-5f14-9c76-b7ab0179ba04"))
 	)
-	(footprint "H" (layer "F.Cu") (uuid "8faec2e9-8602-57db-b895-ecc88a0dfb18") (at 252 3.75)
+	(footprint "H" (layer "F.Cu") (uuid "8faec2e9-8602-57db-b895-ecc88a0dfb18") (at 252.875 3.75)
 		(property "Reference" "H11" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "751cbd70-60ef-51a8-8f07-a21e186404ca") (effects (font (size 1 1) (thickness 0.15))))
 		(attr exclude_from_pos_files exclude_from_bom)
 		(pad "1" thru_hole circle (at 0 0) (size 6.5 6.5) (drill 2.9) (layers "*.Cu" "*.Mask") (net 1 "CASE") (zone_connect 2) (uuid "22255cbc-a902-5964-a699-c2404e3168e1"))

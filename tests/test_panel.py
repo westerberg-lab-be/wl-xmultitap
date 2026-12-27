@@ -86,7 +86,7 @@ def test_the_board_is_strong_enough_and_the_lands_are_whole():
         assert min(gp._gap(h.keep, x, y) for h in rings) >= gp.LAND / 2 - 1e-6, (x, y)
     for row in (gp.screws()[:13], gp.screws()[13:]):
         xs = [x for x, _ in row]
-        assert xs[-1] - xs[0] == pytest.approx(gp.SCREW_X) and max(b - a for a, b in zip(xs, xs[1:])) <= 27.6
+        assert xs[-1] - xs[0] == pytest.approx(gp.SCREW_X) and max(b - a for a, b in zip(xs, xs[1:])) <= 26.7
 
 
 def test_kicad_finds_nothing_and_the_case_is_one_conductor(tmp_path):
