@@ -3,7 +3,7 @@
     sockets (leads from the rear panel) -> protection -> front ends -> two ADS8332 in a chain -> J601
 
 The design, with every value's reason: docs/superpowers/specs/2026-12-25-addon-board-design.md. `INPUTS` is its table
-of converter inputs (section 2); `SOCKETS` its contact table (section 3), as wired to the board's own headers.
+of converter inputs (section 2); the M12 sockets' contacts stand in section 3, and this board carries headers.
 
 One ground plane, AGND. GND comes only to the header, two diodes and one capacitor: they meet at the hub's star point.
 The clip near the animal is NOT settled here. Version A's parts are drawn and marked "not fitted"; version B, or an
