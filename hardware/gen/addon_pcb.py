@@ -39,7 +39,7 @@ LEADS = {**dict.fromkeys(("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN"), _CLIP), **dict.
 LEAD_GAP = 3.0  # the design, section 7
 # A capacitor straight across +5V_A or +3V3 can crack into a soft short that only the hub's regulator limits: it stands off
 # the screws, the board's edges and the headers people push plugs onto (courtyard to courtyard, mm).
-CRACK_HOLE, CRACK_EDGE, CRACK_HEADER = 6.0, 4.0, 2.5
+CRACK_HOLE, CRACK_EDGE, CRACK_HEADER = 6.0, 5.0, 2.5
 
 board_rules.CLASSES[NAME] = {
     "RAIL": (0.3, 0.15, ["+5V_A", "+3V3", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_RTN", "FORCE_RTN", "PRESS_RTN", "ADC_VBD", "VREF"]),
@@ -184,13 +184,13 @@ def plan(comps):
         p.place_free({ic: region})
         cap_at(ic, rail, "1u")
     # The cells' regulator beside their switch, the reference and the watcher by the converters, each with its own capacitors.
-    for start, region, caps in (("LP5907", (130.0, 24.0, 146.0, 42.0), (("CELL_3V3", "1u"), ("CELL_2V5", "1u"))),
+    for start, region, caps in (("LP5907", (130.0, 24.0, 146.0, 42.0), (("CELL_3V3", "1u", "1u"), ("CELL_2V5", "1u", "1u"))),
                                 ("REF3440", (168.0, 32.6, 186.0, 42.5), (("+5V_A", "100n"), ("VREF", "100n"))),
                                 ("TPS3839", (168.0, 32.6, 187.0, 43.0), (("+5V_A", "100n"),))):
         ic = next(r for r in left() if comps[r].value.startswith(start))
         p.place_free({ic: region})
-        for net, v in caps:
-            cap_at(ic, net, v)
+        for net, *values in caps:
+            cap_at(ic, net, *values)
     # The way back between the grounds stands at the hub header's own ground pins.
     for ref in [r for r in left() if set(comps[r].pads.values()) == {"AGND", "GND"} and r[0] in "CD"]:
         num = next(n for n, m in comps[ref].pads.items() if m == "GND")

@@ -205,9 +205,13 @@ def build(s: Sheet) -> None:
     # --- The chair's cells: a switch that retries, 2.5 V, four amplifiers.
     b.u("TPS22941", {"5": "+3V3", "4": "AGND", "2": "AGND", "1": "CELL_3V3", "3": None}, "Package_TO_SOT_SMD:SOT-353_SC-70-5", "TPS22941DCKR", TI)
     b.c("1u", "+3V3", "AGND")  # at each switch's input (SLVS832D 9.1.4)
+    # Two on each side of the regulator: it needs 0.7 uF whatever the temperature and voltage (SNVS798, 5.6), and one of 1 uF
+    # may keep less (0.77 before the voltage takes its part).
+    b.c("1u", "CELL_3V3", "AGND")
     b.c("1u", "CELL_3V3", "AGND")
     b.u("LP5907MFX-2.5", {"1": "CELL_3V3", "2": "AGND", "3": "CELL_3V3", "4": None, "5": "CELL_2V5"}, "Package_TO_SOT_SMD:SOT-23-5",
         "LP5907MFX-2.5/NOPB", TI, lib="Regulator_Linear")
+    b.c("1u", "CELL_2V5", "AGND")
     b.c("1u", "CELL_2V5", "AGND")
     b.r("4.99", "CELL_RTN", "AGND")
     b.r("100", "CELL_RTN", "CELL_I_M")

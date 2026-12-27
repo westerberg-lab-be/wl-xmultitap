@@ -407,7 +407,7 @@ def test_no_input_floats_and_every_supply_has_its_capacitors(net):
     caps = {n: net.between(n, "AGND", "C") for n in ("+5V_A", "ADC_VBD", "VREF", "SENS_5V", "CELL_3V3", "CELL_2V5", "+3V3")}
     assert net.between("ADC_VBD", "AGND") == ["2.2k"] and caps["ADC_VBD"] == ["100n", "100n", "1u", "1u"] and caps["VREF"] == ["100n"] + 6 * ["1u"]  # 6.7 uF at +10 %: under the 10 uF limit
     assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 2 + 2 + 5 + 3 + 1  # watcher, reference, converters, INA188, MCP6004, MCP6001
-    assert caps["SENS_5V"] == caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u"]
+    assert caps["SENS_5V"] == ["1u"] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u", "1u"]  # the LP5907: 0.7 uF at the least, under 10 behind its switch
 
 
 def test_a_shorted_cable_overheats_no_resistor(net):

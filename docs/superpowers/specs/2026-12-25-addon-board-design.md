@@ -398,7 +398,17 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
   - **Never both at once:** any part of version A would be a path around B's barrier. It is written on the schematic and on the board. With B fitted, bring-up measures the resistance from every contact of the clip's socket to AGND and to +5V_A, before a clip is plugged in.
   - **The barrier includes the mechanics:** the small board's screws and standoffs, the wires to the clip's socket and the battery holder, and whatever a loosened wire could touch in the case keep section 7's distances too.
   - **The header can't mislead:** it is a shrouded 5-way with one way in. Unplugged, input 5 rests at 0 V, which is outside the clip's band: not measured. The probe's header is of another family with 2.0 mm between its contacts (JST PH), so its plug cannot enter the clip's headers.
-- **A cracked capacitor:** those straight on +5V_A and +3V3 have no switch of this board before them, only the hub's regulators. By their limits and heat these feed a soft short with about 1.2 W on +5V_A and 0.5 W on +3V3 (ARITH), without end. So those capacitors stand at least 6 mm off the screws' keep-outs, 4 mm off the edges and 2.5 mm off every header, and **all of them are soft-ended, the lab's standard for new boards** (100 nF KEMET C0603X104K5RACTU, 1 µF Murata GCJ188R71E105KA01D, 10 µF KYOCERA AVX 12105C106K4Z2A; the makers' sheets read by wl-xarcade's and wl-orchestrator's sessions, a second reading still to come). The assembler is told in words that ordinary ones may not be fitted instead.
+- **What a capacitor keeps.** X7R loses value with voltage, 10 % with its tolerance and up to 15 % with temperature. No maker's curve at voltage could be read, so none is assumed (UNVERIFIED); the last column says what may be lost to it.
+
+  | Where | Asked for by the sheet | Fitted | Left before voltage | May lose to voltage |
+  |---|---|---|---|---|
+  | LP5907 in (3.3 V) and out (2.5 V) | 0.7 µF at the least, 10 at the most on the output, over all conditions (5.6) | 2 × 1 µF, 25 V each side | 1.53 µF | 54 % |
+  | REF3440 out (4.1 V) | 0.1 to 10 µF | 6 × 1 µF, 25 V, and 100 nF | 4.7 µF; 6.7 at the most | 97 % |
+  | REF3440 in (5.1 V) | 0.1 µF, with 1 to 10 for steps | 100 nF, 50 V, and the rail's 3 × 10 µF, 50 V | 77 nF and 23 µF | the 0.1 is met by both together |
+  | The three switches' inputs | 1 µF "usually sufficient" (9.1.4) | 1 µF, 25 V, and a 10 µF on each rail | 0.77 and 7.7 µF | met by both together |
+  | ADS8332, VA (5.1 V) | 10 µF | 10 µF, 50 V, each | 7.7 µF | no least value is given |
+
+- **A cracked capacitor:** those straight on +5V_A and +3V3 have no switch of this board before them, only the hub's regulators. By their limits and heat these feed a soft short with about 1.2 W on +5V_A and 0.5 W on +3V3 (ARITH), without end. So those capacitors stand at least 6 mm off the screws' keep-outs, 5 mm off the edges and 2.5 mm off every header, and **all of them are soft-ended, the lab's standard for new boards** (100 nF KEMET C0603X104K5RACTU, 1 µF Murata GCJ188R71E105KA01D, 10 µF KYOCERA AVX 12105C106K4Z2A; the makers' sheets read by wl-xarcade's and wl-orchestrator's sessions, a second reading still to come). The assembler is told in words that ordinary ones may not be fitted instead.
 - **Heat:** 0.69 W in a closed case. The hub's +3V3 regulator reaches about 107 °C at full load (ARITH), under its 125 °C.
 
 ## 9. What the bench tests must answer first
