@@ -1,9 +1,9 @@
-"""Sheet "power": the two NP-F bays, an ideal diode per bay, bulk capacitance, the switching
+"""Sheet "power": the two V-mount bays, an ideal diode per bay, bulk capacitance, the switching
 pre-regulators and the low-noise linear regulators (design section 9). Values and their sources are
 in docs/hardware/parts.md ("Power"); the arithmetic is there too.
 
-    bay A, bay B -> LM74700-Q1 + IRLML0030 each -> VBUS (6.0-8.4 V, the pack bus)
-    VBUS -> TPS62913 buck, 2.2 MHz fixed, on above about 7.1 V, off below 5.3 V -> +5V0
+    bay A, bay B -> LM74700-Q1 + IRLML0030 each -> VBUS (11-16.8 V, the pack bus)
+    VBUS -> TPS62913 buck, 2.2 MHz fixed, on above about 13.9 V, off below 11.0 V -> +5V0
     +5V0 -> TPS259474L electronic fuse, 1.67 A, latches off -> P14_5V; a TLV809E lets the boost start after the inverter
     P14_5V -> TPS65131 boost and inverter, power save off -> +14V, -14V
     +14V -> TPS7A4901 x3 -> +12V_A (analog), +12V_PH (phantom, sheet "mics"), +5V_A (ADC)
@@ -60,9 +60,9 @@ def _bay(s: Sheet, bay: str) -> None:
     s.c("100n", f"P_VCAP_{bay}", pack)  # VCAP to ANODE, 0.1 uF minimum (SNOSD17G p.5)
     s.part("wl-xmultitap", "IRLML0030", "IRLML0030", {"1": f"P_GATE_{bay}", "2": pack, "3": "VBUS"},
            "Package_TO_SOT_SMD:SOT-23", "Q", {"MPN": "IRLML0030TRPBF"})
-    # The pack's own voltage, read by GPIO26/27 (ADC0/1, not 5 V tolerant): 8.4 V reads 2.36 V.
+    # The pack's own voltage, read by GPIO26/27 (ADC0/1, not 5 V tolerant): 16.8 V reads 2.56 V.
     s.r("1M", pack, f"{pack}_SENSE")
-    s.r("390k", f"{pack}_SENSE", "GND")
+    s.r("180k", f"{pack}_SENSE", "GND")
     s.c("100n", f"{pack}_SENSE", "GND")
     s.flag(pack)
 
@@ -75,9 +75,9 @@ def test_point(s: Sheet, net: str) -> str:
 def build(s: Sheet) -> None:
     # Both bays' wiring comes to the board at one connector (the plan's Task 15): the holders sit on
     # the case, reachable without moving it (design section 10), and each pack's return has its own pin.
-    s.part("Connector_Generic", "Conn_01x04", "NP-F bays", {"1": "BAY_A", "2": "GND", "3": "GND", "4": "BAY_B"},
+    s.part("Connector_Generic", "Conn_01x04", "V-mount bays", {"1": "BAY_A", "2": "GND", "3": "GND", "4": "BAY_B"},
            "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "J",
-           {"MPN": "B4B-XH-A", "Note": "wired to the two NP-F holders' contacts; holder part UNVERIFIED (XH-022)"})
+           {"MPN": "B4B-XH-A", "Note": "wired to the two V-mount plates, SWIT S-7000S, through a fuse and 1 ohm each"})
     _bay(s, "A")
     _bay(s, "B")
     s.newline()
@@ -94,17 +94,17 @@ def build(s: Sheet) -> None:
            "Package_DFN_QFN:Texas_RPU0010A_VQFN-HR-10_2x2mm_P0.5mm", "U", {"MPN": "TPS62913RPUR"})
     s.c("10u 25V", "VBUS", "GND", C1206)
     s.c("10u 25V", "VBUS", "GND", C1206)
-    s.c("100n", "VBUS", "GND", "Capacitor_SMD:C_0402_1005Metric")  # across VIN and PGND (gen_pcb, N-15)
+    s.c("100n 50V", "VBUS", "GND", "Capacitor_SMD:C_0402_1005Metric")  # across VIN and PGND (gen_pcb, N-15)
     s.l("2.2u", "P5V0_SW", "+5V0", "wl-xmultitap:L_Bourns_SRP3212A")  # Bourns' own layout (hub_lib)
     s.c(COUT, "+5V0", "GND", C1210)
     s.c(COUT, "+5V0", "GND", C1210)
     s.r("52.3k", "+5V0", "P5V0_FB")  # VOUT = 0.8 V x (1 + 52.3k/10k) = 4.98 V (ARITH)
     s.r("10k", "P5V0_FB", "GND")
     s.c("4.7n", "P5V0_NRSS", "GND")
-    # EN/SYNC as the hub's undervoltage lockout (Task 15j, hardware review 5's m-4; ARITH in parts.md, "The
-    # rails"): off at 0.90 V x 5.89 = 5.30 V at the bus (5.10 to 5.52 V worst case). On at 7.1 V (6.75 to
-    # 7.43): PG, low until +5V0 is up, sets the third resistor (the sheet's last) across the lower one.
-    s.r("49.9k", "VBUS", "P5V0_EN", props={"Tolerance": "0.1%"})
+    # EN/SYNC as the hub's undervoltage lockout (Task 15j, hardware review 5's m-4; V-mount packs since 2026-12-27; ARITH in
+    # parts.md, "The rails"): off at 0.90 V x 12.3 = 11.05 V at the bus (10.64 to 11.51 V worst case). On at 13.88 V (13.05 to
+    # 14.47): PG, low until +5V0 is up, sets the third resistor (the sheet's last) across the lower one.
+    s.r("115k", "VBUS", "P5V0_EN", props={"Tolerance": "0.1%"})
     s.r("10.2k", "P5V0_EN", "GND", props={"Tolerance": "0.1%"})
     s.flag("+5V0")
     s.newline()
@@ -188,7 +188,7 @@ def build(s: Sheet) -> None:
         test_point(s, net)
     # Task 15j (hardware review 5), last so no earlier reference moves.
     # m-4: the lockout's hysteresis: PG (open drain, low while the buck is off or its output is low) to EN.
-    s.r("46.4k", "P5V0_EN", "P5V0_PG")
+    s.r("93.1k", "P5V0_EN", "P5V0_PG")
     # m-2: a mic pin at +15 V feeds +12V_PH back; with the hub off its regulator's OUT may stand only 0.3 V
     # above IN (SBVS121E section 6.1). MBR0520LT1G: 0.300 V maximum at 100 mA (MBR0520LT1/D Rev. 7, October 2024,
     # p.2), against the 40 mA two pins feed.

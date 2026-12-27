@@ -62,10 +62,10 @@ def test_every_step_says_what_is_good():
 
 
 def test_the_battery_figures_agree():
-    assert "off at 5.30 V typical (5.11 to 5.52), on at 7.14 V typical (6.73 to 7.43)" in PARTS
+    assert "off at 11.05 V typical (10.64 to 11.51), on at 13.88 V typical (13.05 to 14.47)" in PARTS
     for text in (RUNBOOK, DESIGN):
-        for figure in ("5.11 V, 2.55 V a cell", "7.14 V typical", "7.43 V", "175 µA typical", "295 µA at most"):
+        for figure in ("10.64 V, 2.66 V a cell", "13.88 V typical", "14.47 V", "179 µA typical", "303 µA at most"):
             assert figure in " ".join(text.split()).replace("**", ""), figure
-    assert "| 175 uA, 4.2 mAh a day | 295 uA, 7.1 mAh a day |" in PARTS
-    # The sum itself (ARITH), microamperes at 5.3 V: diode controller, divider, converter, bay divider.
-    assert round(80 + 91 + 0.3 + 3.8) == 175 and round(130 + 91 + 70 + 3.8) == 295
+    assert "| 179 uA, 4.3 mAh a day | 303 uA, 7.3 mAh a day |" in PARTS
+    # The sum itself (ARITH), microamperes at 11.05 and 11.51 V: diode controller, divider, converter, bay divider.
+    assert round(80 + 89 + 0.3 + 9.4) == 179 and round(130 + 93 + 70 + 9.9) == 303

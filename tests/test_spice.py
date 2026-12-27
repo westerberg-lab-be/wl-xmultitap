@@ -388,7 +388,7 @@ def test_pulling_the_supplying_pack_keeps_every_rail_up(net, pulled):
     """At the full estimated load, the supplying pack pulled: every rail stays within 1 % of where it
     was, every regulator's input stays above its output plus its dropout (or its lockout), the
     buck stays enabled, and +3V3 stays within the RP2350's supply range; with the other pack at
-    7.2 V and at XH-010's 6.6 V (simulation)."""
+    14.4 V and at XH-010's 13.2 V (simulation)."""
     run_ = bench(f"swap_{pulled}")
     sets = gen_benches.rail_voltages(net)
     other = "b" if pulled == "a" else "a"
@@ -401,6 +401,8 @@ def test_pulling_the_supplying_pack_keeps_every_rail_up(net, pulled):
         assert t[f"i(Vpack_{pulled.upper()})"][before][-1] < -0.3, f"{case}: the pulled pack was not supplying"
         assert abs(t[f"i(Vpack_{other.upper()})"][before][-1]) < 1e-3, f"{case}: the other pack shared the load"
         assert abs(t[f"i(Vpack_{pulled.upper()})"][-1]) < 1e-6, f"{case}: the pulled pack still supplies"
+        # and the run lasts until the bus has come down to it, so what follows is the lowest it goes
+        assert t[f"i(Vpack_{other.upper()})"][-1] < -0.9 * abs(t[f"i(Vpack_{pulled.upper()})"][before][-1]), f"{case}: the run ends before the other pack carries the load"
 
         def low_of(rail):
             v = t[f"v({gen_benches.node(rail)})"][after]

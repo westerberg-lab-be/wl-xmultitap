@@ -37,7 +37,7 @@ AMB_FAULT_N = 22    # the ambient cable's switch FAULT: low = limiting (sheet "a
 USB_PRESENT = 23    # USB VBUS through 22k/33k: 3.0 V when a cable is in (sub-slot 8)
 STATUS_LED = 24     # the rear status LED, behind its own switch
 EXP_CONVST = 25     # the expansion header's own conversion start; held low until a board needs it (XH-061)
-BAY_A_SENSE = 26    # ADC0: bay A's voltage through 1M/390k (x 0.2806)
+BAY_A_SENSE = 26    # ADC0: bay A's voltage through 1M/180k (x 0.1525)
 BAY_B_SENSE = 27    # ADC1: bay B's
 MIC1_PH_I = 28      # ADC2: mic 1's phantom current, INA181A1 across 10 ohm, then 10k/10k: 0.1 V/mA (sheet "mics")
 MIC2_PH_I = 29      # ADC3: mic 2's

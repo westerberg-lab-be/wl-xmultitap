@@ -32,7 +32,7 @@ The floor plan of the hub (design sections 10 and 11; the plan's Task 15):
   the mic inputs, their power pins joined by local F.Cu fills (switcher_fills); the analog linear
   regulators on the analog side, in the ADC's corner, their grounds on AGND (Task 15e, I-5): only
   their +-14 V inputs cross the split, at the star point.
-- Rear edge: the NP-F bays' one connector, the USB-C port, and the status LED with its switch. No
+- Rear edge: the V-mount bays' one connector, the USB-C port, and the status LED with its switch. No
   LED on the front edge (design section 10: none toward the animal or the sensors).
 """
 
@@ -1174,7 +1174,7 @@ def hub_plan(comps):
     p.block((mcu[0] + 4.2, yc - 1.6, HUB_USB.x_turn + 1.4, yc + 1.6))
     p.block((mcu[0] + 4.2, yc + 1.6, mcu[0] + fanout.CORE_FEED[0] + 0.5, mcu[1] + 5.0))
     p.block((HUB_USB.x_turn - 1.6, yc, HUB_USB.x_turn + 1.6, HUB_USB.y_esd))
-    p.fix("J101", W - 12.0, H - 6.0, 0)           # the NP-F bays' one connector, rear edge
+    p.fix("J101", W - 12.0, H - 6.0, 0)           # the V-mount bays' one connector, rear edge
     p.fix("SW601", 192.0, H - 4.0, 0)             # the status LED's switch, rear edge
     p.fix("D601", 182.0, H - 2.5, 0)              # the status LED, rear edge only
     # The expansion header on the digital side just behind the corridor, its analog pins (9, 10 and 12)

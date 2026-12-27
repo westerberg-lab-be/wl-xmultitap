@@ -332,7 +332,16 @@ def test_a3_levels_classify(tmp_path):
     # 1.000 V read 3 mV high: beyond ±2 mV.
     out = a3_tilt_dc.analyze(*a3_recording(tmp_path / "high.rec", {1.0: 0.003}))
     assert out.verdict == bench.FAIL and len(out.reasons) == 1, out.reasons
-    assert out.reasons[0].startswith("1.000 V: error +2.9") and out.reasons[0].endswith("beyond ±2 mV")
+    assert out.reasons[0].startswith("1.000 V: error +2.9") and out.reasons[0].endswith("beyond ±1.86 mV")
+    # The meter's own error is taken off the 2 mV: 1.8 mV off at 5 V fails, 1.6 passes, and with a perfect meter 1.8 passes.
+    rec = a3_recording(tmp_path / "five.rec", {5.0: -0.0018})
+    out = a3_tilt_dc.analyze(*rec)
+    assert out.verdict == bench.FAIL and len(out.reasons) == 1 and out.reasons[0].startswith("5.000 V"), out.reasons
+    assert out.reasons[0].endswith("beyond ±1.70 mV")
+    assert a3_tilt_dc.analyze(*rec, meter=(0.0, 0.0)).verdict == bench.PASS
+    assert a3_tilt_dc.analyze(*a3_recording(tmp_path / "ok.rec", {5.0: -0.0016})).verdict == bench.PASS
+    with pytest.raises(bench.Refused, match="cannot judge"):
+        a3_tilt_dc.analyze(*rec, meter=(0.0, 0.003))
     # 0.125 V read 63 mV low lands below the 62 mV threshold: misread as 0.
     out = a3_tilt_dc.analyze(*a3_recording(tmp_path / "low.rec", {0.125: -0.063}))
     assert out.verdict == bench.FAIL and any("classifies as 0, not 0.125" in r for r in out.reasons), out.reasons
@@ -795,19 +804,19 @@ def test_p2_builds_a_table(tmp_path):
 
 
 def discharge_input(n: int, on: int, bay: str = "a"):
-    """One pack alone, from 8.4 V to 5.3 V over `on` frames, its bits as the hub's provisional table sets them."""
+    """One pack alone, from 16.8 V to 11.0 V over `on` frames, its bits as the hub's provisional table sets them."""
     a = quiet(n)
     k = np.arange(n) - FIRST
-    mv = np.round(8400 - 3100 * np.clip(k / on, 0, 1))
+    mv = np.round(16800 - 5800 * np.clip(k / on, 0, 1))
     a["bay_a"], a["bay_b"] = 0, 0
     a[f"bay_{bay}"] = mv
-    bits = 0b0011 | (mv <= 7000) << 2 | (mv <= 6600) << 3
+    bits = 0b0011 | (mv <= 14000) << 2 | (mv <= 13200) << 3
     a["bits"] = bits << (4 if bay == "b" else 0)
     return a
 
 
 def curve(pct):
-    return 5300 + 31 * pct
+    return 11000 + 58 * pct
 
 
 @pytest.fixture(scope="module")
@@ -837,12 +846,12 @@ def test_p2_takes_a_discharge_on_one_pack_to_the_hubs_stop(single_pack, bay, tmp
     out, kept = p2_discharge.analyze(rec, bay, "test pack")
     assert out.verdict == bench.MEASURED and not out.reasons, out
     assert out.values["runtime_s"] == pytest.approx(on / FS, abs=64 / FS) and not out.values["restarted"]
-    assert out.values["last_mv"] == pytest.approx(5300, abs=5)
+    assert out.values["last_mv"] == pytest.approx(11000, abs=5)
     assert [p for _, p in kept] == list(range(0, 101, 5))
     for mv, p in kept:
         assert mv == pytest.approx(curve(p), abs=4), p
     (ended,) = [line for line in out.lines if line.startswith("the end: ")]
-    # "Critical" from 6.60 V: 1.3 V of the 3.1 V above the stop, so 41.9 % of the 1.2 s.
+    # "Critical" from 13.20 V: 2.2 V of the 5.8 V above the stop, so 37.9 % of the 1.2 s.
     assert "the hub stopped" in ended and "first showed 0.5 s before" in ended and "no frame in the 1.2 s" in ended
     assert "BAD_FRAME" in ended
 
@@ -912,8 +921,8 @@ def long_recording(path: Path, test: str, seconds: int) -> Path:
             tick = np.arange(k, min(k + per, n))
             data = b""
             if sub.slow:
-                mv = (8400 - 3100 * tick // n).astype("<u2")
-                bits = 0b0011 | (mv <= 6600) << 3
+                mv = (16800 - 5800 * tick // n).astype("<u2")
+                bits = 0b0011 | (mv <= 13200) << 3
                 if test == "p1":
                     bits = np.where(tick // (n // 120) % 2, B_SUPPLIES, A_SUPPLIES)
                 data = np.select([tick % 64 == 6, tick % 64 == 8], [mv, bits]).astype("<u2").tobytes()

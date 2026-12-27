@@ -4,8 +4,8 @@ wl-xmultitap bench: pack swap, bay B pulled
 * SIMULATION, not measurement: what these parts and models predict, not what a hub does.
 *
 * Sheet power, the pack swap (design section 9): bay B supplies (it is the higher pack) and is pulled
-* at 2m; bay A stays, at each of 7.2, 6.6 V. To 10 ms.
-* Each pack 0.2 ohm inside and its cable's fuse and resistor, 0.441 ohm.
+* at 2m; bay A stays, at each of 14.4, 13.2 V. To 10 ms.
+* Each pack 0.2 ohm inside and its cable's fuse and resistor, 1.08 ohm.
 * Loads per rail (mA, LOADS): +3V3 129.5, +5V0 321, +12V_A 62.4, -12V_A 31.4, +12V_PH 9.9, +5V_A 25.22.
 *
 * Parts and the model each runs on (resistors, capacitors and inductors are ideal, at their drawn value):
@@ -28,7 +28,7 @@ wl-xmultitap bench: pack swap, bay B pulled
 *   U109 TLV70233 (TLV70233_SOT23-5): stand-in TLV70233_SI
 *   U110 TPS259474L (TPS259474L): stand-in TPS259474L_SI
 *   U111 TLV809E (TLV809E): stand-in TLV809E_SI
-* Terminals (the bench drives their nets): J101 (NP-F bays), TP101 (VBUS), TP102 (+5V0), TP103 (+14V), TP104 (-14V), TP105 (+3V3), TP106 (GND)
+* Terminals (the bench drives their nets): J101 (V-mount bays), TP101 (VBUS), TP102 (+5V0), TP103 (+14V), TP104 (-14V), TP105 (+3V3), TP106 (GND)
 .include ../standins.lib
 .include ../models/fetched/tps7a4901/TPS7A4901_TRANS.LIB
 .include ../models/fetched/tps7a3001/TPS7A3001_TRANS.LIB
@@ -98,12 +98,12 @@ LL101 N_P5V0_SW N_P5V0 2.2e-06
 LL102 N_P14_5V N_P14_LP 4.7e-06
 LL103 N_P14_LN 0 4.7e-06
 RR101 N_BAY_A N_BAY_A_SENSE 1e+06
-RR102 N_BAY_A_SENSE 0 390000
+RR102 N_BAY_A_SENSE 0 180000
 RR103 N_BAY_B N_BAY_B_SENSE 1e+06
-RR104 N_BAY_B_SENSE 0 390000
+RR104 N_BAY_B_SENSE 0 180000
 RR105 N_P5V0 N_P5V0_FB 52300
 RR106 N_P5V0_FB 0 10000
-RR107 N_VBUS N_P5V0_EN 49900
+RR107 N_VBUS N_P5V0_EN 115000
 RR108 N_P5V0_EN 0 10200
 RR109 N_P14_5V N_P14_VIN 100
 RR110 N_P14V N_P14_FBP 909000
@@ -118,7 +118,7 @@ RR118 N_P5V_A N_P5VA_FB 32400
 RR119 N_P5VA_FB 0 10000
 RR120 N_M12V_A N_P12VN_FB 93100
 RR121 N_P12VN_FB 0 10000
-RR122 N_P5V0_EN N_P5V0_PG 46400
+RR122 N_P5V0_EN N_P5V0_PG 93100
 RR123 N_P14_ILIM 0 2000
 RR124 N_P14_FAULT_N N_P3V3 10000
 RR125 N_P5V0 N_P14_UVLO 22000
@@ -144,12 +144,12 @@ XU107 0 N_P14V N_P5VA_FB N_P14V N_unconnected__U107_NC_Pad3_ N_P5VA_NR N_unconne
 .options rshunt=1e12
 
 * --- the bench ---
-* The packs: B supplying at 8.4 V and pulled at 2m; A present at .param VLOW.
-.param VLOW=7.2
-Vpack_B cell_B 0 dc 8.4
-Rpack_B cell_B contact_B 0.6406
+* The packs: B supplying at 16.8 V and pulled at 2m; A present at .param VLOW.
+.param VLOW=14.4
+Vpack_B cell_B 0 dc 16.8
+Rpack_B cell_B contact_B 1.281
 Vpack_A cell_A 0 dc {VLOW}
-Rpack_A cell_A contact_A 0.6406
+Rpack_A cell_A contact_A 1.281
 Spull contact_B N_BAY_B pull 0 SW_PULL
 Vpull pull 0 pwl(0 1 2m 1 0.002001 0)
 Rcontact contact_A N_BAY_A 1m
@@ -168,13 +168,13 @@ Bload_P5V_A N_P5V_A 0 I = 0.02522 * min(max(V(N_P5V_A) / 2.53128, 0), 1)
 set wr_singlescale
 set wr_vecnames
 option numdgt=9
-alterparam VLOW = 7.2
+alterparam VLOW = 14.4
 reset
-tran 1u 10m 0 1u
+tran 2u 40m 0 2u
 wrdata swap_b_0.data v(N_VBUS) v(N_P5V0) v(N_P14V) v(N_M14V) v(N_P3V3) v(N_P12V_A) v(N_P12V_PH) v(N_P5V_A) v(N_M12V_A) v(N_P5V0_EN) v(N_P14_5V) i(Vpack_B) i(Vpack_A)
-alterparam VLOW = 6.6
+alterparam VLOW = 13.2
 reset
-tran 1u 10m 0 1u
+tran 2u 40m 0 2u
 wrdata swap_b_1.data v(N_VBUS) v(N_P5V0) v(N_P14V) v(N_M14V) v(N_P3V3) v(N_P12V_A) v(N_P12V_PH) v(N_P5V_A) v(N_M12V_A) v(N_P5V0_EN) v(N_P14_5V) i(Vpack_B) i(Vpack_A)
 .endc
 .end

@@ -10,8 +10,8 @@ use xmultitap_core::battery::ABSENT_BELOW_MV;
 
 /// ADC_AVDD, mV, taken as the chip ADC's full scale.
 pub const AVDD_MV: u32 = 3_300;
-/// The bay sense dividers' ratio, ×10⁴: 0.2806 (`pinmap.toml`, GPIO 26 and 27).
-pub const BAY_DIVIDER_E4: u32 = 2_806;
+/// The bay sense dividers' ratio, ×10⁴: 180 of 1180 kohm, 0.1525 (`pinmap.toml`, GPIO 26 and 27).
+pub const BAY_DIVIDER_E4: u32 = 1_525;
 /// A mic's phantom current at its ADC pin, mV per mA (`pinmap.toml`: 0.1 V/mA): the INA181's
 /// 0.2 V/mA (gain 20 across 10 ohm) halved by its 10k/10k divider, which keeps its +5V_A output
 /// within the pin's 3.3 V (Task 15e, review I-4).

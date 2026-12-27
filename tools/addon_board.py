@@ -24,7 +24,7 @@ import gen_benches  # noqa: E402
 V14, V5 = 13.95, 4.98  # the pre-regulated rails (parts.md, "The rails")
 BUCK_EFF, BOOST_EFF = gen_benches.BUCK_EFF, gen_benches.BOOST_EFF  # UNVERIFIED, the builder's
 HUB_W = (1.5, 2.0)  # the hub's typical load (design section 9), itself an estimate
-PACK_WH = 40.0  # 20 h at 2 W, the design's own figure turned round
+PACK_WH = 98.0  # SWIT PB-M98S, 14.4 V and 6.8 Ah (its maker's page, read 2026-12-27); all of it used: a real run is some hours less
 # What one mA taken from a rail costs at the pack bus, in mW. The LDOs are linear: a mA is a mA before them.
 COST = {"+5V_A": V14 / BOOST_EFF / BUCK_EFF, "+12V_A": V14 / BOOST_EFF / BUCK_EFF, "+3V3": V5 / BUCK_EFF}
 
@@ -183,6 +183,16 @@ def chair_noise_n(bw: float) -> float:
 
 
 SENSE_EXC, SENSE_FORCE, SENSE_PRESS = 4.99, 22.0, 4.7  # Ohm, in the return wires [call]
+FORCE_MA, PRESS_MA = 3.0, (3.8, 5.5)  # typical; typical and greatest (test I measures them)
+CELL_PAIR_5V = 2 * 5.0 / BRIDGE_R * 1e3  # mA: a two-cell plug in a 5 V socket
+
+
+def input14_mv(force_ma: float, press_ma: float) -> float:
+    """mV on input 14 for the currents that leave the force and the pressure socket."""
+    return force_ma * SENSE_FORCE + press_ma * SENSE_PRESS
+
+
+HEALTHY_14 = tuple(input14_mv(FORCE_MA, p) for p in PRESS_MA)
 
 
 # --- The clip, version A: from the hub's +5V_A ---------------------------------------------------------------------
@@ -401,6 +411,16 @@ def main() -> None:
     peak, mean = cell_short_ma()
     print(f"a chair-cell cable shorted: +3V3 at {peak:.0f} mA for {CELL_ON * 1e3:.0f} ms at most, {mean:.0f} mA on average; "
           f"junction {junction_c('+3V3', mean):.0f} degC on the average, {junction_c('+3V3', peak):.0f} if it stayed on")
+    typ = peak - CELL_LIM + 65
+    print(f"a leak just under the switch's limit, steady: {junction_c('+3V3', peak):.0f} degC at 80 mA, {junction_c('+3V3', typ):.0f} at 65")
+    bridges = BRIDGES_MA * 1.02 * 402 / 396
+    print(f"start-up: {(40 - bridges) * 5 / 3.3:.0f} uF at most behind the switch; cells on +5V_A instead: "
+          f"{BRIDGES_MA * (COST['+5V_A'] - COST['+3V3']) / 1e3:.2f} W more, "
+          f"{hub_load('+5V_A') + addon_load('+5V_A', 2) - 3.0 - 5.5 + bridges + 80:.0f} mA with a force or pressure cable shorted")
+    print(f"input 14: healthy {HEALTHY_14[0]:.0f} to {HEALTHY_14[1]:.0f} mV; cells in the force socket {input14_mv(CELL_PAIR_5V, 0):.0f}, "
+          f"in the pressure socket {input14_mv(0, CELL_PAIR_5V):.0f}; pressure in the force socket {input14_mv(PRESS_MA[0], 0):.0f} to {input14_mv(PRESS_MA[1], 0):.0f}")
+    boost = sum(hub_load(r) + addon_load(r, 2) for r in ("+12V_A", "+12V_PH", "+5V_A") if r in COST or hub_load(r))
+    print(f"M12 sockets: {M12_SOCKETS} x ${M12_EACH} = ${M12_SOCKETS * M12_EACH:.0f}; rings {M12_SOCKETS * 23} mm; the boost converter at most {boost:.0f} mA; not priced: {UNPRICED}")
     iso = ISO_MIN_MA * COST["+5V_A"] / 1e3
     print(f"isolated converter at its least load: {ISO_MIN_MA:.0f} mA, {iso:.2f} W; hours {hours(2.0, watts() + iso):.1f} at 2.0 W")
     print(f"version A draws {A_MA:.1f} mA, {A_MA * COST['+5V_A']:.0f} mW; short of its leads "

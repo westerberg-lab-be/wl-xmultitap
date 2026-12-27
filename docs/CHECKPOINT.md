@@ -61,17 +61,17 @@ After any change of a board or a part, run `gen_fab.py` and `assembly_drawing.py
 1. The rename: once merged, the GitHub repository's new name, then the registry's entry (XH-001).
 2. The order: [order-2026-12.md](hardware/order-2026-12.md). The PI approved its terms on 2026-12-25 and the eight replacement parts on 2026-12-27 (in the files since then, no copper moved);
    he sees the price before anything is paid. Open: three parts due on 28 and 30 December (XH-142) and PCBWay's sources (S3). The socket's drawing and the box's place (S1, S4) no
-   longer stop it. The battery cable's joints (XH-117) come before any battery. The front panel comes later, in its own order
+   longer stop it. **On hold: the owner decides whether the hub's outside connectors follow a new rule (M12).** The battery cable's joints (XH-117) come before any battery. The front panel comes later, in its own order
    (XH-118), after its connectors (XH-104) and the case (XH-084) are in hand.
 3. Tasks 18 to 23 wait for the boards the PI orders. Task 22 also waits for wl-sync's rev B board.
 
 ## Open with the PI
 - **Booth climate and door:** the door's switch (XH-123), the air sensor's cover and place (XH-122).
 - **The lever's sensor** is not chosen; it must be ratiometric (XH-103).
-- **Batteries.** The hub may take a pack down to 5.11 V, which some cells' makers allow and others do not. A stopped hub
+- **Batteries.** V-mount since 2026-12-27: SWIT PB-M98S on SWIT S-7000S plates; the board's values are changed, no copper. **The order rests on a full pack of 16.8 V at most: measure the first one (XH-168).** The hub may take a pack down to 10.64 V, 2.66 V a cell, which some cells' makers allow and others do not. A stopped hub
   still drains its pack. So: only packs with stated over-discharge protection, change a "critical" pack while the other is not, end or pause the session if both are, take the pack out
-  after a stop (XH-010, XH-090). Which pack to buy is his choice.
-- **A pack under about 7.1 V (7.43 V at worst) does not start a stopped hub**, though it carries a running one. Tell him before
+  after a stop (XH-010, XH-090).
+- **A pack under about 13.9 V (14.47 V at worst; full is 16.8 V) does not start a stopped hub**, though it carries a running one. Tell him before
   the order.
 - **Freerouting is GPL-3.0.** May it route a committed board? Asked with Task 15b; a trial only until he answers.
 - **To tell before the order:** the joystick budget, about 73 µs of 100 (XH-021); the microphones' noise budget, 2.78 µV of 2.8

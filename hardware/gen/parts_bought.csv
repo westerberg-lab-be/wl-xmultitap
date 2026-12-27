@@ -27,7 +27,7 @@ ERA-3AEB1022V,Panasonic Electronic Components,10.2 kohm +-0.1 % 0.1 W 0603 Autom
 ERA-3AEB1472V,Panasonic Electronic Components,14.7 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
 ERA-3AEB151V,Panasonic Electronic Components,150 ohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
 ERA-3AEB202V,Panasonic Electronic Components,2 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
-ERA-3AEB4992V,Panasonic Electronic Components,49.9 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
+ERA-3AEB1153V,Panasonic Electronic Components,115 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
 ESD2CANFD24DBZRQ1,Texas Instruments,"TVS diode, 2 lines, 24 V standoff, 2.5 pF, SOT-23-3 (TI SLVSFW5D)",No
 GCM1885C1H101JA16D,Murata Electronics,100 pF +-5 % 50V C0G 0603 (C0G required),Yes
 GCM1885C1H102JA16D,Murata Electronics,1000 pF +-5 % 50V C0G 0603 (C0G required),Yes
@@ -35,6 +35,7 @@ GCM1885C1H222JA16D,Murata Electronics,2200 pF +-5 % 50V C0G 0603 (C0G required),
 GCM1885C1H332JA16D,Murata Electronics,3300 pF +-5 % 50V C0G 0603 (C0G required),Yes
 GCM1885C1H471JA16D,Murata Electronics,470 pF +-5 % 50V C0G 0603 (C0G required),Yes
 GCM188R71E105KA64D,Murata Electronics,"1 uF +-10 % 25V X7R 0603 (X7R required, not X5R)",Yes
+GCM155R71H104KE02D,Murata Electronics,"0.1 uF +-10 % 50V X7R 0402 (X7R required, not X5R)",Yes
 GCM188R71H103KA37D,Murata Electronics,"10000 pF +-10 % 50V X7R 0603 (X7R required, not X5R)",Yes
 GCM188R71H104KA57D,Murata Electronics,"0.1 uF +-10 % 50V X7R 0603 (X7R required, not X5R)",Yes
 GCM188R71H472KA37D,Murata Electronics,"4700 pF +-10 % 50V X7R 0603 (X7R required, not X5R)",Yes
@@ -92,11 +93,9 @@ RC0603FR-0731K6L,YAGEO,"31.6 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-0732K4L,YAGEO,"32.4 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-07330KL,YAGEO,"330 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-0733KL,YAGEO,"33 kohm +-1 % 0.1 W 0603, thick film",Yes
-RC0603FR-07390KL,YAGEO,"390 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-073K3L,YAGEO,"3.3 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-073K74L,YAGEO,"3.74 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-073K83L,YAGEO,"3.83 kohm +-1 % 0.1 W 0603, thick film",Yes
-RC0603FR-0746K4L,YAGEO,"46.4 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-07470RL,YAGEO,"470 ohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-074K42L,YAGEO,"4.42 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-074K53L,YAGEO,"4.53 kohm +-1 % 0.1 W 0603, thick film",Yes

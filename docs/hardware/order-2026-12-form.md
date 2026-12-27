@@ -2,8 +2,8 @@
 
 Ready to copy, one block for each of the three order lines. **Nothing has been sent.** The files to upload, with their marks, and the form's
 settings are in [order-2026-12.md](order-2026-12.md); the source of each note is `hardware/<board>/fab/README.md`.
-Written for the hub as repaired on 2026-12-26, `amb` revision B and `air` of 2026-12-25; read again on 2026-12-27. **Not to be sent yet:** three parts wait
-for a delivery, and the owner sees the price first. Before paying, a person checks the preview as the order sheet's part 1 says.
+Written for the hub as repaired on 2026-12-26, `amb` revision B and `air` of 2026-12-25; read again on 2026-12-27. **Not to be sent yet:** the outside connectors
+may still change, three parts wait for a delivery, the battery pack's full voltage is not measured, and the owner sees the price first. Before paying, a person checks the preview as the order sheet's part 1 says.
 
 ## 1. Hub
 
@@ -129,7 +129,7 @@ Panasonic Electronic Components | ERA-3AEB1022V | hub
 Panasonic Electronic Components | ERA-3AEB1472V | hub
 Panasonic Electronic Components | ERA-3AEB151V | hub
 Panasonic Electronic Components | ERA-3AEB202V | hub
-Panasonic Electronic Components | ERA-3AEB4992V | hub
+Panasonic Electronic Components | ERA-3AEB1153V | hub
 Raspberry Pi | RP2354A | hub
 STMicroelectronics | STPS30L30DJF-TR | hub
 STMicroelectronics | USBLC6-2SC6 | hub, amb

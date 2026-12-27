@@ -719,8 +719,9 @@ fn a_reader_never_takes_a_write_in_progress() {
 
 #[test]
 fn housekeeping_numbers() {
-    // 7.40 V at a bay is 2.0764 V at its pin, code 2577 (ARITH); back to 7.399 V.
-    assert_eq!(house::bay_mv(2577), 7399);
+    // 14.80 V at a bay is 2.2570 V at its pin, code 2801 (ARITH); back to 14.797 V. A pack at 17 V is far from full scale.
+    assert_eq!(house::bay_mv(2801), 14_797);
+    assert!(house::bay_mv(4095) > 21_000);
     assert_eq!(house::bay_mv(0), 0);
     // 4.8 mA is 0.48 V at the pin, code 596: 48 in 0.1 mA; saturated at 255.
     assert_eq!(house::phantom_100ua(595), 47);
@@ -733,32 +734,32 @@ fn housekeeping_numbers() {
         assert!((house::temp_decic(code) as f64 - want).abs() <= 1.0, "code {code}");
     }
     // Supplying: the higher present bay, both on a tie, none absent.
-    assert_eq!(house::supplying([7400, 8100]), [false, true]);
-    assert_eq!(house::supplying([7400, 7400]), [true, true]);
-    assert_eq!(house::supplying([7400, 0]), [true, false]);
+    assert_eq!(house::supplying([14800, 16200]), [false, true]);
+    assert_eq!(house::supplying([14800, 14800]), [true, true]);
+    assert_eq!(house::supplying([14800, 0]), [true, false]);
     assert_eq!(house::supplying([0, 1999]), [false, false]);
 }
 
 /// What the hub reads of `mv` behind a divider whose resistors are off by `r1` and `r2` (R101 to R104, 1 %).
 fn read_through(mv: f64, r1: f64, r2: f64) -> u16 {
-    let pin = mv * 390.0 * r2 / (1000.0 * r1 + 390.0 * r2);
+    let pin = mv * 180.0 * r2 / (1000.0 * r1 + 180.0 * r2);
     house::bay_mv((pin * 4096.0 / house::AVDD_MV as f64) as u16)
 }
 
 #[test]
 fn a_pack_that_reads_clearly_above_the_other_carries_the_load_alone_at_the_dividers_worst() {
     use xmultitap_core::battery::{CLEARLY_ABOVE_MV, CRITICAL_IN_USE_MV, CRITICAL_MV};
-    // Up to this far under the pack in use a pack shares the load: 0.985 A (6.50 W at 6.6 V) through the bay's copper and MOSFET, 84.5 mohm.
-    const SHARES_MV: f64 = 0.985 * 84.5;
+    // Up to this far under the pack in use a pack shares the load: 0.50 A (6.54 W at 13.2 V) through the bay's copper and MOSFET, 84.5 mohm.
+    const SHARES_MV: f64 = 0.50 * 84.5;
     let (high, low) = ((0.99, 1.01), (1.01, 0.99));
     let (mut nearest, mut widest) = (f64::MAX, 0.0f64);
     for (this, other) in [(high, low), (low, high), (high, high), (low, low), ((1.0, 1.0), (1.0, 1.0))] {
-        for a in (6400..7000).step_by(3) {
+        for a in (12800..14000).step_by(3) {
             let read = read_through(a as f64, this.0, this.1);
             if !(CRITICAL_IN_USE_MV..=CRITICAL_MV).contains(&read) {
                 continue; // the exception changes nothing there
             }
-            for b in (5500..7200).step_by(3) {
+            for b in (11000..14400).step_by(3) {
                 let apart = (a - b) as f64;
                 if read >= read_through(b as f64, other.0, other.1) + CLEARLY_ABOVE_MV {
                     nearest = nearest.min(apart);
@@ -769,9 +770,9 @@ fn a_pack_that_reads_clearly_above_the_other_carries_the_load_alone_at_the_divid
         }
     }
     println!("excepted from {nearest} mV apart, always from {widest} mV");
-    // Never an excepted pack beside one that shares, or carries, the load; and always beyond half a volt.
+    // Never an excepted pack beside one that shares, or carries, the load; and always beyond 1.1 V.
     assert!(nearest > SHARES_MV, "{nearest}");
-    assert!(widest < 510.0, "{widest}");
+    assert!(widest < 1100.0, "{widest}");
 }
 
 /// The OPT4001's CRC written again from Figure 8-14's bit lists, one bit at a time.

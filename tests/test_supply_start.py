@@ -8,7 +8,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hardware" / "gen"))
 import supply_start as s  # noqa: E402
 
-ONE = dict(ilim=(1.46,), peak=(2.2,), uvlo=(2.35,), soft=(0.0,), cap=(0.8,), eff=(0.75,), wait=(0.0,), delay=(0.01,), slope=(1.0,), load=(0.0,), pack=(8.0,), ohm=(0.7,), other=(0.3,))
+ONE = dict(ilim=(1.46,), peak=(2.2,), uvlo=(2.35,), soft=(0.0,), cap=(0.8,), eff=(0.75,), wait=(0.0,), delay=(0.01,), slope=(1.0,), load=(0.0,), pack=(16.0,), ohm=(1.3,), other=(0.3,))
 
 
 def test_it_starts_and_the_boost_waits_for_the_supervisor():
@@ -29,7 +29,7 @@ def test_an_overload_by_hand_latches():
 
 
 def test_a_weak_pack_stops_the_five_volt_converter():
-    assert s.run(s.grid(**(ONE | dict(pack=(6.0,), ohm=(1.5,), other=(0.6,)))), end=0.02)["out"][0] > 0
+    assert s.run(s.grid(**(ONE | dict(pack=(12.5,), ohm=(3.0,), other=(0.6,)))), end=0.02)["out"][0] > 0
 
 
 def test_a_deep_dip_ends_in_a_new_start():

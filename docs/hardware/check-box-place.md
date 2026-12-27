@@ -27,7 +27,7 @@ The box's position makes no difference to its electronics: it has no fan and no 
 | Microphone, tilt and joystick cables | **3 m** † | not calculated; test B1 listens in place |
 | Hum | **30 cm** † from power supplies, motors and the speakers' receiver; not beside the eye-camera box's power entry | aluminum does not stop low-frequency magnetic fields; only distance does. Test B1 measures it |
 | The animal | out of its sight and reach, cables too | design §10 |
-| Batteries | both reachable by hand without moving the box, about once in 20 hours | design §9, §10 |
+| Batteries | both reachable by hand without moving the box, about once in two days | design §9, §10 |
 | Case | touches no metal of the booth: the insulating standoffs, 3 cm | case design §4 |
 
 Inside one booth, 2 to 3 m from the sensors to the wall (design §3), every place keeps the cable lengths. **No new part is needed:** the standoffs and a bracket were planned for

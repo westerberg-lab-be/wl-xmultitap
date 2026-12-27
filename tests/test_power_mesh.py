@@ -180,11 +180,11 @@ def test_the_small_boards_pass(name):
 
 
 def test_the_lockout_counts_the_boards_own_copper():
-    """5.52 V at the bus and 5.96 W: 6.373 V of pack by tests/test_schematic.py's 0.79 ohm, and 1.08 A more volts for each ohm of copper."""
+    """11.51 V at the bus and 6.54 W: 12.334 V of pack by tests/test_schematic.py's 1.45 ohm, and 0.568 A more volts for each ohm of copper."""
     limits = tomllib.loads(pm.LIMITS.read_text())
-    need, margin = pm.lockout(limits, 5.96, 0.0)
-    assert need == pytest.approx(6.373, abs=1e-3) and margin == pytest.approx(0.037, abs=1e-3)
-    assert pm.lockout(limits, 5.96, 0.1)[1] == pytest.approx(margin - 0.108, abs=1e-3)
+    need, margin = pm.lockout(limits, 6.54, 0.0)
+    assert need == pytest.approx(12.334, abs=1e-3) and margin == pytest.approx(0.456, abs=1e-3)
+    assert pm.lockout(limits, 6.54, 0.1)[1] == pytest.approx(margin - 0.0568, abs=1e-3)
 
 
 def test_the_second_estimate_of_a_buried_track():

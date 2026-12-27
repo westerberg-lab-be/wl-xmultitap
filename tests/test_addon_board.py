@@ -39,7 +39,7 @@ def test_every_rail_holds_the_add_on_and_the_read_fits_the_frame():
     assert 1 / ab.SCAN >= 2000
 
 
-def test_no_shorted_cable_takes_a_rail_down():
+def test_a_hard_short_of_a_cable_takes_no_rail_down():
     limit = 80.0  # mA, TPS22943 at most (SLVS832D)
     assert limit + ab.addon_load("+5V_A", 2) < ab.room("+5V_A")
     assert ab.junction_c("+5V_A", ab.hub_load("+5V_A") + ab.addon_load("+5V_A", 2) + limit) < ab.TJ_MAX
@@ -47,6 +47,8 @@ def test_no_shorted_cable_takes_a_rail_down():
     peak, mean = ab.cell_short_ma()
     assert peak < ab.LDO_MAX["+3V3"] and ab.junction_c("+3V3", mean) < ab.TJ_MAX < ab.junction_c("+3V3", peak)
     assert f"{peak:.0f} mA" in DOC and f"about {ab.junction_c('+3V3', mean):.0f} °C" in DOC
+    # A leak just under the limit never trips it. That heat is over the limit and accepted, in words (section 0).
+    assert f"without end, about {ab.junction_c('+3V3', peak):.0f} °C" in DOC and "**Accepted [call]:**" in DOC
     assert ab.addon_load("+12V_A") == 0
 
 
@@ -71,23 +73,35 @@ def test_the_designs_parts_table_is_the_scripts():
         assert f"${common + ab.parts_price(extra):.2f}" in DOC
 
 
-def test_no_mixed_up_m12_plug_passes_for_another_sensor():
-    """Section 3's contact table: supply and returns agree on every socket, and a wrong plug leaves the signal open."""
-    rows = [[c.strip() for c in line.strip("|").split("|")] for line in DOC.splitlines() if re.match(r"^\| [\d, and]+ \| .*\|$", line)
-            and line.count("|") == 7]
+def test_the_m12_contact_table_shares_supply_and_returns_and_only_the_known_signals():
+    """Section 3: one layout. Where two plugs do share a live signal contact, another check must tell them apart."""
     pins = {}
-    for row in rows:
-        for pin in re.findall(r"\d", row[0]):
-            pins[int(pin)] = row[1:]
-    assert sorted(pins) == list(range(1, 9))
+    for line in DOC.split("### Sockets")[1].split("**A plug in the wrong socket**")[0].splitlines():
+        if m := re.match(r"^\| ([\d, and]+) \| (.*) \|$", line):
+            for pin in re.findall(r"\d", m[1]):
+                pins[int(pin)] = [c.strip() for c in m[2].split("|")]
+    assert sorted(pins) == list(range(1, 9)) and all(len(c) == 5 for c in pins.values())
+    assert pins[1] == ["supply, 5 V", "supply, 5 V", "supply, 2.5 V", "empty", "supply, 5 V"]
+    assert all(pins[p] == ["return"] * 5 for p in (4, 6, 8))
     sockets = ("force", "pressure", "cells", "trial", "lever")
-    assert all(c == "return" for p in (4, 6, 8) for c in pins[p])
-    assert not any(c.startswith(("supply", "+")) for p in (2, 3, 5, 7) for c in pins[p] if "sense" not in c)
     signals = {s: {p for p in pins if pins[p][i].startswith("signal")} for i, s in enumerate(sockets)}
-    assert signals["force"] and signals["pressure"] and signals["lever"]
-    for a in ("force", "pressure", "lever"):
-        for b in ("force", "pressure", "lever"):
-            assert a == b or not signals[a] & signals[b]
+    assert signals == {"force": {7}, "pressure": {2}, "cells": {2, 3, 5, 7}, "trial": {2, 7}, "lever": {5}}
+    assert pins[2][4] == "supply sense" and pins[3][4] == "presence"
+
+
+def test_input_14_tells_a_wrong_plug_where_the_signal_would_be_believed():
+    low, high = ab.HEALTHY_14
+    alone = [ab.input14_mv(0, p) for p in ab.PRESS_MA]
+    # Cells in the force or the pressure socket, the other sensor there or not.
+    for other in (0.0, *ab.PRESS_MA):
+        assert ab.input14_mv(ab.CELL_PAIR_5V, other) > 5 * high
+    for other in (0.0, ab.FORCE_MA):
+        assert ab.input14_mv(other, ab.CELL_PAIR_5V) > high + 20
+    # The trial plug brings no current: what is left lies outside the window for "both in their band".
+    assert ab.input14_mv(ab.FORCE_MA, 0) < low - 15 and max(alone) < low - 15
+    # Pressure in the force socket and trial in the pressure socket: outside the window for pressure alone.
+    assert ab.input14_mv(ab.PRESS_MA[0], 0) > max(alone) + 50
+    assert f"| {low:.0f} to {high:.0f} mV | both" in DOC and f"| {alone[0]:.0f} to {alone[1]:.0f} mV | pressure" in DOC
 
 
 def test_the_designs_delay_table_is_the_scripts():
