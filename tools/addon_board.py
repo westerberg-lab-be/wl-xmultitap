@@ -320,11 +320,11 @@ def barrier_ua(c: float, v: float = MAINS_V, f: float = MAINS_HZ) -> float:
 PARTS = (
     ("ADS8332IPW", 2, 23.02), ("INA188IDR", 5, 5.01), ("MCP6004-I/ST", 3, 0.53), ("REF3440TIDBVR", 1, 4.32),
     ("TPS22943DCKR", 2, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("LP5907MFX-2.5/NOPB", 1, 0.89),
-    ("BAV199LT1G", 18, 0.16), ("PESD2CANFD24V-TR", 10, 0.44),
+    ("BAV199LT1G", 16, 0.16),
     ("BHR-12-VUA", 1, 0.61), ("FCS-12-SG", 2, 0.43), ("HR30-6R-6S(71)", 1, 11.76),
     ("MPJ-T-F", 1, 5.71),
 )
-UNPRICED = (("TPS22941DCKR", 1),)  # no price or stock read at DigiKey
+UNPRICED = (("TPS22941DCKR", 1), ("ESD2CANFD24DBZRQ1", 9))  # no price or stock read at DigiKey
 M12_SOCKETS, M12_EACH = 5, 25.18  # Phoenix 1419690, proposed for the lab; RSP Supply's page, 2026-12-27
 PARTS_A = (("LM4040B41IDBZR", 1, 0.84), ("BZT52C5V1-TP", 2, 0.14))
 PARTS_B = (

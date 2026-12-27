@@ -1,0 +1,5 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "wl-xmultitap") (type "KiCad") (uri "${KIPRJMOD}/../lib/wl-xmultitap.kicad_sym") (options "") (descr "the hub's symbols, hardware/gen/hub_lib.py"))
+	(lib (name "wl-xmultitap-addon") (type "KiCad") (uri "${KIPRJMOD}/../lib/wl-xmultitap-addon.kicad_sym") (options "") (descr "this board's own, hardware/gen/addon_lib.py"))
+)

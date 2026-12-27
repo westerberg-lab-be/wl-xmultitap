@@ -11,7 +11,7 @@ Marks: **DATA SHEET**; **ARITH**, calculated (`python3 tools/addon_board.py` pri
 - **Power:** 0.68 W. At a 2 W hub, a pack's 49.0 h become 36.5 h (98 Wh, 2026-12-27).
 - **The clip near the animal is worked out twice** (section 7): A, from the hub; B, on its own battery behind an optocoupler. A qualified person judges; the owner chooses.
 - **The hub's expansion header becomes a keyed one** before the hub is ordered (section 0).
-- **Parts:** $108.58 with A, $156.91 with B, without the bare board, passives, rear panel, M12 sockets, cables or sensors.
+- **Parts:** $103.86 with A, $152.19 with B, without the bare board, passives, rear panel, M12 sockets, cables or sensors.
 
 ## 0. What the header gives
 
@@ -61,7 +61,8 @@ With that short, +5V_A carries at most 135 mA of 150 and its regulator reaches a
 
 - **Sampling.** EXP_CONVST's falling edge starts both, so the two chips sample together. The eight inputs of a chip are taken in turn, one a frame: each input every 160 µs, **6,250 times a second**.
 - **Reading.** A conversion takes at most 2.0 µs, waking included. The chips are daisy-chained on one chip select: 48 clocks at 12.5 MHz, **3.84 µs**. The read starts 14 µs into the frame and ends at 17.84 µs. Read earlier, the chips would wake sooner and draw 6.6 mA each instead of 2.9. The next input still has about 5 µs to settle.
-- **The chain.** One chip select sets both chips to chain mode, and pin 10 starts as an output on each. So 1 kΩ joins the first chip's output to the second's pin 10, and 10 kΩ holds the first's pin 10 at ground. That 1 kΩ with 22 pF also delays the data by some 10 ns: the second chip needs 8 ns of hold and the first may give only 3. The data still settles before the next edge, 80 ns on. Only the first word of a read selects a channel; the next one is "read data".
+- **The chain.** One chip select sets both chips to chain mode, and the chain input, pin 9 (EOC/INT/CDI), starts as an output on each. So 1 kΩ joins the first chip's output to the second's pin 9, and 10 kΩ holds the first's at ground. (The sheet's Table 5 says "Pin 10"; in this package that is the clock, and its pin table, p. 4, says 9.) That 1 kΩ with 22 pF also delays the data by some 10 ns: the second chip needs 8 ns of hold and the first may give only 3. The data still settles before the next edge, 80 ns on. Only the first word of a read selects a channel; the next one is "read data".
+- **The reference** is the T version of the REF3440, whose pins 1, 3 and 5 are not connected inside; the plain one has ground, enable and sense there (SBAS804G, p. 4). It is stable with 10 µF at most, so each converter gets 4.7 µF at REF+, not the 22 µF its own sheet asks for. **What that costs in noise is to be measured.**
 - **Identity.** Each result carries its own channel number (TAG bits); its place in the chain says which chip.
 - **The link.** Sixteen channels make a 41-byte frame, 16.4 of 20 µs.
 
@@ -153,7 +154,7 @@ The noise leaves out supplies, cable pick-up and the sensor. The bridges' amplif
 - **A cut signal wire can't look like a force.** Each cell's plus wire has 10 MΩ to the 2.5 V supply and its minus wire 10 MΩ to AGND, at the socket; **nothing else joins the signal wires of two cells**. Cut either wire and the input goes to its own end, at least 1 V from the other, which drives the amplifier to its upper rail. The amplifier's input current, 2.5 nA at most, moves the 10 MΩ by only 25 mV.
 - **Where a cell clips:** the bridges' low common mode ends the amplifier's range near 2.1 V (UNVERIFIED, from the sheet's graphs), 1.6 V above no load. At the earlier gain of 404 that was 388 N, below the cell's rating; at 251 it is 625 N (64 kg). The link's scale ends at 1,188 N for the sum.
 - **Drift:** the INA188 drifts at most 0.2 µV/°C, 0.2 N per cell for 10 °C.
-- **Protection:** at least 63 kΩ (10 kΩ for the probe, 1 kΩ for the cells) in series, low-leakage clamps (BAV199) and a transient suppressor at each socket. With the limited supplies this also covers hot-plugging. The clamps go to +5V_A and AGND [call]. A radar on its own battery, plugged in while the hub is off, can feed at most about 5 mA a wire through them, in the cells' socket (1 kΩ); its own inputs pass under 0.1 mA (ARITH). Shields: under "Sockets".
+- **Protection:** at least 63 kΩ (10 kΩ for the probe, 1 kΩ for the cells) in series, low-leakage clamps (BAV199) and a transient suppressor at each socket (ESD2CANFD24, as on the hub). With the limited supplies this also covers hot-plugging. The clamps go to +5V_A and AGND [call]. A radar on its own battery, plugged in while the hub is off, can feed at most about 5 mA a wire through them, in the cells' socket (1 kΩ); its own inputs pass under 0.1 mA (ARITH). Shields: under "Sockets".
 - **Cable:** up to 2 m [call], shielded; the IT-18 has its own 1.0 m lead, and the cells' 0.35 m leads end in a junction box on the chair.
 
 ### Sockets
@@ -360,6 +361,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
 - **Place [call]:** a board of about 200 × 40 mm stands behind the hub's board, in the 38 mm between it and the rear panel. The fit, with sockets reaching inward and the status light and USB cover there, must be checked in a drawing.
 - **Cables:** seven sockets through the **rear** panel, as the front is full: five M12, the clip's and the probe's. The rear is stock 2 mm aluminum; **it becomes a circuit-board panel like the front (the PI, 2026-12-27)**, with copper-free rings at least 23 mm wide for the M12 sockets, so each shell meets the case only by its own wire (section 3). Five such rings take 115 mm side by side (ARITH). The one bond stays at H301.
 - **Order:** clip and probe at one end, away from the USB cover and J601's clocks. Version B adds the battery holder.
+- **The clip's two versions on this board [call, 2026-12-27]:** version A's parts have their places and stay empty. Version B, or an amplifier of the clip's own if test A asks for one, goes on a small board of its own, joined by a 5-way header (5 V through 100 Ω, signal, flag, two grounds), which stays empty too. So B's barrier, slot and battery side cross no copper of this board, and section 7's distances are kept there. Only one version is ever fitted.
 - **Heat:** 0.68 W in a closed case. The hub's +3V3 regulator reaches about 106 °C at full load (ARITH), under its 125 °C.
 
 ## 9. What the bench tests must answer first
@@ -385,8 +387,7 @@ The two after `MPJ-T-F` are version A's; the last ten are version B's.
 | `TPS22943DCKR` | 2 | 1.41 | 18,255 |
 | `TPS3839K50DBZR` | 1 | 0.53 | 1,829 |
 | `LP5907MFX-2.5/NOPB` | 1 | 0.89 | 13,955 |
-| `BAV199LT1G` | 18 | 0.16 | 422,504 |
-| `PESD2CANFD24V-TR` | 10 | 0.44 | 43,227 |
+| `BAV199LT1G` | 16 | 0.16 | 422,504 |
 | `BHR-12-VUA` | 1 | 0.61 | 4,442 |
 | `FCS-12-SG` | 2 | 0.43 | 10,266 |
 | `HR30-6R-6S(71)` | 1 | 11.76 | 1,508 |
@@ -404,7 +405,7 @@ The two after `MPJ-T-F` are version A's; the last ten are version B's.
 | `BX0013/1` | 1 | 28.07 | 120 |
 | `LR6XWA/BXU` | 3 | 0.49 | 895,891 |
 
-**Common $107.46; A adds $1.12, total $108.58; B adds $49.45, total $156.91.** UNVERIFIED: every figure of the HCNR201, MEJ2S0505SC, suppressor, BAV199, zeners, fuse, VO617A, BSS84, holder and connectors. **The five M12 sockets come on top:** about $126 at $25.18 each (Phoenix 1419690, RSP Supply's page, 2026-12-27; not yet a lab standard). `TPS22941DCKR` (one) and the JST XH headers were not looked up at DigiKey. The counts of `BAV199LT1G` and `PESD2CANFD24V-TR` are the first draft's, a little high now. Not priced: bare board, passives, rear panel, mating plugs, cables, assembly.
+**Common $102.74; A adds $1.12, total $103.86; B adds $49.45, total $152.19.** UNVERIFIED: every figure of the HCNR201, MEJ2S0505SC, suppressor, BAV199, zeners, fuse, VO617A, BSS84, holder and connectors. **The five M12 sockets come on top:** about $126 at $25.18 each (Phoenix 1419690, RSP Supply's page, 2026-12-27; not yet a lab standard). `TPS22941DCKR` (one), `ESD2CANFD24DBZRQ1` (nine), the JST XH headers and the Phoenix MC 1,5 headers for probe and clip were not looked up at DigiKey. Version A's one suppressor and the parts of its watch are not in the sums; nor is version B's own small board. Not priced: bare board, passives, rear panel, mating plugs, cables, assembly.
 
 ## 11. Open questions
 
