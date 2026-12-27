@@ -2070,3 +2070,24 @@ rules are `hardware/gen/board_rules.py`'s, written into its `.kicad_pro` and `.k
   whole. `tests/test_hub_power.py` holds the widths, the vias, the footprint's lands, the switch and the capacitors.
 - **The V-mount bays.** Both bays reach the hub through one 4-pin JST XH, J101 (1 BAY_A, 2-3 GND, 4
   BAY_B), the plates' own wiring meeting there: SWIT S-7000S (XH-022).
+
+## The add-on board's parts
+
+The board's [design](../superpowers/specs/2026-12-25-addon-board-design.md) gives the reason for each and, in its section 10, price and stock on 2026-12-25.
+This list names what its order file buys and where each was read.
+
+| Part | What | Read in |
+|---|---|---|
+| `ADS8332IPW`, two | converter, 16 bits, eight inputs | SBAS363E |
+| `REF3440TIDBVR`, two | reference, 4.096 V | SBAS804G |
+| `INA188IDR`, five | instrument amplifier for the probe and the chair's cells | its sheet, the design's section 5; its model was not used |
+| `MCP6004-I/ST`, three; `MCP6001T-I/OT` | buffers | the design's section 3 |
+| `TPS22941DCKR`, two | sensor supplies' switches, which try again after a short | SLVS832D |
+| `TPS22943DCKR` | the converters' logic supply's switch | SLVS832D |
+| `TPS3839K50DBZR` | holds that switch off until +5V_A stands | the design's section 1 |
+| `LP5907MFX-2.5/NOPB` | the chair cells' 2.5 V | SNVS798Q |
+| `BAV199LT1G`, fourteen | low-leakage clamps | UNVERIFIED |
+| `GCJ188R71E105KA01D`, `C0603X104K5RACTU`, `12105C106K4Z2A` | 1, 0.1 and 10 uF, soft-ended | once; a second reading is open (XH-171) |
+| `GCM1885C1H220JA16D`, `GCM1885C1H472JA16D` | 22 pF and 4.7 nF, C0G | by class |
+| `B3B-XH-A`, `B5B-XH-A`, `B6B-XH-A`, `B8B-XH-A`, `B3B-PH-K` | the sensors' headers | UNVERIFIED |
+| `RC0603FR-0733RL`, `RC0603FR-074R99L`, `RC0603FR-07200RL`, `RC0603FR-07330RL`, `RC0603FR-073K01L`, `RC0603FR-073K24L`, `RC0603FR-0763K4L`, `RC0603FR-0778K7L`, `RC0603FR-07200KL`, `RC0603FR-07316KL`, `RC0603FR-0710ML`, `RC1206FR-0717R4L`, `RC1206FR-074R7L` | thick-film resistors, 1 % | by series |
