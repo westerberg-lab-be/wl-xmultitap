@@ -9,7 +9,8 @@
 1. **Order the boards.** Five of each, one of them assembled, from the files in each board's `fab/` folder.
    See [the order](hardware/order-2026-12.md) and [the parts, with their data sheets](hardware/parts.md).
 2. **Get what the board maker doesn't supply:** battery plates and packs, the fused battery cable, plugs, fibers and the sensors. The
-   list for the first unit is in the runbook under [What you need](bring-up.md#what-you-need).
+   list for the first unit is in the runbook under [What you need](bring-up.md#what-you-need). **Keep the cables short:** each battery
+   lead under 1 m, the ambient board's cable at most 5 m, the add-on board's ribbon at most 0.3 m. A longer one that gets shorted can harm the chips.
 3. **Look before you power.** [Stage 0](bring-up.md#stage-0-before-any-power) finds a wrong part or a short circuit with no power applied.
 4. **First power from a bench supply with a current limit,** never from a battery.
    See [stage 1](bring-up.md#stage-1-the-rails-on-a-bench-supply-task-18). It starts with the ±14 V supply's start through its electronic
