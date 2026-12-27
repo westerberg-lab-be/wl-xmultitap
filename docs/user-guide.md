@@ -68,6 +68,8 @@ Its sensors need link format v1.4 and matching firmware, and neither is finished
   zero by itself, since it can't tell an empty chair from a seated animal after a restart.
 - **Take both packs off the hub before you plug in or pull the board's ribbon cable.** Joined live, the board's empty capacitors can drop the hub's
   3.3 V far enough to restart its processor.
+- **If the ribbon was ever shorted or damaged,** don't trust the hub's data until somebody has checked every analog input against a known voltage. The
+  short can harm the hub's converter, which may go on giving numbers that look normal.
 - **A slightly damaged chair cable can hide:** a small leak from it to the cable's shield makes the weight read a little low, 0.5 % at most, and gives no
   warning. A larger one also lowers the measured supply of the chair's cells.
 - **The two spare inputs believe anything.** Check yourself what is plugged in there.
