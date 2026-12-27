@@ -296,7 +296,9 @@ def clip_ladder(comps, p) -> None:
 
 g.SMALL_MOUNT.setdefault(NAME, g.MOUNT)
 g.PLANS[NAME] = plan
-route_pcb.LAYERS[NAME] = ["--layers", "F.Cu", "B.Cu", "--no-power-tap-neckdown"]
+# Signals on F.Cu and B.Cu, and where those are full on In2.Cu, across the +5V_A plane, which carries 30 mA. On two layers ten
+# connections stayed open (the trial of 2026-12-27). The router's own costs, three times F.Cu's for every other layer, crowd the top.
+route_pcb.LAYERS[NAME] = ["--layers", "F.Cu", "In2.Cu", "B.Cu", "--layer-costs", "1", "3", "1.2", "--no-power-tap-neckdown"]
 route_pcb.FIRST[NAME] = []
 
 _shared_build = g.build
@@ -311,7 +313,29 @@ def build(board: str) -> str:
     b = text.find("\n\t(footprint ", a)
     b = len(text) if b < 0 else b
     assert text[a:b].count("(drill 1)") == 12
-    return text[:a] + text[a:b].replace("(drill 1)", "(drill 1.02)") + text[b:]
+    text = text[:a] + text[a:b].replace("(drill 1)", "(drill 1.02)") + text[b:]
+    return text.rstrip()[:-1] + no_inner_tracks() + ")\n"
+
+
+def no_inner_tracks() -> str:
+    """No track on In2.Cu under the clip's end and the probe's leads: nothing driven passes beneath a lead near the animal."""
+    cx, cy = PROBE_CUT
+    pts = " ".join(f"(xy {x:g} {y:g})" for x, y in ((0, 0), (cx, 0), (cx, cy), (CLIP_X, cy), (CLIP_X, H), (0, H)))
+    return f"""\t(zone
+\t\t(net 0)
+\t\t(net_name "")
+\t\t(layers "In2.Cu")
+\t\t(uuid "00000000-0000-4000-8000-0000add00001")
+\t\t(name "no tracks under the leads")
+\t\t(hatch edge 0.5)
+\t\t(connect_pads (clearance 0))
+\t\t(min_thickness 0.254)
+\t\t(filled_areas_thickness no)
+\t\t(keepout (tracks not_allowed) (vias allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))
+\t\t(fill (thermal_gap 0.5) (thermal_bridge_width 0.5))
+\t\t(polygon (pts {pts}))
+\t)
+"""
 
 
 g.build = build
