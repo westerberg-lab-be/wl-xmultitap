@@ -46,6 +46,48 @@ def test_front_connector_passes_the_case_opening(mpn):
     assert case_fit.spans()[mpn] == pytest.approx((seat, seat + axis, seat + top))
 
 
+def test_the_drawing_is_the_front_seen_from_outside():
+    """The board lies parts up, its connectors at y = 0: whoever stands before the case has x = 0 on the right. In the picture the
+    microphones stand right of the fibers, in both of its parts, and every place in its row is the finished board's own."""
+    import re
+
+    from test_layout import board
+    svg = case_fit.draw()
+    assert "Front of the case, seen from outside" in svg and 'transform="scale(-1' not in svg
+    at = {ref: float(cx) for ref, cx in re.findall(r'<circle id="(\w+)" cx="([\d.]+)"', svg)}
+    assert at["J701"] > at["J805"] > at["LEVER"] > at["BUTTON"] > at["LIGHT"] > at["U401"] > at["U504"]
+    places = {**{ref: x for ref, (x, _) in case_fit.ALONG.items()}, **{s.label: s.x for s in case_fit.SOCKETS}}
+    assert sorted(at, key=at.get) == sorted(places, key=places.get, reverse=True)
+    word = {w: float(x) for x, w in re.findall(r'<text x="([\d.]+)"[^>]*>(BNC|LEVER|BUTTON|LIGHT|fiber)</text>', svg)}
+    assert word["BNC"] > word["LEVER"] > word["BUTTON"] > word["LIGHT"] > word["fiber"]
+    fps = board("hub")["fps"]
+    for ref, (x, _) in case_fit.ALONG.items():
+        pads = [p["x"] for p in fps[ref]["pads"]]
+        assert min(pads) < x < max(pads), ref
+    # The connectors really are at y = 0, KiCad's y growing toward the rear.
+    assert max(p["y"] for ref in case_fit.ALONG for p in fps[ref]["pads"]) < 20
+
+
+def test_the_xlrs_screw_holes_are_the_right_two_corners():
+    """Neutrik ST-NC3FAAH2 index B: from the front upper left and lower right. In the maker's own views the lower hole stands on the
+    side of contact G and pin 1; the finished board says which side that is, and the picture must agree."""
+    import re
+
+    from test_layout import board
+    fps = board("hub")["fps"]
+    screws = [(float(x), float(y)) for x, y in re.findall(r'<circle class="screw" cx="([\d.]+)" cy="([\d.]+)"', case_fit.draw())]
+    centers = {r: float(x) for r, x in re.findall(r'<circle id="(J70\d)" cx="([\d.]+)"', case_fit.draw())}
+    assert len(screws) == 4
+    for n, ref in enumerate(("J701", "J702")):
+        pads = {p["num"]: p["x"] for p in fps[ref]["pads"]}
+        axis = case_fit.ALONG[ref][0]
+        assert axis == pytest.approx((pads["1"] + pads["2"]) / 2, abs=0.02) == pytest.approx(pads["G"] + 8.25, abs=0.1)
+        low = min(case_fit.XLR_SCREWS, key=lambda s: s[1])
+        assert (low[0] < 0) == (pads["G"] < axis) == (pads["1"] < axis)
+        upper, lower = sorted(screws[2 * n:2 * n + 2], key=lambda s: s[1])
+        assert upper[0] < centers[ref] < lower[0]
+
+
 def test_the_three_round_sockets_stand_in_their_room():
     """(The PI, 2026-12-27) Lever, button and light sensor in the front panel: nuts, a tool and the plugs clear of each
     other, of the opening, the board and J1001's plug; the design's table and drawing are this file's own; a socket moved 1.5 mm is found."""

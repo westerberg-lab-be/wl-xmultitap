@@ -156,6 +156,9 @@ case at one point, and the openings are small (§5). Being stock or custom chang
 
 ## 6. The front panel: a circuit board
 
+- **Which way round:** the board lies parts up with its connectors at the case's front, so **whoever stands before the case sees x grow from right to left.** x is always measured from the board's left edge, parts up; from outside that edge is on the **right**.
+  From left to right, seen from outside: the two outputs to the recording (U504, U503), fiber out and in (U402, U401), light, button, lever, photodiode 2 and 1, joystick Y and X, Tilt, microphone 2 and 1. The rear panel, seen from behind the case, has x = 0 on its left.
+  Until 2026-12-27 the drawing below was a view from inside; no place on the board was chosen from it. **The panel's own files must be drawn from outside**, or every hole lands on the wrong side.
 - **What it is:** a 2.4 mm FR4 board [call; Sync's figure, which also fits ST fiber nuts' 2.8 mm wall
   limit], made by the same process as the hub's boards but **in an order of its own, later** (the PI,
   2026-12-23: "Boards first (Recommended)"). The boards do not wait for it. Nothing on them depends on the panel's cut-outs: the booth's
@@ -177,7 +180,7 @@ case at one point, and the openings are small (§5). Being stock or custom chang
   | Connector | Board position | Panel cut-out | Panel limit | Source |
   |---|---|---|---|---|
   | BNC J801-J805, Amphenol RF 31-5431 | body's front face 0.25 mm behind the board's edge (y = 0.25), so a 0.25 mm shim between it and the panel [call] | Ø12.83 mm with a flat at 11.7 mm; 1/2-28 UNEF, 8.9 mm of thread, 6.2 mm left past shim and panel | not stated | Amphenol RF drawing 31-5431 rev L, 2012-10-02, read 2026-12-25 (`docs/hardware/parts.md`, "The BNC sockets"); its face ± 0.3 mm: measure the parts received |
-  | XLR J701-J702, Neutrik NC3FAAH2 | panel's rear face 12.7 mm forward of pin 1 (y = 0) | Ø22 mm, with a notch 12 mm wide above it for the PUSH tab (below), and two Ø3.2 mm screw holes at 19.8 mm | per Neutrik's data sheet | Neutrik NC3FAAH2 data sheet (read 2026-12-20) |
+  | XLR J701-J702, Neutrik NC3FAAH2 | panel's rear face 12.7 mm forward of pin 1 (y = 0) | Ø22 mm, with a notch 12 mm wide above it for the PUSH tab (below), and two Ø3.2 mm screw holes, 19.8 ±0.1 mm apart both ways (±9.9 from the center): **from the front upper left and lower right**; Neutrik's cut-out is drawn from the rear, where they are upper right and lower left. For J701 (x 15.0) they are at x 24.9, height 40.95, and x 5.1, height 21.15 | per Neutrik's data sheet | Neutrik NC3FAAH2 data sheet (read 2026-12-20) |
   | Button, Tensility 54-00296 (M8, 3 poles) | on the panel itself, its cups on the harness to J901, the board's JST GH header (`docs/hardware/parts.md`, "One header feeds both") | Ø8.1 mm with two flats 7.2 mm apart (+0.1) | 4 mm max | Tensility drawing 54-00296 rev A, read 2026-12-23: 1000 mating cycles, IP67, rear nut 10 mm |
   | Lever, Phoenix 1419690 (M12 A-coded, 8 poles) | on the panel itself, on the same harness. It and the button's stand in a room 28 mm wide and 13 mm deep behind the panel that no board part enters (`gen_pcb.BOOTH_ROOM`, `BOOTH_DEPTH`): 146.5 to 174.5 mm on the board | Ø16.1 mm | 4.5 mm max | Phoenix's sheet of 2016 (a seller's copy), read 2026-12-27: rear mounting, front nut 18 mm, flange 17 mm |
   | Ambient sensor, Phoenix 1424229 (M8, 8 poles) | on the panel itself, its leads into J1001, a JST XH header 9.7 mm behind the edge (176.0 to 196.9 mm on the board); its own room is 19.6 mm wide beside the booth's (`gen_pcb.AMBIENT_ROOM`) | Ø10.1 mm | **unclear: the 2013 drawing prints "≥4"** | Phoenix's sheet of 2013 (a seller's copy), read 2026-12-27. An option: a bare 1.6 mm FR4 ring behind it, 4.0 mm in all. Try one socket in a scrap of the panel first |
@@ -190,14 +193,14 @@ case at one point, and the openings are small (§5). Being stock or custom chang
 
   | Connector | Axis | Body, bottom to top | Cut-out | Drawing |
   |---|---|---|---|---|
-  | NC3FAAH2 | 31.05 | 18.55 to 43.55 | Ø22 with the PUSH tab's notch, two Ø3.2 at ±9.9 mm | Neutrik ST-NC3FAAH2 index B, 17.11.08 |
+  | NC3FAAH2 | 31.05 | 18.55 to 43.55 | Ø22 with the PUSH tab's notch, two Ø3.2, from the front upper left and lower right, ±9.9 mm | Neutrik ST-NC3FAAH2 index B, 17.11.08 |
   | 31-5431 | 26.73 | 18.55 to 34.15 | Ø12.83, flat 11.7 | Amphenol RF 31-5431 rev L, 2012-10-02 |
   | AFBR-2624Z | 22.75 | 18.55 to 26.15 | the port's outline | Broadcom AV02-4369EN p.3 |
   | AFBR-1624Z | 22.75 | 18.55 to 26.15 | the port's outline | Broadcom AV02-4369EN p.3 |
   | HFBR-1414TZ | 23.65 | 18.55 to 28.75 | 3/8-32 UNEF barrel | Broadcom AV02-0176EN p.10 |
 
   **The three round sockets** are on the panel, not the board, staggered so that all fit the 49.6 mm left free for them, 146.5 to 196.1 mm [call]. Centers from the
-  board's left edge (x) and above the cover's inside (axis), held by `case_fit.py` and `tests/test_case.py`:
+  board's left edge, parts up (x: from outside it grows to the left), and above the cover's inside (axis), held by `case_fit.py` and `tests/test_case.py`:
 
   | Socket | x | Axis | Hole | Widest metal | Part |
   |---|---|---|---|---|---|
@@ -205,7 +208,7 @@ case at one point, and the openings are small (§5). Being stock or custom chang
   | BUTTON | 172.4 | 39.5 | Ø8.1 | 11.5 | Tensility 54-00296, M8 A-coded, 3 poles |
   | LIGHT | 188.0 | 37.0 | Ø10.1 | 16 | Phoenix 1424229, M8 A-coded, 8 poles |
 
-  ![The three round sockets in the front panel, from the front, to scale](../../hardware/img/panel-sockets.svg)
+  ![Front of the case, seen from outside: the three round sockets to scale, and the whole row of connectors](../../hardware/img/panel-sockets.svg)
 
   All ARITH, from the nuts' real sizes for lever and button; the ambient socket's 16 mm and the plugs' widths (20, 14 and 13 mm) are allowances, UNVERIFIED:
   - between any two sockets' metal at least 2 mm, a thin nut driver's wall [call]; between their plugs, and between one's plug and the other's nut, at least 0.5 mm. The sockets are screwed down with the panel off the case, so a tool also has the whole outside;

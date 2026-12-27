@@ -6,7 +6,7 @@ Heights are in mm above the bottom cover's inside face. Everything here is ARITH
 named; the case's own figures are to be confirmed on the case received (XH-084).
 
     python3 hardware/gen/case_fit.py          # the tables of the case design's section 6
-    python3 hardware/gen/case_fit.py --draw   # docs/hardware/img/panel-sockets.svg, the three sockets' part of the panel
+    python3 hardware/gen/case_fit.py --draw   # docs/hardware/img/panel-sockets.svg, the front seen from outside
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ class Front:
 FRONT = {
     # The body stands on the board: 12.5 mm from its underside to the axis and 12.5 to its top. The 3.6
     # mm of the same view is the pins' length below the body.
-    "NC3FAAH2": Front(12.5, 25.0, 3.6, "Ø22 with the PUSH tab's notch, two Ø3.2 at ±9.9 mm", "Neutrik ST-NC3FAAH2 index B, 17.11.08"),
+    "NC3FAAH2": Front(12.5, 25.0, 3.6, "Ø22 with the PUSH tab's notch, two Ø3.2, from the front upper left and lower right, ±9.9 mm", "Neutrik ST-NC3FAAH2 index B, 17.11.08"),
     "31-5431": Front(8.18, 15.6, 4.1, "Ø12.83, flat 11.7",
                      "Amphenol RF 31-5431 rev L, 2012-10-02"),
     "AFBR-2624Z": Front(4.2, 7.6, 3.8, "the port's outline", "Broadcom AV02-4369EN p.3"),
@@ -197,15 +197,31 @@ def socket_table() -> list[str]:
                    for s in SOCKETS]
 
 
+# Every connector of the front by its axis: x from the board's left edge, parts up (the pads of gen_pcb.pack_front's places).
+ALONG = {"J701": (15.0, "mic 1"), "J702": (43.0, "mic 2"), "J801": (65.85, "Tilt"), "J802": (83.55, "joystick X"),
+         "J803": (101.25, "joystick Y"), "J804": (118.95, "photo 1"), "J805": (136.65, "photo 2"),
+         "U401": (204.2, "fiber in"), "U402": (218.4, "fiber out"), "U503": (233.35, "edge 1"), "U504": (249.05, "edge 2")}
+BOARD_LONG = 258.0
+# The XLR's two screw holes, from its axis: (along the board's x, up). Neutrik ST-NC3FAAH2 index B draws the cut-out from the REAR,
+# holes upper right and lower left; its view of the socket from the front has them upper left and lower right. The lower one is on
+# the side of the contacts G and 1, as on the board.
+XLR_SCREWS = ((9.9, 9.9), (-9.9, -9.9))
+XLR_SCREW = 3.2
+
+
 def draw() -> str:
-    """The three sockets' part of the front panel from the front, to scale, with what stands beside them."""
+    """The front of the case as somebody standing before it sees it: the three sockets' part to scale, the whole row below.
+
+    The board lies parts up with its connectors at its y = 0 edge. From outside, x therefore grows from right to left: x = 0,
+    the board's left edge, and the microphones are on the right, the fibers on the left (found 2026-12-27; the drawing was a view
+    from inside until then). Only X() and along() turn a place on the board into a place in the picture."""
     k, x0, x1, top = 14.0, 128.0, 213.0, 59.0  # px a mm; the x shown; the height at the picture's upper edge
-    w, h = (x1 - x0) * k, 58.0 * k
+    w, h = (x1 - x0) * k, 71.0 * k
     ink, quiet, hair, navy, teal = "#16202E", "#55606F", "#8894A6", "#030711", "#0A6E6B"
     font = 'font-family="IBM Plex Sans, Helvetica, Arial, sans-serif"'
-    X, Y = (lambda x: (x - x0) * k), (lambda z: (top - z) * k)
+    X, Y = (lambda x: (x1 - x) * k), (lambda z: (top - z) * k)  # from outside: x grows to the left
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" width="{w:g}" height="{h:g}" role="img" '
-           'aria-label="The three round sockets in the front panel, from the front, to scale">',
+           'aria-label="Front of the case, seen from outside: the three round sockets to scale, and the whole row of connectors">',
            f'<rect width="{w:g}" height="{h:g}" fill="#FAF8F3"/>']
     lo, hi = opening()
 
@@ -220,7 +236,7 @@ def draw() -> str:
     dash = ' stroke-dasharray="7 5"'
     for z, words in ((hi, "the case opening's upper edge, 45.7"), (board_top(), "the board's top face, 18.6")):
         line(x0, z, x1, z, hair)
-        text(x0 + 0.6, z + (0.5 if z == hi else -1.5), words, quiet, 15, "start")
+        text(x1 - 0.6, z + (0.5 if z == hi else -1.5), words, quiet, 15, "start")
     for z in room():
         line(z, lo + 1.0, z, hi, hair, dash)
     line(176.0, board_top() + XH_MATED, 196.9, board_top() + XH_MATED, quiet)
@@ -228,7 +244,7 @@ def draw() -> str:
     circle(136.65, board_top() + FRONT["31-5431"].axis, 12.83, navy, "#FFFFFF")
     text(136.65, board_top() + FRONT["31-5431"].axis - 0.4, "BNC")
     z = board_top() + FRONT["AFBR-2624Z"].axis
-    out.append(f'<rect x="{X(199.1):.1f}" y="{Y(z + 3.8):.1f}" width="{10.2 * k:.1f}" height="{7.6 * k:.1f}" fill="#FFFFFF" stroke="{navy}" stroke-width="2"/>')
+    out.append(f'<rect x="{X(199.1 + 10.2):.1f}" y="{Y(z + 3.8):.1f}" width="{10.2 * k:.1f}" height="{7.6 * k:.1f}" fill="#FFFFFF" stroke="{navy}" stroke-width="2"/>')
     text(204.2, z - 0.4, "fiber")
     for s in SOCKETS:
         circle(s.x, s.axis, s.plug, hair, "none", dash)
@@ -237,11 +253,30 @@ def draw() -> str:
         text(s.x, s.axis + 0.1, s.label, ink, 15, weight=700)
         text(s.x, s.axis - 1.4, f"Ø{s.hole:g}", ink, 15)
         text(s.x, 53.5, f"x {s.x:.1f}, height {s.axis:.1f}", ink, 16)
-    text(x0 + 0.6, 57.0, "Millimeters: x from the board's left edge, height above the bottom cover's inside", ink, 17, "start", 700)
+    text(x1 - 0.6, 57.2, "Front of the case, seen from outside", ink, 20, "start", 700)
+    text(x1 - 0.6, 55.5, "Millimeters: x from the board's left edge (parts up), which is on the right here; height above the bottom cover's inside",
+         ink, 16, "start")
     for z, color, words in ((10.5, teal, "widest metal of a socket; every shell joins the case"),
                             (8.3, hair, "dashed: the plug's body in front (UNVERIFIED), and the sockets' room")):
-        line(x0 + 0.6, z + 0.4, x0 + 3.0, z + 0.4, color, dash if color == hair else "")
-        text(x0 + 3.6, z, words, ink, 16, "start")
+        line(x1 - 0.6, z + 0.4, x1 - 3.0, z + 0.4, color, dash if color == hair else "")
+        text(x1 - 3.6, z, words, ink, 16, "start")
+
+    # The whole row, smaller: u px a mm, x = 0 on the right.
+    u, base = 4.3, Y(-4.5)
+
+    def along(x):
+        return w / 2 + (BOARD_LONG / 2 - x) * u
+    out.append(f'<text x="{X(x1 - 0.6):.1f}" y="{Y(3.4):.1f}" {font} font-size="16" font-weight="700" fill="{ink}">The whole row, same view</text>')
+    out.append(f'<line x1="{along(BOARD_LONG):.1f}" y1="{base:.1f}" x2="{along(0):.1f}" y2="{base:.1f}" stroke="{hair}" stroke-width="1.5"/>')
+    row = [(ref, x, words, 11.0 if ref[:2] == "J7" else 6.4 if ref[0] == "J" else 4.8) for ref, (x, words) in ALONG.items()]
+    for n, (ref, x, words, rad) in enumerate(sorted(row + [(s.label, s.x, s.label.lower(), s.hole / 2) for s in SOCKETS], key=lambda c: c[1])):
+        out.append(f'<circle id="{ref}" cx="{along(x):.1f}" cy="{base:.1f}" r="{rad * u:.1f}" fill="#FFFFFF" stroke="{teal if ref.isalpha() else navy}" stroke-width="2"/>')
+        out.append(f'<text x="{along(x):.1f}" y="{base + (66 if n % 2 else 84):.1f}" {font} font-size="14" fill="{ink}" text-anchor="middle">{words}</text>')
+    for x in (ALONG["J701"][0], ALONG["J702"][0]):
+        for dx, up in XLR_SCREWS:
+            out.append(f'<circle class="screw" cx="{along(x + dx):.1f}" cy="{base - up * u:.1f}" r="{XLR_SCREW / 2 * u:.1f}" fill="#FFFFFF" stroke="{navy}" stroke-width="2"/>')
+    for x, words, anchor in ((0.0, "x = 0", "end"), (BOARD_LONG, f"x = {BOARD_LONG:g}", "start")):
+        out.append(f'<text x="{along(x):.1f}" y="{base - 56:.1f}" {font} font-size="14" fill="{quiet}" text-anchor="{anchor}">{words}</text>')
     return "\n".join([*out, "</svg>"]) + "\n"
 
 

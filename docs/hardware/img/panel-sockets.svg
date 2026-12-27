@@ -1,38 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 812" width="1190" height="812" role="img" aria-label="The three round sockets in the front panel, from the front, to scale">
-<rect width="1190" height="812" fill="#FAF8F3"/>
-<line x1="0.0" y1="186.9" x2="1190.0" y2="186.9" stroke="#8894A6" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 994" width="1190" height="994" role="img" aria-label="Front of the case, seen from outside: the three round sockets to scale, and the whole row of connectors">
+<rect width="1190" height="994" fill="#FAF8F3"/>
+<line x1="1190.0" y1="186.9" x2="0.0" y2="186.9" stroke="#8894A6" stroke-width="1.5"/>
 <text x="8.4" y="179.9" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#55606F" text-anchor="start">the case opening's upper edge, 45.7</text>
-<line x1="0.0" y1="566.3" x2="1190.0" y2="566.3" stroke="#8894A6" stroke-width="1.5"/>
+<line x1="1190.0" y1="566.3" x2="0.0" y2="566.3" stroke="#8894A6" stroke-width="1.5"/>
 <text x="8.4" y="587.3" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#55606F" text-anchor="start">the board's top face, 18.6</text>
-<line x1="259.0" y1="625.1" x2="259.0" y2="186.9" stroke="#8894A6" stroke-width="1.5" stroke-dasharray="7 5"/>
-<line x1="952.8" y1="625.1" x2="952.8" y2="186.9" stroke="#8894A6" stroke-width="1.5" stroke-dasharray="7 5"/>
-<line x1="672.0" y1="429.1" x2="964.6" y2="429.1" stroke="#55606F" stroke-width="1.5"/>
-<text x="819.0" y="510.3" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#55606F" text-anchor="middle">J1001 with its plug, 10 mm behind</text>
-<circle cx="121.1" cy="451.8" r="89.8" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
-<text x="121.1" y="457.4" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#16202E" text-anchor="middle">BNC</text>
-<rect x="995.4" y="454.3" width="142.8" height="106.4" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
-<text x="1066.8" y="513.1" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#16202E" text-anchor="middle">fiber</text>
-<circle cx="407.4" cy="417.2" r="140.0" fill="none" stroke="#8894A6" stroke-width="2" stroke-dasharray="7 5"/>
-<circle cx="407.4" cy="417.2" r="145.6" fill="none" stroke="#0A6E6B" stroke-width="2"/>
-<circle cx="407.4" cy="417.2" r="112.7" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
-<text x="407.4" y="415.8" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#16202E" text-anchor="middle">LEVER</text>
-<text x="407.4" y="436.8" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#16202E" text-anchor="middle">Ø16.1</text>
-<text x="407.4" y="77.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16202E" text-anchor="middle">x 157.1, height 29.2</text>
-<circle cx="621.6" cy="273.0" r="98.0" fill="none" stroke="#8894A6" stroke-width="2" stroke-dasharray="7 5"/>
-<circle cx="621.6" cy="273.0" r="80.5" fill="none" stroke="#0A6E6B" stroke-width="2"/>
-<circle cx="621.6" cy="273.0" r="56.7" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
-<text x="621.6" y="271.6" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#16202E" text-anchor="middle">BUTTON</text>
-<text x="621.6" y="292.6" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#16202E" text-anchor="middle">Ø8.1</text>
-<text x="621.6" y="77.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16202E" text-anchor="middle">x 172.4, height 39.5</text>
-<circle cx="840.0" cy="308.0" r="91.0" fill="none" stroke="#8894A6" stroke-width="2" stroke-dasharray="7 5"/>
-<circle cx="840.0" cy="308.0" r="112.0" fill="none" stroke="#0A6E6B" stroke-width="2"/>
-<circle cx="840.0" cy="308.0" r="70.7" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
-<text x="840.0" y="306.6" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#16202E" text-anchor="middle">LIGHT</text>
-<text x="840.0" y="327.6" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#16202E" text-anchor="middle">Ø10.1</text>
-<text x="840.0" y="77.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16202E" text-anchor="middle">x 188.0, height 37.0</text>
-<text x="8.4" y="28.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#16202E" text-anchor="start">Millimeters: x from the board's left edge, height above the bottom cover's inside</text>
+<line x1="931.0" y1="625.1" x2="931.0" y2="186.9" stroke="#8894A6" stroke-width="1.5" stroke-dasharray="7 5"/>
+<line x1="237.2" y1="625.1" x2="237.2" y2="186.9" stroke="#8894A6" stroke-width="1.5" stroke-dasharray="7 5"/>
+<line x1="518.0" y1="429.1" x2="225.4" y2="429.1" stroke="#55606F" stroke-width="1.5"/>
+<text x="371.0" y="510.3" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#55606F" text-anchor="middle">J1001 with its plug, 10 mm behind</text>
+<circle cx="1068.9" cy="451.8" r="89.8" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="1068.9" y="457.4" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#16202E" text-anchor="middle">BNC</text>
+<rect x="51.8" y="454.3" width="142.8" height="106.4" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="123.2" y="513.1" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#16202E" text-anchor="middle">fiber</text>
+<circle cx="782.6" cy="417.2" r="140.0" fill="none" stroke="#8894A6" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="782.6" cy="417.2" r="145.6" fill="none" stroke="#0A6E6B" stroke-width="2"/>
+<circle cx="782.6" cy="417.2" r="112.7" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="782.6" y="415.8" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#16202E" text-anchor="middle">LEVER</text>
+<text x="782.6" y="436.8" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#16202E" text-anchor="middle">Ø16.1</text>
+<text x="782.6" y="77.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16202E" text-anchor="middle">x 157.1, height 29.2</text>
+<circle cx="568.4" cy="273.0" r="98.0" fill="none" stroke="#8894A6" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="568.4" cy="273.0" r="80.5" fill="none" stroke="#0A6E6B" stroke-width="2"/>
+<circle cx="568.4" cy="273.0" r="56.7" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="568.4" y="271.6" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#16202E" text-anchor="middle">BUTTON</text>
+<text x="568.4" y="292.6" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#16202E" text-anchor="middle">Ø8.1</text>
+<text x="568.4" y="77.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16202E" text-anchor="middle">x 172.4, height 39.5</text>
+<circle cx="350.0" cy="308.0" r="91.0" fill="none" stroke="#8894A6" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="350.0" cy="308.0" r="112.0" fill="none" stroke="#0A6E6B" stroke-width="2"/>
+<circle cx="350.0" cy="308.0" r="70.7" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="350.0" y="306.6" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#16202E" text-anchor="middle">LIGHT</text>
+<text x="350.0" y="327.6" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#16202E" text-anchor="middle">Ø10.1</text>
+<text x="350.0" y="77.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16202E" text-anchor="middle">x 188.0, height 37.0</text>
+<text x="8.4" y="25.2" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#16202E" text-anchor="start">Front of the case, seen from outside</text>
+<text x="8.4" y="49.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16202E" text-anchor="start">Millimeters: x from the board's left edge (parts up), which is on the right here; height above the bottom cover's inside</text>
 <line x1="8.4" y1="673.4" x2="42.0" y2="673.4" stroke="#0A6E6B" stroke-width="1.5"/>
 <text x="50.4" y="679.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16202E" text-anchor="start">widest metal of a socket; every shell joins the case</text>
 <line x1="8.4" y1="704.2" x2="42.0" y2="704.2" stroke="#8894A6" stroke-width="1.5" stroke-dasharray="7 5"/>
 <text x="50.4" y="709.8" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#16202E" text-anchor="start">dashed: the plug's body in front (UNVERIFIED), and the sockets' room</text>
+<text x="8.4" y="778.4" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#16202E">The whole row, same view</text>
+<line x1="40.3" y1="889.0" x2="1149.7" y2="889.0" stroke="#8894A6" stroke-width="1.5"/>
+<circle id="J701" cx="1085.2" cy="889.0" r="47.3" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="1085.2" y="973.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">mic 1</text>
+<circle id="J702" cx="964.8" cy="889.0" r="47.3" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="964.8" y="955.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">mic 2</text>
+<circle id="J801" cx="866.5" cy="889.0" r="27.5" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="866.5" y="973.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">Tilt</text>
+<circle id="J802" cx="790.4" cy="889.0" r="27.5" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="790.4" y="955.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">joystick X</text>
+<circle id="J803" cx="714.3" cy="889.0" r="27.5" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="714.3" y="973.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">joystick Y</text>
+<circle id="J804" cx="638.2" cy="889.0" r="27.5" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="638.2" y="955.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">photo 1</text>
+<circle id="J805" cx="562.1" cy="889.0" r="27.5" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="562.1" y="973.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">photo 2</text>
+<circle id="LEVER" cx="474.2" cy="889.0" r="34.6" fill="#FFFFFF" stroke="#0A6E6B" stroke-width="2"/>
+<text x="474.2" y="955.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">lever</text>
+<circle id="BUTTON" cx="408.4" cy="889.0" r="17.4" fill="#FFFFFF" stroke="#0A6E6B" stroke-width="2"/>
+<text x="408.4" y="973.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">button</text>
+<circle id="LIGHT" cx="341.3" cy="889.0" r="21.7" fill="#FFFFFF" stroke="#0A6E6B" stroke-width="2"/>
+<text x="341.3" y="955.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">light</text>
+<circle id="U401" cx="271.6" cy="889.0" r="20.6" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="271.6" y="973.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">fiber in</text>
+<circle id="U402" cx="210.6" cy="889.0" r="20.6" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="210.6" y="955.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">fiber out</text>
+<circle id="U503" cx="146.3" cy="889.0" r="20.6" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="146.3" y="973.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">edge 1</text>
+<circle id="U504" cx="78.8" cy="889.0" r="20.6" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="78.8" y="955.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#16202E" text-anchor="middle">edge 2</text>
+<circle class="screw" cx="1042.6" cy="846.4" r="6.9" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<circle class="screw" cx="1127.8" cy="931.6" r="6.9" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<circle class="screw" cx="922.2" cy="846.4" r="6.9" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<circle class="screw" cx="1007.4" cy="931.6" r="6.9" fill="#FFFFFF" stroke="#030711" stroke-width="2"/>
+<text x="1149.7" y="833.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#55606F" text-anchor="end">x = 0</text>
+<text x="40.3" y="833.0" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#55606F" text-anchor="start">x = 258</text>
 </svg>

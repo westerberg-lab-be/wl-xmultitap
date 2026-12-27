@@ -767,6 +767,7 @@ case before stage 8.
 - *Good:* the panel's rear face 3.5 mm behind the case's outer front; the opening from 13.2 to 45.8 mm above the cover's inside; 59 mm inside; the
   2.4 mm panel fits between the corner blocks (made for 2 mm, UNVERIFIED). [calc, from the maker's drawings; case design §5.]
 - *If not:* correct the panel's drawing first (XH-072). If one M8 plug touches in the other's socket, one of the two must change its type. If the ambient socket holds only with the ring, order the ring with the panel.
+- *Which way round:* print the panel's outside face at full size and hold it before the case, the board inside with its parts up. **From outside the microphones' holes are on the right, the fiber holes on the left** (case design §6 draws it), with readable labels, and every connector stands behind its hole. If it only fits turned over, the drawing is mirrored: do not order it.
 - *Then* the front panel is ordered. It is an order of its own, after the boards' (XH-118).
 
 **7.2 The XLR's tab and the tilted entry** (XH-084).

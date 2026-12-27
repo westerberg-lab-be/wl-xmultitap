@@ -13,7 +13,7 @@ the committed board; tests/test_layout.py holds the committed board's parts to t
 The floor plan of the hub (design sections 10 and 11; the plan's Task 15):
 - Every panel connector on the front edge (y = 0), its mating face out: the two XLR, the five BNC,
   the booth connector's header, the two Versatile Link ports and the two ST
-  ports, in that order from the left. Their bodies' fronts sit on the edge.
+  ports, in that order from the left (parts up; from outside the case, from the right). Their bodies' fronts sit on the edge.
 - The analog half on the left, over a solid AGND plane: the mic front ends behind the XLR, the BNC
   front ends behind the BNC, the ADC at the half's right edge. The digital and power half on the
   right, over GND. The split runs through the booth connector's header, at its spare pin 5: its
