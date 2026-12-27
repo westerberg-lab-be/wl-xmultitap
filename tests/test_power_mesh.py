@@ -179,6 +179,20 @@ def test_the_small_boards_pass(name):
     assert pm.check(name).faults == []
 
 
+def test_a_rail_behind_a_resistor_still_counts_its_way_back():
+    """The add-on's supplies begin behind 1 ohm (2026-12-28), a part without a ground pin: their loads' return read 0.00 mV."""
+    class Pads:
+        def __init__(self, **nets):
+            self.pads = {k.replace("_", ".", 1): [type("P", (), {"net": v})] for k, v in nets.items()}
+
+    cu = Pads(J101_9="HUB", J101_10="AGND", R1_1="HUB", R1_2="+5V", R2_1="ALONE")
+    spec = {"return": {"nets": ["AGND"]}, "rail": {
+        "HUB": {"source": ["J101.9"], "loads": [{"pins": ["R1.1"], "gnd": [], "from": "+5V"}]},
+        "+5V": {"source": ["R1.2"], "loads": []}, "ALONE": {"source": ["R2.1"], "loads": []}}}
+    assert pm.return_pin(cu, spec, "+5V") == pm.return_pin(cu, spec, "HUB") == "J101.10"
+    assert pm.return_pin(cu, spec, "ALONE") is None  # and drops() makes that a fault
+
+
 def test_the_lockout_counts_the_boards_own_copper():
     """11.51 V at the bus and 6.54 W: 12.334 V of pack by tests/test_schematic.py's 1.45 ohm, and 0.568 A more volts for each ohm of copper."""
     limits = tomllib.loads(pm.LIMITS.read_text())
