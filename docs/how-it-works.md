@@ -60,6 +60,19 @@ the [user guide](user-guide.md#what-the-hub-cannot-tell-you) and in the design, 
 | [`panel`](../hardware/panel) | The case's front, a circuit board without parts, so that the plugs' shells stay off the case |
 | [`standin`](../hardware/standin) | Takes wl-sync's place on the bench. It carries a Raspberry Pi Pico 2 |
 
+### What they look like
+
+Drawn from the board files; none of these boards has been built. The hub's picture follows once its last changes are in.
+
+![The add-on board from above, with its plugs and main chips named](media/addon-top.webp)
+![The ambient sensor's board from above, with its plugs and the light sensor named](media/amb-top.webp)
+![The air sensor's board from above, with its plug and sensor named](media/air-top.webp)
+![The bench stand-in from above, with its fiber parts and the Raspberry Pi Pico 2 named](media/standin-top.webp)
+![The front panel's first drawing, with the names printed below its holes](media/panel-top.webp)
+
+From below: [add-on](media/addon-bottom.webp), [ambient sensor](media/amb-bottom.webp), [air sensor](media/air-bottom.webp),
+[stand-in](media/standin-bottom.webp), [panel](media/panel-bottom.webp).
+
 ## The add-on board
 
 It adds the sensors that touch the animal or carry its weight, and nothing on it can drive one: it has no reward, fluid or stimulation.
