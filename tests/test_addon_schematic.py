@@ -351,6 +351,7 @@ def test_the_breath_probe_can_send_little_into_an_animal_and_tells_a_touching_ti
     amp, = [u for u in net.of("INA188") if through(net, plus, net.at(u, 3))]
     assert net.between(net.at(amp, 1), net.at(level, 3)) == ["100k"] and net.at(level, 1) == net.at(level, 4)
     assert net.between(net.at(level, 1), adc_net(net, 4)) == ["330"]
+    assert (net.at(level, 5), net.at(level, 2)) == ("+5V_A", "AGND")  # DS20001733L Table 3-1, SOT-23-5
 
 
 def test_a_touching_tip_and_a_cut_lead_leave_the_level_band():
