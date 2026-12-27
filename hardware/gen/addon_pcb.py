@@ -333,7 +333,12 @@ g.PLANS[NAME] = plan
 # Signals on F.Cu and B.Cu, and where those are full on In2.Cu, across the +5V_A plane, which carries 30 mA. On two layers ten
 # connections stayed open (the trial of 2026-12-27). Equal costs left the fewest open (3 of 3 to 10, the same evening).
 route_pcb.LAYERS[NAME] = ["--layers", "F.Cu", "In2.Cu", "B.Cu", "--layer-costs", "1", "1", "1", "--no-power-tap-neckdown"]
-route_pcb.FIRST[NAME] = []
+# First the converters' inputs, which come from the whole length of the board, then the references and the control lines round the
+# converters, each group locked before the next: the first order of about a dozen tried that joined everything (2026-12-27).
+route_pcb.FIRST[NAME] = [
+    ["SENS_SW", "FORCE_F", "SENS_5V_M", "CELL_2V5_M", "PROBE_LV_F", "PULSE_F", "PROBE_F", "PRESS_F", "CELL1_F", "CELL2_F", "CELL3_F", "CELL4_F",
+     "RADAR1_F", "RADAR2_F", "SENS_I_M", "CLIP_M", "CELL_I_M"],
+    ["V1R0", "V2R0", "ADC_VBD", "VREF1", "VREF2", "ADC_SCLK", "ADC_MOSI", "ADC_CS", "ADC_CONVST", "ADC_RESET_N", "ADC_SDO", "CHAIN_1", "CHAIN_2"]]
 
 _shared_build = g.build
 

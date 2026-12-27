@@ -1,0 +1,60 @@
+{
+  "router": "KiCadRoutingTools py_router/route.py",
+  "router_commit": "3235ba66e5a87117a2ccc71f77dc459be3fe98ff",
+  "router_args": [
+    "--nets",
+    "*",
+    "--escalation",
+    "off",
+    "--no-fix-drc-settings",
+    "--same-net-pad-clearance",
+    "0.1",
+    "--layers",
+    "F.Cu",
+    "In2.Cu",
+    "B.Cu",
+    "--layer-costs",
+    "1",
+    "1",
+    "1",
+    "--no-power-tap-neckdown"
+  ],
+  "routed_first": [
+    [
+      "SENS_SW",
+      "FORCE_F",
+      "SENS_5V_M",
+      "CELL_2V5_M",
+      "PROBE_LV_F",
+      "PULSE_F",
+      "PROBE_F",
+      "PRESS_F",
+      "CELL1_F",
+      "CELL2_F",
+      "CELL3_F",
+      "CELL4_F",
+      "RADAR1_F",
+      "RADAR2_F",
+      "SENS_I_M",
+      "CLIP_M",
+      "CELL_I_M"
+    ],
+    [
+      "V1R0",
+      "V2R0",
+      "ADC_VBD",
+      "VREF1",
+      "VREF2",
+      "ADC_SCLK",
+      "ADC_MOSI",
+      "ADC_CS",
+      "ADC_CONVST",
+      "ADC_RESET_N",
+      "ADC_SDO",
+      "CHAIN_1",
+      "CHAIN_2"
+    ]
+  ],
+  "placed_sha256": "af4fcaf90c2eb5213671db2c6d80c793b65aec8f4ba3aee706f2961a7e35a215",
+  "zones_filled_by": "kicad-cli pcb drc --refill-zones --save-board"
+}
