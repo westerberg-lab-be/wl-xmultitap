@@ -23,7 +23,6 @@ BOARD_FILE = REPO / "hardware/hub/hub.kicad_pcb"
 DRAWN = {
     "NC3FAAH2": (12.5, 12.5 + 12.5),  # ST-NC3FAAH2: 12.5 below the axis and 12.5 above; the pins 3.6 more
     "31-5431": (8.18, 15.6),  # rev L: 8.18 seat to axis, 15.6 the body's height
-    "RJHSE5380": (13.46 / 2, 15.5),  # KiCad's STEP model (XH-039)
     "AFBR-2624Z": (4.2, 7.6),
     "AFBR-1624Z": (4.2, 7.6),
     "HFBR-1414TZ": (5.1, 10.2),
@@ -45,6 +44,24 @@ def test_front_connector_passes_the_case_opening(mpn):
     assert seat >= OPENING[0], f"the board's top at {seat} mm is under the opening's edge at {OPENING[0]:.2f}"
     assert seat + top <= OPENING[1] - case_fit.CLEAR, f"{mpn}: top at {seat + top:.2f}, the edge at {OPENING[1]:.2f}"
     assert case_fit.spans()[mpn] == pytest.approx((seat, seat + axis, seat + top))
+
+
+def test_the_three_round_sockets_stand_in_their_room():
+    """(The PI, 2026-12-27) Lever, button and light sensor in the front panel: nuts, a tool and the plugs clear of each
+    other, of the opening, the board and J1001's plug; the design's table and drawing are this file's own; a socket moved 1.5 mm is found."""
+    from dataclasses import replace
+    assert case_fit.socket_faults() == []
+    text = DESIGN.read_text(encoding="utf-8")
+    for row in case_fit.socket_table():
+        assert row in text, row
+    assert case_fit.DRAWING.read_text(encoding="utf-8") == case_fit.draw()
+    lever, button, light = case_fit.SOCKETS
+    for moved, words in (((replace(lever, x=lever.x + 1.5), button, light), "LEVER and BUTTON"),
+                         ((lever, button, replace(light, x=light.x + 1.5)), "outside the room"),
+                         ((lever, replace(button, axis=41.0), light), "upper edge"),
+                         ((lever, button, replace(light, axis=34.0)), "J1001's plug"),
+                         ((replace(lever, behind=14.0), button, light), "behind the panel")):
+        assert any(words in f for f in case_fit.socket_faults(moved)), words
 
 
 def test_nothing_faults_and_25_mm_does():

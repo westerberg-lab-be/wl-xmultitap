@@ -59,9 +59,9 @@ After any change of a board or a part, run `gen_fab.py` and `assembly_drawing.py
 
 ## What is next
 1. The rename: once merged, the GitHub repository's new name, then the registry's entry (XH-001).
-2. The order: [order-2026-12.md](hardware/order-2026-12.md). The PI approved its terms on 2026-12-25 and the eight replacement parts on 2026-12-27 (in the files since then, no copper moved);
-   he sees the price before anything is paid. Open: three parts due on 28 and 30 December (XH-142) and PCBWay's sources (S3). The socket's drawing and the box's place (S1, S4) no
-   longer stop it. **On hold: the owner decides whether the hub's outside connectors follow a new rule (M12).** The battery cable's joints (XH-117) come before any battery. The front panel comes later, in its own order
+2. The order: [order-2026-12.md](hardware/order-2026-12.md). The PI approved its terms on 2026-12-25 and the eight replacement parts on 2026-12-27 (in the files since then);
+   he sees the price before anything is paid. Open: three parts due on 28 and 30 December (XH-142) and PCBWay's sources (S3). The box's place (S4) no
+   longer stops it, and the RJ45 (S1) is gone: **the PI, 2026-12-27, "Change both"**, so the light sensor's cable has a 7-pin header on `hub` and `amb` (new copper there only) and a round M8 socket in the panel, the lever an M12. **The files are not final:** a check of cracked capacitors across a battery may change a few parts. The battery cable's joints (XH-117) come before any battery. The front panel comes later, in its own order
    (XH-118), after its connectors (XH-104) and the case (XH-084) are in hand.
 3. Tasks 18 to 23 wait for the boards the PI orders. Task 22 also waits for wl-sync's rev B board.
 

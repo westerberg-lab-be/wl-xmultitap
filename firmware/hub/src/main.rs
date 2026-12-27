@@ -91,7 +91,7 @@ mod hub {
     static mut CORE1_STACK: Stack<8192> = Stack::new();
 
     /// The watchdog's period. A pass of core 1's loop is far shorter: at most one transfer on the I²C
-    /// bus, limited to 0.6 ms, and the chip's own ADC (TARGET; not measured).
+    /// bus, limited to 0.6 ms (1.05 in the slow build), and the chip's own ADC (TARGET; not measured).
     const WATCHDOG_US: u32 = 50_000;
 
     const DMA_ADC: usize = 0;

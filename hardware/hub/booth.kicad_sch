@@ -2132,7 +2132,7 @@
 			(at 33.02 55.88 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Note" "a harness to the face's Switchcraft EN3P9F26X (EN3 bulletin 602), pin n to pin n"
+		(property "Note" "a harness to the panel's two round sockets: parts.md, The booth connector"
 			(at 33.02 55.88 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

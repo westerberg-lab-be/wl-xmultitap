@@ -86,7 +86,7 @@ forward, drills 1.6 (4x) and 1.2 (2x), and the panel's rear face 12.7 mm forward
 the hole pattern of the BNC first chosen, B6252HB-NPP3G-50, from Amphenol RF's BNC catalog (the footprint's own source, Farnell 612848, 2006,
 "Commercial Right Angle P.C. Board Mount Jack", B6252H5 to H8): two 2.01 mm holes 10.16 mm apart,
 two 0.89 mm 2.54 apart, 5.08 mm behind, which the footprint matches. Task 13's unread
-parts (XH-031): the RJ45 receptacle, the booth face connector's nut and
+parts: the booth face connector's nut and
 its harness. (The 1N4004GP, 1N4148W and BAT54S data sheets were read on 2026-12-23: the pin order and
 the lands are KiCad's.) The P12 feed
 resistors' value is IEC 61938's, which was not read (XH-004).
@@ -147,10 +147,9 @@ None fails. "Covers" means the pad reaches past the part's terminal on every sid
 | Push switch | C&K KMR2, 24 Aug 21, p.B-18, no ground pin | 0.9 x 1.0, 5.0 x 2.6 overall | the same | identical |
 | Versatile Link | Broadcom AV02-4369EN p.3 | pins 2.54 apart, rows 7.7 | the same | good |
 
-The RJHSE5380's drawing stays unread (Amphenol's server answers 403), but its holes are settled since 2026-12-27 by two libraries drawn apart, two older
-ones and a built board ([check-network-socket.md](check-network-socket.md)). Lay the part received on the bare board first.
+The ambient cable's header, JST B7B-XH-A, is KiCad's footprint of the same series as the battery's B4B-XH-A: 0.95 mm holes 2.5 mm apart.
 
-UNVERIFIED (XH-102): the RJHSE5380, the Susumu HRG3216P, the electrolytics' drawings, and the
+UNVERIFIED (XH-102): the B7B-XH-A (JST's drawing not read), the Susumu HRG3216P, the electrolytics' drawings, and the
 HFBR's land, whose footprint is drawn from the data sheet's pin positions. No maker's drawing was refetched after a refusal.
 
 ## The replacements of 2026-12-27
@@ -1135,54 +1134,64 @@ comparator at most, output 125 mV at 4 mA (p.9); delay 100 ns falling, 150 ns ri
 
 ### The booth connector
 
-**Two sockets on the front panel, one for the button and one for the lever** (the PI, 2026-12-23: "Two sockets (Recommended)"), each locking and
-sealed when mated. Chosen here [call]; stock and prices read at DigiKey on 2026-12-23, each sold singly; **nothing is ordered**:
+**Two sockets on the front panel, one for the button and one for the lever** (the PI, 2026-12-23: "Two sockets (Recommended)"), round and screwed. Since
+2026-12-27 all outside connectors for wires are round, M12 or M8, and none is an RJ45 (the PI: "Change both"): the lever's was a Hirose HR30 and is now an M12, and the ambient
+sensor's cable has a third round socket beside them ("PCA9615", below). **Nothing is ordered.** Read in makers' sheets and at sellers on 2026-12-23 (button) and 2026-12-27:
 
-| | Button, 3 wires | Lever, 5 wires |
-|---|---|---|
-| Panel socket | Tensility 54-00296: M8, A-coded, 3 sockets, solder cups; 480 in stock, $5.23 | Hirose HR30-8R-12S(31): 12 sockets, solder cups, 5 used; 3,244 in stock, $12.48 |
-| Cable plug | Banner BFW-M8M3-4X: M8, 3 pins, screw terminals; 139 in stock, $24.00 | Hirose HR30-8P-12P(71): 12 pins, solder cups; 1,959 in stock, $14.85 |
-| Lock | screwed M8 ring | push-pull, one click |
-| Sealed, mated | the socket IP67 (its drawing); **the plug's own rating was not found: UNVERIFIED** | IP67, 1 m for half an hour (catalog p.1, p.2) |
-| Mating cycles | 1000 at least (the socket's drawing) | 1000 (p.2) |
-| Panel hole | Ø8.1 mm with two flats 7.2 mm apart; panel 4 mm at the most | Ø11.05 mm, 9.25 mm between flats, a key slot 1.35 mm wide reaching 5.45 mm from the center; panel 0.7 to 3 mm (p.9) |
-| Across, behind the panel | nut 10 mm, 11.5 over its corners (ARITH) | nut 13 mm, 15.0 over its corners (ARITH) |
-| Behind the 2.4 mm panel | 7.6 mm, cups included (ARITH) | 6.9 mm, cups included (ARITH) |
-| In front, plug in | Ø14.0 mm | Ø15.5 mm |
-| Cable | Ø3.5 to 5 mm (DigiKey) | Ø6.2 to 7 mm (p.3) |
-| Wire | 24 AWG at the most | cups 0.6 mm inside: 26 AWG or thinner (ARITH) |
-| Cap for an unused socket | Tensility 55-00185, IP67 on a matching socket; 405 in stock, $2.32 | Hirose HR30-7R-C(31) (its table names the 8R-12S; it replaces the socket's gasket); 979 in stock, $2.85 |
+| | Button, 3 wires | Lever, 5 wires | Ambient sensor, 6 wires |
+|---|---|---|---|
+| Panel socket | Tensility 54-00296: M8, A-coded, 3 poles, solder cups; $5.23 | Phoenix 1419690 (SACC-DSI-M12FS-8CON-M16/0,5): M12, A-coded, 8 poles, 0.5 m leads of 24 AWG; $25.18 | Phoenix 1424229 (SACC-DSI-M8FS-8CON-M10/0,5): M8, 8 poles, 0.5 m leads of 26 AWG; $32.19 |
+| Cable | Banner BFW-M8M3-4X plug: 3 pins, screw terminals; $24.00 | Attend M12-8P00-2427004: 2 m, plug to open end, 8 x 24 AWG, foil and braid on the plug's shell; 38.33 pounds. By hand: Phoenix 1511857, screw terminals, shielded | Phoenix 1404135: 1.5 m, plug to socket, shielded; $67.36 |
+| Panel hole | Ø8.1 mm with two flats 7.2 mm apart; panel 4 mm at the most | Ø16.1 mm; panel 4.5 mm at the most | Ø10.1 mm; **the panel's thickness is unclear: Phoenix's 2013 drawing prints "≥4"** |
+| Widest metal at the panel | nut 11.5 mm over its corners (ARITH) | front nut 20.8 mm, rear flange 19.6 (ARITH) | UNVERIFIED; 16 mm is allowed for |
+| Behind the 2.4 mm panel | 7.6 mm, cups included (ARITH) | 2 mm, a seal, and the leads' bend | UNVERIFIED |
+| Shell | on the case; it is on no contact | on the case, with the cable's shield | on the case, with the cable's shield |
 
-Read: Tensility's drawings 54-00296 rev A (2021-08-26) and 55-00185 rev A (2023-02-02), Banner's drawing 234956 rev A, and Hirose's HR30 catalog (2004-06, DigiKey's copy;
-Hirose's own site refused the fetch, so a newer issue is UNVERIFIED). No part has been held in the hand.
+Prices and stock of the Phoenix parts are from RSP Supply ("normally in stock"), the Attend cable's from DigiKey (51). No part has been held in the hand.
 
-- **They cannot be swapped:** one is an 8 mm screw thread with three contacts, the other an 11.5 mm push-pull shell. Both hub sides are sockets, so no live
-  contact stands out.
-- **Rejected:** the Switchcraft EN3P9F26X and EN3C9M26X, drawn until now (one 9-pin pair; priced at 100 pieces only, 14 weeks). Hirose's smaller HR30-6R-3P for the button:
-  its panel is 2 mm at the most, ours is 2.4.
-- **They fit the room the board keeps** (`gen_pcb.BOOTH_ROOM` 28 mm wide, `BOOTH_DEPTH` 13 mm deep) if they are staggered: 13 mm apart sideways and 11 mm in height, 17 mm between centers, 26.3 mm
-  wide over both nuts (ARITH; the places are in the case design, §6).
+- **The panel's thickness.** It stays as planned, 2.4 mm, with a bare 1.6 mm FR4 ring behind the ambient socket as an option (4.0 mm in all). **One socket is tried in a scrap of the panel before the panel is
+  ordered** ([bring-up](../bring-up.md), 7.1).
+- **Confused plugs.** M8 and M12 have different threads. **The button's 3-pole M8 and the ambient sensor's 8-pole M8 have the same thread;** only their contacts differ, and no sheet says that a plug can't enter far
+  enough to touch: try both by hand (7.1). If one does touch, nothing breaks (ARITH): the button's plug holds only a contact and resistors, so it can at most short the ambient supply, which is limited to 150 mA; in the button's socket
+  the ambient cable meets 2.2 kOhm and 10 kOhm to 3.3 V.
+- **Colors by pin differ between makers.** Phoenix's M12 socket: 1 white, 2 brown, 3 green, 4 yellow, 5 gray, 6 pink, 7 blue, 8 red. Attend's cable: 1 black, 2 orange, 3 brown, 4 red, 5 yellow, 6 green, 7 blue, 8 purple. Never join by color.
+  The M8 socket's colors are not tied to pins by its sheet: ring them out.
+- **Rejected:** the Switchcraft EN3 pair (until 2026-12-23), the Hirose HR30-8R-12S(31) (until 2026-12-27).
+- **They fit** the panel's length left free for them, 49.6 mm (`gen_pcb.BOOTH_ROOM` and `AMBIENT_ROOM`), by nut sizes; `case_fit.py` holds the places, and the case design, §6, draws them.
 
-**One header feeds both.** On the board, J901 stays as drawn: a vertical JST GH 9-pin header (BM09B-GHS-TBT; its land read, "The land patterns"
+**One header feeds the first two.** On the board, J901 stays as drawn: a vertical JST GH 9-pin header (BM09B-GHS-TBT; its land read, "The land patterns"
 below), behind the room. One housing, GHR-09V-S, plugs onto it, and its wires leave as two sleeved bundles: pins 1, 2 and 3 to the button's
 socket, pins 4, 6, 7, 8 and 9 to the lever's. Pin 5 stays empty. The lever's socket stands on pin 9's side, the button's on pin 1's, so the
 bundles do not cross. Eight wires, none over 31 mA (a shorted supply).
 
-| J901 | Signal | Button's socket (M8 contact) | Lever's socket (HR30 contact) |
+| J901 | Signal | Button's socket (M8 contact) | Lever's socket (M12 contact) |
 |---|---|---|---|
 | 1 | button presence | 1 | - |
 | 2 | button contact | 4 | - |
 | 3 | button return | 3 | - |
-| 4 | lever presence | - | 3 |
-| 6 | lever supply | - | 11 |
-| 7 | lever supply sense | - | 12 |
-| 8 | lever return | - | 5, joined to 2 and 4 |
-| 9 | lever position | - | 1 |
+| 4 | lever presence | - | 1 |
+| 6 | lever supply | - | 3 |
+| 7 | lever supply sense | - | 2 |
+| 8 | lever return | - | 7, joined to 5 and 8 |
+| 9 | lever position | - | 6 |
 
-The lever's return sits on all three neighbors of the position contact (1), in the socket and in the plug, so that a film from the supply meets
-the return first [call]. HR30 contacts 6 to 10 stay empty. Pins 3 (GND) and 8 (AGND) must never be joined in a cable or the
+The lever's return sits on all three neighbors of the position contact (6: 5 and 7 beside it, 8 in the middle), so that a film from the supply meets
+the return first [call]. Contact 4 stays empty. No contact carries the shield.
+
+**The lever's contacts are chosen so that a plug in the wrong M12 breaks nothing** [call, ARITH; nothing tried]. One other socket of the lab may be the same type, the kiosk's in front:
+
+| Mix-up | What meets | Result |
+|---|---|---|
+| lever in the kiosk's (3: +5 V, 4: 38 kHz out, 5: input with pull-up, 7 and 8: ground) | supply on supply, returns on ground, the input grounded, 4 open | the lever's sensor is powered as at the hub; the kiosk's input reads low |
+| the kiosk's device in the lever's socket | +5 V at most 31 mA on its supply, ground on ground, its output on the return | its output is held low; a receiver's output through its own pull-up takes it |
+
+Pins 3 (GND) and 8 (AGND) of J901 must never be joined in a cable or the
 device it serves: that would bond the two grounds a second time, outside the star point (review 2's
-N-12). The M8 socket's shell is nickel-plated brass, on none of its contacts by its drawing (check it with a meter), and sits in the panel's copper-free ring; the HR30's is plastic, its nut and washer metal.
+N-12). The button's socket has a shell of nickel-plated brass, on none of its contacts by its drawing (check it with a meter), so it sits on the case like the other two.
+
+**Leads into J901.** The M12 socket's leads are 24 AWG, too thick for GH's contacts (26 to 30 AWG). So the harness starts from **ready-crimped GH leads** (26 AWG or thinner) in the GHR-09V-S housing, and each is
+joined to its socket's lead outside the board, about 30 mm from the housing: a **crimped butt splice** for 26 to 22 AWG with its own heat-shrink, pulled by hand once. The three returns (5, 7, 8) meet in one splice. No solder joint
+that can move. The ambient socket's leads are 26 AWG and are crimped into the XH housing themselves; where two leads share a pin they meet in the same kind of splice.
 
 #### Booth connector pinout
 
@@ -1208,8 +1217,10 @@ are on no net, one over each ground. **This pin-out replaces the 8-pin one: a ca
 harness is built to keep those wires apart:
 1. **Two cables, each with its own outer jacket and its own shield round its wires.** The button's holds pins 1, 2 and 3; the lever's holds 4, 6, 7, 8
    and 9. Never all eight in one jacket, and never the two in one common shield instead of two.
-2. **Each shield is joined at its own hub plug only, to its own cable's return:** the button's to pin 3, the lever's to pin 8. Neither touches the
-   other, a plug's shell or metal in the booth: that would join pins 3 and 8 (review 2's N-12).
+2. **Each shield is joined at the hub's end only.** The button's goes to its own return, pin 3, in its plug, and must not touch the plug's shell: that is on the case, and a join would tie GND to it a second time. **The lever's ends on its plug's metal, so on the socket's shell and
+   the case, and never on its return, pin 8** (ruling of 2026-12-27; the ambient cable's the same). At the lever it is cut back and insulated: it touches no wire of the lever and no metal in the booth. Why the case and not the return: a bare
+   shell carrying AGND could touch booth metal or another shell and join pins 3 and 8 (review 2's N-12). On the case it can't: the case meets AGND at one point, H301. A spark to the shell goes straight into the case and not through the
+   board. The noise budget holds no figure for either (ARITH: none of the lever's current runs in its shield, whose far end is open).
 3. **Each cable has its own plug.** Inside the case, where one housing holds all eight wires, pin 2's wire and pin 9's leave in separate sleeved bundles; on J901 they stand 8.75 mm apart, with
    six pins between.
 4. Both plugs, both sockets and the button's housing are sealed against liquid, and an unused socket wears its cap.
@@ -1229,10 +1240,9 @@ change of the board. The shield adds to the 500 pF a wire may have.
 
 **The harness's parts** (Task 15g, hardware review 3's M-16; bought with the case, not by PCBWay,
 whose BOM is the board's): the two panel sockets above; JST's GH
-housing GHR-09V-S and eight crimp contacts SSHL-002T-P0.2 for 26 to 30 AWG (JST's GH sheet, p.2 and p.3), or eight pre-crimped
-GH leads; 26 AWG stranded wire in the two sleeved bundles above, about 60 mm from the panel to J901 (the booth room's 13 mm depth plus the header's
-offset, ARITH, to be drawn with the harness, XH-079); heat-shrink over each solder cup. The deeper socket reaches 7.6 mm behind the panel, so 5.4 mm of the room is left for the
-wires to turn (ARITH).
+housing GHR-09V-S and eight pre-crimped GH leads (contact SSHL-002T-P0.2, 26 to 30 AWG; JST's GH sheet, p.2 and p.3), joined to the sockets' leads as above, in the two sleeved bundles, about 60 mm from the panel to J901
+(ARITH, to be drawn with the harness, XH-079); heat-shrink over each solder cup. The button's socket reaches 7.6 mm behind the panel, so 5.4 mm of the room is left for its
+wires to turn (ARITH). For J1001: JST's housing XHP-7 and its contacts for 26 AWG (its sheet unread, UNVERIFIED).
 
 **Why both grounds reach the booth** (review 3's M-20, kept): the lever is read against AGND
 (pin 8), its position an analog channel, while the button returns to GND (pin 3); dropping either
@@ -1257,9 +1267,26 @@ booth cable's drawing marks it. Since 2026-12-23 each return has its own plug.
 - Terminations (p.9): "R2 is 120 Ohm, R1 is 600 Ohm. The parallel combination yields a termination of
   100 Ohm" for 5 V and Cat 5; R1 is drawn 604 ohm (E96), from VDD(B) to D+ and from D- to ground, at
   both ends of both pairs.
-- The cable: shielded Cat 5 with latching RJ45 plugs, T568B pairs: 1/2 DSCLP/DSCLM, 3/6 DSDAP/DSDAM,
-  4 and 5 the 5 V, 7 and 8 ground; the shield on CASE at the hub and open at the sensor. Receptacle
-  Amphenol RJHSE-5380 (KiCad's footprint, held to other sources: [check-network-socket.md](check-network-socket.md)).
+- **The cable, since 2026-12-27:** a shielded M8 cable, 8 poles, between two round sockets, each on a short lead into a **JST XH header, B7B-XH-A**, on its board: J1001 at the hub, J101 on `amb`. No RJ45: a
+  network switch, above all one that feeds 24 or 48 V into its cable, can no longer meet the hub.
+
+  | M8 contact | Header pin | Signal |
+  |---|---|---|
+  | shell | - (header pin 1 stays empty) | shield, on the case at the hub |
+  | 1 | 2 | DSCLP |
+  | 2 | 3 | DSCLM |
+  | 3 and 7 | 4 | GND |
+  | 5 | 5 | DSDAP |
+  | 6 | 6 | DSDAM |
+  | 4 and 8 | 7 | 5 V |
+
+  Each pair lies on two contacts side by side with ground beside it, in the socket as in the header. **Header pin 1 is CASE at the hub and is not wired:** the shield reaches the case at the socket. A wire there would be a second way, and
+  the isolation test (bring-up 7.3) would fail through it. At `amb` pin 1 is open, and the socket's shell there touches nothing.
+- **This cable has no twisted pairs** (none was found with them), and NXP asks for them. One way takes about 7.5 ns in 1.5 m (ARITH) of a bit's 3,000, so edges and echoes are no matter; what is lost is protection
+  against noise that reaches a pair's two wires unequally. **Bring-up 5.9 tests it at its real length.** If it fails, the firmware has a slow build (`--features slow-bus`, at most 111 kHz), and after that comes a hand-made cable
+  with four twisted pairs.
+- **The 4-pole battery plug (J101 of the hub) must never be pushed into this 7-pole header:** the pack's volts would destroy both boards' bus parts. The battery lead is cut so that its plug reaches J101 and not J1001, about 110 mm further across the board
+  (bring-up 0.3).
 
 ### OPT4001 (SBOS993A) and its board
 
@@ -1304,7 +1331,7 @@ Nothing here has been built or measured; every figure is a data sheet's or ARITH
 
 | Socket | Label | Pins | Plug's housing |
 |---|---|---|---|
-| J101, RJ45 | none | the hub's cable | shielded Cat 5 |
+| J101, JST B7B-XH-A | none | the hub's cable, by a lead to its round socket: the table in "PCA9615" | XHP-7 |
 | J102, JST SM04B-GHS-TB | AIR | 1 supply, 2 humidity, 3 GND, 4 temperature; pin for pin to J101 of the air board | GHR-04V-S, both ends |
 | J103, JST SM02B-GHS-TB | DOOR | 1 switch, 2 GND | GHR-02V-S |
 | J104, JST SM03B-GHS-TB | SPARE SW | 1 switch, 2 GND, 3 empty | GHR-03V-S |
@@ -1702,6 +1729,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | AOTA-B201610S3R3-101-T | Abracon | No | Active, 43,128 |
 | APT1608EC | Kingbright | No | Active, 433,463 |
 | B4B-XH-A | JST | No | Active, 66,655 |
+| B7B-XH-A | JST | No | Active, 76,843 on 2026-12-27 |
 | B82462G4472M000 | TDK Electronics | No | Active, 34,731 |
 | BAT54S-E3-08 | Vishay General Semiconductor | No | Active, 307,491 (2026-12-27) |
 | BHR-12-VUA | Adam Tech | No | Active, 4,442, read 2026-12-25 |
@@ -1807,7 +1835,6 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | RC1206FR-072K2L | YAGEO | Yes | not read: UNVERIFIED |
 | RC2010FK-07390RL | YAGEO | Yes | Active, no stock on 2026-12-23 (a search extract); any 390 ohm 1 % 2010 of 0.75 W |
 | RC2010FK-0743RL | YAGEO | Yes | Active, no stock figure |
-| RJHSE5380 | Amphenol ICC | No | Active, 230 |
 | RP2354A | Raspberry Pi | No | listed as SC1511-A4, Active, 4,385 |
 | SC1631 | Raspberry Pi | No | Active, 17,876 |
 | SM02B-GHS-TB | JST | No | Active, 23,709, read 2026-12-25 |
@@ -1850,10 +1877,10 @@ rules are `hardware/gen/board_rules.py`'s, written into its `.kicad_pro` and `.k
   mm, none in a pad or its paste opening; parts' own holes from 0.2 mm (the TPS65131's thermal vias;
   PCBWay drills 0.15 mm); copper 0.5 mm from the edge (PCBWay asks 0.3 mm).
 - **The hub** (258 x 115 mm since Task 15f, 245 mm before; six layers; the PI's ruling of 2026-12-19,
-  "Go straight to 6 layers"; Task 15c). The 13 panel connectors on the front edge, mating faces at its
+  "Go straight to 6 layers"; Task 15c). The 14 panel connectors on the front edge, mating faces at its
   line, left to right: XLR J701-J702, BNC J801-J805, the booth's two sockets (on the panel, not the
   board: a room 28 mm wide and 13 mm deep kept free for it, its harness header J901 just behind),
-  the ambient cable's RJ45 J1001, the Versatile Link pair U401-U402, the ST transmitters U503-U504; the
+  the ambient cable's socket (on the panel too, its header J1001 9.7 mm behind the edge), the Versatile Link pair U401-U402, the ST transmitters U503-U504; the
   outline and these positions are Task 15's. The fiber transmitters are housed parts; their light
   leaves only into the fiber.
   - **Stack-up**: PCBWay's six-layer build, 1.55 mm finished (its page "Multi-layer laminated
@@ -2051,10 +2078,11 @@ rules are `hardware/gen/board_rules.py`'s, written into its `.kicad_pro` and `.k
     lists 22 nets again, one of them an error (two before). BE-001 names ADC_CONVST, ADC_CS, ADC_BUSY and ADC_PD1 within 0.12 mm of
     "the board edge"; all four run more than 40 mm from every edge of the outline, so the tool misreads
     something else as the edge. D904, the lever position's ESD part, has one ground via within 3 mm (ES-002), as the others have.
-- **The ambient sensor's board** (34 x 50 mm, two layers; revision A was 34 x 34 mm): the RJ45 on one short edge, the OPT4001 by
+- **The ambient sensor's board** (34 x 50 mm, two layers; revision A was 34 x 34 mm): the cable's header at one short edge, the OPT4001 by
   the opposite one, the air and spare-bus sockets on the left, the door's and the spare switch's on the right, a GND pour on B.Cu,
   four screw holes. Routed, DRC clean. Its placement is one of some thirty tried: with 50 parts on two layers the router leaves one to
-  eight connections open in most. A change of a part here means trying again (`gen_pcb.amb_plan`).
+  eight connections open in most. A change of a part here means trying again (`gen_pcb.amb_plan`), or keeping the rest: the header took the RJ45's
+  place on 2026-12-27 with every other part and nearly nine tenths of the tracks where they were (`route_pcb.py --rework ... --krt`).
   - **Ground vias.** Every IC's and protection part's ground pin on the two small boards is within 3 mm of track of a via to the pour
     (`hardware/gen/ground_paths.py`; at the most 2.4 mm here, 2.8 on the air board). The router had left U104 15 mm away, on a strip shared with D106,
     so a strike on a switch lead could lift the converter's ground. `route_pcb.py` adds eight vias after the router (`GROUND_VIAS`), which move no track.

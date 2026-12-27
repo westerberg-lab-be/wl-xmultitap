@@ -16,6 +16,8 @@
 //! - **Clock:** at most 1 / (2.0 + 1.0 µs), 333 kHz (calculated from the waits; not measured), within fast
 //!   mode's limits: SCL low 1.3 µs, high 0.6 µs, start, stop and their set-ups 0.6 µs, bus free 1.3 µs
 //!   (DS22187E, "I2C Serial Timing Specifications").
+//! - **The slow build** (`--features slow-bus`): at most 1 / (5.0 + 4.0 µs), 111 kHz, for a cable to the ambient board that fails
+//!   at 333 kHz (docs/bring-up.md, 5.9); within standard mode's low 4.7 and high 4.0 µs. A transfer then takes up to 0.91 ms.
 
 /// The two pins and a clock. `true` releases a line, `false` pulls it low; nothing drives one high.
 pub trait Lines {
@@ -30,12 +32,12 @@ pub trait Lines {
 
 /// The longest one transfer may take, freeing the bus first included. The longest there is, the DAC's
 /// nine-byte read, is 91 bits with its start and stop and 10 more to free the bus: about 0.32 ms at 333 kHz
-/// (calculated).
-pub const LIMIT_NS: u64 = 600_000;
+/// (calculated), and 0.91 ms in the slow build.
+pub const LIMIT_NS: u64 = if cfg!(feature = "slow-bus") { 1_050_000 } else { 600_000 };
 
 const HOLD_NS: u32 = 300;
-const LOW_NS: u32 = 2_000;
-const HIGH_NS: u32 = 1_000;
+const LOW_NS: u32 = if cfg!(feature = "slow-bus") { 5_000 } else { 2_000 };
+const HIGH_NS: u32 = if cfg!(feature = "slow-bus") { 4_000 } else { 1_000 };
 
 /// Why a transfer failed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -129,6 +129,8 @@ fn a_failed_start_up_check_costs_the_adc_channels_and_not_the_button() {
 /// The tick at which these tests' events begin, and its time.
 const T0: u64 = 1_000;
 const LATE: u64 = World::tick_ns(T0);
+/// By this tick a hub has measured everything once: the light comes last, at tick 676, and at 727 on the slow bus (simulated).
+const SETTLED: u64 = if cfg!(feature = "slow-bus") { T0 - 270 } else { T0 - 300 };
 
 /// A hub that started `START_NS` before its first tick, until `ms` after `LATE`.
 fn run_late(change: impl FnOnce(&mut World), ms: u64) -> Sim {
@@ -186,7 +188,7 @@ fn others_measured(f: &Sent) -> bool {
 
 /// When channels 2 to 6 were not measured, ms from `LATE`: from the first such tick to the last.
 fn lost_ms(s: &Sim) -> Option<(f64, f64)> {
-    let lost: Vec<_> = s.frames().into_iter().filter(|f| f.tick > T0 - 300 && !others_measured(f)).map(|f| f.tick).collect();
+    let lost: Vec<_> = s.frames().into_iter().filter(|f| f.tick > SETTLED && !others_measured(f)).map(|f| f.tick).collect();
     let (first, last) = (*lost.first()?, *lost.last()?);
     assert_eq!(lost.len() as u64, last - first + 1, "in one piece");
     Some(((first as f64 - T0 as f64) / 50.0, (last as f64 - T0 as f64) / 50.0))
@@ -209,7 +211,7 @@ fn a_tripped_supply_marks_every_analog_channel_from_its_first_sign_on() {
             },
             PROOF_MS + 200,
         );
-        let frames: Vec<_> = s.frames().into_iter().filter(|f| f.tick > T0 - 300).collect();
+        let frames: Vec<_> = s.frames().into_iter().filter(|f| f.tick > SETTLED).collect();
         assert!(frames.last().unwrap().tick > T0 + (PROOF_MS + 190) * 50);
         for f in &frames {
             // A tick's own three records hold the conversions before, at and after it.
@@ -261,7 +263,7 @@ fn a_line_that_falls_while_the_channels_go_on_well_marks_them_for_one_proof() {
         );
         let (first, last) = lost_ms(&s).unwrap();
         assert!(first.abs() < 0.1 && (last - PROOF_MS as f64).abs() < 0.5, "low for {low} ms: {first} to {last} ms");
-        for f in s.frames().iter().filter(|f| f.tick > T0 - 300) {
+        for f in s.frames().iter().filter(|f| f.tick > SETTLED) {
             let ms = (f.tick as f64 - T0 as f64) / 50.0;
             if ms < first || ms > last + 6.0 {
                 all_is_measured(f)
@@ -434,7 +436,7 @@ fn unplugged_mics_cost_the_other_channels_nothing() {
     ];
     for (name, mics) in cases {
         let s = run_late(|w| w.mics = Box::new(mics), 40);
-        for f in s.frames().iter().filter(|f| f.tick > T0 - 300) {
+        for f in s.frames().iter().filter(|f| f.tick > SETTLED) {
             for ch in [2, 3, 4, 5, 6, 7, 8] {
                 assert_ne!(f.data.channels[ch], NOT_MEASURED, "{name}: tick {}, channel {ch}", f.tick);
             }
@@ -783,7 +785,8 @@ fn a_transfer_cut_short_anywhere_is_put_right_within_two_tries() {
         }
         assert_eq!(r, [0; 4], "held from {from} ns");
     }
-    assert!((1..=8).contains(&twice), "{twice} needed a second try");
+    // Tried from each microsecond of one bit, so three times as many where a bit is three times as long.
+    assert!((1..=if cfg!(feature = "slow-bus") { 24 } else { 8 }).contains(&twice), "{twice} needed a second try");
 }
 
 #[test]

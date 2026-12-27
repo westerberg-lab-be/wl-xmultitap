@@ -6,6 +6,10 @@ edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+# The I²C bus at 111 kHz at most in place of 333 (src/bus.rs): the fallback for the ambient board's cable (docs/bring-up.md, 5.9).
+slow-bus = []
+
 # The library (src/lib.rs) is no_std and runs on the host in tests/hub_fw.rs; the binary
 # (src/main.rs) is the RP2354A's firmware, built with
 # `cargo build --release -p xmultitap-fw --target thumbv8m.main-none-eabihf`, and on the host is an

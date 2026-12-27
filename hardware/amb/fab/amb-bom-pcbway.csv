@@ -2,7 +2,7 @@ Line#,Qty,Designator,MPN,Manufacturer,Description,Package,Type,Substitutes
 1,11,"C101,C102,C105,C106,C107,C108,C109,C110,C111,C112,C113",GCM188R71H104KA57D,Murata Electronics,"0.1 uF +-10 % 50V X7R 0603 (X7R required, not X5R)",C_0603_1608Metric,SMD,Yes
 2,2,"C103,C104",GCM188R71E105KA64D,Murata Electronics,"1 uF +-10 % 25V X7R 0603 (X7R required, not X5R)",C_0603_1608Metric,SMD,Yes
 3,6,"D101,D102,D103,D104,D105,D106",ESD2CANFD24DBZRQ1,Texas Instruments,"TVS diode, 2 lines, 24 V standoff, 2.5 pF, SOT-23-3 (TI SLVSFW5D)",SOT-23,SMD,No
-4,1,J101,RJHSE5380,Amphenol ICC,"Jack Modular Connector 8p8c (RJ45, Ethernet) right angle, Shielded, EMI Finger",RJ45_Amphenol_RJHSE5380,THT,No
+4,1,J101,B7B-XH-A,JST,"Connector Header Through Hole 7 position 0.098"" (2.50mm)",JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical,THT,No
 5,1,J102,SM04B-GHS-TB,JST,"Connector Header Surface Mount, Right Angle 4 position 0.049"" (1.25mm)",JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal,SMD,No
 6,1,J103,SM02B-GHS-TB,JST,"Connector Header Surface Mount, Right Angle 2 position 0.049"" (1.25mm)",JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal,SMD,No
 7,1,J104,SM03B-GHS-TB,JST,"Connector Header Surface Mount, Right Angle 3 position 0.049"" (1.25mm)",JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal,SMD,No

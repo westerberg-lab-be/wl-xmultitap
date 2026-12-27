@@ -12,8 +12,6 @@ T1C0.650
 T2C1.600
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
 T3C3.200
-; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
-T4C3.250
 %
 G90
 G05
@@ -29,7 +27,4 @@ T3
 X5.0Y-104.0
 X219.5Y-110.5
 X253.5Y-83.5
-T4
-X179.93Y-5.46
-X192.63Y-5.46
 M30

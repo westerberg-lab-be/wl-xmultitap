@@ -451,9 +451,9 @@ def test_the_expansion_headers_two_analog_grounds_are_apart():
 PANEL = {
     "hub": {"J701": (90, 12.7, 0), "J702": (90, 12.7, 0), "J801": (0, -12.45, 0.25), "J802": (0, -12.45, 0.25),
             "J803": (0, -12.45, 0.25), "J804": (0, -12.45, 0.25), "J805": (0, -12.45, 0.25),
-            "J1001": (0, -8.0, 0), "U401": (90, 9.4, 0), "U402": (90, 9.4, 0), "U503": (90, 8.89, 0),
+            "U401": (90, 9.4, 0), "U402": (90, 9.4, 0), "U503": (90, 8.89, 0),
             "U504": (90, 8.89, 0)},
-    "amb": {"J101": (0, -8.0, 0)},
+    "amb": {},  # its cable's header stands upright
     "air": {"J101": (180, 2.45, 0.8)},
     "standin": {"U102": (90, 9.4, 0), "U103": (90, 9.4, 0), "U104": (90, 8.89, 0), "U105": (90, 8.89, 0)},
 }
@@ -463,11 +463,11 @@ PANEL = {
 def test_every_panel_connector_on_the_front_edge(name):
     b = board(name)
     fps = b["fps"]
-    # The design's list (section 10) on the hub: 2 XLR, 5 BNC, the ambient cable, 2 Versatile Link and
-    # 2 ST; each is in PANEL, none twice (the booth's is on the panel itself, its room tested below).
+    # The design's list (section 10) on the hub: 2 XLR, 5 BNC, 2 Versatile Link and
+    # 2 ST; each is in PANEL, none twice (the booth's and the ambient cable's are on the panel itself, their room tested below).
     if name == "hub":
         kinds = [fps[r]["lib_id"].split(":")[1].split("_")[0] for r in PANEL["hub"]]
-        assert sorted(kinds) == sorted(["Jack", "Jack", "BNC", "BNC", "BNC", "BNC", "BNC", "RJ45",
+        assert sorted(kinds) == sorted(["Jack", "Jack", "BNC", "BNC", "BNC", "BNC", "BNC",
                                         "Broadcom", "Broadcom", "HFBR", "HFBR"]), kinds
     for ref, (rot, face, inset) in PANEL[name].items():
         fp = fps[ref]
@@ -1002,14 +1002,12 @@ def test_booth_esd_at_its_header():
 
 
 ESD_MM = 10.0  # an XLR's hot pin stands 8.8 mm from its ESD part, beside the cold pin (4.9 mm)
-# The ambient cable's RJ45 (J1001) keeps a courtyard 8.25 mm behind its pin rows, so its ESD parts
-# stand just behind it: 10.1 to 11.2 mm from the pins they guard (Task 15d), where Task 15c's stood
-# 15 and 18 mm off.
-AMB_ESD_MM = 11.5
+# The ambient cable's header (J1001) has its ESD parts just behind it, 4.5 to 7.5 mm from the pins they guard.
+AMB_ESD_MM = 7.5
 
 
 def test_ambient_esd_at_its_connector():
-    """(XH-051) Each of J1001's ESD parts stands just behind the RJ45: its protected pads within
+    """(XH-051) Each of J1001's ESD parts stands just behind that header: its protected pads within
     AMB_ESD_MM of J1001's pins on those nets, and its ground pad with its own via to GND within
     GROUND_VIA_MM."""
     b = board("hub")

@@ -6,6 +6,7 @@
     python3 hardware/gen/route_pcb.py hub --retext OLD NEW                 # a changed description, no routing
     python3 hardware/gen/route_pcb.py hub --carry FILE                     # a changed part in its place, no routing
     python3 hardware/gen/route_pcb.py hub --rework FILE                    # some parts and their copper changed, the rest kept
+    python3 hardware/gen/route_pcb.py hub --rework FILE --krt DIR          # and what that leaves open routed, nothing else
     python3 hardware/gen/route_pcb.py amb --ground-vias                    # GROUND_VIAS into the routed board, no routing
 
 The routing is KiCadRoutingTools' (MIT, https://github.com/drandyhaas/KiCadRoutingTools), its router
@@ -746,7 +747,7 @@ def rework(routed: str, before: str, placed: str, stamp: dict, pads: fanout.PadF
     """The present placement with the routed board's tracks and vias, for a change of a few parts and their copper that is no
     reason to route the whole board again: every track and via stays exactly where it is but
     - the generator's own that the generator no longer makes,
-    - every one of the nets in `regenerated`, whose copper the generator now makes whole, and
+    - every one of the nets in `regenerated`, whose copper the generator now makes whole, if it changed, and
     - each one that would touch new copper, or a pad of a new or changed part, of another net, and what leads nowhere without it.
     Copper the generator makes and the finished board had lost since (pruned, narrowed) stays out. `before` is gen_pcb.build's text
     the board was routed from. What this leaves open, the caller's DRC reports. Returns the text and what was taken out."""
@@ -758,6 +759,9 @@ def rework(routed: str, before: str, placed: str, stamp: dict, pads: fanout.PadF
         return {_ref(i): (i.split("\n")[0], re.search(r"\(at [^)]*\)", i)[0], re.findall(r'\(pad "([^"]*)"|\(net "([^"]*)"\)', i))
                 for i in _items(text) if _tag(i) == "footprint"}
     old, new, have = tracks(before), tracks(placed), tracks(routed)
+    def of(net, some):
+        return {b for b, i in some.items() if _ends(i)[0] == net}
+    regenerated = {n for n in regenerated if of(n, old) != of(n, new)}  # whole only where the generator's copper for it changed
     were = parts(before)
     # the pads of a new or moved part, and those a part that stays has on another net (its others clear what they always cleared)
     def nets(part):
@@ -786,6 +790,38 @@ def rework(routed: str, before: str, placed: str, stamp: dict, pads: fanout.PadF
     return base[:end] + text + base[end:], out
 
 
+def complete(board: str, out: Path, work: Path, krt: Path, python: str) -> int:
+    """Route what `rework` left open, and only those nets: every track and via there stays where it is (locked for the run)."""
+    names = sorted({m for v in _drc(out, work / "open.json")["unconnected_items"] for i in v["items"]
+                    for m in re.findall(r"\[([^\]]+)\]", i["description"])} - set(gen_pcb.GROUNDS))
+    if not names:
+        return 0
+    before = {_bare(i) for i in _items(out.read_text()) if _tag(i) in _TRACKS}
+    src, done = work / "open" / out.name, work / "closed" / out.name
+    for d in (src, done):
+        d.parent.mkdir()
+        for ext in ("kicad_pro", "kicad_dru"):
+            shutil.copy(HARDWARE / board / f"{board}.{ext}", d.with_suffix(f".{ext}"))
+    locked = _lock(out.read_text())
+    src.write_text(locked)
+    args = [python, str(krt / "py_router" / "route.py"), str(src), str(done), *ROUTER_ARGS, *LAYERS[board]]
+    k = args.index("--nets")
+    args[k + 1:k + 2] = names
+    run = subprocess.run(args, cwd=krt, capture_output=True, text=True)
+    print("open nets:", " ".join(names))
+    print("\n".join(line for line in (run.stdout + run.stderr).splitlines() if "Single-ended:" in line or "Multi-point:" in line))
+    if run.returncode != 0 or not done.exists():
+        print((run.stdout + run.stderr)[-3000:])
+        return 1
+    # only what the router added goes in: nothing of the board that was there is taken from its file
+    had = {_bare(i) for i in _items(locked) if _tag(i) in _TRACKS}
+    new = [i for i in _items(done.read_text()) if _tag(i) in _TRACKS and _bare(i) not in had]
+    lost = had - {_bare(i) for i in _items(done.read_text()) if _tag(i) in _TRACKS}
+    print(f"added {len(new)} tracks and vias to {len(before)}; the router dropped {len(lost)} of those")
+    out.write_text(add(out.read_text(), new))
+    return 0
+
+
 def add(text: str, copper: list[str]) -> str:
     end = text.rstrip().rindex(")")
     return text[:end] + "".join(f"\t{i}\n" for i in copper) + text[end:]
@@ -808,7 +844,8 @@ def main(argv=None) -> int:
                          "re-routed; FILE is gen_pcb.build's text that board was routed from")
     ap.add_argument("--rework", type=Path, metavar="FILE",
                     help="carry the committed board's tracks into the present placement but those the change touches (rework); "
-                         "FILE as for --carry; with --try, write the result there only")
+                         "FILE as for --carry; with --krt, what that leaves open is routed, nothing else; "
+                         "with --try, write the result there only")
     ap.add_argument("--ground-vias", action="store_true",
                     help="add the missing ones of GROUND_VIAS to the committed board, which is not re-routed, and refill")
     ap.add_argument("--freerouting", type=Path, metavar="JAR",
@@ -867,6 +904,8 @@ def main(argv=None) -> int:
                 shutil.copy(dest.with_suffix(f".{ext}"), out.with_suffix(f".{ext}"))
             pruned = 0
             if not fill(out, Path(tmp)):
+                return 1
+            if a.krt and complete(a.board, out, Path(tmp), a.krt.resolve(), a.krt_python):
                 return 1
             while n := prune_dangling(out, Path(tmp)):
                 pruned += n

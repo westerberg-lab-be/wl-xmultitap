@@ -44,7 +44,7 @@ Line#,Qty,Designator,MPN,Manufacturer,Description,Package,Type,Substitutes
 43,2,"J701,J702",NC3FAAH2,Neutrik,"XLR receptacle, 3-pole female, A series, horizontal PCB mount, through-hole",Jack_XLR_Neutrik_NC3FAAH2_Horizontal,THT,No
 44,5,"J801,J802,J803,J804,J805",31-5431,Amphenol RF,"BNC jack, right angle, 50 ohm, isolated, through-hole; not 031-5431-10RFX; DigiKey carries it",BNC_Amphenol_31-5431_Horizontal,THT,No
 45,1,J901,BM09B-GHS-TBT,JST,"Connector Header Surface Mount 9 position 0.049"" (1.25mm)",JST_GH_BM09B-GHS-TBT_1x09-1MP_P1.25mm_Vertical,SMD,No
-46,1,J1001,RJHSE5380,Amphenol ICC,"Jack Modular Connector 8p8c (RJ45, Ethernet) right angle, Shielded, EMI Finger",RJ45_Amphenol_RJHSE5380,THT,No
+46,1,J1001,B7B-XH-A,JST,"Connector Header Through Hole 7 position 0.098"" (2.50mm)",JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical,THT,No
 47,1,L101,SRP3212A-2R2M,Bourns,2.2 uH Shielded Inductor 4 A 73mOhm Max 1210 Flat Wire,L_Bourns_SRP3212A,SMD,No
 48,2,"L102,L103",B82462G4472M000,TDK Electronics,"4.7 uH Shielded Drum Core, Wirewound Inductor 2 A 40mOhm Max Nonstandard",L_TDK_B82462G4,SMD,No
 49,1,L201,AOTA-B201610S3R3-101-T,Abracon,3.3 uH Shielded Molded Inductor 2.1 A 140mOhm Max 0806 (2016 Metric),L_Abracon_AOTA-B201610,SMD,No

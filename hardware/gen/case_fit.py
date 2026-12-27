@@ -5,12 +5,18 @@ maker's drawing, so the panel's cut-outs and the standoffs come from one place.
 Heights are in mm above the bottom cover's inside face. Everything here is ARITH from the drawings
 named; the case's own figures are to be confirmed on the case received (XH-084).
 
-    python3 hardware/gen/case_fit.py      # the table of the case design's section 6
+    python3 hardware/gen/case_fit.py          # the tables of the case design's section 6
+    python3 hardware/gen/case_fit.py --draw   # docs/hardware/img/panel-sockets.svg, the three sockets' part of the panel
 """
 
 from __future__ import annotations
 
+import functools
+import sys
 from dataclasses import dataclass
+from pathlib import Path
+
+DRAWING = Path(__file__).resolve().parents[2] / "docs/hardware/img/panel-sockets.svg"
 
 # The standoffs, bottom cover to the board's underside: a stock length of both parts, WE 970170365
 # (WA-SPAII, polyamide, M3, 17.0 +-0.1 mm, 6 mm across flats; data sheet rev 001.003, 2023-09-28)
@@ -46,12 +52,73 @@ FRONT = {
     "NC3FAAH2": Front(12.5, 25.0, 3.6, "Ø22 with the PUSH tab's notch, two Ø3.2 at ±9.9 mm", "Neutrik ST-NC3FAAH2 index B, 17.11.08"),
     "31-5431": Front(8.18, 15.6, 4.1, "Ø12.83, flat 11.7",
                      "Amphenol RF 31-5431 rev L, 2012-10-02"),
-    "RJHSE5380": Front(6.73, 15.5, 3.18, "body-sized (XH-039)",
-                       "KiCad's STEP model: 13.46 body, its springs to 15.5; no drawing read, UNVERIFIED"),
     "AFBR-2624Z": Front(4.2, 7.6, 3.8, "the port's outline", "Broadcom AV02-4369EN p.3"),
     "AFBR-1624Z": Front(4.2, 7.6, 3.8, "the port's outline", "Broadcom AV02-4369EN p.3"),
     "HFBR-1414TZ": Front(5.1, 10.2, 3.6, "3/8-32 UNEF barrel", "Broadcom AV02-0176EN p.10"),
 }
+
+
+@dataclass(frozen=True)
+class Socket:
+    """A round socket mounted on the panel itself: its center (x from the board's left edge, height above the cover's inside),
+    its hole, the widest metal at the panel, front or rear, the plug's body in front, and its reach behind the panel."""
+
+    label: str
+    x: float
+    axis: float
+    hole: float
+    metal: float
+    plug: float
+    behind: float
+    part: str
+
+
+# The booth's two sockets and the ambient cable's (the PI, 2026-12-27: round outside connectors, no RJ45, no Hirose HR30), read in
+# the makers' drawings that day unless marked. The plugs' widths and all of the LIGHT's but its hole are UNVERIFIED. All three
+# shells are bare on the panel's inside copper, so on the case; none is on a contact.
+SOCKETS = (
+    Socket("LEVER", 157.1, 29.2, 16.1, 20.8, 20.0, 8.0, "Phoenix 1419690, M12 A-coded, 8 poles"),
+    Socket("BUTTON", 172.4, 39.5, 8.1, 11.5, 14.0, 7.6, "Tensility 54-00296, M8 A-coded, 3 poles"),
+    Socket("LIGHT", 188.0, 37.0, 10.1, 16.0, 13.0, 9.0, "Phoenix 1424229, M8 A-coded, 8 poles"),
+)
+APART = 0.5  # the least between two plugs, or a plug and the next socket's metal [call]
+TOOL = 2.0  # the least between two sockets' metal: a thin nut driver's wall [call]
+XH_MATED = 9.8  # the ambient lead's plug in J1001, above the board (from memory, UNVERIFIED)
+
+
+def socket_faults(sockets: tuple[Socket, ...] = SOCKETS) -> list[str]:
+    """What stops the three from standing in the panel together, inside their room behind it, and in the opening."""
+    import gen_pcb
+    lo, hi = opening()
+    left, right = room()
+    out = []
+    for s in sockets:
+        r = s.metal / 2
+        if s.x - r < left or s.x + r > right:
+            out.append(f"{s.label}: {s.x - r:.1f} to {s.x + r:.1f} mm, outside the room of {left:.1f} to {right:.1f}")
+        if s.axis - s.metal / 2 < max(lo, board_top()) or s.axis + s.metal / 2 > hi:
+            out.append(f"{s.label}: its metal does not stand between the board and the opening's upper edge")
+        if s.behind > gen_pcb.BOOTH_DEPTH:
+            out.append(f"{s.label}: {s.behind} mm behind the panel, {gen_pcb.BOOTH_DEPTH} free")
+        if s.x + r > left + gen_pcb.BOOTH_ROOM and s.axis - r < board_top() + XH_MATED:
+            out.append(f"{s.label}: not above J1001's plug, so its wires have no room to bend")
+    for i, a in enumerate(sockets):
+        for b in sockets[i + 1:]:
+            d = ((a.x - b.x) ** 2 + (a.axis - b.axis) ** 2) ** 0.5
+            for what, need in (("metal", (a.metal + b.metal) / 2 + TOOL - APART), ("plugs", (a.plug + b.plug) / 2),
+                               ("one's plug and the other's metal", max(a.plug + b.metal, a.metal + b.plug) / 2)):
+                if d < need + APART:
+                    out.append(f"{a.label} and {b.label}: {what} too close by {need + APART - d:.1f} mm")
+    return out
+
+
+@functools.cache
+def room() -> tuple[float, float]:
+    """The sockets' room along the panel, from the board's left edge: gen_pcb's booth room and the ambient socket's beside it."""
+    import gen_pcb
+    comps = gen_pcb.placement("hub")[0]
+    front, _ = gen_pcb.pack_front(comps, gen_pcb.HUB_FRONT, gen_pcb.HUB_FRONT_GAP)
+    return front[gen_pcb.BOOTH_FACE][0], front[gen_pcb.AMBIENT_FACE][0] + gen_pcb.AMBIENT_ROOM
 
 
 # The XLR's PUSH tab (Neutrik ST-NC3FAAH2 index B, read 2026-12-23): not dimensioned, so scaled from the
@@ -124,6 +191,63 @@ def table(standoff: float = STANDOFF) -> list[str]:
     return rows
 
 
+def socket_table() -> list[str]:
+    rows = ["| Socket | x | Axis | Hole | Widest metal | Part |", "|---|---|---|---|---|---|"]
+    return rows + [f"| {s.label} | {s.x:.1f} | {s.axis:.1f} | Ø{s.hole:g} | {s.metal:g} | {s.part} |"
+                   for s in SOCKETS]
+
+
+def draw() -> str:
+    """The three sockets' part of the front panel from the front, to scale, with what stands beside them."""
+    k, x0, x1, top = 14.0, 128.0, 213.0, 59.0  # px a mm; the x shown; the height at the picture's upper edge
+    w, h = (x1 - x0) * k, 58.0 * k
+    ink, quiet, hair, navy, teal = "#16202E", "#55606F", "#8894A6", "#030711", "#0A6E6B"
+    font = 'font-family="IBM Plex Sans, Helvetica, Arial, sans-serif"'
+    X, Y = (lambda x: (x - x0) * k), (lambda z: (top - z) * k)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" width="{w:g}" height="{h:g}" role="img" '
+           'aria-label="The three round sockets in the front panel, from the front, to scale">',
+           f'<rect width="{w:g}" height="{h:g}" fill="#FAF8F3"/>']
+    lo, hi = opening()
+
+    def line(xa, za, xb, zb, color, dash=""):
+        out.append(f'<line x1="{X(xa):.1f}" y1="{Y(za):.1f}" x2="{X(xb):.1f}" y2="{Y(zb):.1f}" stroke="{color}" stroke-width="1.5"{dash}/>')
+
+    def text(x, z, words, color=ink, size=17, anchor="middle", weight=400):
+        out.append(f'<text x="{X(x):.1f}" y="{Y(z):.1f}" {font} font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}">{words}</text>')
+
+    def circle(s_x, z, d, stroke, fill="none", dash=""):
+        out.append(f'<circle cx="{X(s_x):.1f}" cy="{Y(z):.1f}" r="{d / 2 * k:.1f}" fill="{fill}" stroke="{stroke}" stroke-width="2"{dash}/>')
+    dash = ' stroke-dasharray="7 5"'
+    for z, words in ((hi, "the case opening's upper edge, 45.7"), (board_top(), "the board's top face, 18.6")):
+        line(x0, z, x1, z, hair)
+        text(x0 + 0.6, z + (0.5 if z == hi else -1.5), words, quiet, 15, "start")
+    for z in room():
+        line(z, lo + 1.0, z, hi, hair, dash)
+    line(176.0, board_top() + XH_MATED, 196.9, board_top() + XH_MATED, quiet)
+    text(186.5, board_top() + 4.0, "J1001 with its plug, 10 mm behind", quiet, 15)
+    circle(136.65, board_top() + FRONT["31-5431"].axis, 12.83, navy, "#FFFFFF")
+    text(136.65, board_top() + FRONT["31-5431"].axis - 0.4, "BNC")
+    z = board_top() + FRONT["AFBR-2624Z"].axis
+    out.append(f'<rect x="{X(199.1):.1f}" y="{Y(z + 3.8):.1f}" width="{10.2 * k:.1f}" height="{7.6 * k:.1f}" fill="#FFFFFF" stroke="{navy}" stroke-width="2"/>')
+    text(204.2, z - 0.4, "fiber")
+    for s in SOCKETS:
+        circle(s.x, s.axis, s.plug, hair, "none", dash)
+        circle(s.x, s.axis, s.metal, teal)
+        circle(s.x, s.axis, s.hole, navy, "#FFFFFF")
+        text(s.x, s.axis + 0.1, s.label, ink, 15, weight=700)
+        text(s.x, s.axis - 1.4, f"Ø{s.hole:g}", ink, 15)
+        text(s.x, 53.5, f"x {s.x:.1f}, height {s.axis:.1f}", ink, 16)
+    text(x0 + 0.6, 57.0, "Millimeters: x from the board's left edge, height above the bottom cover's inside", ink, 17, "start", 700)
+    for z, color, words in ((10.5, teal, "widest metal of a socket; every shell joins the case"),
+                            (8.3, hair, "dashed: the plug's body in front (UNVERIFIED), and the sockets' room")):
+        line(x0 + 0.6, z + 0.4, x0 + 3.0, z + 0.4, color, dash if color == hair else "")
+        text(x0 + 3.6, z, words, ink, 16, "start")
+    return "\n".join([*out, "</svg>"]) + "\n"
+
+
 if __name__ == "__main__":
-    print("\n".join(table()))
-    print("\n".join(faults() + notch_faults()) or "every connector passes the opening")
+    if sys.argv[1:] == ["--draw"]:
+        DRAWING.write_text(draw(), encoding="utf-8")
+        sys.exit()
+    print("\n".join(table() + [""] + socket_table()))
+    print("\n".join(faults() + notch_faults() + socket_faults()) or "every connector passes the opening, and the three sockets their room")

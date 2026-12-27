@@ -201,4 +201,27 @@ def test_each_booth_socket_carries_one_input():
     used = [c for row in rows for c in (row[2],) if c != "-"]
     assert sorted(used) == ["1", "3", "4"]
     lever = [n for row in rows for n in re.findall(r"\d+", row[3])]
-    assert len(lever) == len(set(lever)) and max(map(int, lever)) <= 12, lever
+    assert len(lever) == len(set(lever)) and max(map(int, lever)) <= 8, lever
+    # A plug in the kiosk's front socket, the lab's other M12 of the type, breaks nothing: supply and ground where its are, no wire on its output (4).
+    at = {row[1]: set(re.findall(r"\d+", row[3])) for row in rows}
+    assert at["lever supply"] == {"3"} and {"7", "8"} <= at["lever return"] <= {"5", "7", "8"} and "4" not in lever, at
+    assert at["lever return"] == {"5", "7", "8"} and at["lever position"] == {"6"}, "the return on every neighbor of the position"
+
+
+def test_the_ambient_cables_table_is_the_boards():
+    """(The PI, 2026-12-27: no RJ45) parts.md's table from the M8 contacts to the header's pins against sheet_ambient's CABLE: each pair on
+    contacts side by side, ground beside each, 5 V and ground doubled over the cable, the shield on no pin."""
+    import sys
+    sys.path.insert(0, str(ROOT / "hardware/gen"))
+    from sheet_ambient import CABLE
+    text = PARTS_MD.read_text(encoding="utf-8").split("| M8 contact | Header pin | Signal |")[1].split("\n\n")[0]
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in text.splitlines()[2:]]
+    names = {"5 V": "5V"}
+    at = {names.get(s, s): (c, pin) for c, pin, s in rows if c != "shell"}
+    assert {pin: s for s, (_, pin) in at.items()} == {p: s for p, s in CABLE.items() if s != "SH"}
+    assert {s: re.findall(r"\d", c) for s, (c, _) in at.items()} == {
+        "DSCLP": ["1"], "DSCLM": ["2"], "GND": ["3", "7"], "5V": ["4", "8"], "DSDAP": ["5"], "DSDAM": ["6"]}
+    pins = {s: int(p) for p, s in CABLE.items()}
+    for plus, minus in (("DSCLP", "DSCLM"), ("DSDAP", "DSDAM")):
+        assert abs(pins[plus] - pins[minus]) == 1 and 1 in {abs(pins[k] - pins["GND"]) for k in (plus, minus)}
+    assert CABLE["1"] == "SH"

@@ -585,8 +585,8 @@ def test_xlr_pin1_and_bnc_shells_meet_the_star_point(netlists):
         assert net.net_of(j, "1") == "AGND" and net.net_of(j, "G") == "CASE", j
     for j in bncs:
         assert net.net_of(j, "2") == "AGND", j
-    for j in net.refs_of("RJ45_Shielded"):
-        assert net.net_of(j, "SH") == "CASE", j
+    (j,) = net.refs_of("Conn_01x07")  # the ambient cable's header
+    assert net.net_of(j, "1") == "CASE", j
     # AGND meets GND and CASE at the net ties and through no other part.
     ties = set()
     for ref, d in net.parts.items():

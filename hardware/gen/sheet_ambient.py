@@ -1,22 +1,23 @@
 """Sheet "ambient": the hub's end of the ambient light sensor's cable (design section 5.5), the sensor's
 own board (hardware/amb/, `build_board`) and the air sensor's (hardware/air/, `build_air`).
 
-    hub: I2C0 (I2C_SDA, I2C_SCL; 4.7 kOhm pull-ups on sheet "mcu") -> PCA9615 -> RJ45 -> twisted pairs
-    amb: RJ45 -> PCA9615 -> I2C (3.3 kOhm pull-ups) -> OPT4001 (ADDR to GND: address 1000100, 0x44)
+    hub: I2C0 (I2C_SDA, I2C_SCL; 4.7 kOhm pull-ups on sheet "mcu") -> PCA9615 -> JST XH header -> round socket, cable
+    amb: JST XH header -> PCA9615 -> I2C (3.3 kOhm pull-ups) -> OPT4001 (ADDR to GND: address 1000100, 0x44)
                                                     -> TLA2024 at 0x48: the door, alone
                                                     -> TLA2024 at 0x49: the air sensor (3 inputs), the spare switch
                                                     -> two links, not fitted -> the spare bus connector
     air: HDC3120 on a short lead: humidity and temperature as shares of its supply, no bus
 
-The cable is a shielded Cat 5 patch cable with locking plugs (T568B pairs): SCL on pins 1/2, SDA on 3/6,
-+5 V on 4 and 5, ground on 7 and 8. Each end of each pair is terminated as NXP's PCA9615 data sheet
+The cable is a shielded M8 cable with 8 poles between two round sockets, each on a lead into its board's 7-pin header (CABLE; the
+PI, 2026-12-27: no RJ45 but for networks). Its pairs are not twisted: docs/bring-up.md, 5.9, tests it. Each end of each pair is terminated as NXP's PCA9615 data sheet
 (Rev. 2, p.9) gives for VDD(B) = 5 V and Cat 5: 600 ohm (604, E96) from VDD(B) to D+, 120 ohm across,
 600 ohm from D- to ground, 100 ohm in parallel. VDD(B) is 5 V at both ends: the hub's +5V0 through its
 own TPS2553 (130 mA, FAULT on GPIO22), so a shorted cable cannot pull +5V0 down. The sensor board makes
 its 3.3 V with an LP5907 (SNVS798Q), whose 10 uF at most the hub's +3V3 is over.
 
 The cable's ground is the hub's GND, which meets AGND only at the star point (design section 11); the
-shield is CASE at the hub and left open at the sensor, so it carries no ground current.
+shield joins the case at the hub's panel socket and is left open at the sensor, so it carries no ground current. The header's pin 1
+is CASE at the hub and stays unwired in the lead.
 """
 
 from __future__ import annotations
@@ -31,20 +32,20 @@ FILE = "ambient.kicad_sch"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
 
-# RJ45 pin -> signal (T568B pairs), the same at both ends. parts.md's "Pins: ambient cable" holds it.
-CABLE = {"1": "DSCLP", "2": "DSCLM", "3": "DSDAP", "6": "DSDAM", "4": "5V", "5": "5V", "7": "GND", "8": "GND"}
+# Header pin -> signal, the same at both ends; parts.md's table in "PCA9615" holds it. Each pair has two pins side by
+# side, the ground lies between the pairs, and the 5 V and the shield are at the two ends.
+CABLE = {"1": "SH", "2": "DSCLP", "3": "DSCLM", "4": "GND", "5": "DSDAP", "6": "DSDAM", "7": "5V"}
 R_BIAS = "604"  # NXP's 600 ohm, E96
 R_TERM = "120"
 
 
 def dic_end(s: Sheet, side: str, vdd_a: str, vdd_b: str, sda: str, scl: str, shield: str | None) -> None:
-    """One end of the differential I2C link: PCA9615, both pairs' terminations, ESD, and the RJ45."""
+    """One end of the differential I2C link: PCA9615, both pairs' terminations, ESD, and the header."""
     d = {k: f"{side}_{k}" for k in ("DSCLP", "DSCLM", "DSDAP", "DSDAM")}
-    cable = {pin: (vdd_b if sig == "5V" else "GND" if sig == "GND" else d[sig]) for pin, sig in CABLE.items()}
-    cable["SH"] = shield
-    s.part("Connector", "RJ45_Shielded", "ambient cable", cable,
-           "Connector_RJ:RJ45_Amphenol_RJHSE5380", "J",
-           {"MPN": "RJHSE5380", "Function": "ambient light cable", "Note": "its drawing unread (XH-039)"})
+    d.update({"5V": vdd_b, "GND": "GND", "SH": shield})
+    s.part("Connector_Generic", "Conn_01x07", "ambient cable", {pin: d[sig] for pin, sig in CABLE.items()},
+           "Connector_JST:JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical", "J",
+           {"MPN": "B7B-XH-A", "Function": "ambient light cable", "Note": "a lead to the round socket; never the battery's plug"})
     s.part("Interface", "PCA9615DP", "PCA9615", {"1": vdd_a, "2": sda, "3": vdd_a, "4": scl, "5": "GND",
                                                   "6": d["DSCLM"], "7": d["DSCLP"], "8": d["DSDAP"],
                                                   "9": d["DSDAM"], "10": vdd_b},
@@ -67,7 +68,7 @@ def build(s: Sheet) -> None:
            "Package_TO_SOT_SMD:SOT-23", "D", {"MPN": "ESD2CANFD24DBZRQ1"})
     s.newline()
     dic_end(s, "AMB", "+3V3", "AMB_5V", "I2C_SDA", "I2C_SCL", "CASE")
-    s.note("Ambient light sensor's cable: shielded Cat 5, locking RJ45 plugs; the sensor board is hardware/amb/.",
+    s.note("Ambient light sensor's cable: by a lead to a round M8 socket in the panel, pin 1 unwired; the sensor board is hardware/amb/.",
            "AMB_FAULT_N low = the cable's 5 V is limiting (a short): ambient light not measured, reason 2.")
     test_point(s, "AMB_5V")  # Task 15e, review M-7: a bring-up test point, last so no reference moves
     # Hardware review 4 (m-3), last so no reference moves: the PCA9615's cable-side supply (pin 10) its
@@ -174,7 +175,7 @@ def build_board(s: Sheet) -> None:
            {"1": "BUS_SDA", "6": "BUS_SDA", "3": "BUS_SCL", "4": "BUS_SCL", "5": "+3V3", "2": "GND"},
            "Package_TO_SOT_SMD:SOT-23-6", "U", {"MPN": "USBLC6-2SC6"})
     s.note("wl-xmultitap ambient board: OPT4001 at the animal's head height, facing as the animal faces, with the door, a spare",
-           "switch and the air sensor's lead (design section 5.5). Cable to the hub: shielded Cat 5 (docs/hardware/parts.md).",
+           "switch and the air sensor's lead (design section 5.5). Cable to the hub: docs/hardware/parts.md.",
            "No light source on this board. Generated by hardware/gen/gen_hub.py.")
 
 
