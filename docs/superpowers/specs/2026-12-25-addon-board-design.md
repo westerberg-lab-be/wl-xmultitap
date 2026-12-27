@@ -11,7 +11,7 @@ Marks: **DATA SHEET**; **ARITH**, calculated (`python3 tools/addon_board.py` pri
 - **Power:** 0.68 W. At a 2 W hub, a pack's 49.0 h become 36.5 h (98 Wh, 2026-12-27).
 - **The clip near the animal is worked out twice** (section 7): A, from the hub; B, on its own battery behind an optocoupler. A qualified person judges; the owner chooses.
 - **The hub's expansion header becomes a keyed one** before the hub is ordered (section 0).
-- **Parts:** $103.86 with A, $152.19 with B, without the bare board, passives, rear panel, M12 sockets, cables or sensors.
+- **Parts:** $103.54 with A, $151.87 with B, without the bare board, passives, rear panel, M12 sockets, cables or sensors.
 
 ## 0. What the header gives
 
@@ -75,16 +75,16 @@ With that short, +5V_A carries at most 135 mA of 150 and its regulator reaches a
 | Signal | New values a second | Analog filter's delay at 1, 10, 50 Hz (ms) | Spread from part values | The mean adds | Hand-over adds | One number to undo it |
 |---|---|---|---|---|---|---|
 | Pulse | 6,250 | 0.418, 0.418, 0.419 | ±0.03 ms | 0.56 ms | 0.04 ms | **1.02 ms ± 0.03** |
-| Breath, probe | 6,250 | 0.618, 0.618, 0.618, and 0.11 for its amplifier | ±0.06 ms | 0.56 ms | 0.04 ms | **1.32 ms ± 0.06** |
+| Breath, probe | 6,250 | 0.458, 0.458, 0.459, and 0.05 for its amplifier | ±0.04 ms | 0.56 ms | 0.04 ms | **1.11 ms ± 0.04** |
 | Chair force | 6,250 | as pulse, and 0.03 for its amplifier | ±0.03 ms | 0.56 ms | 0.04 ms | **1.05 ms ± 0.03** |
 | Breath pressure, lever force | 6,250 | as pulse | ±0.03 ms | 0.56 ms | 0.04 ms | **1.02 ms ± 0.03** |
 
-The amplifiers' share comes from the INA188's typical bandwidth, 1.5 kHz at a gain of 1,000; its sheet gives no limits, so ±20 % of it is in the spread [call].
+The amplifiers' share comes from the INA188's typical bandwidth, 1.5 kHz at a gain of 1,000 and in proportion below it; its sheet gives no limits, so ±20 % of it is in the spread [call].
 
-**Where the hand-over ends [call]:** at the tick that begins the carrying frame's period, before that frame's first bit. A value converted at tick n is read 14 to 17.84 µs later, filtered on core 1 during the next frame, and put by core 0 in the frame that answers tick n + 2: two frames, 40 µs, held fixed by the firmware even when the value is ready sooner. **Not in 1.02 or 1.32 ms:** the time from that tick to the frame's first bit (at most 20 µs [target], the runbook's step 2.10) and the frame's 16.4 µs on the wire. This needs EXP_CONVST to fall at the tick itself; the firmware is not written.
+**Where the hand-over ends [call]:** at the tick that begins the carrying frame's period, before that frame's first bit. A value converted at tick n is read 14 to 17.84 µs later, filtered on core 1 during the next frame, and put by core 0 in the frame that answers tick n + 2: two frames, 40 µs, held fixed by the firmware even when the value is ready sooner. **Not in 1.02 or 1.11 ms:** the time from that tick to the frame's first bit (at most 20 µs [target], the runbook's step 2.10) and the frame's 16.4 µs on the wire. This needs EXP_CONVST to fall at the tick itself; the firmware is not written.
 
 - **For the board, one number undoes it:** its delay changes by under 0.001 ms from 1 to 50 Hz. Measuring each unit once removes the spread.
-- **State them apart:** 1.02 ms (pulse) and 1.32 ms (breath probe) are the board's. The sync box adds 0.21 ms (its figure), which already holds the 0.16 ms of the straight line it draws between values. Together 1.23 and 1.53 ms.
+- **State them apart:** 1.02 ms (pulse) and 1.11 ms (breath probe) are the board's. The sync box adds 0.21 ms (its figure), which already holds the 0.16 ms of the straight line it draws between values. Together 1.23 and 1.32 ms.
 - On the link a value is 0 to 0.14 ms old, by its place in the eight-frame repeat; the frame counter tells which, so a reader can remove it.
 - **With version B of the clip** the pulse has 1.05 ms ± 0.03, 1.26 with the box ‡.
 - **For the sensors themselves it does not.** The clip's own delay changes with frequency (the sensors' session). The breath probe's 0.1 s lag, taken as first order, delays 89, 22 and 5 ms at 1, 10 and 50 Hz; the pressure sensor's (under 5 ms) 5.0, 4.8 and 3.2 ms. These add to the table.
@@ -100,7 +100,7 @@ The amplifiers' share comes from the INA188's typical bandwidth, 1.5 kHz at a ga
 | 1 | Lever force |
 | 2 | The 5 V of lever force and breath pressure, behind their switch |
 | 3 | The chair cells' 2.5 V |
-| 4 | None: tied to AGND through 1 kΩ. A reading there tests the converter [call] |
+| 4 | The level of the breath probe's wires, which tells a bare tip that touches (section 5) |
 | 5 | Pulse |
 | 6 | Breath, probe |
 | 7 | Breath, pressure |
@@ -145,14 +145,14 @@ A supply more than 5 % off [call] makes its sensors not measured, reason 2. **In
 | Lever force, FX293X | 0.5 to 4.5 V for 0 to 111 N (25 lbf) | × 0.80, buffer | 0.3 mN in 100 Hz; link step 4.2 mN | 0 to 5.1 V |
 | Pulse clip | 0.3 to about 3 V, resting near 1.6 V | section 7 | 7 or 8 µV in 50 Hz | section 7 |
 | Breath pressure, SDP816 | 10 to 90 % of supply | × 0.80, buffer | below the sensor's own 0.5 mV | 0 to 5.1 V |
-| Breath probe, IT-18 | about 41 µV/°C | INA188, gain 1,003, mid-supply | 106 nV in 20 Hz, 2.6 m°C | ±1.9 mV, about ±44 °C |
+| Breath probe, IT-18 | about 41 µV/°C | INA188, gain 501, mid-supply | 669 nV in 20 Hz, 16 m°C | ±3.8 mV, about ±88 °C |
 | Chair force, four 50 kg cells | 10.2 µV/N each at 2.5 V | INA188 each, gain 251 | 15 mN in 20 Hz, the sum | rated 490 N each; clips near 625 N |
 | Trial inputs | 0 to 5 V | × 0.80, buffer | 7 µV in 50 Hz | 0 to 5.1 V |
 
 The noise leaves out supplies, cable pick-up and the sensor. The bridges' amplifiers must still be simulated before drawing.
 
 - **The chair's cells** each have an amplifier. The firmware adds them and sends one channel at 4 mV/N; its step, 38 mN, is larger than the noise. If one cell is dead the sum is not measured, reason 2, and a slow word names the cell.
-- **A cut signal wire can't look like a force.** Each cell's plus wire has 10 MΩ to AGND and its minus wire 10 MΩ to the 2.5 V supply, at the socket; **nothing else joins the signal wires of two cells**. The amplifier's zero is at 1.0 V. SIMULATED with idealized amplifiers (`tools/addon_cell_faults.py`; TI's own model was not used):
+- **A cut signal wire can't look like a force.** Each cell's plus wire has 10 MΩ to AGND and its minus wire 10 MΩ to the 2.5 V supply, at the socket; **nothing else joins the signal wires of two cells**. The amplifier's zero is at 1.0 V. SIMULATED with idealized amplifiers (`tools/addon_input_faults.py`; TI's own model was not used):
 
   | A cell's wires | Amplifier's output |
   |---|---|
@@ -165,7 +165,7 @@ The noise leaves out supplies, cable pick-up and the sensor. The bridges' amplif
   So a cell below 0.5 or above 2.9 V is not measured [call]. The first drawing had the pulls the other way round and the zero at 0.5 V: a cut minus wire then read 2.6 to 3.0 V, a believable 850 N (found by the schematic's review). The pulls move each cell's zero by about 6 N, a constant.
 - **Where a cell clips:** the bridges' low common mode ends the amplifier's range near 2.6 V (UNVERIFIED, from the sheet's graphs), 1.6 V above no load. At the earlier gain of 404 that was 388 N, below the cell's rating; at 251 it is 625 N (64 kg). The link's scale ends at 1,188 N for the sum.
 - **Drift:** the INA188 drifts at most 0.2 µV/°C, 0.2 N per cell for 10 °C.
-- **Protection:** at least 63 kΩ (10 kΩ for the probe, 1 kΩ for the cells) in series, low-leakage clamps (BAV199) and a transient suppressor at each socket (ESD2CANFD24, as on the hub). With the limited supplies this also covers hot-plugging. The clamps go to +5V_A and AGND [call]. A radar on its own battery, plugged in while the hub is off, can feed at most about 5 mA a wire through them, in the cells' socket (1 kΩ); its own inputs pass under 0.1 mA (ARITH). Shields: under "Sockets".
+- **Protection:** at least 63 kΩ (200 kΩ for the probe, 1 kΩ for the cells) in series, low-leakage clamps (BAV199; none on the probe, section 5) and a transient suppressor at each socket (ESD2CANFD24, as on the hub). With the limited supplies this also covers hot-plugging. The clamps go to +5V_A and AGND [call]. A radar on its own battery, plugged in while the hub is off, can feed at most about 5 mA a wire through them, in the cells' socket (1 kΩ); its own inputs pass under 0.1 mA (ARITH). Shields: under "Sockets".
 - **Cable:** up to 2 m [call], shielded; the IT-18 has its own 1.0 m lead, and the cells' 0.35 m leads end in a junction box on the chair.
 
 ### Sockets
@@ -228,7 +228,7 @@ Limits are ARITH from data sheets; the readings marked † must be measured firs
 | Pulse | Section 7 | 1 or 2 | Off the ear: mid-level and noise. Only a missing rhythm shows it |
 | Chair cells | Signal wire cut: the amplifier below 0.5 V (section 3). Excitation wire cut: input 16 falls by 31 of 124 mV, and the cell that went to zero is the one | 2 | Signal wires shorted together: reads as no load; flagged only as "too light" against the empty chair (reason 8) |
 | Chair cells, supply shorted or overloaded | **The amplifiers alone would show "no load".** Shorted: input 3 falls from 2.5 V to near 0. Leaking: input 16 rises above its upper limit. Either one: not measured, and for 200 ms after the last bad reading, longer than the switch's longest pause of 160 ms | 2 | A leak too small to leave input 16's window |
-| Breath probe | Cut or unplugged: 10 MΩ on the lead's side of the series resistors pulls the amplifier to a rail | 1 or 2 | Shorted lead: reads the short's temperature, a flat line. **The probe's bare tip on an animal that is itself joined to the hub's ground:** both amplifier inputs go to about 0 V, outside their range, and the reading stands still at mid-scale (SIMULATED on idealized amplifiers); up to about 2.5 µA then flows from the bias resistors through the animal (ARITH). Whether the tip is insulated is asked of the sensors' session |
+| Breath probe | **Cut or unplugged:** the amplifier goes above 4.8 V, and input 4 rises from 2.0 to 2.5 V. **A bare tip on an animal joined to the hub's ground:** the amplifier alone would show a still line at mid-scale, but input 4 falls: to 0.3 V or less through 1 MΩ, 0.9 V through 10 MΩ. Valid from 1.85 to 2.25 V [call] (all SIMULATED on idealized amplifiers, `tools/addon_input_faults.py`) | 1 or 2 | Shorted lead: reads the short's temperature, a flat line. A touch through more than about 100 MΩ: under 0.1 V on input 4 |
 
 **Input 14** (checked on both sides, section 3) reads the voltage at the force sensor's return. That return goes through 17.4 Ω and then through pressure's 4.7 Ω, so force counts with 22.1 Ω and pressure with 4.7, added by the circuit itself: about 66 mV and 18 to 26 mV before adding. The sizes differ so that the step tells which current is gone. The force sensor stands on this voltage, so the firmware subtracts input 14 from the force signal.
 
@@ -236,7 +236,22 @@ Limits are ARITH from data sheets; the readings marked † must be measured firs
 
 ## 5. The breath probe's amplifier
 
-**INA188IDR** ($5.01, 8,673 in stock), the same part as for the chair's cells. **No cold junction:** a relative temperature is enough (settled), and the channel's scale word says so. **The socket's slow drift stays in range:** the range is ±44 °C between tip and socket, and with breath and socket both between 15 and 40 °C they differ by at most 25 °C. A socket that warms by 10 °C over hours moves the reading by 10 °C, far slower than a breath; the amplifier adds 0.05 °C.
+**Drawn as if the tip were bare.** The maker calls the IT-18 "totally sheathed" and "isolated", without a figure (its page, read by the sensors' session 2026-12-27), and a sheath can be bitten or worn. So the circuit, and not the sheath, limits the current. The plus wire goes to +5V_A through 3 × 10 MΩ, the minus wire to AGND through 2 × 10 MΩ, and each to the amplifier through 2 × 100 kΩ. No clamp to +5V_A stands on these wires: it would be one more part whose failure feeds them.
+
+| From a bare tip into an animal at the hub's ground (ARITH, +5V_A at 5.27 V) | µA |
+|---|---|
+| In use | 0.18 |
+| One 10 MΩ resistor shorted | 0.26 |
+| The amplifier failed, one input at its supply | 26 |
+| The amplifier failed, both inputs at its supply | 53 |
+
+What is acceptable is for the qualified person to say (section 7). The table leaves out the leads touching a supply before the resistors; no supply comes within 3 mm of them on the board, and none is in the socket.
+
+**Input 4 reads the wires' level** through an amplifier of its own (MCP6001), taken at the INA188's gain pin: 2.02 V in use. A tip that touches pulls it down (section 4).
+
+**The price:** noise of 16 m°C in 20 Hz instead of 2.6, half of it from the resistors, and an offset of up to 12 °C from the amplifier's own input currents, which is steady and leaves the relative reading alone. **Hum is open:** the wires hang on 12 MΩ, and the probe's own 1 m lead may be unshielded. A place for 1 nF from the lead to AGND is on the board, not fitted; if the bench asks for it, it holds 2 nC at 2 V, which goes through whatever the tip touches first.
+
+**INA188IDR** ($5.01, 8,673 in stock), the same part as for the chair's cells. **No cold junction:** a relative temperature is enough (settled), and the channel's scale word says so. **The socket's slow drift stays in range:** the range is ±88 °C between tip and socket, less up to 12 °C of offset, and with breath and socket both between 15 and 40 °C they differ by at most 25 °C. A socket that warms by 10 °C over hours moves the reading by 10 °C, far slower than a breath; the amplifier adds 0.05 °C.
 
 **Left out:** AD8495, AD8497 and INA333 (no stock); INA826 ($6.65, 268 in stock): it saves 0.13 W, but drifts ten times more, is noisier here and costs more.
 
@@ -365,7 +380,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
 | Each day | Check that no USB cable or charger is on the hub | The same check, for the other sensors; look at the battery flag; unplug the clip after use. About once a month: new alkaline cells and the ohmmeter check |
 | **Cannot cover** | Mains or any other voltage that reaches the hub's ground, by a path listed here or not | A barrier that shorts or weakens between checks. Faults on the animal's side |
 
-**Neither covers** the current between the clip's own leads if both touch the animal, the clip's peak, its heat, or **the other sensors**: the breath probe near the nostril, the lever and the chair stay joined to the hub. If the probe's bare tip touches the animal, it is itself the second path (through 10 kΩ or more to a supply, 0.5 mA at 5 V, but its shield and ground are to be checked), also in version B.
+**Neither covers** the current between the clip's own leads if both touch the animal, the clip's peak, its heat, or **the other sensors**: the breath probe near the nostril, the lever and the chair stay joined to the hub. If the probe's bare tip touches the animal, it is itself the second path (section 5 gives its current; its shield and ground are to be checked), also in version B.
 
 ## 8. Place, heat and cables
 
@@ -375,7 +390,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
 - **The clip's two versions on this board [call, 2026-12-27]:** version A's parts have their places and stay empty. Version B, or an amplifier of the clip's own if test A asks for one, goes on a small board of its own, joined by a 5-way header (5 V through 110 Ω, signal, flag, two grounds), which stays empty too. So B's barrier, slot and battery side cross no copper of this board, and section 7's distances are kept there. From the sensors' session, 2026-12-27:
   - **Never both at once:** any part of version A would be a path around B's barrier. It is written on the schematic and on the board. With B fitted, bring-up measures the resistance from every contact of the clip's socket to AGND and to +5V_A, before a clip is plugged in.
   - **The barrier includes the mechanics:** the small board's screws and standoffs, the wires to the clip's socket and the battery holder, and whatever a loosened wire could touch in the case keep section 7's distances too.
-  - **The header can't mislead:** it is a shrouded 5-way with one way in. Unplugged, input 5 rests at 0 V, which is outside the clip's band: not measured. **Open:** whether the probe's 3-way plug can enter the clip's headers; coding pins are to be chosen with the maker's drawing.
+  - **The header can't mislead:** it is a shrouded 5-way with one way in. Unplugged, input 5 rests at 0 V, which is outside the clip's band: not measured. The probe's header is of another family with 2.0 mm between its contacts (JST PH), so its plug cannot enter the clip's headers.
 - **A cracked capacitor:** those straight on +5V_A and +3V3 have no switch of this board before them, only the hub's regulators. By their limits and heat these feed a soft short with about 1.2 W on +5V_A and 0.5 W on +3V3 (ARITH), without end. So those capacitors stand at least 6 mm off the screws' keep-outs, 4 mm off the edges and 2.5 mm off every header, and **soft-ended types of the same size are to be chosen before the order** (XH-171).
 - **Heat:** 0.68 W in a closed case. The hub's +3V3 regulator reaches about 106 °C at full load (ARITH), under its 125 °C.
 
@@ -402,7 +417,7 @@ The two after `MPJ-T-F` are version A's; the last ten are version B's.
 | `TPS22943DCKR` | 2 | 1.41 | 18,255 |
 | `TPS3839K50DBZR` | 1 | 0.53 | 1,829 |
 | `LP5907MFX-2.5/NOPB` | 1 | 0.89 | 13,955 |
-| `BAV199LT1G` | 16 | 0.16 | 422,504 |
+| `BAV199LT1G` | 14 | 0.16 | 422,504 |
 | `BHR-12-VUA` | 1 | 0.61 | 4,442 |
 | `FCS-12-SG` | 2 | 0.43 | 10,266 |
 | `HR30-6R-6S(71)` | 1 | 11.76 | 1,508 |
@@ -420,7 +435,7 @@ The two after `MPJ-T-F` are version A's; the last ten are version B's.
 | `BX0013/1` | 1 | 28.07 | 120 |
 | `LR6XWA/BXU` | 3 | 0.49 | 895,891 |
 
-**Common $102.74; A adds $1.12, total $103.86; B adds $49.45, total $152.19.** UNVERIFIED: every figure of the HCNR201, MEJ2S0505SC, suppressor, BAV199, zeners, fuse, VO617A, BSS84, holder and connectors. **The five M12 sockets come on top:** about $126 at $25.18 each (Phoenix 1419690, RSP Supply's page, 2026-12-27; not yet a lab standard). `TPS22941DCKR` (one), `ESD2CANFD24DBZRQ1` (nine), the JST XH headers and the Phoenix MC 1,5 headers for probe and clip were not looked up at DigiKey. Version A's one suppressor and the parts of its watch are not in the sums; nor is version B's own small board. Not priced: bare board, passives, rear panel, mating plugs, cables, assembly.
+**Common $102.42; A adds $1.12, total $103.54; B adds $49.45, total $151.87.** UNVERIFIED: every figure of the HCNR201, MEJ2S0505SC, suppressor, BAV199, zeners, fuse, VO617A, BSS84, holder and connectors. **The five M12 sockets come on top:** about $126 at $25.18 each (Phoenix 1419690, RSP Supply's page, 2026-12-27; not yet a lab standard). `TPS22941DCKR` (one), `ESD2CANFD24DBZRQ1` (nine), `MCP6001T-I/OT` and `B3B-PH-K` (one each), the JST XH headers and the Phoenix MC 1,5 headers for the clip were not looked up at DigiKey. Version A's one suppressor and the parts of its watch are not in the sums; nor is version B's own small board. Not priced: bare board, passives, rear panel, mating plugs, cables, assembly.
 
 ## 11. Open questions
 
@@ -433,4 +448,4 @@ Settled 2026-12-27: the clip's plug is of its own kind, and the rear panel becom
 
 **For the sensors' session:** does the clip give enough signal at 3.1 V? Settled: relative breath temperature, one summed chair force with a dead cell flagged, nothing above 100 Hz, the radar on its own battery.
 
-**Not checked:** the type T slope and the IT-18's plug are UNVERIFIED; no circuit was simulated; the battery's capacity and the clip's current at 3 V are assumed.
+**Not checked:** the type T slope and the IT-18's plug are UNVERIFIED; only the chair cells' and the probe's wire faults were simulated, on idealized amplifiers; the battery's capacity and the clip's current at 3 V are assumed.

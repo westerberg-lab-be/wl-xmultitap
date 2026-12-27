@@ -50,6 +50,11 @@ MCP6004 = Part(
     right=(_n("1", "OUTA", OUT), _n("4", "VDD", PI), _n("7", "OUTB", OUT), None, _n("8", "OUTC", OUT), _n("11", "VSS", PI),
            _n("14", "OUTD", OUT)),
 )
+MCP6001 = Part(
+    "MCP6001", "U", "Package_TO_SOT_SMD:SOT-23-5", "One 1 MHz rail-to-rail op-amp, SOT-23-5 (the plain version, not R or U)",
+    "Microchip DS20001733L Table 3-1",
+    left=(_n("3", "IN+", IN), _n("4", "IN-", IN)), right=(_n("5", "VDD", PI), _n("1", "OUT", OUT), _n("2", "VSS", PI)),
+)
 # Two diodes in series: 1 anode, 3 the joint, 2 cathode (the sheet's first page and case 318 style 11).
 BAV199 = Part(
     "BAV199", "D", "Package_TO_SOT_SMD:SOT-23", "Two low-leakage diodes in series, 70 V, SOT-23", "onsemi BAV199LT1/D p.1, style 11",
@@ -64,7 +69,7 @@ TLV3012 = Part(
     left=(_n("3", "IN+", IN), _n("4", "IN-", IN), _n("5", "REF", OUT)), right=(_n("6", "V+", PI), _n("1", "OUT", OUT), _n("2", "V-", PI)),
 )
 
-PARTS = (ADS8332, INA188, REF3440T, TPS22943, TPS22941, MCP6004, BAV199, LM4040, TLV3012)
+PARTS = (ADS8332, INA188, REF3440T, TPS22943, TPS22941, MCP6004, MCP6001, BAV199, LM4040, TLV3012)
 
 
 def library_text() -> str:

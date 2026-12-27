@@ -32,7 +32,7 @@ FIDS = {"FID1": (11.5, H - 3.0), "FID2": (W - 11.5, H - 3.0), "FID3": (W - 11.5,
 HEADERS = ("J108", "J109", "J106", "J102", "J103", "J104", "J105", "J107")  # left to right along the top edge
 CLIP_X = 57.0  # the clip's end of the board: left of this, no +5V_A plane
 POWERED = ("+5V_A", "+3V3", "CLIPA_REF", "CLIPA_FEED", "MOD_5V", "ADC_VBD", "VREF", "SENS_5V", "CELL_3V3", "CELL_2V5", "V2R0", "V1R0")
-LEADS = ("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN")
+LEADS = ("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN", "PROBE_P", "PROBE_N")
 LEAD_GAP = 3.0  # the design, section 7
 # A capacitor straight across +5V_A or +3V3 can crack into a soft short that only the hub's regulator limits: it stands off
 # the screws, the board's edges and the headers people push plugs onto (courtyard to courtyard, mm).
@@ -52,7 +52,7 @@ def rules() -> str:
     mine = " || ".join(f"A.NetName == '{n}'" for n in LEADS)
     theirs = " || ".join(f"B.NetName == '{n}'" for n in POWERED)
     return board_rules.dru_text(NAME).replace("gen_hub.py from hardware/gen/board_rules.py", "gen_addon.py from hardware/gen/addon_pcb.py") + f"""
-# The clip's leads: no supply within {LEAD_GAP} mm, so that no one bridge gets past a limit (the design, section 7).
+# The clip's and the probe's leads: no supply within {LEAD_GAP} mm, so that no one bridge gets past a limit (the design).
 (rule "clip leads off the supplies"
   (condition "({mine}) && ({theirs})")
   (constraint clearance (min {LEAD_GAP}mm)))
@@ -65,7 +65,7 @@ STACKUP = kp.four_layer_stackup(outer_cu=0.035, inner_cu=0.035, prepreg=0.2, cor
 
 g.NAME_LINE[NAME] = ("wl-xmultitap add-on rev A", 95.0, H - 1.9, 1.5)
 g.SILK[NAME] = (("CLIP: VERSION A OR A MODULE, NEVER BOTH", 34.5, H - 1.9, 1.0), ("CLIP A", 21.6, 12.7, 1.0), ("CLIP MODULE", 45.8, 12.7, 1.0),
-                ("PROBE", 64.2, 12.7, 1.0), ("FORCE", 77.2, 8.4, 1.0), ("PRESSURE", 91.3, 8.4, 1.0), ("CELLS 1 2", 109.2, 8.4, 1.0),
+                ("PROBE", 61.0, 12.7, 1.0), ("FORCE", 77.2, 8.4, 1.0), ("PRESSURE", 91.3, 8.4, 1.0), ("CELLS 1 2", 109.2, 8.4, 1.0),
                 ("CELLS 3 4", 128.2, 8.4, 1.0), ("TRIAL", 149.7, 8.4, 1.0), ("HUB J601", 176.4, 38.9, 1.0))
 
 # The chips and the clip's ladder, each at a place of its own: (x, y, rotation).
@@ -74,7 +74,7 @@ FIXED = {
     "U104": (162.0, 17.0, 0), "U105": (162.0, 36.0, 0),
     "U113": (64.0, 23.0, 0),
     "U109": (105.0, 22.0, 0), "U110": (114.6, 22.0, 0), "U111": (124.2, 22.0, 0), "U112": (133.8, 22.0, 0),
-    "U116": (78.0, 35.0, 0), "U117": (119.5, 38.0, 0), "U118": (142.5, 38.0, 0),
+    "U114": (66.0, 32.5, 0), "U117": (80.0, 36.0, 0), "U118": (119.5, 38.0, 0), "U119": (142.5, 38.0, 0),
 }
 # Which strip of the board a part belongs to, by the nets it carries (first match); y from below the headers.
 TOP = 13.7
@@ -88,12 +88,12 @@ STRIPS = (
     (r"CELL3_[PNARO12F]$|CELL3_[PN]A|CELL3_RG", (118.5, 9.5, 129.5, 47.0)), (r"CELL4", (128.5, 9.5, 139.0, 47.0)),
     (r"CELL_", (98.0, 9.5, 140.0, 47.0)),
     (r"RADAR|V2R0|V1R0", (136.0, 9.5, 157.0, 47.0)),
-    (r"ADC_|CHAIN|EXP_|VREF|A5_GOOD|AIN4|MUX", (150.0, 9.5, 187.0, 47.0)),
+    (r"ADC_|CHAIN|EXP_|VREF|A5_GOOD|MUX", (150.0, 9.5, 187.0, 47.0)),
 )
 
 
 def plan(comps):
-    p = g.Placer(comps, W, H, margin=0.35, margins={"U104": 1.0, "U105": 1.0, "U116": 0.7, "U117": 0.7, "U118": 0.7}, edge=0.5)
+    p = g.Placer(comps, W, H, margin=0.35, margins={"U104": 1.0, "U105": 1.0, "U117": 0.7, "U118": 0.7, "U119": 0.7}, edge=0.5)
     zones = g._bare_holes(p, HOLES, g.MOUNT_KEEP)
     for x, y in FIDS.values():
         k = g.FIDUCIAL_KEEP
@@ -107,7 +107,7 @@ def plan(comps):
         box, _ = g.geometry(comps[ref].lib, comps[ref].mod)
         b = g.placed_box(box, 0, 0, 180)
         p.fix(ref, x - b[0], (-0.5 if comps[ref].lib.endswith("MC") else 0.6) - b[1], 180)
-        x += b[2] - b[0] + 0.65
+        x = max(x + b[2] - b[0] + 0.65, 71.8 if ref == "J106" else 0)
     for ref, at in FIXED.items():
         p.fix(ref, *at)
     p.block((169.4, 10.6, 171.2, 13.8))  # the header's pin 1 mark
@@ -155,7 +155,7 @@ def plan(comps):
             for kind in "CR":
                 ref = next(r for r in left() if r[0] == kind and net in comps[r].pads.values())
                 beside(ref, [(net, pin(ic, num))], 9.0)
-    for ic in ("U109", "U110", "U111", "U112", "U113", "U116", "U117", "U118"):
+    for ic in ("U109", "U110", "U111", "U112", "U113", "U114", "U117", "U118", "U119"):
         cap_at(ic, "+5V_A", "100n")
         if comps[ic].value == "INA188":
             rg = next(r for r in left() if r[0] == "R" and any(n.endswith("_RGA") for n in comps[r].pads.values())

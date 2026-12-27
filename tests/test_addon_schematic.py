@@ -177,7 +177,7 @@ def test_no_socket_gives_more_than_its_supply(net):
     assert net.at(ldo, 1) == net.at(cell, 1)
     for s in ("chair cells 1 and 2", "chair cells 3 and 4"):
         assert net.at(net.fn(s), 1) == net.at(ldo, 5) and net.between(net.at(net.fn(s), 6), "AGND") == ["4.99"]
-        # Plus wires to AGND, minus wires to 2.5 V (tools/addon_cell_faults.py says why not the other way).
+        # Plus wires to AGND, minus wires to 2.5 V (tools/addon_input_faults.py says why not the other way).
         for pin, end, other in ((2, "AGND", "CELL_2V5"), (3, "CELL_2V5", "AGND"), (4, "AGND", "CELL_2V5"), (5, "CELL_2V5", "AGND")):
             assert net.between(net.at(net.fn(s), pin), end) == ["10M"] and not net.between(net.at(net.fn(s), pin), other)
     # No supply net on the trial or the probe socket.
@@ -188,7 +188,7 @@ def test_no_socket_gives_more_than_its_supply(net):
 
 def test_neither_version_of_the_clip_is_fitted(net):
     marked = {r: d["fields"]["Version"] for r, d in net.parts.items() if "Version" in d["fields"]}
-    assert set(marked.values()) == {"clip A", "clip A watch", "clip module"}
+    assert set(marked.values()) == {"clip A", "clip A watch", "clip module", "if hum"}
     text = SCH.read_text(encoding="utf-8")
     fitted = {}
     for block in re.split(r"\n\t\(symbol\n", text)[1:]:
@@ -286,26 +286,92 @@ def test_each_cell_and_the_probe_have_their_own_amplifier_the_right_way_round(ne
     amps = {}
     for function, plus, minus, series, gain in (("chair cells 1 and 2", 2, 3, "1k", "200"), ("chair cells 1 and 2", 4, 5, "1k", "200"),
                                                 ("chair cells 3 and 4", 2, 3, "1k", "200"), ("chair cells 3 and 4", 4, 5, "1k", "200"),
-                                                ("breath probe", 1, 2, "10k", "49.9")):
+                                                ("breath probe", 1, 2, "100k 100k", "100")):
         j = net.fn(function)
-        hits = [u for u in net.of("INA188") if net.between(net.at(j, plus), net.at(u, 3)) == [series]
-                and net.between(net.at(j, minus), net.at(u, 2)) == [series]]
+        hits = [u for u in net.of("INA188") if through(net, net.at(j, plus), net.at(u, 3)) == series.split()
+                and through(net, net.at(j, minus), net.at(u, 2)) == series.split()]
         assert len(hits) == 1, (function, plus, minus, hits)
         u, = hits
         amps[u] = function
         assert net.between(net.at(u, 1), net.at(u, 8)) == [gain]
-        assert net.between(net.at(u, 3), net.at(u, 2), "C") == ["10n"]
+        probe = function == "breath probe"
+        assert net.between(net.at(u, 3), net.at(u, 2), "C") == (["100p"] if probe else ["10n"])
         for pin in (2, 3):
-            clamped(net, net.at(u, pin))
+            if not probe:
+                clamped(net, net.at(u, pin))
     assert len(amps) == 5
     j = net.fn("breath probe")
-    assert net.between(net.at(j, 1), "+5V_A") == ["10M"] and net.between(net.at(j, 2), "V2R0") == ["1M"] and net.at(j, 3) == "AGND"
+    assert net.at(j, 3) == "AGND"
 
 
 def clamped(net, name: str) -> None:
     """One BAV199: its joint on the net, anode on AGND, cathode on +5V_A."""
     d, = [r for r, p in net.nets[name] if net.parts[r]["part"] == "BAV199" and p == "3"]
     assert (net.at(d, 1), net.at(d, 2)) == ("AGND", "+5V_A"), d
+
+
+def through(net, a: str, b: str) -> list[str]:
+    """The resistors from net `a` to net `b`: one, or two in line over a net that nothing else but a third such pair shares."""
+    one = net.between(a, b)
+    if one:
+        return one
+    for n in net.nets:
+        if n not in (a, b) and len(net.nets[n]) == 2 and net.between(a, n) and net.between(n, b):
+            return net.between(a, n) + net.between(n, b)
+    return []
+
+
+def test_the_breath_probe_can_send_little_into_an_animal_and_tells_a_touching_tip(net):
+    """Everything on the probe's two wires: 30 M to the supply, 20 M to AGND, 200 k to the amplifier, a suppressor to AGND and
+    a capacitor that is not fitted. Nothing else, so that no other part can feed them."""
+    j = net.fn("breath probe")
+    plus, minus = net.at(j, 1), net.at(j, 2)
+
+    def far(n: str, rail: str) -> list[str]:
+        """Every resistor in line from `n` to `rail`, over nets of two pins."""
+        for r, p in sorted(net.nets[n]):
+            if net.parts[r]["part"] != "R":
+                continue
+            line, here, last = [net.parts[r]["value"]], net.at(r, 3 - int(p)), r
+            while here != rail and len(net.nets[here]) == 2:
+                last, q = next((x, y) for x, y in net.nets[here] if x != last)
+                line, here = line + [net.parts[last]["value"]], net.at(last, 3 - int(q))
+            if here == rail:
+                return line
+        return []
+
+    assert far(plus, "+5V_A") == ["10M"] * 3 and far(minus, "AGND") == ["10M"] * 2
+    for w in (plus, minus):
+        others = {net.parts[r]["part"] for r, _ in net.nets[w]} - {"R", "TestPoint", "ESD2CANFD24", net.parts[j]["part"]}
+        assert others <= {"C"} and sum(net.parts[r]["part"] == "R" for r, _ in net.nets[w]) == 2
+        for r, _ in net.nets[w]:
+            if net.parts[r]["part"] == "C":
+                assert net.parts[r]["fields"]["Version"] == "if hum"
+    level, = [u for u in net.of("MCP6001")]
+    amp, = [u for u in net.of("INA188") if through(net, plus, net.at(u, 3))]
+    assert net.between(net.at(amp, 1), net.at(level, 3)) == ["100k"] and net.at(level, 1) == net.at(level, 4)
+    assert net.between(net.at(level, 1), adc_net(net, 4)) == ["330"]
+
+
+def test_a_touching_tip_and_a_cut_lead_leave_the_level_band():
+    """The probe's faults, simulated: input 4's valid band is the design's section 4."""
+    if shutil.which("ngspice") is None:
+        pytest.skip("ngspice not found")
+    sys.path.insert(0, str(ROOT / "tools"))
+    import addon_input_faults as cf
+
+    low, high = 1.85, 2.25
+    for stop in (cf.STOPS[0], cf.STOPS[-1]):
+        for uv in (-1000, 0, 1000):
+            out, level = cf.probe("healthy", uv, stop)
+            assert low < level < high and 0.5 < out < 4.5
+            for tip in (1e3, 1e5, 1e6, 1e7):
+                assert cf.probe("healthy", uv, stop, tip)[1] < low - 0.5
+        for case in cf.PROBE_CASES[1:]:
+            assert cf.probe(case, 0, stop)[1] > high + 0.1, case
+    # The control: the amplifier's own output does not tell a touching tip.
+    assert 0.5 < cf.probe("healthy", 0, cf.STOPS[-1], 1e3)[0] < 4.5
+    assert cf.probe_current_ua()["in use"] < 0.2
 
 
 def test_the_dividers_and_the_reference_voltages(net):
@@ -320,7 +386,6 @@ def test_the_dividers_and_the_reference_voltages(net):
     assert net.between(adc_net(net, 3), "CELL_2V5") == ["100"] and net.between(adc_net(net, 16), net.at(net.fn("chair cells 1 and 2"), 6)) == ["100"]
     for n in (3, 14, 16):
         assert net.between(adc_net(net, n), "AGND", "C") == ["1u"]
-    assert net.between(adc_net(net, 4), "AGND") == ["1k"]
     for name, low, volts in (("V2R0", "10k", 2.048), ("V1R0", "3.24k", 1.002)):
         buf, = [u for u in net.of("MCP6004") for a, b, o in ((3, 2, 1), (5, 6, 7), (10, 9, 8), (12, 13, 14))
                 if net.at(u, o) == name and net.at(u, b) == name]
@@ -339,7 +404,7 @@ def test_no_input_floats_and_every_supply_has_its_capacitors(net):
     assert net.between(net.at(second, 13), "EXP_MISO") == ["33"]
     caps = {n: net.between(n, "AGND", "C") for n in ("+5V_A", "ADC_VBD", "VREF", "SENS_5V", "CELL_3V3", "CELL_2V5", "+3V3")}
     assert caps["ADC_VBD"] == ["100n", "100n", "10u", "10u"] and caps["VREF"] == ["100n"] + 6 * ["1u"]  # 6.7 uF at +10 %: under the 10 uF limit
-    assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 2 + 2 + 5 + 3  # watcher, reference, converters, INA188, MCP6004
+    assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 2 + 2 + 5 + 3 + 1  # watcher, reference, converters, INA188, MCP6004, MCP6001
     assert caps["SENS_5V"] == caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u"]
 
 
@@ -354,7 +419,7 @@ def test_a_shorted_cable_overheats_no_resistor(net):
 @pytest.mark.skipif(shutil.which("ngspice") is None, reason="ngspice not found")
 def test_a_cut_or_shorted_cell_wire_never_reads_as_a_load(net):
     sys.path.insert(0, str(ROOT / "tools"))
-    import addon_cell_faults as cf
+    import addon_input_faults as cf
 
     low, high = 0.5, 2.9  # the design's limits for a cell's amplifier, V
     for stop in (cf.STOPS[0], cf.STOPS[-1]):

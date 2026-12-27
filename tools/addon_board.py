@@ -97,7 +97,7 @@ def hours(base: float, extra: float = 0.0) -> float:
 SCAN = 8 * FRAME  # each input is converted once in eight frames
 SK_R, SK_C1, SK_C2 = 63.4e3, 4.7e-9, 3.3e-9  # two-pole Sallen-Key, unity gain, near Bessel
 R_TOL, C_TOL = 0.01, 0.05
-TC_RS, TC_CD = 10e3, 10e-9  # the thermocouple's two series resistors and the capacitor between them
+TC_RS, TC_CD = 200e3, 100e-12  # the thermocouple's two series resistors (2 x 100 k each) and the capacitor between them
 MEAN_N = 8  # the firmware's running mean
 # From the conversion, at tick n, to tick n + 2, which begins the period of the frame that carries it; held fixed [call].
 # Not in it: that tick to the frame's first bit (at most 20 us, a target), and the frame's 16.4 us on the wire.
@@ -152,10 +152,12 @@ VREF = 4.096
 ADC_NOISE = VREF / 2 / math.sqrt(2) / 10 ** (90.5 / 20)  # V rms, SNR 90.5 dB (SBAS363E p.9)
 LINK_LSB = 5.0 / 32768
 DIVIDER = 316 / (78.7 + 316)  # the 0 to 5 V inputs; Thevenin 63.0 kOhm
-INA_G_CELL, INA_G_TC = 1 + 50e3 / 200, 1 + 50e3 / 49.9
+INA_G_CELL, INA_G_TC = 1 + 50e3 / 200, 1 + 50e3 / 100
 INA_GBW = 1.5e6  # Hz: 15 kHz at a gain of 100, 1.5 kHz at 1,000 (typical, SBOS632); no limits are given
 CELL_TOP, CELL_ZERO = 2.6, 1.0  # V at a cell's amplifier: where it clips (UNVERIFIED), and at no load
 INA_E, INA_PP = 12.5e-9, 0.25e-6  # V/rtHz at 1 kHz, and Vpp 0.1 to 10 Hz (INA188, SBOS632)
+INA_I = 440e-15  # A/rtHz at 1 kHz, typical, in each input (the same sheet); taken as flat below that [call]
+INA_IOS = 2.5e-9  # A, greatest at 25 degC
 INA_DRIFT = 0.2e-6  # V/degC, greatest (SBOS632 p.1); the INA826 first drawn has 2
 CELL_N = 50 * 9.80665
 CELL_UV_N = 2e-3 * EXC_V / CELL_N * 1e6  # uV per newton
@@ -173,7 +175,8 @@ def johnson(r: float) -> float:
 
 
 def ina_noise(bw: float, g: float, rs: float) -> float:
-    white = math.hypot(INA_E, 118e-9 / g, johnson(rs)) * math.sqrt(bw)
+    """`rs` is both wires' resistance together; each input's current noise runs through half of it."""
+    white = math.hypot(INA_E, 118e-9 / g, johnson(rs), INA_I * rs / 2 * math.sqrt(2)) * math.sqrt(bw)
     return math.hypot(white, INA_PP / 6.6, adc_noise(bw) / g)
 
 
@@ -320,11 +323,11 @@ def barrier_ua(c: float, v: float = MAINS_V, f: float = MAINS_HZ) -> float:
 PARTS = (
     ("ADS8332IPW", 2, 23.02), ("INA188IDR", 5, 5.01), ("MCP6004-I/ST", 3, 0.53), ("REF3440TIDBVR", 1, 4.32),
     ("TPS22943DCKR", 2, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("LP5907MFX-2.5/NOPB", 1, 0.89),
-    ("BAV199LT1G", 16, 0.16),
+    ("BAV199LT1G", 14, 0.16),
     ("BHR-12-VUA", 1, 0.61), ("FCS-12-SG", 2, 0.43), ("HR30-6R-6S(71)", 1, 11.76),
     ("MPJ-T-F", 1, 5.71),
 )
-UNPRICED = (("TPS22941DCKR", 1), ("ESD2CANFD24DBZRQ1", 9))  # no price or stock read at DigiKey
+UNPRICED = (("TPS22941DCKR", 1), ("MCP6001T-I/OT", 1), ("B3B-PH-K", 1), ("ESD2CANFD24DBZRQ1", 9))  # no price or stock read at DigiKey
 M12_SOCKETS, M12_EACH = 5, 25.18  # Phoenix 1419690, proposed for the lab; RSP Supply's page, 2026-12-27
 PARTS_A = (("LM4040B41IDBZR", 1, 0.84), ("BZT52C5V1-TP", 2, 0.14))
 PARTS_B = (
@@ -401,7 +404,8 @@ def main() -> None:
           f"cells {ina_delay(INA_G_CELL) * 1e3:.3f} ms, total {(total_delay(10)[0] + ina_delay(INA_G_CELL)) * 1e3:.2f}")
     print(f"+5V_A with one sensor cable shorted: {hub_load('+5V_A') + addon_load('+5V_A', 2) + 80:.0f} mA, {junction_c('+5V_A', hub_load('+5V_A') + addon_load('+5V_A', 2) + 80):.0f} degC")
     print(f"drift for 10 degC: {INA_DRIFT * 10 / (CELL_UV_N * 1e-6):.2f} N a cell; INA826 {2e-6 * 10 / (CELL_UV_N * 1e-6):.1f} N; "
-          f"probe {INA_DRIFT * 10 / TYPE_T:.3f} degC; range +-{(VREF / 2 - 0.25) / INA_G_TC / TYPE_T:.0f} degC")
+          f"probe {INA_DRIFT * 10 / TYPE_T:.3f} degC; range +-{(VREF / 2 - 0.25) / INA_G_TC / TYPE_T:.0f} degC, "
+          f"less {INA_IOS * TC_RS / TYPE_T:.0f} degC of offset at most from the amplifier's own input currents")
     print(f"return sense: force {3 * SENSE_FORCE:.0f} mV, pressure {3.8 * SENSE_PRESS:.0f} to {5.5 * SENSE_PRESS:.0f} mV")
     for t, name in ((0.1, "IT-18, 0.1 s"), (5e-3, "SDP816, 5 ms")):
         print(f"{name}: own delay " + ", ".join(f"{lag_delay(f, t) * 1e3:.1f} ms at {f} Hz" for f in (1, 10, 50)))

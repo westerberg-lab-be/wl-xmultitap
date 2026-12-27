@@ -22,11 +22,11 @@ SOT23 = "Package_TO_SOT_SMD:SOT-23"
 YAGEO, MURATA, PANASONIC, TI = "YAGEO", "Murata Electronics", "Panasonic Electronic Components", "Texas Instruments"
 
 # Converter input (design section 2) -> the net at its pin. 1 to 8 are the first chip's IN0 to IN7, 9 to 16 the second's.
-INPUTS = {1: "FORCE_F", 2: "SENS_5V_M", 3: "CELL_2V5_M", 4: "AIN4_ZERO", 5: "PULSE_F", 6: "PROBE_F", 7: "PRESS_F", 8: "CELL1_F",
+INPUTS = {1: "FORCE_F", 2: "SENS_5V_M", 3: "CELL_2V5_M", 4: "PROBE_LV_F", 5: "PULSE_F", 6: "PROBE_F", 7: "PRESS_F", 8: "CELL1_F",
           9: "CELL2_F", 10: "CELL3_F", 11: "CELL4_F", 12: "RADAR1_F", 13: "RADAR2_F", 14: "SENS_I_M", 15: "CLIP_M", 16: "CELL_I_M"}
 IN_PINS = ("24", "1", "2", "3", "4", "5", "6", "7")  # IN0 to IN7 (SBAS363E p.4)
 
-_CAPS = {"22p": "GCM1885C1H220JA16D", "1n": "GCM1885C1H102JA16D", "3.3n": "GCM1885C1H332JA16D", "4.7n": "GCM1885C1H472JA16D",
+_CAPS = {"22p": "GCM1885C1H220JA16D", "100p": "GCM1885C1H101JA16D", "1n": "GCM1885C1H102JA16D", "3.3n": "GCM1885C1H332JA16D", "4.7n": "GCM1885C1H472JA16D",
          "10n": "GCM188R71H103KA37D", "100n": "GCM188R71H104KA57D", "1u": "GCM188R71E105KA64D", "4.7u": "GRM21BR71C475KE51L",
          "10u": "GRM21BZ71C106KE15L"}
 _BIG = ("4.7u", "10u")
@@ -72,11 +72,12 @@ class Addon:
         n = len(nets)
         fp, mpn, maker = {
             "xh": (f"Connector_JST:JST_XH_B{n}B-XH-A_1x{n:02d}_P2.50mm_Vertical", f"B{n}B-XH-A", "JST"),
+            "ph": (f"Connector_JST:JST_PH_B{n}B-PH-K_1x{n:02d}_P2.00mm_Vertical", f"B{n}B-PH-K", "JST"),
             "mc": (f"Connector_Phoenix_MC:PhoenixContact_MC_1,5_{n}-G-3.81_1x{n:02d}_P3.81mm_Horizontal", f"MC 1,5/{n}-G-3,81",
                    "Phoenix Contact")}[kind]
         props = {"Function": function, "Manufacturer": maker}
         # Phoenix's type name is no order code (it has commas); its number is still to be looked up.
-        props["MPN" if kind == "xh" else "Type"] = mpn
+        props["Type" if kind == "mc" else "MPN"] = mpn
         if version:
             props["Version"] = version
         return self.s.part("Connector_Generic", f"Conn_01x{n:02d}", function, {str(i + 1): x for i, x in enumerate(nets)}, fp, "J",
@@ -210,7 +211,7 @@ def build(s: Sheet) -> None:
     for n in (1, 2, 3, 4):
         p, m = f"CELL{n}_P", f"CELL{n}_N"
         b.esd(p, m)
-        # Any cut wire takes the amplifier to its low end (tools/addon_cell_faults.py); the other way round, a cut minus
+        # Any cut wire takes the amplifier to its low end (tools/addon_input_faults.py); the other way round, a cut minus
         # wire reads 2.6 to 3.0 V, a believable load.
         b.r("10M", p, "AGND")
         b.r("10M", m, "CELL_2V5")
@@ -223,18 +224,33 @@ def build(s: Sheet) -> None:
         b.r("63.4k", f"CELL{n}_A", f"CELL{n}_1")
     s.newline()
 
-    # --- The breath probe: a thermocouple around half the reference. 10 M pulls a cut lead to the rail; 1 M sets its level.
-    b.header("mc", "breath probe", ["PROBE_P", "PROBE_N", "AGND"])
+    # --- The breath probe, a thermocouple, drawn as if its tip were bare and touched an animal at the hub's ground. 30 M to
+    # +5V_A and 20 M to AGND set its level (2.0 V) and pull a cut lead apart; 200 k a wire limit what a failed amplifier can
+    # send. No clamps to +5V_A here: each would be one more part whose failure feeds the lead, and 200 k protects as well.
+    b.header("ph", "breath probe", ["PROBE_P", "PROBE_N", "AGND"])
     b.esd("PROBE_P", "PROBE_N")
-    b.r("10M", "PROBE_P", "+5V_A")
-    b.r("1M", "PROBE_N", "V2R0")
-    b.r("10k", "PROBE_P", "PROBE_PA")
-    b.r("10k", "PROBE_N", "PROBE_NA")
-    b.c("10n", "PROBE_PA", "PROBE_NA")
-    b.clamp("PROBE_PA")
-    b.clamp("PROBE_NA")
-    b.ina("PROBE_PA", "PROBE_NA", "49.9", "PROBE_A", "V2R0", "PROBE")
+    b.r("10M", "+5V_A", "PROBE_UP1")
+    b.r("10M", "PROBE_UP1", "PROBE_UP2")
+    b.r("10M", "PROBE_UP2", "PROBE_P")
+    b.r("10M", "PROBE_N", "PROBE_DN")
+    b.r("10M", "PROBE_DN", "AGND")
+    for w in "PN":
+        b.r("100k", f"PROBE_{w}", f"PROBE_{w}M")
+        b.r("100k", f"PROBE_{w}M", f"PROBE_{w}A")
+    b.c("100p", "PROBE_PA", "PROBE_NA")
+    b.ina("PROBE_PA", "PROBE_NA", "100", "PROBE_A", "V2R0", "PROBE")
+    # Mains hum: the lead hangs on 12 M, and its own metre may be unshielded. Fitted only if the bench asks for it; it then
+    # sends its charge (1 nF at 2 V) through whatever the tip touches.
+    b.c("1n", "PROBE_N", "AGND", "if hum")
     b.r("63.4k", "PROBE_A", "PROBE_1")
+    # The level itself, taken at the amplifier's gain pin (it follows the minus wire): a tip that touches pulls it down.
+    b.r("100k", "PROBE_RGA", "PROBE_L")
+    b.c("10n", "PROBE_L", "AGND")
+    b.u("MCP6001", {"3": "PROBE_L", "4": "PROBE_LEVEL", "1": "PROBE_LEVEL", "5": "+5V_A", "2": "AGND"}, "Package_TO_SOT_SMD:SOT-23-5",
+        "MCP6001T-I/OT", "Microchip Technology")
+    b.c("100n", "+5V_A", "AGND")
+    b.r("330", "PROBE_LEVEL", "PROBE_LV_F")
+    b.c("1n", "PROBE_LV_F", "AGND")
     # Half the reference, and 1.0 V under the cells: each behind an amplifier, since the INA188's REF pin needs a stiff source.
     b.r("10k", "VREF", "V2R0_IN")
     b.r("10k", "V2R0_IN", "AGND")
@@ -249,7 +265,6 @@ def build(s: Sheet) -> None:
     b.esd("RADAR1", "RADAR2")
     b.divider("RADAR1", "RADAR1_1")
     b.divider("RADAR2", "RADAR2_1")
-    b.r("1k", "AIN4_ZERO", "AGND")
     s.newline()
 
     # --- The clip. Neither version is chosen: everything here is drawn "not fitted", marked with its version.

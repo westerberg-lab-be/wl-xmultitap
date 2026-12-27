@@ -114,7 +114,7 @@ def test_the_designs_delay_table_is_the_scripts():
 def test_the_designs_totals_hold_each_amplifiers_delay():
     probe = ab.total_delay(10, True)[0] + ab.ina_delay(ab.INA_G_TC)
     cells = ab.total_delay(10)[0] + ab.ina_delay(ab.INA_G_CELL)
-    assert f"**{probe * 1e3:.2f} ms ± 0.06**" in DOC and f"**{cells * 1e3:.2f} ms ± 0.03**" in DOC
+    assert f"**{probe * 1e3:.2f} ms ± 0.04**" in DOC and f"**{cells * 1e3:.2f} ms ± 0.03**" in DOC
     assert ab.cell_clip_n(ab.INA_G_CELL) > ab.CELL_N
 
 

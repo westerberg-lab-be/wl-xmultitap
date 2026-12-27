@@ -21,7 +21,7 @@
 (rule "edge"
   (constraint edge_clearance (min 0.5mm)))
 
-# The clip's leads: no supply within 3.0 mm, so that no one bridge gets past a limit (the design, section 7).
+# The clip's and the probe's leads: no supply within 3.0 mm, so that no one bridge gets past a limit (the design).
 (rule "clip leads off the supplies"
-  (condition "(A.NetName == 'CLIPA_VP' || A.NetName == 'CLIPA_SIG' || A.NetName == 'CLIPA_RTN') && (B.NetName == '+5V_A' || B.NetName == '+3V3' || B.NetName == 'CLIPA_REF' || B.NetName == 'CLIPA_FEED' || B.NetName == 'MOD_5V' || B.NetName == 'ADC_VBD' || B.NetName == 'VREF' || B.NetName == 'SENS_5V' || B.NetName == 'CELL_3V3' || B.NetName == 'CELL_2V5' || B.NetName == 'V2R0' || B.NetName == 'V1R0')")
+  (condition "(A.NetName == 'CLIPA_VP' || A.NetName == 'CLIPA_SIG' || A.NetName == 'CLIPA_RTN' || A.NetName == 'PROBE_P' || A.NetName == 'PROBE_N') && (B.NetName == '+5V_A' || B.NetName == '+3V3' || B.NetName == 'CLIPA_REF' || B.NetName == 'CLIPA_FEED' || B.NetName == 'MOD_5V' || B.NetName == 'ADC_VBD' || B.NetName == 'VREF' || B.NetName == 'SENS_5V' || B.NetName == 'CELL_3V3' || B.NetName == 'CELL_2V5' || B.NetName == 'V2R0' || B.NetName == 'V1R0')")
   (constraint clearance (min 3.0mm)))
