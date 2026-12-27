@@ -289,6 +289,17 @@ tools:
       package: wl-sync
       at: tests/piosim.py
       commit: 74fe837b48c7a4b7d8275c12f0ea6a79eea1f907
+  - name: lab-svg
+    at: docs/figures/lab_svg.py
+    topics: [docs]
+    what: >-
+      The drawing helper of wl-xtilt's diagrams: text as outlines in the
+      lab's typefaces, and boxes that refuse text which does not fit. Only
+      the class and its colors; the diagrams are this repository's own.
+    forked_from:
+      package: wl-xtilt
+      at: docs/figures/gen_diagrams.py
+      commit: 4acc42f9c451e28e39f29751f3eb1d95a6db9cff
   - name: standin-memory-x
     at: firmware/standin/memory.x
     topics: [rp2350]
