@@ -1,14 +1,14 @@
 # The add-on board for the booth sensors — design on paper
 
-**Status:** DRAFT, 2026-12-25, revised 2026-12-27: no chair motion (the PI), sockets by the lab's connector rule, the chair cells' switch. Nothing is drawn, ordered or measured. Drawing may start; **no board is ordered before the sensors' bench tests are in** (section 9), and the clip's version stays open.
+**Status:** DRAFT, 2026-12-25, revised 2026-12-27: no chair motion (the PI), sockets by the lab's connector rule, the chair cells' switch. The circuit is drawn, reviewed twice and placed (2026-12-27); nothing is ordered or measured. **No board is ordered before the sensors' bench tests are in** (section 9), and the clip's version stays open.
 
 Marks: **DATA SHEET**; **ARITH**, calculated (`python3 tools/addon_board.py` prints it); **[call]**, this draft's choice; **UNVERIFIED**, not read at its source; **‡**, rests on the HCNR201's sheet, which a person must read first (section 7). No figure here is a measurement.
 
 ## Summary
 
-- **Two ADS8332 converters** give 16 inputs on J601's one SPI, each converted 6,250 times a second. Fifteen are used. A command chooses which go out as channels 9 to 15, each with the identity of its source; four do by default, and three places are free.
+- **Two ADS8332 converters** give 16 inputs on J601's one SPI, each converted 6,250 times a second. All are used. A command chooses which go out as channels 9 to 15, each with the identity of its source; four do by default, and three places are free.
 - **Only +5V_A and +3V3 are used;** the hub's ±12 V stay off the board. No one shorted sensor cable can pull down a rail of the hub.
-- **Power:** 0.69 W. At a 2 W hub, a pack's 49.0 h become 36.5 h (98 Wh, 2026-12-27).
+- **Power:** 0.69 W. At a 2 W hub, a pack's 49.0 h become 36.4 h (98 Wh, 2026-12-27).
 - **The clip near the animal is worked out twice** (section 7): A, from the hub; B, on its own battery behind an optocoupler. A qualified person judges; the owner chooses.
 - **The hub's expansion header becomes a keyed one** before the hub is ordered (section 0).
 - **Parts:** $103.54 with A, $151.87 with B, without the bare board, passives, rear panel, M12 sockets, cables or sensors.
@@ -29,16 +29,16 @@ From `hardware/gen/sheet_panel.py`, `hardware/spice/gen_benches.py` and the desi
 
 | Rail | Regulator, rating | Hub now | Room | Add-on, typical / greatest | Cost at the pack |
 |---|---|---|---|---|---|
-| +3V3 | TLV70233, 300 | 129.5 | 73 | 25.4 / 27.3 | 5.9 mW per mA |
+| +3V3 | TLV70233, 300 | 129.5 | 73 | 26.9 / 28.8 | 5.9 mW per mA |
 | +5V_A | TPS7A4901, 150 | 25.2 | 125 | 24.5 / 29.7 | 21.9 mW per mA |
 | ±12V_A | — | 62.4 and 31.4 | not used | 0 | — |
 
 Room is the lower of the rating and the heat limit (125 °C junction, 40 °C air [call]), less the hub's load. The cost uses the bench file's converter efficiencies, 0.75 and 0.85 (UNVERIFIED). The boost converter would carry at most 127 mA (ARITH) of about 200 mA (its sheet's front page; its curves were not read closely).
 
 **Since 2026-12-27 the hub's 3.3 V regulator is a TLV70233**, which sheds heat worse (249 °C/W, SLVSAG6D p.4, instead of 187). In use the add-on still fits. **A shorted
-chair-cell cable would not** behind a switch that stays on: 211 mA and about 128 °C by the formula, 125 allowed. So the cells' switch is a **TPS22941** (SLVS832D p. 3 to 5, read 2026-12-27): the same limit, 40 to 80 mA, but
-it switches off after 5 to 20 ms and tries again after 40 to 160 ms. +3V3 then carries 211 mA for at most 20 ms, under the regulator's 300, and 158 mA on average: about 106 °C (ARITH, to be measured with a cable shorted). Its ON pin is active low, unlike the TPS22943's.
-**What the switch does not catch:** a wet or half-shorted cable that draws just under its limit. With a part that limits at 80 mA that is 211 mA on +3V3 without end, about 128 °C at 40 °C air; at the typical 65 mA it is 122 °C. **Accepted [call]:** it needs the
+chair-cell cable would not** behind a switch that stays on: 212 mA and about 129 °C by the formula, 125 allowed. So the cells' switch is a **TPS22941** (SLVS832D p. 3 to 5, read 2026-12-27): the same limit, 40 to 80 mA, but
+it switches off after 5 to 20 ms and tries again after 40 to 160 ms. +3V3 then carries 212 mA for at most 20 ms, under the regulator's 300, and 159 mA on average: about 107 °C (ARITH, to be measured with a cable shorted). Its ON pin is active low, unlike the TPS22943's.
+**What the switch does not catch:** a wet or half-shorted cable that draws just under its limit. With a part that limits at 80 mA that is 212 mA on +3V3 without end, about 129 °C at 40 °C air; at the typical 65 mA it is 123 °C. **Accepted [call]:** it needs the
 highest limit, the hub's greatest load and that one leak together, and the hub says so at once, since input 16 then reads far above its healthy 124 mV: "unplug the chair's cells". **Start-up:** at the lowest limit 14 mA are left to charge capacitors for 5 ms, so all capacitance behind the switch stays under 10 µF (22 µF is the end, ARITH).
 The cells stay on +3V3: from +5V_A they would cost 0.40 W more, and a shorted force or pressure cable, with the bridges running, would ask about 152 mA of a regulator rated 150 (ARITH).
 
@@ -53,7 +53,7 @@ The cells stay on +3V3: from +5V_A they would cost 0.40 W more, and a shorted fo
 
 With that short, +5V_A carries at most 135 mA of 150 and its regulator reaches about 116 °C (ARITH). The shared switch costs no accuracy; its price is that one shorted cable makes both sensors not measured.
 
-**Battery** (ARITH, the whole 98 Wh of the pack chosen on 2026-12-27, so a real run is some hours less; with version A): 0.69 W takes a 2 W hub from 49.0 to 36.5 h, and a 1.5 W hub from 65.3 to 44.8 h.
+**Battery** (ARITH, the whole 98 Wh of the pack chosen on 2026-12-27, so a real run is some hours less; with version A): 0.69 W takes a 2 W hub from 49.0 to 36.4 h, and a 1.5 W hub from 65.3 to 44.7 h.
 
 ## 1. The converter
 
@@ -62,7 +62,7 @@ With that short, +5V_A carries at most 135 mA of 150 and its regulator reaches a
 - **Sampling.** EXP_CONVST's falling edge starts both, so the two chips sample together. The eight inputs of a chip are taken in turn, one a frame: each input every 160 µs, **6,250 times a second**.
 - **Reading.** A conversion takes at most 2.0 µs, waking included. The chips are daisy-chained on one chip select: 48 clocks at 12.5 MHz, **3.84 µs**. The read starts 14 µs into the frame and ends at 17.84 µs. Read earlier, the chips would wake sooner and draw 6.6 mA each instead of 2.9. The next input still has about 5 µs to settle.
 - **The chain.** One chip select sets both chips to chain mode, and the chain input, pin 9 (EOC/INT/CDI), starts as an output on each. So 1 kΩ joins the first chip's output to the second's pin 9, and 10 kΩ holds the first's at ground. (The sheet's Table 5 says "Pin 10"; in this package that is the clock, and its pin table, p. 4, says 9.) That 1 kΩ with 22 pF also delays the data by some 10 ns: the second chip needs 8 ns of hold and the first may give only 3. The data still settles before the next edge, 80 ns on. Only the first word of a read selects a channel; the next one is "read data".
-- **The reference** is the T version of the REF3440, whose pins 1, 3 and 5 are not connected inside; the plain one has ground, enable and sense there (SBAS804G, p. 4). It is stable with 10 µF at most, so each converter gets 3 × 1 µF at REF+ (two of 4.7 µF could pass 10 at their tolerance), not the 22 µF its own sheet asks for. **What that costs in noise is to be measured.**
+- **The reference** is the T version of the REF3440, whose pins 1, 3 and 5 are not connected inside; the plain one has ground, enable and sense there (SBAS804G, p. 4). It is stable with 10 µF at most, so each converter gets 3 × 1 µF at REF+ (two of 4.7 µF could pass 10 at their tolerance), not the 22 µF its own sheet asks for. **What that costs in noise is to be measured.** VBD gets 1 µF at each converter, not the sheet's 10, and 2.2 kΩ to ground: at power-down it must not outlive +5V_A.
 - **Identity.** Each result carries its own channel number (TAG bits); its place in the chain says which chip.
 - **The link.** Sixteen channels make a 41-byte frame, 16.4 of 20 µs.
 
@@ -114,7 +114,7 @@ Inputs 1 and 5 to 13 have the filter of section 1; 2, 3 and 14 to 16 are monitor
 
 **Force, pressure and the cells follow their supply** (force: FX293X sheet, note 1, read by wl-xspectator 2026-12-27), and the converter's reference does not. So the firmware divides: force and pressure by input 2, the cells by input 3 [call]. A drift of a supply then does not look like a force.
 A supply more than 5 % off [call] makes its sensors not measured, reason 2. **Input 2 is divided × 0.75,** full at 5.46 V: +5V_A is 5.06 V nominal and up to 5.27 V, and the first drawing's × 0.80 was full at 5.12 (found by the schematic's review).
-**The monitors have 100 Ω and 1 µF** (input 2: 0.75 kΩ), since the charge the converter carries over from the input before moves a monitor by up to 1.25 µA times its resistance: 0.1 mV at 100 Ω (ARITH).
+**The monitors have 100 Ω and 1 µF** (input 2: 0.75 kΩ; input 3: 1 kΩ, as the cells' 2.5 V stands before +5V_A does and would then feed the converter without supply: 1.9 mA at most), since the charge the converter carries over from the input before moves a monitor by up to 1.25 µA times its resistance: 0.1 mV at 100 Ω (ARITH).
 
 **Setting [call]:** the command SOURCES (the next free opcode, 5) maps sources to channels 9 to 15, one 5-bit chunk each: nine chunks in all, 180 µs. The default is lever force, pulse, breath (probe) and the chair cells' sum on channels 9 to 12, and "none" on 13 to 15: the pressure sensor and the trial inputs go there and push nothing out. A channel set to "none" sends `0x8000` with a reason of its own, "no source chosen", numbered with wl-sync in v1.4 (XH-164).
 **Still two converters:** fifteen inputs are used, and one chip has eight.
@@ -145,11 +145,11 @@ A supply more than 5 % off [call] makes its sensors not measured, reason 2. **In
 | Lever force, FX293X | 0.5 to 4.5 V for 0 to 111 N (25 lbf) | × 0.80, buffer | 0.3 mN in 100 Hz; link step 4.2 mN | 0 to 5.1 V |
 | Pulse clip | 0.3 to about 3 V, resting near 1.6 V | section 7 | 7 or 8 µV in 50 Hz | section 7 |
 | Breath pressure, SDP816 | 10 to 90 % of supply | × 0.80, buffer | below the sensor's own 0.5 mV | 0 to 5.1 V |
-| Breath probe, IT-18 | about 41 µV/°C | INA188, gain 501, mid-supply | 669 nV in 20 Hz, 16 m°C | ±3.8 mV, about ±88 °C |
+| Breath probe, IT-18 | about 41 µV/°C | INA188, gain 501, mid-supply | 669 nV in 20 Hz, 16 m°C | ±3.6 mV, about ±88 °C |
 | Chair force, four 50 kg cells | 10.2 µV/N each at 2.5 V | INA188 each, gain 251 | 15 mN in 20 Hz, the sum | rated 490 N each; clips near 625 N |
 | Trial inputs | 0 to 5 V | × 0.80, buffer | 7 µV in 50 Hz | 0 to 5.1 V |
 
-The noise leaves out supplies, cable pick-up and the sensor. The bridges' amplifiers must still be simulated before drawing.
+The noise leaves out supplies, cable pick-up and the sensor. The amplifiers' wire faults were simulated on idealized parts (`tools/addon_input_faults.py`); TI's own model was not used.
 
 - **The chair's cells** each have an amplifier. The firmware adds them and sends one channel at 4 mV/N; its step, 38 mN, is larger than the noise. If one cell is dead the sum is not measured, reason 2, and a slow word names the cell.
 - **A cut signal wire can't look like a force.** Each cell's plus wire has 10 MΩ to AGND and its minus wire 10 MΩ to the 2.5 V supply, at the socket; **nothing else joins the signal wires of two cells**. The amplifier's zero is at 1.0 V. SIMULATED with idealized amplifiers (`tools/addon_input_faults.py`; TI's own model was not used):
@@ -162,7 +162,7 @@ The noise leaves out supplies, cable pick-up and the sensor. The bridges' amplif
   | plus to the supply | 4.8 V or more |
   | plus to minus | 1.00 V, **"no load": not caught here** (section 4) |
 
-  So a cell below 0.5 or above 2.9 V is not measured [call]. The first drawing had the pulls the other way round and the zero at 0.5 V: a cut minus wire then read 2.6 to 3.0 V, a believable 850 N (found by the schematic's review). The pulls move each cell's zero by about 6 N, a constant.
+  So a cell below 0.5 or above 2.9 V is not measured [call]. The first drawing had the pulls the other way round and the zero at 0.5 V: a cut minus wire then read 2.6 to 3.0 V, a believable 850 N (found by the schematic's review). The pulls move each cell's zero by about 5 N, downward, a constant.
 - **Where a cell clips:** the bridges' low common mode ends the amplifier's range near 2.6 V (UNVERIFIED, from the sheet's graphs), 1.6 V above no load. At the earlier gain of 404 that was 388 N, below the cell's rating; at 251 it is 625 N (64 kg). The link's scale ends at 1,188 N for the sum.
 - **Drift:** the INA188 drifts at most 0.2 µV/°C, 0.2 N per cell for 10 °C.
 - **Protection:** at least 63 kΩ (200 kΩ for the probe, 1 kΩ for the cells) in series, low-leakage clamps (BAV199; none on the probe, section 5) and a transient suppressor at each socket (ESD2CANFD24, as on the hub). With the limited supplies this also covers hot-plugging. The clamps go to +5V_A and AGND [call]. A radar on its own battery, plugged in while the hub is off, can feed at most about 5 mA a wire through them, in the cells' socket (1 kΩ); its own inputs pass under 0.1 mA (ARITH). Shields: under "Sockets".
@@ -228,7 +228,7 @@ Limits are ARITH from data sheets; the readings marked † must be measured firs
 | Pulse | Section 7 | 1 or 2 | Off the ear: mid-level and noise. Only a missing rhythm shows it |
 | Chair cells | Signal wire cut: the amplifier below 0.5 V (section 3). Excitation wire cut: input 16 falls by 31 of 124 mV, and the cell that went to zero is the one | 2 | Signal wires shorted together: reads as no load; flagged only as "too light" against the empty chair (reason 8) |
 | Chair cells, supply shorted or overloaded | **The amplifiers alone would show "no load".** Shorted: input 3 falls from 2.5 V to near 0. Leaking: input 16 rises above its upper limit. Either one: not measured, and for 200 ms after the last bad reading, longer than the switch's longest pause of 160 ms | 2 | A leak too small to leave input 16's window |
-| Breath probe | **Cut or unplugged:** the amplifier goes above 4.8 V, and input 4 rises from 2.0 to 2.5 V. **A bare tip on an animal joined to the hub's ground:** the amplifier alone would show a still line at mid-scale, but input 4 falls: to 0.3 V or less through 1 MΩ, 0.9 V through 10 MΩ. Valid from 1.85 to 2.25 V [call] (all SIMULATED on idealized amplifiers, `tools/addon_input_faults.py`) | 1 or 2 | Shorted lead: reads the short's temperature, a flat line. A touch through more than about 100 MΩ: under 0.1 V on input 4 |
+| Breath probe | **Cut or unplugged:** the amplifier goes above 4.8 V, and input 4 rises from 2.0 to 2.5 V. **A bare tip on an animal joined to the hub's ground:** the amplifier alone would show a still line at mid-scale, but input 4 falls: to 0.3 V or less through 1 MΩ, 0.9 V through 10 MΩ. The firmware judges its mean over 100 ms, whole periods of 50 and 60 Hz, divided by the 5 V of input 2: valid from 0.365 to 0.445 [call], where a sound board lies between 0.38 and 0.42 at the worst (ARITH). While input 2 is itself not valid, from 1.80 to 2.30 V (all SIMULATED on idealized amplifiers, `tools/addon_input_faults.py`) | 1 or 2 | Shorted lead: reads the short's temperature, a flat line. A touch through more than about 100 MΩ, which moves input 4 by 0.2 V |
 
 **Input 14** (checked on both sides, section 3) reads the voltage at the force sensor's return. That return goes through 17.4 Ω and then through pressure's 4.7 Ω, so force counts with 22.1 Ω and pressure with 4.7, added by the circuit itself: about 66 mV and 18 to 26 mV before adding. The sizes differ so that the step tells which current is gone. The force sensor stands on this voltage, so the firmware subtracts input 14 from the force signal.
 
@@ -241,15 +241,22 @@ Limits are ARITH from data sheets; the readings marked † must be measured firs
 | From a bare tip into an animal at the hub's ground (ARITH, +5V_A at 5.27 V) | µA |
 |---|---|
 | In use | 0.18 |
-| One 10 MΩ resistor shorted | 0.26 |
+| One 10 MΩ resistor shorted (input 4 shows it) | 0.26 |
+| +5V_A's regulator failed, 13.95 V | 0.46 |
+| Two 10 MΩ resistors bridged by one drop of solder | 0.53 |
 | The amplifier failed, one input at its supply | 26 |
-| The amplifier failed, both inputs at its supply | 53 |
+| The amplifier failed, both inputs; or +5V_A bridged past one 100 kΩ | 53 |
+| **Hidden first fault:** one 100 kΩ shorted in each wire, then the amplifier failed at both inputs | 105 |
+| +5V_A's regulator failed, then the amplifier | 140 |
+| All of these together | 279 |
 
-What is acceptable is for the qualified person to say (section 7). The table leaves out the leads touching a supply before the resistors; no supply comes within 3 mm of them on the board, and none is in the socket.
+One shorted 100 kΩ shows nowhere in use: a bench check measures both wires' 200 kΩ.
 
-**Input 4 reads the wires' level** through an amplifier of its own (MCP6001), taken at the INA188's gain pin: 2.02 V in use. A tip that touches pulls it down (section 4).
+What is acceptable is for the qualified person to say (section 7). The table leaves out a supply or a driven output on the lead itself, which would send milliamperes: on the board nothing but ground and the probe's own nets comes within 3 mm of the wires up to the middle of their 200 kΩ (a rule KiCad checks), and no supply is in the socket.
 
-**The price:** noise of 16 m°C in 20 Hz instead of 2.6, half of it from the resistors, and an offset of up to 12 °C from the amplifier's own input currents, which is steady and leaves the relative reading alone. **Hum is open:** the wires hang on 12 MΩ, and the probe's own 1 m lead may be unshielded. A place for 1 nF from the lead to AGND is on the board, not fitted; if the bench asks for it, it holds 2 nC at 2 V, which goes through whatever the tip touches first.
+**Input 4 reads the wires' level** through an amplifier of its own (MCP6001), taken midway between the INA188's two gain pins, so that hum common to both wires doesn't leak into the reading: 2.02 V in use. A tip that touches pulls it down (section 4).
+
+**The price:** noise of 16 m°C in 20 Hz instead of 2.6, mostly the amplifier's current noise through the resistors, and an offset of up to 12 °C from the amplifier's own input currents, which is steady and leaves the relative reading alone. **Hum is open:** the wires hang on 12 MΩ, and the probe's own 1 m lead may be unshielded. A place for 1 nF from the lead to AGND is on the board, not fitted; if the bench asks for it, it holds 2 nC at 2 V, which goes through whatever the tip touches first.
 
 **INA188IDR** ($5.01, 8,673 in stock), the same part as for the chair's cells. **No cold junction:** a relative temperature is enough (settled), and the channel's scale word says so. **The socket's slow drift stays in range:** the range is ±88 °C between tip and socket, less up to 12 °C of offset, and with breath and socket both between 15 and 40 °C they differ by at most 25 °C. A socket that warms by 10 °C over hours moves the reading by 10 °C, far slower than a breath; the amplifier adds 0.05 °C.
 
@@ -269,7 +276,7 @@ Numbers only, no preference on safety: a qualified person judges it, and the own
 
 - **Supply:** +5V_A, 2 × 150 Ω, a node held at 4.096 V by a shunt reference (LM4040) with two 5.1 V zeners in parallel as a second clamp, 2 × 100 Ω, the clip's supply lead. The clip's ground lead returns through 2 × 100 Ω.
 - **Signal:** 2 × 39.2 kΩ at the socket, divided × 0.80, buffered.
-- **Why no single bridge gets past the limits:** each limit is two resistors in line; no other net comes within 3 mm of the leads [call]; the socket's pins are supply, empty, signal, empty, ground, empty. The board's only capacitor here (1 µF) sits before the lead resistors, so its peak is no higher than the steady current.
+- **Why no single bridge gets past the limits:** each limit is two resistors in line; nothing comes within 3 mm of the leads but ground, their partners and nets that hang behind 39 kΩ or more, a rule KiCad checks on the board [call]; the socket's pins are supply, empty, signal, empty, ground, empty. The board's only capacitor here (1 µF) sits before the lead resistors, so its peak is no higher than the steady current.
 - **What the hub sees:** input 15 reads the return resistors, 0.4 V at 2 mA. Supply or ground cut, or unplugged: 0 V. Supply shorted: 1.4 V. Signal cut: the level is 0 V. Signal at a rail †.
 - **Shield:** to AGND at the socket, by the hub's rule.
 - **Proposed, not in the parts list: a watch on the supply lead.** +5V_A lying on this lead shows nowhere for certain. A comparator with its own reference (TLV3012, on +3V3), fed from the lead through 2 × 130 kΩ over 100 kΩ, trips at 4.3 to 4.7 V; a healthy lead stays at or below 4.1 V, the faulty one is at 5.1 V. Through a diode it lifts input 15 to about 2.7 V, and the hub says "unplug the clip"; it cannot cut that lead itself. **About $3.40** with the diode, before its resistors. With the clip unplugged it also finds an open reference. A dead comparator is itself hidden: bench check.
@@ -375,7 +382,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
 | Noise at the clip's output, 50 Hz | 6.8 µV | 8.1 µV |
 | Delay at the board; with the box (B ‡) | 1.02 ± 0.03 ms; 1.23 | 1.05 ± 0.03 ms; 1.26 |
 | Parts for the clip's circuit | $1.12 | $49.45, of which $28.07 the holder |
-| Hub's hours at 2 W | 36.5 | 37.5 |
+| Hub's hours at 2 W | 36.4 | 37.3 |
 | Clip's own battery (B ‡) | none | about 350 h, 40 days of 8 h |
 | Each day | Check that no USB cable or charger is on the hub | The same check, for the other sensors; look at the battery flag; unplug the clip after use. About once a month: new alkaline cells and the ohmmeter check |
 | **Cannot cover** | Mains or any other voltage that reaches the hub's ground, by a path listed here or not | A barrier that shorts or weakens between checks. Faults on the animal's side |
@@ -387,12 +394,12 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
 - **Place [call]:** a board of 190 × 50 mm stands on its long edge behind the hub's board, in the 38 mm between it and the rear panel, inside the case's 59 mm of height. Its clip end reaches 22 mm past the hub's left end, so that it stops short of the status light and the USB port (x = 182 and 206 on the hub). The fit, with sockets reaching inward and the status light and USB cover there, must be checked in a drawing.
 - **Cables:** seven sockets through the **rear** panel, as the front is full: five M12, the clip's and the probe's. The rear is stock 2 mm aluminum; **it becomes a circuit-board panel like the front (the PI, 2026-12-27)**, with copper-free rings at least 23 mm wide for the M12 sockets, so each shell meets the case only by its own wire (section 3). Five such rings take 115 mm side by side (ARITH). The one bond stays at H301.
 - **Order:** clip and probe at one end, away from the USB cover and J601's clocks. Version B adds the battery holder.
-- **The clip's two versions on this board [call, 2026-12-27]:** version A's parts have their places and stay empty. Version B, or an amplifier of the clip's own if test A asks for one, goes on a small board of its own, joined by a 5-way header (5 V through 110 Ω, signal, flag, two grounds), which stays empty too. So B's barrier, slot and battery side cross no copper of this board, and section 7's distances are kept there. From the sensors' session, 2026-12-27:
+- **The clip's two versions on this board [call, 2026-12-27]:** version A's parts have their places and stay empty. Version B, or an amplifier of the clip's own if test A asks for one, goes on a small board of its own, joined by a 5-way header (5 V through 120 Ω, signal, flag, two grounds), which stays empty too. So B's barrier, slot and battery side cross no copper of this board, and section 7's distances are kept there. From the sensors' session, 2026-12-27:
   - **Never both at once:** any part of version A would be a path around B's barrier. It is written on the schematic and on the board. With B fitted, bring-up measures the resistance from every contact of the clip's socket to AGND and to +5V_A, before a clip is plugged in.
   - **The barrier includes the mechanics:** the small board's screws and standoffs, the wires to the clip's socket and the battery holder, and whatever a loosened wire could touch in the case keep section 7's distances too.
   - **The header can't mislead:** it is a shrouded 5-way with one way in. Unplugged, input 5 rests at 0 V, which is outside the clip's band: not measured. The probe's header is of another family with 2.0 mm between its contacts (JST PH), so its plug cannot enter the clip's headers.
-- **A cracked capacitor:** those straight on +5V_A and +3V3 have no switch of this board before them, only the hub's regulators. By their limits and heat these feed a soft short with about 1.2 W on +5V_A and 0.5 W on +3V3 (ARITH), without end. So those capacitors stand at least 6 mm off the screws' keep-outs, 4 mm off the edges and 2.5 mm off every header, and **soft-ended types of the same size are to be chosen before the order** (XH-171).
-- **Heat:** 0.69 W in a closed case. The hub's +3V3 regulator reaches about 106 °C at full load (ARITH), under its 125 °C.
+- **A cracked capacitor:** those straight on +5V_A and +3V3 have no switch of this board before them, only the hub's regulators. By their limits and heat these feed a soft short with about 1.2 W on +5V_A and 0.5 W on +3V3 (ARITH), without end. So those capacitors stand at least 6 mm off the screws' keep-outs, 4 mm off the edges and 2.5 mm off every header, and **all of them are soft-ended, the lab's standard for new boards** (100 nF KEMET C0603X104K5RACTU, 1 µF Murata GCJ188R71E105KA01D, 10 µF KYOCERA AVX 12105C106K4Z2A; the makers' sheets read by wl-xarcade's and wl-orchestrator's sessions, a second reading still to come). The assembler is told in words that ordinary ones may not be fitted instead.
+- **Heat:** 0.69 W in a closed case. The hub's +3V3 regulator reaches about 107 °C at full load (ARITH), under its 125 °C.
 
 ## 9. What the bench tests must answer first
 

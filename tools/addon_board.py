@@ -53,7 +53,7 @@ ADDON = (
     ("+5V_A", 3.0 + 3.8, 3.0 + 5.5, "lever force and breath pressure"),
     ("+5V_A", A_MA, A_MA * 1.15, "the pulse clip, version A"),
     ("+3V3", BRIDGES_MA, BRIDGES_MA * 1.02 * 402 / 396, "four bridges at 2.5 V"),
-    ("+3V3", 0.5, 1.5, "the converters' digital side"),
+    ("+3V3", 0.5 + 1.5, 1.5 + 1.5, "the converters' digital side, and its 2.2 kOhm bleeder"),
 )
 RADAR = ("+3V3", 75.0, 75.0, "the radar, if the hub fed it")
 LDO_MAX = {"+5V_A": 150.0, "+12V_A": 150.0, "-12V_A": 200.0, "+3V3": 300.0}  # mA, data sheets p.1

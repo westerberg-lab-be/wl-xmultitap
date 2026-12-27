@@ -31,8 +31,11 @@ HOLES = {"H1": (4.5, 4.5), "H2": (W - 4.5, 4.5), "H3": (4.5, H - 4.5), "H4": (W 
 FIDS = {"FID1": (11.5, H - 3.0), "FID2": (W - 11.5, H - 3.0), "FID3": (W - 11.5, 3.0)}
 HEADERS = ("J108", "J109", "J106", "J102", "J103", "J104", "J105", "J107")  # left to right along the top edge
 CLIP_X = 57.0  # the clip's end of the board: left of this, no +5V_A plane
-POWERED = ("+5V_A", "+3V3", "CLIPA_REF", "CLIPA_FEED", "MOD_5V", "ADC_VBD", "VREF", "SENS_5V", "CELL_3V3", "CELL_2V5", "V2R0", "V1R0")
-LEADS = ("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN", "PROBE_P", "PROBE_N")
+# Each net that a sensor's lead near the animal hangs on, and the only nets that may come near it: its ground, its partners and
+# what stands behind a limiting resistor of its own. Everything else, driven outputs and supplies alike, stays LEAD_GAP away.
+_CLIP = ("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN", "CLIPA_LEAD", "CLIPA_BACK", "CLIPA_MID", "WATCH_MID", "WATCH_IN", "PULSE_1", "CLIP_M")
+_PROBE = ("PROBE_P", "PROBE_N", "PROBE_PM", "PROBE_NM", "PROBE_PA", "PROBE_NA", "PROBE_UP1", "PROBE_UP2", "PROBE_DN")
+LEADS = {**dict.fromkeys(("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN"), _CLIP), **dict.fromkeys(("PROBE_P", "PROBE_N", "PROBE_PM", "PROBE_NM"), _PROBE)}
 LEAD_GAP = 3.0  # the design, section 7
 # A capacitor straight across +5V_A or +3V3 can crack into a soft short that only the hub's regulator limits: it stands off
 # the screws, the board's edges and the headers people push plugs onto (courtyard to courtyard, mm).
@@ -48,15 +51,17 @@ for table, value in ((board_rules.TRACK, 0.2), (board_rules.HOLE_TO_HOLE, 0.3), 
 
 
 def rules() -> str:
-    """The .kicad_dru: the shared rules, and the clip's leads kept away from every supply."""
-    mine = " || ".join(f"A.NetName == '{n}'" for n in LEADS)
-    theirs = " || ".join(f"B.NetName == '{n}'" for n in POWERED)
-    return board_rules.dru_text(NAME).replace("gen_hub.py from hardware/gen/board_rules.py", "gen_addon.py from hardware/gen/addon_pcb.py") + f"""
-# The clip's and the probe's leads: no supply within {LEAD_GAP} mm, so that no one bridge gets past a limit (the design).
-(rule "clip leads off the supplies"
-  (condition "({mine}) && ({theirs})")
+    """The .kicad_dru: the shared rules, and the leads near the animal kept away from every net but their own few."""
+    text = ""
+    for lead, own in LEADS.items():
+        near = " || ".join(f"B.NetName == '{n}'" for n in ("AGND", "unconnected-*", *own))
+        text += f"""
+(rule "lead {lead} alone"
+  (condition "A.NetName == '{lead}' && !({near})")
   (constraint clearance (min {LEAD_GAP}mm)))
 """
+    return board_rules.dru_text(NAME).replace("gen_hub.py from hardware/gen/board_rules.py", "gen_addon.py from hardware/gen/addon_pcb.py") + f"""
+# The clip's and the probe's leads: nothing within {LEAD_GAP} mm but the nets listed, so that no one bridge gets past a limit.{text}"""
 
 
 # The lab's four-layer build, wl-sync's: its figures are the board house's to confirm before an order.
@@ -66,24 +71,33 @@ STACKUP = kp.four_layer_stackup(outer_cu=0.035, inner_cu=0.035, prepreg=0.2, cor
 g.NAME_LINE[NAME] = ("wl-xmultitap add-on rev A", 95.0, H - 1.9, 1.5)
 g.SILK[NAME] = (("CLIP: VERSION A OR A MODULE, NEVER BOTH", 34.5, H - 1.9, 1.0), ("CLIP A", 21.6, 12.7, 1.0), ("CLIP MODULE", 45.8, 12.7, 1.0),
                 ("PROBE", 61.0, 12.7, 1.0), ("FORCE", 77.2, 8.4, 1.0), ("PRESSURE", 91.3, 8.4, 1.0), ("CELLS 1 2", 109.2, 8.4, 1.0),
-                ("CELLS 3 4", 128.2, 8.4, 1.0), ("TRIAL", 149.7, 8.4, 1.0), ("HUB J601", 176.4, 38.9, 1.0))
+                ("CELLS 3 4", 128.2, 8.4, 1.0), ("TRIAL", 149.7, 8.4, 1.0), ("HUB J601", 176.0, 31.7, 1.0))
+
+# The test points in a row along the bottom edge, each with its name over it: net -> (name, x).
+_ROW = (("AGND", "AGND"), ("GND", "GND"), ("V2R0", "2V0"), ("SENS_5V", "SENS5V"), ("SENS_I_M", "I SENS"), ("+5V_A", "5V A"), ("CELL_3V3", "CELL3V"),
+        ("CELL_2V5", "CELL2V"), ("CELL_I_M", "I CELL"), ("V1R0", "1V0"), ("VREF", "VREF"), ("ADC_VBD", "VBD"), ("A5_GOOD", "5V OK"), ("+3V3", "3V3"),
+        ("ADC_SDO", "SDO"), ("ADC_CONVST", "CONV"), ("ADC_SCLK", "SCLK"), ("ADC_MOSI", "MOSI"), ("ADC_CS", "CS"))
+TEST_Y = 45.1
+TESTS = {"CLIPA_REF": ("A REF", 20.0), **{net: (name, round(60.0 + 6.2 * i, 1)) for i, (net, name) in enumerate(_ROW)}}
+g.SILK[NAME] += tuple((name, x, TEST_Y - 1.75, 0.8) for name, x in TESTS.values())
 
 # The chips and the clip's ladder, each at a place of its own: (x, y, rotation).
 FIXED = {
     "J101": (174.7, 12.2, 0),
     "U104": (162.0, 17.0, 0), "U105": (162.0, 36.0, 0),
-    "U113": (64.0, 23.0, 0),
+    "U113": (64.0, 29.0, 0),
     "U109": (105.0, 22.0, 0), "U110": (114.6, 22.0, 0), "U111": (124.2, 22.0, 0), "U112": (133.8, 22.0, 0),
-    "U114": (66.0, 32.5, 0), "U117": (80.0, 36.0, 0), "U118": (119.5, 38.0, 0), "U119": (142.5, 38.0, 0),
+    "U114": (66.0, 39.5, 0), "U117": (80.0, 36.0, 0), "U118": (119.5, 38.0, 0), "U119": (142.5, 38.0, 0),
 }
 # Which strip of the board a part belongs to, by the nets it carries (first match); y from below the headers.
 TOP = 13.7
 STRIPS = (
-    (r"MOD_", (36.0, TOP, 57.0, 30.0)),
+    (r"WATCH_OUT|WATCH_REF", (2.0, 28.0, 36.0, 47.0)),  # the watch's driven output, away from the leads
+    (r"MOD_", (36.0, TOP, 53.0, 30.0)),
     (r"WATCH|CLIPA|CLIP_M", (2.0, TOP, 36.0, 47.0)),
-    (r"PULSE", (36.0, 20.0, 74.0, 47.0)),
-    (r"PROBE", (57.0, TOP, 74.0, 47.0)),
-    (r"FORCE|SENS_|PRESS", (71.0, 9.5, 100.0, 47.0)),
+    (r"PULSE", (36.0, 26.0, 74.0, 47.0)),
+    (r"PROBE", (57.0, 24.0, 78.0, 47.0)),
+    (r"FORCE|SENS_|PRESS", (74.0, 9.5, 100.0, 47.0)),
     (r"CELL1", (99.5, 9.5, 110.0, 47.0)), (r"CELL2_[PNARO1F]|CELL2_2$", (109.0, 9.5, 120.0, 47.0)),
     (r"CELL3_[PNARO12F]$|CELL3_[PN]A|CELL3_RG", (118.5, 9.5, 129.5, 47.0)), (r"CELL4", (128.5, 9.5, 139.0, 47.0)),
     (r"CELL_", (98.0, 9.5, 140.0, 47.0)),
@@ -110,6 +124,8 @@ def plan(comps):
         x = max(x + b[2] - b[0] + 0.65, 71.8 if ref == "J106" else 0)
     for ref, at in FIXED.items():
         p.fix(ref, *at)
+    for ref in [r for r in comps if r.startswith("TP")]:
+        p.fix(ref, TESTS[comps[ref].pads["1"]][1], TEST_Y, 0)
     p.block((169.4, 10.6, 171.2, 13.8))  # the header's pin 1 mark
 
     def pin(ref, num):
@@ -147,7 +163,7 @@ def plan(comps):
     for ic in ("U104", "U105"):
         cap_at(ic, "VREF", "1u", "1u", "1u")
         cap_at(ic, "+5V_A", "100n", "10u")
-        cap_at(ic, "ADC_VBD", "100n", "10u")
+        cap_at(ic, "ADC_VBD", "100n", "1u")
     for ic in ("U104", "U105"):
         for num, net in sorted(comps[ic].pads.items(), key=lambda kv: int(kv[0])):
             if not net.endswith("_F"):
@@ -161,16 +177,38 @@ def plan(comps):
             rg = next(r for r in left() if r[0] == "R" and any(n.endswith("_RGA") for n in comps[r].pads.values())
                       and comps[ic].pads["1"] in comps[r].pads.values())
             beside(rg, [(comps[ic].pads["1"], pin(ic, "1")), (comps[ic].pads["8"], pin(ic, "8"))])
+    # The three current-limited switches, each with its input capacitor at its pin.
+    for net, rail, region in (("SENS_5V", "+5V_A", (76.0, 11.0, 96.0, 30.0)), ("CELL_3V3", "+3V3", (134.0, 24.0, 142.0, 34.5)),
+                              ("ADC_VBD", "+3V3", (168.0, 32.6, 186.0, 42.0))):
+        ic = next(r for r in left() if comps[r].value.startswith("TPS2294") and net in comps[r].pads.values())
+        p.place_free({ic: region})
+        cap_at(ic, rail, "1u")
+    # The cells' regulator beside their switch, the reference and the watcher by the converters, each with its own capacitors.
+    for start, region, caps in (("LP5907", (130.0, 24.0, 146.0, 42.0), (("CELL_3V3", "1u"), ("CELL_2V5", "1u"))),
+                                ("REF3440", (168.0, 32.6, 186.0, 42.5), (("+5V_A", "100n"), ("VREF", "100n"))),
+                                ("TPS3839", (168.0, 32.6, 187.0, 43.0), (("+5V_A", "100n"),))):
+        ic = next(r for r in left() if comps[r].value.startswith(start))
+        p.place_free({ic: region})
+        for net, v in caps:
+            cap_at(ic, net, v)
+    # The way back between the grounds stands at the hub header's own ground pins.
+    for ref in [r for r in left() if set(comps[r].pads.values()) == {"AGND", "GND"} and r[0] in "CD"]:
+        num = next(n for n, m in comps[ref].pads.items() if m == "GND")
+        p.place_near(ref, [[(num, pin("J101", "2" if ref[0] == "C" else "4"))]], everywhere, radius=12.0)
     # Each socket's suppressor at its header.
     for d in sorted((r for r in left() if comps[r].value == "ESD2CANFD24"), key=g._refkey):
         nets = [comps[d].pads["1"], comps[d].pads["2"]]
         j = next(j for j in HEADERS if set(nets) <= set(comps[j].pads.values()))
         beside(d, [(n, pin(j, pad_of(j, n))) for n in nets], 9.0)
     clip_ladder(comps, p)
+    probe_ladder(comps, p)
+    watch = next(r for r in left() if comps[r].value == "TLV3012")
+    p.place_free({watch: (2.0, 28.0, 36.0, 43.0)})
+    cap_at(watch, "+3V3", "100n")
     regions = {}
     for ref in left():
         nets = " ".join(sorted(set(comps[ref].pads.values()) - {"AGND", "GND", "+5V_A", "+3V3"}))
-        hit = next((r for pat, r in STRIPS if any(re.search(pat, n) for n in nets.split())), (150.0, 9.5, 187.0, 47.0))
+        hit = next((r for pat, r in STRIPS if any(re.search(pat, n) for n in nets.split())), (140.0, 9.5, 187.0, 47.0))
         regions[ref] = hit
     for ref in sorted((r for r in regions if supply_cap(comps[r])), key=g._refkey):
         with_strain(ref, lambda r=ref: p.place_free({r: regions.pop(r)}))
@@ -200,6 +238,20 @@ def strain(comps, p) -> list:
         k = CRACK_HEADER
         boxes.append((x0 - k, y0 - k, x1 + k, y1 + k))
     return boxes
+
+
+def _by(comps, p, kind, *nets):
+    return next(r for r in sorted(comps, key=g._refkey) if r[0] == kind and r not in p.at and set(comps[r].pads.values()) == set(nets))
+
+
+def probe_ladder(comps, p) -> None:
+    """The probe's limiting resistors in four columns under its header, each column's lead end at the top."""
+    for kind, a, b, x, y in (("R", "PROBE_N", "PROBE_NM", 59.0, 16.2), ("R", "PROBE_NM", "PROBE_NA", 59.0, 20.6),
+                             ("C", "PROBE_N", "AGND", 60.7, 16.2), ("R", "PROBE_N", "PROBE_DN", 62.4, 16.2), ("R", "PROBE_DN", "AGND", 62.4, 20.6),
+                             ("R", "PROBE_P", "PROBE_PM", 66.0, 16.2), ("R", "PROBE_PM", "PROBE_PA", 66.0, 20.6),
+                             ("R", "PROBE_P", "PROBE_UP2", 69.0, 16.2), ("R", "PROBE_UP2", "PROBE_UP1", 69.0, 20.6), ("R", "PROBE_UP1", "+5V_A", 69.0, 25.0)):
+        ref = _by(comps, p, kind, a, b)
+        p.fix(ref, x, y, 270 if comps[ref].pads["1"] == a else 90)  # pin 1 is at the top at 270
 
 
 def clip_ladder(comps, p) -> None:

@@ -21,7 +21,31 @@
 (rule "edge"
   (constraint edge_clearance (min 0.5mm)))
 
-# The clip's and the probe's leads: no supply within 3.0 mm, so that no one bridge gets past a limit (the design).
-(rule "clip leads off the supplies"
-  (condition "(A.NetName == 'CLIPA_VP' || A.NetName == 'CLIPA_SIG' || A.NetName == 'CLIPA_RTN' || A.NetName == 'PROBE_P' || A.NetName == 'PROBE_N') && (B.NetName == '+5V_A' || B.NetName == '+3V3' || B.NetName == 'CLIPA_REF' || B.NetName == 'CLIPA_FEED' || B.NetName == 'MOD_5V' || B.NetName == 'ADC_VBD' || B.NetName == 'VREF' || B.NetName == 'SENS_5V' || B.NetName == 'CELL_3V3' || B.NetName == 'CELL_2V5' || B.NetName == 'V2R0' || B.NetName == 'V1R0')")
+# The clip's and the probe's leads: nothing within 3.0 mm but the nets listed, so that no one bridge gets past a limit.
+(rule "lead CLIPA_VP alone"
+  (condition "A.NetName == 'CLIPA_VP' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'CLIPA_VP' || B.NetName == 'CLIPA_SIG' || B.NetName == 'CLIPA_RTN' || B.NetName == 'CLIPA_LEAD' || B.NetName == 'CLIPA_BACK' || B.NetName == 'CLIPA_MID' || B.NetName == 'WATCH_MID' || B.NetName == 'WATCH_IN' || B.NetName == 'PULSE_1' || B.NetName == 'CLIP_M')")
+  (constraint clearance (min 3.0mm)))
+
+(rule "lead CLIPA_SIG alone"
+  (condition "A.NetName == 'CLIPA_SIG' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'CLIPA_VP' || B.NetName == 'CLIPA_SIG' || B.NetName == 'CLIPA_RTN' || B.NetName == 'CLIPA_LEAD' || B.NetName == 'CLIPA_BACK' || B.NetName == 'CLIPA_MID' || B.NetName == 'WATCH_MID' || B.NetName == 'WATCH_IN' || B.NetName == 'PULSE_1' || B.NetName == 'CLIP_M')")
+  (constraint clearance (min 3.0mm)))
+
+(rule "lead CLIPA_RTN alone"
+  (condition "A.NetName == 'CLIPA_RTN' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'CLIPA_VP' || B.NetName == 'CLIPA_SIG' || B.NetName == 'CLIPA_RTN' || B.NetName == 'CLIPA_LEAD' || B.NetName == 'CLIPA_BACK' || B.NetName == 'CLIPA_MID' || B.NetName == 'WATCH_MID' || B.NetName == 'WATCH_IN' || B.NetName == 'PULSE_1' || B.NetName == 'CLIP_M')")
+  (constraint clearance (min 3.0mm)))
+
+(rule "lead PROBE_P alone"
+  (condition "A.NetName == 'PROBE_P' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_PA' || B.NetName == 'PROBE_NA' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN')")
+  (constraint clearance (min 3.0mm)))
+
+(rule "lead PROBE_N alone"
+  (condition "A.NetName == 'PROBE_N' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_PA' || B.NetName == 'PROBE_NA' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN')")
+  (constraint clearance (min 3.0mm)))
+
+(rule "lead PROBE_PM alone"
+  (condition "A.NetName == 'PROBE_PM' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_PA' || B.NetName == 'PROBE_NA' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN')")
+  (constraint clearance (min 3.0mm)))
+
+(rule "lead PROBE_NM alone"
+  (condition "A.NetName == 'PROBE_NM' && !(B.NetName == 'AGND' || B.NetName == 'unconnected-*' || B.NetName == 'PROBE_P' || B.NetName == 'PROBE_N' || B.NetName == 'PROBE_PM' || B.NetName == 'PROBE_NM' || B.NetName == 'PROBE_PA' || B.NetName == 'PROBE_NA' || B.NetName == 'PROBE_UP1' || B.NetName == 'PROBE_UP2' || B.NetName == 'PROBE_DN')")
   (constraint clearance (min 3.0mm)))

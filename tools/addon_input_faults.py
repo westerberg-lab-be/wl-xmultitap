@@ -122,11 +122,17 @@ print v(out) v(g1)
 
 
 def probe_current_ua() -> dict[str, float]:
-    """The greatest direct current in uA from the probe's bare tip into a grounded animal: in use, and with one part failed.
-    ARITH, +5V_A at its highest, 5.27 V."""
-    v = 5.27
-    return {"in use": v / UP * 1e6, "one 10 M resistor shorted": v / (UP - 10e6) * 1e6,
-            "the amplifier, one input at its supply": v / SERIES * 1e6, "the amplifier, both inputs": 2 * v / SERIES * 1e6}
+    """The greatest direct current in uA from the probe's bare tip into a grounded animal: in use, with one part failed or one
+    bridge of solder, and with a fault that shows nowhere before a second one. ARITH, +5V_A at its highest, 5.27 V."""
+    v, high, half = 5.27, 13.95, SERIES / 2
+    return {
+        "in use": v / UP * 1e6, "one 10 M resistor shorted": v / (UP - 10e6) * 1e6, "two 10 M resistors bridged": v / (UP - 20e6) * 1e6,
+        "+5V_A's regulator failed, 13.95 V": high / UP * 1e6, "the amplifier, one input at its supply": v / SERIES * 1e6,
+        "the amplifier, both inputs": 2 * v / SERIES * 1e6, "+5V_A bridged past one 100 k": v / half * 1e6,
+        "one 100 k shorted in each wire, then the amplifier": 2 * v / half * 1e6,
+        "the regulator failed, then the amplifier": 2 * high / SERIES * 1e6,
+        "both of these": 2 * high / half * 1e6,
+    }
 
 
 def band(stop: float, **how) -> tuple[float, float]:

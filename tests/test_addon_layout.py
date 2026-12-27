@@ -45,17 +45,20 @@ def test_drc_is_clean_with_this_boards_rules(tmp_path):
     assert r["unconnected_items"] == [] and r["schematic_parity"] == []
 
 
-def test_a_supply_beside_a_clip_lead_is_caught(tmp_path):
-    """The control for the 3 mm rule: a +5V_A track laid 2 mm from the clip's supply contact."""
-    x, y = next((p["x"], p["y"]) for f in board("addon")["fps"].values() for p in f["pads"] if p["net"] == "CLIPA_VP" and p["type"] == "thru_hole")
+@pytest.mark.parametrize("lead, other, dx", [("CLIPA_VP", "+5V_A", 0), ("PROBE_P", "PROBE_A", 0), ("PROBE_N", "ADC_SCLK", -2.7)])  # KiCad
+# reports a track once, so the one beside PROBE_N lies out of PROBE_P's reach
+def test_a_driven_net_beside_a_lead_is_caught(tmp_path, lead, other, dx):
+    """The control for the 3 mm rule: a supply's, an amplifier's or a clock's track laid beside a lead's contact."""
+    x, y = next((p["x"], p["y"]) for f in board("addon")["fps"].values() for p in f["pads"] if p["net"] == lead and p["type"] == "thru_hole")
 
     def plant(text: str) -> str:
-        net = re.search(r'\(net (?:\d+ )?"\+5V_A"\)', text)[0]
-        seg = (f'\t(segment\n\t\t(start {x + 3.2} {y - 1})\n\t\t(end {x + 3.2} {y + 1})\n\t\t(width 0.3)\n\t\t(layer "B.Cu")\n\t\t{net}\n'
+        number = re.search(r'\(net (\d+) "' + re.escape(other) + r'"\)', text)  # a placed board has numbers, a saved one names
+        net = f"(net {number[1]})" if number else f'(net "{other}")'
+        seg = (f'\t(segment\n\t\t(start {x + dx - 0.4} {y + 3.2})\n\t\t(end {x + dx + 0.4} {y + 3.2})\n\t\t(width 0.3)\n\t\t(layer "B.Cu")\n\t\t{net}\n'
                '\t\t(uuid "00000000-0000-4000-8000-00000000c11b")\n\t)\n')
         return text.rstrip()[:-1] + seg + ")\n"
 
-    assert any("clip leads off the supplies" in v["description"] for v in drc(tmp_path, plant)["violations"])
+    assert any(f"lead {lead} alone" in v["description"] for v in drc(tmp_path, plant)["violations"])
 
 
 def test_parts_stand_where_the_generator_put_them():
@@ -88,16 +91,30 @@ def test_supply_capacitors_stand_off_screws_edges_and_headers():
     assert seen >= 17
 
 
-def test_every_converter_input_has_its_last_capacitor_at_the_pin():
+def test_every_chip_has_its_capacitor_at_the_pin():
+    """The converters' last RC at each input, and a capacitor at every chip's supply pin."""
     b = board("addon")
-    for u in ("U104", "U105"):
+
+    def near(pad):
+        return min(math.dist((pad["x"], pad["y"]), (p["x"], p["y"])) for r, f in b["fps"].items() if r[0] == "C" for p in f["pads"] if p["net"] == pad["net"])
+
+    for u in (r for r in b["fps"] if r[0] == "U"):
         for pad in b["fps"][u]["pads"]:
-            if not str(pad["net"]).endswith("_F"):
-                continue
-            near = min(math.dist((pad["x"], pad["y"]), (p["x"], p["y"])) for r, f in b["fps"].items() if r[0] == "C" for p in f["pads"] if p["net"] == pad["net"])
-            assert near < 9.0, (u, pad["num"], near)
+            if str(pad["net"]) in ("+5V_A", "+3V3", "ADC_VBD", "VREF", "CELL_3V3", "CELL_2V5"):
+                assert near(pad) <= 5.0, (u, pad["num"], pad["net"], near(pad))
+            if u in ("U104", "U105") and str(pad["net"]).endswith("_F"):
+                assert near(pad) <= 9.0, (u, pad["num"], near(pad))
+
+
+def test_the_grounds_meet_at_the_hub_header():
+    b = board("addon")
+    gnd = [(p["x"], p["y"]) for p in b["fps"]["J101"]["pads"] if p["net"] == "GND"]
+    links = [r for r, f in b["fps"].items() if r[0] in "CD" and {p["net"] for p in f["pads"]} == {"AGND", "GND"}]
+    assert len(links) == 2
+    for r in links:
+        assert min(math.dist(a, (p["x"], p["y"])) for a in gnd for p in b["fps"][r]["pads"] if p["net"] == "GND") < 13, r
 
 
 def test_no_5_volt_plane_under_the_clips_end():
     zones = [z for z in board("addon")["zones"] if z["net"] == "+5V_A"]
-    assert zones and all(min(x for x, _ in z["polygon"]) >= addon_pcb.CLIP_X for z in zones)
+    assert zones and all(min(x for x, _ in z["pts"]) >= addon_pcb.CLIP_X for z in zones)

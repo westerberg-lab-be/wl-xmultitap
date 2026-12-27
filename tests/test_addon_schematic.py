@@ -349,7 +349,8 @@ def test_the_breath_probe_can_send_little_into_an_animal_and_tells_a_touching_ti
                 assert net.parts[r]["fields"]["Version"] == "if hum"
     level, = [u for u in net.of("MCP6001")]
     amp, = [u for u in net.of("INA188") if through(net, plus, net.at(u, 3))]
-    assert net.between(net.at(amp, 1), net.at(level, 3)) == ["100k"] and net.at(level, 1) == net.at(level, 4)
+    assert net.between(net.at(amp, 1), net.at(level, 3)) == net.between(net.at(amp, 8), net.at(level, 3)) == ["200k"]  # both, or hum leaks in
+    assert net.at(level, 1) == net.at(level, 4)
     assert net.between(net.at(level, 1), adc_net(net, 4)) == ["330"]
     assert (net.at(level, 5), net.at(level, 2)) == ("+5V_A", "AGND")  # DS20001733L Table 3-1, SOT-23-5
 
@@ -361,7 +362,7 @@ def test_a_touching_tip_and_a_cut_lead_leave_the_level_band():
     sys.path.insert(0, str(ROOT / "tools"))
     import addon_input_faults as cf
 
-    low, high = 1.85, 2.25
+    low, high = 0.365 * cf.V5, 0.445 * cf.V5  # the ratio to +5V_A, at the voltage simulated
     for stop in (cf.STOPS[0], cf.STOPS[-1]):
         for uv in (-1000, 0, 1000):
             out, level = cf.probe("healthy", uv, stop)
@@ -384,7 +385,7 @@ def test_the_dividers_and_the_reference_voltages(net):
     two = adc_net(net, 2)
     assert net.between("SENS_5V", two) == ["1k"] and net.between(two, "AGND") == ["3.01k"] and net.between(two, "AGND", "C") == ["1u"]
     assert 4.096 * (1 + 3.01) / 3.01 > 5.27 * 1.02  # +5V_A at its highest (5.06 V, 2.5 % and its divider's 1 %) is still inside
-    assert net.between(adc_net(net, 3), "CELL_2V5") == ["100"] and net.between(adc_net(net, 16), net.at(net.fn("chair cells 1 and 2"), 6)) == ["100"]
+    assert net.between(adc_net(net, 3), "CELL_2V5") == ["1k"] and net.between(adc_net(net, 16), net.at(net.fn("chair cells 1 and 2"), 6)) == ["100"]
     for n in (3, 14, 16):
         assert net.between(adc_net(net, n), "AGND", "C") == ["1u"]
     for name, low, volts in (("V2R0", "10k", 2.048), ("V1R0", "3.24k", 1.002)):
@@ -404,7 +405,7 @@ def test_no_input_floats_and_every_supply_has_its_capacitors(net):
         assert net.between(name, rail) == [ohm], name
     assert net.between(net.at(second, 13), "EXP_MISO") == ["33"]
     caps = {n: net.between(n, "AGND", "C") for n in ("+5V_A", "ADC_VBD", "VREF", "SENS_5V", "CELL_3V3", "CELL_2V5", "+3V3")}
-    assert caps["ADC_VBD"] == ["100n", "100n", "10u", "10u"] and caps["VREF"] == ["100n"] + 6 * ["1u"]  # 6.7 uF at +10 %: under the 10 uF limit
+    assert net.between("ADC_VBD", "AGND") == ["2.2k"] and caps["ADC_VBD"] == ["100n", "100n", "1u", "1u"] and caps["VREF"] == ["100n"] + 6 * ["1u"]  # 6.7 uF at +10 %: under the 10 uF limit
     assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 2 + 2 + 5 + 3 + 1  # watcher, reference, converters, INA188, MCP6004, MCP6001
     assert caps["SENS_5V"] == caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u"]
 
@@ -431,3 +432,40 @@ def test_a_cut_or_shorted_cell_wire_never_reads_as_a_load(net):
             assert (not low < v < high) or case == "plus to minus", (case, v)
     # The control: the circuit first drawn hid a cut minus wire.
     assert low < cf.output("minus cut", 100, cf.STOPS[-1], **cf.BEFORE) < high
+
+
+def test_every_supply_capacitor_is_soft_ended(net):
+    """The lab's standard for new boards (2026-12-27): a cracked capacitor on a supply must not become a heater. Every other
+    capacitor stands behind a resistor."""
+    soft = {"100n": "C0603X104K5RACTU", "1u": "GCJ188R71E105KA01D", "10u": "12105C106K4Z2A"}
+    seen = 0
+    for ref, d in net.parts.items():
+        if d["part"] != "C":
+            continue
+        nets = {net.at(ref, 1), net.at(ref, 2)}
+        if d["value"] in soft:
+            seen += 1
+            assert d["fields"]["MPN"] == soft[d["value"]] and d["fields"]["Termination"].startswith("soft"), ref
+            assert d["footprint"].endswith("1210_3225Metric" if d["value"] == "10u" else "0603_1608Metric"), ref
+        else:
+            assert not nets & {"+5V_A", "+3V3", "ADC_VBD", "VREF", "SENS_5V", "CELL_3V3", "CELL_2V5"}, (ref, nets)
+    assert seen > 30
+
+
+def test_nothing_feeds_a_converter_that_has_no_supply(net):
+    """With +3V3 up and +5V_A not, an input may lie at up to 3.3 V: 10 mA at most into the chip, so 330 ohm or more on the way
+    from every net that does not come from +5V_A. The rest are amplifiers and dividers behind +5V_A itself."""
+    behind_5v = {"SENS_5V"} | {net.at(u, o) for u in net.of("MCP6004") for o in (1, 7, 8, 14)} | {net.at(u, 1) for u in net.of("MCP6001")}
+    ohm = {"330": 330, "1k": 1e3, "3.01k": 3010, "100": 100, "100k": 1e5, "10M": 1e7, "10k": 1e4}
+    checked = 0
+    for n in range(1, 17):
+        node = adc_net(net, n)
+        for ref, p in net.nets[node]:
+            if net.parts[ref]["part"] != "R" or "Version" in net.parts[ref]["fields"]:
+                continue
+            other = net.at(ref, 3 - int(p))
+            if other in behind_5v or other in ("AGND", "FORCE_RTN", "CELL_RTN"):  # the returns stand 5 to 22 ohm from AGND
+                continue
+            checked += 1
+            assert ohm[net.parts[ref]["value"]] >= 330, (n, other, net.parts[ref]["value"])
+    assert checked == 1  # the cells' 2.5 V

@@ -17,7 +17,7 @@ from addon_lib import LIB
 from hub_common import Sheet
 from sheet_panel import HEADER
 
-C0603, C0805 = "Capacitor_SMD:C_0603_1608Metric", "Capacitor_SMD:C_0805_2012Metric"
+C0603 = "Capacitor_SMD:C_0603_1608Metric"
 SOT23 = "Package_TO_SOT_SMD:SOT-23"
 YAGEO, MURATA, PANASONIC, TI = "YAGEO", "Murata Electronics", "Panasonic Electronic Components", "Texas Instruments"
 
@@ -27,9 +27,12 @@ INPUTS = {1: "FORCE_F", 2: "SENS_5V_M", 3: "CELL_2V5_M", 4: "PROBE_LV_F", 5: "PU
 IN_PINS = ("24", "1", "2", "3", "4", "5", "6", "7")  # IN0 to IN7 (SBAS363E p.4)
 
 _CAPS = {"22p": "GCM1885C1H220JA16D", "100p": "GCM1885C1H101JA16D", "1n": "GCM1885C1H102JA16D", "3.3n": "GCM1885C1H332JA16D", "4.7n": "GCM1885C1H472JA16D",
-         "10n": "GCM188R71H103KA37D", "100n": "GCM188R71H104KA57D", "1u": "GCM188R71E105KA64D", "4.7u": "GRM21BR71C475KE51L",
-         "10u": "GRM21BZ71C106KE15L"}
-_BIG = ("4.7u", "10u")
+         "10n": "GCM188R71H103KA37D", "100n": "C0603X104K5RACTU", "1u": "GCJ188R71E105KA01D", "10u": "12105C106K4Z2A"}
+# Soft-ended (the lab's standard for new boards, 2026-12-27): 100 nF 50 V X7R, KEMET C1013 p.1 and 8; 1 uF 25 V X7R, Murata; 10 uF
+# 50 V X7R, KYOCERA AVX. Chosen by wl-xarcade and wl-orchestrator from the makers' sheets, their second reading still to come. An
+# ordinary part must not be fitted instead. The others are on signals, behind 330 ohm or more: a crack there heats nothing.
+SOFT = {"100n": "KEMET", "1u": MURATA, "10u": "KYOCERA AVX"}
+C1210 = "Capacitor_SMD:C_1210_3225Metric"
 
 
 def _code(v: str) -> str:
@@ -57,10 +60,12 @@ class Addon:
         return self.s.part("Device", "R", value, {"1": a, "2": b}, fp, "R", props, dnp=version is not None)
 
     def c(self, value: str, a: str, b: str, version: str | None = None) -> str:
-        props = {"MPN": _CAPS[value], "Manufacturer": MURATA}
+        props = {"MPN": _CAPS[value], "Manufacturer": SOFT.get(value, MURATA)}
+        if value in SOFT:
+            props["Termination"] = "soft (flexible); no ordinary part instead"
         if version:
             props["Version"] = version
-        return self.s.part("Device", "C", value, {"1": a, "2": b}, C0805 if value in _BIG else C0603, "C", props, dnp=version is not None)
+        return self.s.part("Device", "C", value, {"1": a, "2": b}, C1210 if value == "10u" else C0603, "C", props, dnp=version is not None)
 
     def u(self, sym: str, nets: dict, fp: str, mpn: str, maker: str, prefix: str = "U", lib: str = LIB, version: str | None = None) -> str:
         props = {"MPN": mpn, "Manufacturer": maker}
@@ -141,6 +146,7 @@ def build(s: Sheet) -> None:
     b.c("100n", "+5V_A", "AGND")
     b.r("100k", "A5_GOOD", "AGND")  # with no +5V_A the watcher's output is undefined: VBD stays off
     b.u("TPS22943", {"5": "+3V3", "4": "A5_GOOD", "2": "AGND", "1": "ADC_VBD", "3": None}, "Package_TO_SOT_SMD:SOT-353_SC-70-5", "TPS22943DCKR", TI)
+    b.c("1u", "+3V3", "AGND")
     b.u("REF3440T", {"4": "+5V_A", "3": None, "1": None, "6": "VREF", "5": None, "2": "AGND"}, "Package_TO_SOT_SMD:SOT-23-6", "REF3440TIDBVR", TI)
     b.c("100n", "+5V_A", "AGND")
     b.c("100n", "VREF", "AGND")
@@ -153,15 +159,17 @@ def build(s: Sheet) -> None:
         b.u("ADS8332", {**nets, "23": "AGND", "22": mux, "21": mux, "18": "VREF", "19": "AGND", "17": "+5V_A", "16": "ADC_VBD",
                         "8": "ADC_RESET_N", "15": "ADC_CONVST", "11": "ADC_CS", "10": "ADC_SCLK", "12": "ADC_MOSI", "13": sdo, "9": cdi,
                         "20": "AGND", "14": "AGND"}, "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", "ADS8332IPW", TI)
+        # 1 uF at VBD, not the sheet's 10: with the 2.2 k below it is then gone as soon as +5V_A at power-down (VBD at most VA + 0.2 V).
         # 3 x 1 uF each at REF+, not the sheet's 22: the reference is stable with 10 uF at most (SBAS804G p.7), and two of
         # 4.7 uF at +10 % are more.
-        for net, val in (("+5V_A", "10u"), ("+5V_A", "100n"), ("ADC_VBD", "10u"), ("ADC_VBD", "100n"), *[("VREF", "1u")] * 3):
+        for net, val in (("+5V_A", "10u"), ("+5V_A", "100n"), ("ADC_VBD", "1u"), ("ADC_VBD", "100n"), *[("VREF", "1u")] * 3):
             b.c(val, net, "AGND")
     b.r("10k", "CHAIN_IN", "AGND")
     b.r("1k", "CHAIN_1", "CHAIN_2")
     b.c("22p", "CHAIN_2", "AGND")
     b.r("100k", "CHAIN_2", "AGND")  # both outputs float while the chips are not selected
     b.r("100k", "ADC_SDO", "AGND")
+    b.r("2.2k", "ADC_VBD", "AGND")
     b.r("10k", "ADC_VBD", "ADC_RESET_N")
     b.c("10n", "ADC_RESET_N", "AGND")
     # 10 k, to win against the RP2350's own pull-down (36 k at least) before its firmware sets the pins.
@@ -196,6 +204,7 @@ def build(s: Sheet) -> None:
 
     # --- The chair's cells: a switch that retries, 2.5 V, four amplifiers.
     b.u("TPS22941", {"5": "+3V3", "4": "AGND", "2": "AGND", "1": "CELL_3V3", "3": None}, "Package_TO_SOT_SMD:SOT-353_SC-70-5", "TPS22941DCKR", TI)
+    b.c("1u", "+3V3", "AGND")  # at each switch's input (SLVS832D 9.1.4)
     b.c("1u", "CELL_3V3", "AGND")
     b.u("LP5907MFX-2.5", {"1": "CELL_3V3", "2": "AGND", "3": "CELL_3V3", "4": None, "5": "CELL_2V5"}, "Package_TO_SOT_SMD:SOT-23-5",
         "LP5907MFX-2.5/NOPB", TI, lib="Regulator_Linear")
@@ -203,7 +212,8 @@ def build(s: Sheet) -> None:
     b.r("4.99", "CELL_RTN", "AGND")
     b.r("100", "CELL_RTN", "CELL_I_M")
     b.c("1u", "CELL_I_M", "AGND")
-    b.r("100", "CELL_2V5", "CELL_2V5_M")
+    # 1 k: the cells' 2.5 V stands before +5V_A does, and then feeds a converter without supply: 1.9 mA at most.
+    b.r("1k", "CELL_2V5", "CELL_2V5_M")
     b.c("1u", "CELL_2V5_M", "AGND")
     for a, c in ((1, 2), (3, 4)):
         b.header("xh", f"chair cells {a} and {c}", ["CELL_2V5", f"CELL{a}_P", f"CELL{a}_N", f"CELL{c}_P", f"CELL{c}_N", "CELL_RTN"])
@@ -243,8 +253,10 @@ def build(s: Sheet) -> None:
     # sends its charge (1 nF at 2 V) through whatever the tip touches.
     b.c("1n", "PROBE_N", "AGND", "if hum")
     b.r("63.4k", "PROBE_A", "PROBE_1")
-    # The level itself, taken at the amplifier's gain pin (it follows the minus wire): a tip that touches pulls it down.
-    b.r("100k", "PROBE_RGA", "PROBE_L")
+    # The level itself, midway between the amplifier's two gain pins: a tip that touches pulls it down. From one pin alone, hum
+    # common to both wires would leak into the reading (0.5 degC at 0.12 V, the review of 2026-12-27).
+    b.r("200k", "PROBE_RGA", "PROBE_L")
+    b.r("200k", "PROBE_RGB", "PROBE_L")
     b.c("10n", "PROBE_L", "AGND")
     b.u("MCP6001", {"3": "PROBE_L", "4": "PROBE_LEVEL", "1": "PROBE_LEVEL", "5": "+5V_A", "2": "AGND"}, "Package_TO_SOT_SMD:SOT-23-5",
         "MCP6001T-I/OT", "Microchip Technology")
@@ -270,7 +282,7 @@ def build(s: Sheet) -> None:
     # --- The clip. Neither version is chosen: everything here is drawn "not fitted", marked with its version.
     clip_version_a(b)
     b.header("mc", "clip module", ["MOD_5V", "AGND", "MOD_PULSE", "AGND", "MOD_FLAG"], "clip module")
-    b.r("110", "+5V_A", "MOD_5V", "clip module", size="1206")  # 0.23 W into a short
+    b.r("120", "+5V_A", "MOD_5V", "clip module", size="1206")  # 0.23 W into a short, of 0.25
     b.r("63.4k", "MOD_PULSE", "PULSE_1", "clip module")
     b.r("10k", "MOD_FLAG", "CLIP_M", "clip module")
     b.clamp("PULSE_1")
@@ -323,5 +335,6 @@ def clip_version_a(b: Addon) -> None:
     b.r("100k", "WATCH_IN", "AGND", w)
     b.u("TLV3012", {"3": "WATCH_IN", "4": "WATCH_REF", "5": "WATCH_REF", "6": "+3V3", "1": "WATCH_OUT", "2": "AGND"},
         "Package_TO_SOT_SMD:SOT-23-6", "TLV3012AIDBVR", TI, version=w)
+    b.c("100n", "+3V3", "AGND", w)
     b.c("100n", "+3V3", "AGND", w)
     b.u("BAV199", {"1": "WATCH_OUT", "3": "CLIP_M", "2": "CLIP_M"}, SOT23, "BAV199LT1G", "onsemi", "D", version=w)
