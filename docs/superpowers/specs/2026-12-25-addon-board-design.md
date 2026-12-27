@@ -8,7 +8,7 @@ Marks: **DATA SHEET**; **ARITH**, calculated (`python3 tools/addon_board.py` pri
 
 - **Two ADS8332 converters** give 16 inputs on J601's one SPI, each converted 6,250 times a second. All are used. A command chooses which go out as channels 9 to 15, each with the identity of its source; four do by default, and three places are free.
 - **Only +5V_A and +3V3 are used;** the hub's ±12 V stay off the board. No one shorted sensor cable can pull down a rail of the hub.
-- **Power:** 0.70 W. At a 2 W hub, a pack's 49.0 h become 36.3 h (98 Wh, 2026-12-27).
+- **Power:** 0.71 W. At a 2 W hub, a pack's 49.0 h become 36.2 h (98 Wh, 2026-12-27).
 - **The clip near the animal is worked out twice** (section 7): A, from the hub; B, on its own battery behind an optocoupler. A qualified person judges; the owner chooses.
 - **The hub's expansion header becomes a keyed one** before the hub is ordered (section 0).
 - **Parts:** $107.86 with A, $156.19 with B, without the bare board, passives, rear panel, M12 sockets, cables or sensors.
@@ -30,7 +30,7 @@ From `hardware/gen/sheet_panel.py`, `hardware/spice/gen_benches.py` and the desi
 | Rail | Regulator, rating | Hub now | Room | Add-on, typical / greatest | Cost at the pack |
 |---|---|---|---|---|---|
 | +3V3 | TLV70233, 300 | 129.5 | 73 | 26.9 / 28.8 | 5.9 mW per mA |
-| +5V_A | TPS7A4901, 150 | 25.2 | 125 | 24.6 / 29.8 | 21.9 mW per mA |
+| +5V_A | TPS7A4901, 150 | 25.2 | 125 | 25.1 / 30.3 | 21.9 mW per mA |
 | ±12V_A | — | 62.4 and 31.4 | not used | 0 | — |
 
 Room is the lower of the rating and the heat limit (125 °C junction, 40 °C air [call]), less the hub's load. The cost uses the bench file's converter efficiencies, 0.75 and 0.85 (UNVERIFIED). The boost converter would carry at most 127 mA (ARITH) of about 200 mA (its sheet's front page; its curves were not read closely).
@@ -51,9 +51,9 @@ The cells stay on +3V3: from +5V_A they would cost 0.40 W more, and a shorted fo
 | Clip, version A | its resistors | 7 mA | 125 |
 | Probe, trial | no supply on the socket | — | — |
 
-With that short, +5V_A carries at most 135 mA of 150 and its regulator reaches about 116 °C (ARITH). The shared switch costs no accuracy; its price is that one shorted cable makes both sensors not measured.
+With that short, +5V_A carries at most 136 mA of 150 and its regulator reaches about 116 °C (ARITH). The shared switch costs no accuracy; its price is that one shorted cable makes both sensors not measured.
 
-**Battery** (ARITH, the whole 98 Wh of the pack chosen on 2026-12-27, so a real run is some hours less; with version A): 0.70 W takes a 2 W hub from 49.0 to 36.3 h, and a 1.5 W hub from 65.3 to 44.6 h.
+**Battery** (ARITH, the whole 98 Wh of the pack chosen on 2026-12-27, so a real run is some hours less; with version A): 0.71 W takes a 2 W hub from 49.0 to 36.2 h, and a 1.5 W hub from 65.3 to 44.4 h.
 
 ## 1. The converter
 
@@ -62,7 +62,7 @@ With that short, +5V_A carries at most 135 mA of 150 and its regulator reaches a
 - **Sampling.** EXP_CONVST's falling edge starts both, so the two chips sample together. The eight inputs of a chip are taken in turn, one a frame: each input every 160 µs, **6,250 times a second**.
 - **Reading.** A conversion takes at most 2.0 µs, waking included. The chips are daisy-chained on one chip select: 48 clocks at 12.5 MHz, **3.84 µs**. The read starts 14 µs into the frame and ends at 17.84 µs. Read earlier, the chips would wake sooner and draw 6.6 mA each instead of 2.9. The next input still has about 5 µs to settle.
 - **The chain.** One chip select sets both chips to chain mode, and the chain input, pin 9 (EOC/INT/CDI), starts as an output on each. So 1 kΩ joins the first chip's output to the second's pin 9, and 10 kΩ holds the first's at ground. (The sheet's Table 5 says "Pin 10"; in this package that is the clock, and its pin table, p. 4, says 9.) That 1 kΩ with 22 pF also delays the data by some 10 ns: the second chip needs 8 ns of hold and the first may give only 3. The data still settles before the next edge, 80 ns on. Only the first word of a read selects a channel; the next one is "read data".
-- **The reference** is the T version of the REF3440, whose pins 1, 3 and 5 are not connected inside; the plain one has ground, enable and sense there (SBAS804G, p. 4). **Each converter has its own.** The converter's sheet requires 10 µF at REF+ (SBAS363E, 9.4.1; its example uses 22), and one REF3440 is stable with 10 µF at most, beside the 0.1 µF that its own sheet asks for (9.2.2.1), so one reference could not serve both. The price is a second chip ($4.32) and up to 0.1 % between the two converters' gains, which calibration takes out. **To be measured at bring-up:** a step of about 1 mA on each reference, looking for ringing. VBD gets 1 µF at each converter, not the sheet's 10, and 2.2 kΩ to ground, so that at power-down it doesn't outlive +5V_A for long: at the very end it stands above +5V_A by 0.4 to 0.8 V for some milliseconds (a simple model). What the converter does then isn't in its sheet; bring-up measures it. **The firmware drives no line to this board before VBD stands, and lets go of them when it falls:** lines held high would feed VBD to about 2.5 V through 330 Ω.
+- **The reference** is the T version of the REF3440, whose pins 1, 3 and 5 are not connected inside; the plain one has ground, enable and sense there (SBAS804G, p. 4). **Each converter has its own.** The converter's sheet requires 10 µF at REF+ (SBAS363E, 9.4.1; its example uses 22), and one REF3440 is stable with 10 µF at most, beside the 0.1 µF that its own sheet asks for (9.2.2.1), so one reference could not serve both. The price is a second chip ($4.32) and up to 0.1 % between the two converters' gains. **That touches chair cells 2 to 4 only:** the second converter reads them, while their 1.0 V zero comes from the first one's reference. Their zero can lie up to 0.4 N off each, 1.2 N in the sum, steady, with a drift of at most 0.005 N/°C a cell: **the firmware takes the empty chair's reading as zero after every power-up.** Their gain against input 3 can be 0.1 % off, 0.5 N at 490 N. **To be measured at bring-up:** a step of about 1 mA on each reference, looking for ringing. VBD gets 1 µF at each converter, not the sheet's 10, and 2.2 kΩ to ground, so that at power-down it doesn't outlive +5V_A for long: at the very end it stands above +5V_A by 0.4 to 0.8 V for some milliseconds (a simple model). What the converter does then isn't in its sheet; bring-up measures it. **The firmware drives no line to this board before VBD stands, and lets go of them when it falls:** lines held high would feed VBD to about 2.5 V through 330 Ω.
 - **Identity.** Each result carries its own channel number (TAG bits); its place in the chain says which chip.
 - **The link.** Sixteen channels make a 41-byte frame, 16.4 of 20 µs.
 
@@ -386,7 +386,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
 | Noise at the clip's output, 50 Hz | 6.8 µV | 8.1 µV |
 | Delay at the board; with the box (B ‡) | 1.02 ± 0.03 ms; 1.23 | 1.05 ± 0.03 ms; 1.26 |
 | Parts for the clip's circuit | $1.12 | $49.45, of which $28.07 the holder |
-| Hub's hours at 2 W | 36.3 | 37.3 |
+| Hub's hours at 2 W | 36.2 | 37.3 |
 | Clip's own battery (B ‡) | none | about 350 h, 40 days of 8 h |
 | Each day | Check that no USB cable or charger is on the hub | The same check, for the other sensors; look at the battery flag; unplug the clip after use. About once a month: new alkaline cells and the ohmmeter check |
 | **Cannot cover** | Mains or any other voltage that reaches the hub's ground, by a path listed here or not | A barrier that shorts or weakens between checks. Faults on the animal's side |
@@ -407,7 +407,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
   | Where | Asked for by the sheet | Fitted | Left before voltage | May lose to voltage |
   |---|---|---|---|---|
   | LP5907 in (3.3 V) and out (2.5 V) | 0.7 µF at the least, 10 at the most on the output, over all conditions (5.6) | 2 × 1 µF, 25 V each side | 1.53 µF | 54 % |
-  | REF3440 out and ADS8332 REF+ (4.1 V), each pair | 0.1 to 10 µF, and 10 µF "required" | 10 µF, 50 V, and 100 nF | 7.7 µF | no least value after losses is given; at the most 11 µF new, before voltage takes its part, as in TI's own circuit (9.2.2.1) |
+  | REF3440 out and ADS8332 REF+ (4.1 V), each pair | 0.1 to 10 µF, and 10 µF "required" | 10 µF, 50 V, and 2 × 100 nF | 7.8 µF | no least value after losses is given; at the most 11 µF new, before voltage takes its part, as in TI's own circuit (9.2.2.1) |
   | ADS8332, VBD (3.3 V) | 10 µF recommended | 1 µF, 25 V, and 100 nF, each | 0.77 µF | no least value is given; small on purpose (section 1) |
   | TPS22943 out, SENS_5V and VBD | 0.1 µF | 1 µF or more, at the switch | 0.77 µF | 87 % |
   | INA188, TPS3839 (5.1 V) | 0.1 µF recommended | 100 nF, 50 V, each, and the rail's 3 × 10 µF | 77 nF and 23 µF | no least value is given |
@@ -417,7 +417,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
   | ADS8332, VA (5.1 V) | 10 µF | 10 µF, 50 V, each | 7.7 µF | no least value is given |
 
 - **A cracked capacitor:** those straight on +5V_A and +3V3 have no switch of this board before them, only the hub's regulators. By their limits and heat these feed a soft short with about 1.2 W on +5V_A and 0.5 W on +3V3 (ARITH), without end. So those capacitors stand at least 6 mm off the screws' keep-outs, 5 mm off the edges and 2.5 mm off every header, and **all of them are soft-ended, the lab's standard for new boards** (100 nF KEMET C0603X104K5RACTU, 1 µF Murata GCJ188R71E105KA01D, 10 µF KYOCERA AVX 12105C106K4Z2A; the makers' sheets read by wl-xarcade's and wl-orchestrator's sessions, a second reading still to come). The assembler is told in words that ordinary ones may not be fitted instead.
-- **Heat:** 0.70 W in a closed case. The hub's +3V3 regulator reaches about 107 °C at full load (ARITH), under its 125 °C.
+- **Heat:** 0.71 W in a closed case. The hub's +3V3 regulator reaches about 107 °C at full load (ARITH), under its 125 °C.
 
 ## 9. What the bench tests must answer first
 

@@ -47,7 +47,7 @@ A_MA = (A_RAIL - A_CLAMP) / A_FEED * 1e3  # drawn whatever the clip takes
 # (rail, typical mA, greatest mA in use, what); the clip as version A
 ADDON = (
     ("+5V_A", 2 * adc_ma(IA_ON, IA_NAP), 2 * adc_ma(IA_ON_MAX, IA_NAP_MAX), "two ADS8332 at 50 kS/s, auto-nap"),
-    ("+5V_A", 2 * 0.07 + 0.41, 2 * 0.095 + 0.41, "two REF3440 and the converters' two 20 kOhm reference inputs"),
+    ("+5V_A", 2 * 0.07 + 0.41 + 0.51, 2 * 0.095 + 0.41 + 0.51, "two REF3440, the dividers of 2.0 and 1.0 V, and the converters' two 20 kOhm reference inputs"),
     ("+5V_A", 5 * 1.4, 5 * 1.6, "five INA188"),
     ("+5V_A", 13 * 0.10, 13 * 0.17, "three MCP6004 and the probe's MCP6001"),
     ("+5V_A", 3.0 + 3.8, 3.0 + 5.5, "lever force and breath pressure"),

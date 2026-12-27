@@ -181,6 +181,7 @@ def plan(comps):
         big = next(q for q in p.at if q[0] == "C" and comps[q].value == "10u" and net in comps[q].pads.values())
         p.place_near(ref, [[(pad_of(ref, net), pin(big, pad_of(big, net)))]], everywhere, radius=14.0)
         cap_at(ref, "+5V_A", "100n")
+        cap_at(ref, net, "100n")
         cap_at(ic, "+5V_A", "10u")
     for ic in ref_net:  # a lane for the control lines before the filters close in
         x0, y0, _, y1 = p._box_of(ic)

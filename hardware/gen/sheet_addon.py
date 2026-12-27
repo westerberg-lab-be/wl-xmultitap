@@ -96,9 +96,10 @@ class Addon:
         self.u("BAV199", {"3": net, "2": "+5V_A", "1": "AGND"}, SOT23, "BAV199LT1G", "onsemi", "D", version=version)
 
     def reference(self, net: str) -> None:
-        """One converter's own 4.096 V; its output's capacitors stand at the converter's REF+."""
+        """One converter's own 4.096 V, with 100 nF at its output; the 10 uF stands at the converter's REF+."""
         self.u("REF3440T", {"4": "+5V_A", "3": None, "1": None, "6": net, "5": None, "2": "AGND"}, "Package_TO_SOT_SMD:SOT-23-6", "REF3440TIDBVR", TI)
         self.c("100n", "+5V_A", "AGND")
+        self.c("100n", net, "AGND")
 
     def divider(self, sensor: str, node: str) -> None:
         """x 0.80 into the filter's first node: 78.7 k and 316 k look like 63.0 k."""

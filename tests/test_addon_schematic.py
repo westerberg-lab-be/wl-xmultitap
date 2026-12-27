@@ -409,7 +409,7 @@ def test_no_input_floats_and_every_supply_has_its_capacitors(net):
     assert net.between(net.at(second, 13), "EXP_MISO") == ["33"]
     caps = {n: net.between(n, "AGND", "C") for n in ("+5V_A", "ADC_VBD", "VREF1", "VREF2", "SENS_5V", "CELL_3V3", "CELL_2V5", "+3V3")}
     assert net.between("ADC_VBD", "AGND") == ["2.2k"] and caps["ADC_VBD"] == ["100n", "100n", "1u", "1u"]
-    assert caps["VREF1"] == caps["VREF2"] == ["100n", "10u"]  # SBAS363E 9.4.1; SBAS804G 9.2.2.1
+    assert caps["VREF1"] == caps["VREF2"] == ["100n", "100n", "10u"]  # SBAS363E 9.4.1; SBAS804G 9.2.2.1
     assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 1 + 2 + 2 + 5 + 3 + 1  # watcher, references, converters, INA188, MCP6004, MCP6001
     assert caps["SENS_5V"] == ["1u"] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u", "1u"]  # the LP5907: 0.7 uF at the least, under 10 behind its switch
 
@@ -438,7 +438,7 @@ def test_a_cut_or_shorted_cell_wire_never_reads_as_a_load(net):
     assert low < cf.output("minus cut", 100, cf.STOPS[-1], **cf.BEFORE) < high
 
 
-OUTPUTS = {"MCP6004": (1, 7, 8, 14), "MCP6001": (1,), "INA188": (6,), "TLV3012": (1, 5), "REF3440T": (6,), "ADS8332": (13, 21, 22),
+OUTPUTS = {"MCP6004": (1, 7, 8, 14), "MCP6001": (1,), "INA188": (1, 6, 8), "TLV3012": (1, 5), "REF3440T": (6,), "ADS8332": (13, 21, 22),
            "TPS22943": (1,), "TPS22941": (1,), "LP5907MFX-2.5": (5,), "TPS3839DBZ": (2,)}
 
 
@@ -456,7 +456,9 @@ def test_a_lead_near_the_animal_may_only_stand_beside_harmless_nets(net):
             assert other in net.nets, (lead, other)
             assert other not in supplies | driven, (lead, other)
             assert lead in middles or other not in inputs, (lead, other)
-    assert "PULSE_1" not in addon_pcb.LEADS["CLIPA_SIG"]
+    # Where a bridge would skip a whole limit, or hide: the clip's reference beside the middle only, the pulse beside the supply only.
+    assert {k for k, near in addon_pcb.LEADS.items() if "CLIPA_REF" in near} == {"CLIPA_LEAD"}
+    assert {k for k, near in addon_pcb.LEADS.items() if "PULSE_1" in near} == {"CLIPA_VP", "CLIPA_LEAD"}
 
 
 def test_every_supply_capacitor_is_soft_ended(net):
