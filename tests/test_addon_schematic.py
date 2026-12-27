@@ -430,7 +430,7 @@ def test_a_cut_or_shorted_cell_wire_never_reads_as_a_load(net):
     sys.path.insert(0, str(ROOT / "tools"))
     import addon_input_faults as cf
 
-    low, high = 0.5, 2.9  # the design's limits for a cell's amplifier, V
+    low, high = 0.5, 2.75  # the design's limits for a cell's amplifier, V
     for stop in (cf.STOPS[0], cf.STOPS[-1]):
         a, b = cf.band(stop, **cf.NOW)
         assert low < a - 0.2 and b + 0.2 < high
@@ -438,7 +438,7 @@ def test_a_cut_or_shorted_cell_wire_never_reads_as_a_load(net):
             v = cf.output(case, 100, stop, **cf.NOW)
             assert (not low < v < high) or case == "plus to minus", (case, v)
     # The control: the circuit first drawn hid a cut minus wire.
-    assert low < cf.output("minus cut", 100, cf.STOPS[-1], **cf.BEFORE) < high
+    assert low < cf.output("minus cut", 100, cf.STOPS[-1], **cf.BEFORE) < 2.9  # the limit then
 
 
 OUTPUTS = {"MCP6004": (1, 7, 8, 14), "MCP6001": (1,), "INA188": (1, 6, 8), "TLV3012": (1, 5), "REF3440T": (6,), "ADS8332": (13, 21, 22),
@@ -464,20 +464,24 @@ def test_a_lead_near_the_animal_may_only_stand_beside_harmless_nets(net):
     assert {k for k, near in addon_pcb.LEADS.items() if "PULSE_1" in near} == {"CLIPA_VP", "CLIPA_LEAD", "CLIPA_MID"}
 
 
+def lowest(ohm, farad, henry, wire, volts=2.5, dt=2e-9):
+    """How far a supply's capacitors swing below ground when the wire they feed is shorted; steps of 2 ns."""
+    v, i, least = volts, 0.0, volts
+    for _ in range(round(4e-5 / dt)):
+        i += dt * (v - i * (ohm + wire)) / henry
+        v -= dt * i / farad
+        least = min(least, v)
+    return least
+
+
 def test_a_cell_cable_shorted_to_its_shield_leaves_the_regulator_above_its_limit(net):
     """The capacitors' charge swings through the cable's inductance: -0.3 V is the LP5907's least at its output (SNVS798, 5.1)."""
-    def lowest(ohm, farad, henry, wire, volts=2.5):
-        v, i, least, dt = volts, 0.0, volts, 2e-9
-        for _ in range(20000):
-            i += dt * (v - i * (ohm + wire)) / henry
-            v -= dt * i / farad
-            least = min(least, v)
-        return least
-
     ohm = float(net.between("CELL_2V5", "CELL_EXC")[0])
     corners = [(c, h, w) for c in (0.7e-6, 2.2e-6) for h in (0.3e-6, 3e-6, 6e-6) for w in (0.05, 0.2)]
     assert min(lowest(ohm, *c) for c in corners) > -0.1
     assert min(lowest(0.0, *c) for c in corners) < -1.5  # the control: as the board stood before its review
+    # The step is fine enough (another board's check passed wrongly on a coarse one, 2026-12-28): half of it moves nothing by 5 mV.
+    assert all(abs(lowest(o, 0.7e-6, h, 0.05) - lowest(o, 0.7e-6, h, 0.05, dt=1e-9)) < 5e-3 for o in (0.0, ohm) for h in (0.3e-6, 6e-6))
     # No capacitor on the sockets' side, where nothing would damp it; the same for force and pressure, behind their 10 ohm.
     assert not net.between("CELL_EXC", "AGND", "C") and not net.between("SENS_5V", "AGND", "C")
     assert min(lowest(10.0, *c, volts=5.06) for c in ((0.35e-6, 6e-6, 0.05), (1.1e-6, 6e-6, 0.05), (0.35e-6, 0.3e-6, 0.05))) > -0.1
@@ -491,6 +495,9 @@ def test_a_shorted_ribbon_leaves_this_boards_supplies_above_ground(net):
         r, = [r for r, _ in net.nets[hub] if not r.startswith("#") and r != j]
         assert net.parts[r]["footprint"].endswith("R_1206_3216Metric")
         assert net.parts[r]["fields"]["MPN"] == "CRCW12061R00FKEAHP"  # 0.75 W: the hub's regulator can put 0.74 into it, shorted
+        # The ribbon's 0.3 m at 1 uH/m [call], and twice that, with 80 % of the capacitors' value: they give -0.3 V a wide berth.
+        farad = 0.8 * sum({"100n": 0.1e-6, "1u": 1e-6, "10u": 10e-6}[net.parts[c]["value"]] for c, _ in net.nets[rail] if c[0] == "C")
+        assert farad > 1.5e-6 and min(lowest(1.0, farad, h, 0.02, volts=v) for h in (0.3e-6, 0.6e-6) for v in (3.35, 5.06)) > -0.05, (rail, farad)
 
 
 def test_every_supply_capacitor_is_soft_ended(net):

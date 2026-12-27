@@ -46,6 +46,15 @@ def test_a_hard_short_of_a_cable_takes_no_rail_down():
     # A leak under the limit: seen well before the TPS7A49's absolute maximum of 125 degC (SBVS121E 6.1), and said so.
     assert ab.leak_c(ab.leak_seen_ma()) < 110 and ab.leak_c(73) < ab.TJ_MAX < ab.leak_c(75) < ab.leak_c(80) < 129.5
     assert f"a leak of {ab.leak_seen_ma():.0f} mA on" in DOC and f"about {ab.leak_c(ab.leak_seen_ma()):.0f} °C and the highest" in DOC
+    # A healthy board never leaves the band; a signal on its supply and a cut probe do, whatever the supply (the review of 2026-12-28).
+    low, high = ab.input2_v()
+    assert ab.IN2_BAND[0] + 0.05 < low < high < ab.IN2_BAND[1] - 0.05
+    err = 2 * 0.01 * ((1 - ab.DIVIDER) + (1 - 3.01 / 4.01))  # both dividers, 1 % parts, against each other
+    assert 1 - err > ab.FORCE_TOP and 4.5 / 5 * (1 + err) < ab.FORCE_TOP
+    for a5 in (ab.A5_MIN, ab.A5_MAX):
+        rail = a5 - ab.RIBBON_R * ab.addon_load("+5V_A", 2) / 1e3
+        assert (rail - 0.25) / rail * (1 - ab.IN2_ERR) > ab.PROBE_TOP + 0.03  # the INA188 stops up to 0.25 V short of its supply
+    assert "from 4.70 to 5.35 V" in DOC and "98 % of input 2" in DOC and "90 % of input 2" in DOC
     # Both switches retry (TPS22941): the regulator's rating holds while it conducts, its heat on the average.
     peak, mean = ab.cell_short_ma()
     assert peak < ab.LDO_MAX["+3V3"] and ab.junction_c("+3V3", mean) < ab.TJ_MAX < ab.junction_c("+3V3", peak)
