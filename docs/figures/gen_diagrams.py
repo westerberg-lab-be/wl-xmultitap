@@ -32,8 +32,8 @@ def system() -> Svg:
     s.rect(24, 58, 742, 610, stroke=HAIR, dash="6 6", r=12)
     s.text(44, 42, "In the shielded booth, on battery power", 19, "ital", QUIET)
     left = [("2 microphones", "XLR"), ("Tilt, the chair\u2019s motion", "BNC"), ("Joystick, X and Y", "2 \u00d7 BNC"),
-            ("2 photodiodes", "2 \u00d7 BNC"), ("Lever", "HR30 round"), ("Button", "M8 round"),
-            ("Ambient board: light,", "RJ45")]
+            ("2 photodiodes", "2 \u00d7 BNC"), ("Lever", "M12 round"), ("Button", "M8 round"),
+            ("Ambient board: light,", "M8 round")]
     y, h, gap = 76, 56, 11
     for i, (name, plug) in enumerate(left):
         yy = y + i * (h + gap)

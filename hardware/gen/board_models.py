@@ -11,6 +11,7 @@ used or needed. A part with neither a body nor an entry here stops the script, s
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -118,6 +119,19 @@ def kicad(*args: str) -> None:
         raise SystemExit(f"kicad-cli {' '.join(args[:3])}: {(run.stdout + run.stderr)[-800:]}")
 
 
+def frame(text: str, side: str, size: list[str], work: Path) -> dict:
+    """Where the bare board lies in a picture of this size and zoom (pixels), and its size in mm: for the labels."""
+    from PIL import Image
+
+    bare = work / "bare.kicad_pcb"
+    bare.write_text(re.sub(r'\n\t\t\(model ".*?\n\t\t\)', "", text, flags=re.S), encoding="utf-8")
+    kicad("pcb", "render", "--side", side, *size, "--quality", "basic", "--background", "transparent", "-o", str(work / "bare.png"), str(bare))
+    box = Image.open(work / "bare.png").convert("RGBA").getchannel("A").point(lambda v: 255 * (v > 128)).getbbox()
+    edge = [(float(x), float(y)) for m in re.finditer(r"\n\t\(gr_(?:line|rect|poly)\b.*?\n?\t?\)(?=\n\t\(|\n\))", text, re.S) if "Edge.Cuts" in m[0]
+            for x, y in re.findall(r"\((?:start|end|xy) (-?[\d.]+) (-?[\d.]+)\)", m[0])]
+    return {"board": box, "mm": [max(v) - min(v) for v in zip(*edge)]}
+
+
 def make(name: str, out: Path, quality: str = "high", pictures: bool = True) -> None:
     source = HARDWARE / name / f"{name}.kicad_pcb"
     with tempfile.TemporaryDirectory() as tmp:
@@ -130,8 +144,9 @@ def make(name: str, out: Path, quality: str = "high", pictures: bool = True) -> 
               "-o", str(out / f"{name}.glb"), str(pcb))
         kicad("pcb", "export", "stl", *shared, "-o", str(out / f"{name}.stl"), str(pcb))
         for side in ("top", "bottom") if pictures else ():
-            kicad("pcb", "render", "--side", side, "-w", "2400", "--height", "1400", "--quality", quality, "--zoom", "0.82", "--background", "transparent",
-                  "-o", str(out / f"{name}-{side}.png"), str(pcb))
+            size = ["-w", "2400", "--height", "1400", "--zoom", "0.82"]
+            kicad("pcb", "render", "--side", side, *size, "--quality", quality, "--background", "transparent", "-o", str(out / f"{name}-{side}.png"), str(pcb))
+            (out / f"{name}-{side}.json").write_text(json.dumps(frame(text, side, size, work)))
 
 
 def listing(name: str) -> str:
