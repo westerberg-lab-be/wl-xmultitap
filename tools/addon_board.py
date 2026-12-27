@@ -154,7 +154,7 @@ LINK_LSB = 5.0 / 32768
 DIVIDER = 316 / (78.7 + 316)  # the 0 to 5 V inputs; Thevenin 63.0 kOhm
 INA_G_CELL, INA_G_TC = 1 + 50e3 / 200, 1 + 50e3 / 49.9
 INA_GBW = 1.5e6  # Hz: 15 kHz at a gain of 100, 1.5 kHz at 1,000 (typical, SBOS632); no limits are given
-CELL_TOP, CELL_ZERO = 2.1, 0.5  # V at a cell's amplifier: where it clips (UNVERIFIED), and at no load
+CELL_TOP, CELL_ZERO = 2.6, 1.0  # V at a cell's amplifier: where it clips (UNVERIFIED), and at no load
 INA_E, INA_PP = 12.5e-9, 0.25e-6  # V/rtHz at 1 kHz, and Vpp 0.1 to 10 Hz (INA188, SBOS632)
 INA_DRIFT = 0.2e-6  # V/degC, greatest (SBOS632 p.1); the INA826 first drawn has 2
 CELL_N = 50 * 9.80665
@@ -182,7 +182,7 @@ def chair_noise_n(bw: float) -> float:
     return ina_noise(bw, INA_G_CELL, 350 + 2e3) / (CELL_UV_N * 1e-6) * math.sqrt(CELLS)
 
 
-SENSE_EXC, SENSE_FORCE, SENSE_PRESS = 4.99, 22.0, 4.7  # Ohm, in the return wires [call]
+SENSE_EXC, SENSE_FORCE, SENSE_PRESS = 4.99, 22.1, 4.7  # Ohm, in the return wires [call]; force's is 17.4 and then pressure's 4.7
 FORCE_MA, PRESS_MA = 3.0, (3.8, 5.5)  # typical; typical and greatest (test I measures them)
 CELL_PAIR_5V = 2 * 5.0 / BRIDGE_R * 1e3  # mA: a two-cell plug in a 5 V socket
 

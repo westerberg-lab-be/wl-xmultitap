@@ -1,0 +1,263 @@
+"""Place and route the add-on board (hardware/addon/) with the hub's own generators, which this file does not change: it
+adds the board to their tables (board_rules, gen_pcb, route_pcb) when it is imported.
+
+    python3 hardware/gen/addon_pcb.py --out PLACED.kicad_pcb          # placed only
+    python3 hardware/gen/addon_pcb.py --krt DIR --krt-python PY [--try FILE]
+
+The board, 190 x 50 mm, stands on its long edge behind the hub's board. Its headers are on the top edge, their cables going
+to the rear panel; the clip is at the end away from the converters' clocks and the hub's USB port. Four layers: signals on
+F.Cu and B.Cu, a solid AGND plane on In1.Cu, +5V_A on In2.Cu. No +5V_A plane lies under the clip's parts.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import board_rules  # noqa: E402
+import fanout  # noqa: E402
+import gen_pcb as g  # noqa: E402
+import kicad_pcb as kp  # noqa: E402
+import route_pcb  # noqa: E402
+
+NAME = "addon"
+W, H = 190.0, 50.0
+HOLES = {"H1": (4.5, 4.5), "H2": (W - 4.5, 4.5), "H3": (4.5, H - 4.5), "H4": (W - 4.5, H - 4.5)}
+FIDS = {"FID1": (11.5, H - 3.0), "FID2": (W - 11.5, H - 3.0), "FID3": (W - 11.5, 3.0)}
+HEADERS = ("J108", "J109", "J106", "J102", "J103", "J104", "J105", "J107")  # left to right along the top edge
+CLIP_X = 57.0  # the clip's end of the board: left of this, no +5V_A plane
+POWERED = ("+5V_A", "+3V3", "CLIPA_REF", "CLIPA_FEED", "MOD_5V", "ADC_VBD", "VREF", "SENS_5V", "CELL_3V3", "CELL_2V5", "V2R0", "V1R0")
+LEADS = ("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN")
+LEAD_GAP = 3.0  # the design, section 7
+# A capacitor straight across +5V_A or +3V3 can crack into a soft short that only the hub's regulator limits: it stands off
+# the screws, the board's edges and the headers people push plugs onto (courtyard to courtyard, mm).
+CRACK_HOLE, CRACK_EDGE, CRACK_HEADER = 6.0, 4.0, 2.5
+
+board_rules.CLASSES[NAME] = {
+    "RAIL": (0.3, 0.15, ["+5V_A", "+3V3", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_RTN", "FORCE_RTN", "PRESS_RTN", "ADC_VBD", "VREF"]),
+    "GROUND": (0.3, 0.15, ["AGND", "GND"]),
+}
+for table, value in ((board_rules.TRACK, 0.2), (board_rules.HOLE_TO_HOLE, 0.3), (board_rules.ANNULAR, 0.15), (board_rules.OWN_HOLES, []),
+                     (board_rules.NECKS, {}), (board_rules.CANARY_REF, "H1")):
+    table[NAME] = value
+
+
+def rules() -> str:
+    """The .kicad_dru: the shared rules, and the clip's leads kept away from every supply."""
+    mine = " || ".join(f"A.NetName == '{n}'" for n in LEADS)
+    theirs = " || ".join(f"B.NetName == '{n}'" for n in POWERED)
+    return board_rules.dru_text(NAME).replace("gen_hub.py from hardware/gen/board_rules.py", "gen_addon.py from hardware/gen/addon_pcb.py") + f"""
+# The clip's leads: no supply within {LEAD_GAP} mm, so that no one bridge gets past a limit (the design, section 7).
+(rule "clip leads off the supplies"
+  (condition "({mine}) && ({theirs})")
+  (constraint clearance (min {LEAD_GAP}mm)))
+"""
+
+
+# The lab's four-layer build, wl-sync's: its figures are the board house's to confirm before an order.
+STACKUP = kp.four_layer_stackup(outer_cu=0.035, inner_cu=0.035, prepreg=0.2, core=1.065, prepreg_material="FR4 prepreg",
+                                core_material="FR4 core", epsilon_r=4.5, loss_tangent=0.02, mask=0.01, finish="ENIG")
+
+g.NAME_LINE[NAME] = ("wl-xmultitap add-on rev A", 95.0, H - 1.9, 1.5)
+g.SILK[NAME] = (("CLIP: VERSION A OR A MODULE, NEVER BOTH", 34.5, H - 1.9, 1.0), ("CLIP A", 21.6, 12.7, 1.0), ("CLIP MODULE", 45.8, 12.7, 1.0),
+                ("PROBE", 64.2, 12.7, 1.0), ("FORCE", 77.2, 8.4, 1.0), ("PRESSURE", 91.3, 8.4, 1.0), ("CELLS 1 2", 109.2, 8.4, 1.0),
+                ("CELLS 3 4", 128.2, 8.4, 1.0), ("TRIAL", 149.7, 8.4, 1.0), ("HUB J601", 176.4, 38.9, 1.0))
+
+# The chips and the clip's ladder, each at a place of its own: (x, y, rotation).
+FIXED = {
+    "J101": (174.7, 12.2, 0),
+    "U104": (162.0, 17.0, 0), "U105": (162.0, 36.0, 0),
+    "U113": (64.0, 23.0, 0),
+    "U109": (105.0, 22.0, 0), "U110": (114.6, 22.0, 0), "U111": (124.2, 22.0, 0), "U112": (133.8, 22.0, 0),
+    "U116": (78.0, 35.0, 0), "U117": (119.5, 38.0, 0), "U118": (142.5, 38.0, 0),
+}
+# Which strip of the board a part belongs to, by the nets it carries (first match); y from below the headers.
+TOP = 13.7
+STRIPS = (
+    (r"MOD_", (36.0, TOP, 57.0, 30.0)),
+    (r"WATCH|CLIPA|CLIP_M", (2.0, TOP, 36.0, 47.0)),
+    (r"PULSE", (36.0, 20.0, 74.0, 47.0)),
+    (r"PROBE", (57.0, TOP, 74.0, 47.0)),
+    (r"FORCE|SENS_|PRESS", (71.0, 9.5, 100.0, 47.0)),
+    (r"CELL1", (99.5, 9.5, 110.0, 47.0)), (r"CELL2_[PNARO1F]|CELL2_2$", (109.0, 9.5, 120.0, 47.0)),
+    (r"CELL3_[PNARO12F]$|CELL3_[PN]A|CELL3_RG", (118.5, 9.5, 129.5, 47.0)), (r"CELL4", (128.5, 9.5, 139.0, 47.0)),
+    (r"CELL_", (98.0, 9.5, 140.0, 47.0)),
+    (r"RADAR|V2R0|V1R0", (136.0, 9.5, 157.0, 47.0)),
+    (r"ADC_|CHAIN|EXP_|VREF|A5_GOOD|AIN4|MUX", (150.0, 9.5, 187.0, 47.0)),
+)
+
+
+def plan(comps):
+    p = g.Placer(comps, W, H, margin=0.35, margins={"U104": 1.0, "U105": 1.0, "U116": 0.7, "U117": 0.7, "U118": 0.7}, edge=0.5)
+    zones = g._bare_holes(p, HOLES, g.MOUNT_KEEP)
+    for x, y in FIDS.values():
+        k = g.FIDUCIAL_KEEP
+        p.block((x - k, y - k, x + k, y + k))
+    for text, x, y, s in (g.NAME_LINE[NAME], *g.SILK[NAME]):
+        a, b = s * len(text) / 2, s / 2 + 0.2
+        p.block((x - a, y - b, x + a, y + b))
+        zones.append(g._no_via(x - a, y - b, x + a, y + b, f"text {text}"))
+    x = 9.0
+    for ref in HEADERS:
+        box, _ = g.geometry(comps[ref].lib, comps[ref].mod)
+        b = g.placed_box(box, 0, 0, 180)
+        p.fix(ref, x - b[0], (-0.5 if comps[ref].lib.endswith("MC") else 0.6) - b[1], 180)
+        x += b[2] - b[0] + 0.65
+    for ref, at in FIXED.items():
+        p.fix(ref, *at)
+    p.block((169.4, 10.6, 171.2, 13.8))  # the header's pin 1 mark
+
+    def pin(ref, num):
+        return kp.place_point(*p.at[ref], *g.geometry(comps[ref].lib, comps[ref].mod)[1][num][0])
+
+    def pad_of(ref, net):
+        return next(n for n, m in comps[ref].pads.items() if m == net)
+
+    everywhere = (1.0, 9.0, W - 1.0, H - 1.0)
+    left = lambda: [r for r in comps if r not in p.at]  # noqa: E731
+
+    def beside(ref, targets, radius=6.0):
+        with_strain(ref, lambda: p.place_near(ref, [[(pad_of(ref, net), at) for net, at in targets]], everywhere, radius=radius))
+
+    strained = [p._cells(b) for b in strain(comps, p)]
+
+    def with_strain(ref, place):
+        """Place a supply's capacitor with the strained places shut to it."""
+        mine = supply_cap(comps[ref])
+        for r0, c0, r1, c1 in strained if mine else ():
+            p.occ[r0:r1, c0:c1] += 1
+        place()
+        for r0, c0, r1, c1 in strained if mine else ():
+            p.occ[r0:r1, c0:c1] -= 1
+
+    def cap_at(ic, net, *values):
+        """The lowest-numbered free capacitors of these values on `net`, at the chip's own pin of it."""
+        p.relax(ic, 0.25, -1)
+        for v in values:
+            cap = min((r for r in left() if r[0] == "C" and comps[r].value == v and set(comps[r].pads.values()) == {net, "AGND"}), key=g._refkey)
+            beside(cap, [(net, pin(ic, pad_of(ic, net)))], 5.0)
+        p.relax(ic, 0.25, 1)
+
+    # The converters first: their own capacitors, then the last RC of every input at its pin.
+    for ic in ("U104", "U105"):
+        cap_at(ic, "VREF", "1u", "1u", "1u")
+        cap_at(ic, "+5V_A", "100n", "10u")
+        cap_at(ic, "ADC_VBD", "100n", "10u")
+    for ic in ("U104", "U105"):
+        for num, net in sorted(comps[ic].pads.items(), key=lambda kv: int(kv[0])):
+            if not net.endswith("_F"):
+                continue
+            for kind in "CR":
+                ref = next(r for r in left() if r[0] == kind and net in comps[r].pads.values())
+                beside(ref, [(net, pin(ic, num))], 9.0)
+    for ic in ("U109", "U110", "U111", "U112", "U113", "U116", "U117", "U118"):
+        cap_at(ic, "+5V_A", "100n")
+        if comps[ic].value == "INA188":
+            rg = next(r for r in left() if r[0] == "R" and any(n.endswith("_RGA") for n in comps[r].pads.values())
+                      and comps[ic].pads["1"] in comps[r].pads.values())
+            beside(rg, [(comps[ic].pads["1"], pin(ic, "1")), (comps[ic].pads["8"], pin(ic, "8"))])
+    # Each socket's suppressor at its header.
+    for d in sorted((r for r in left() if comps[r].value == "ESD2CANFD24"), key=g._refkey):
+        nets = [comps[d].pads["1"], comps[d].pads["2"]]
+        j = next(j for j in HEADERS if set(nets) <= set(comps[j].pads.values()))
+        beside(d, [(n, pin(j, pad_of(j, n))) for n in nets], 9.0)
+    clip_ladder(comps, p)
+    regions = {}
+    for ref in left():
+        nets = " ".join(sorted(set(comps[ref].pads.values()) - {"AGND", "GND", "+5V_A", "+3V3"}))
+        hit = next((r for pat, r in STRIPS if any(re.search(pat, n) for n in nets.split())), (150.0, 9.5, 187.0, 47.0))
+        regions[ref] = hit
+    for ref in sorted((r for r in regions if supply_cap(comps[r])), key=g._refkey):
+        with_strain(ref, lambda r=ref: p.place_free({r: regions.pop(r)}))
+    p.place_free(regions)
+    assert not set(comps) - set(p.at)
+    p.at.update({r: (x, y, 0) for r, (x, y) in {**HOLES, **FIDS}.items()})
+    e = board_rules.EDGE
+    whole = [(e, e), (W - e, e), (W - e, H - e), (e, H - e)]
+    right = [(CLIP_X, e), (W - e, e), (W - e, H - e), (CLIP_X, H - e)]
+    zones = [("AGND", "In1.Cu", whole, "AGND In1.Cu", 0), ("+5V_A", "In2.Cu", right, "+5V_A In2.Cu", 0),
+             ("AGND", "B.Cu", whole, "AGND B.Cu", 0), ("AGND", "F.Cu", whole, "AGND F.Cu", 0), *zones]
+    return p.at, W, H, 4, STACKUP, zones, fanout.Copper(fanout.PadField([]))
+
+
+def supply_cap(c) -> bool:
+    return c.ref[0] == "C" and bool({"+5V_A", "+3V3"} & set(c.pads.values()))
+
+
+def strain(comps, p) -> list:
+    """Where the board bends: round each screw, along the edges, and round every header."""
+    r = g.MOUNT_KEEP + CRACK_HOLE
+    boxes = [(x - r, y - r, x + r, y + r) for x, y in HOLES.values()]
+    e = CRACK_EDGE
+    boxes += [(0, 0, W, e), (0, H - e, W, H), (0, 0, e, H), (W - e, 0, W, H)]
+    for ref in (*HEADERS, "J101"):
+        x0, y0, x1, y1 = p._box_of(ref)
+        k = CRACK_HEADER
+        boxes.append((x0 - k, y0 - k, x1 + k, y1 + k))
+    return boxes
+
+
+def clip_ladder(comps, p) -> None:
+    """Version A in a column under its header: leads at the top, the hub's supply at the bottom, so that the limiting
+    resistors stand in line between them and nothing with a supply comes near a lead."""
+    x1, x5 = p.at["J108"][0], p.at["J108"][0] - 4 * 3.81
+
+    def by(kind, *nets):
+        return next(r for r in sorted(comps, key=g._refkey) if r[0] == kind and r not in p.at and set(comps[r].pads.values()) == set(nets))
+
+    for kind, nets, *at in (
+        ("R", ("CLIPA_VP", "CLIPA_LEAD"), x1, 17.8, 90), ("R", ("CLIPA_LEAD", "CLIPA_REF"), x1, 22.4, 90),
+        ("U", ("CLIPA_LM", "AGND"), x1 - 1.0, 32.0, 90), ("R", ("CLIPA_LM", "CLIPA_REF"), x1 - 1.0, 27.6, 90),
+        ("D", ("CLIPA_REF", "AGND"), x1 - 6.0, 28.5, 90), ("D", ("CLIPA_REF", "AGND"), x1 - 9.6, 28.5, 90),
+        ("C", ("CLIPA_REF", "AGND"), x1 + 3.0, 28.5, 90),
+        ("R", ("CLIPA_REF", "CLIPA_FEED"), x1 + 3.0, 34.0, 90), ("R", ("CLIPA_FEED", "+5V_A"), x1 + 3.0, 38.6, 90),
+        ("R", ("CLIPA_RTN", "CLIPA_BACK"), x5, 17.8, 270), ("R", ("CLIPA_BACK", "AGND"), x5, 22.4, 270)):
+        p.fix(by(kind, *nets), *at)
+
+
+g.SMALL_MOUNT.setdefault(NAME, g.MOUNT)
+g.PLANS[NAME] = plan
+route_pcb.LAYERS[NAME] = ["--layers", "F.Cu", "B.Cu", "--no-power-tap-neckdown"]
+route_pcb.FIRST[NAME] = []
+
+_shared_build = g.build
+
+
+def build(board: str) -> str:
+    text = _shared_build(board)
+    if board != NAME:
+        return text
+    # The hub header's holes as its maker asks (1.02 mm), as gen_pcb.write_board does for the hub's J601.
+    a = text.index('(property "Reference" "J101"')
+    b = text.find("\n\t(footprint ", a)
+    b = len(text) if b < 0 else b
+    assert text[a:b].count("(drill 1)") == 12
+    return text[:a] + text[a:b].replace("(drill 1)", "(drill 1.02)") + text[b:]
+
+
+g.build = build
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--out", type=Path, help="write the placed board here and stop")
+    ap.add_argument("--krt", type=Path, help="a KiCadRoutingTools checkout, its router built")
+    ap.add_argument("--krt-python", default=sys.executable, help="a Python with numpy, scipy and shapely")
+    ap.add_argument("--try", dest="scratch", type=Path, metavar="FILE", help="write the routed board to FILE only")
+    a = ap.parse_args(argv)
+    if a.out:
+        a.out.write_text(build(NAME))
+        print(f"wrote {a.out}")
+        return 0
+    if a.krt is None:
+        ap.error("--krt or --out is required")
+    return route_pcb.route(NAME, a.krt.resolve(), a.krt_python, a.scratch)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

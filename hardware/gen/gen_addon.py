@@ -1,4 +1,4 @@
-"""Generate the add-on board's schematic (hardware/addon/) and its own symbols. The hub's generator (gen_hub.py) is not touched.
+"""Generate the add-on board's schematic, design rules and own symbols (hardware/addon/); addon_pcb.py lays it out. The hub's generator (gen_hub.py) is not touched.
 
     python3 hardware/gen/gen_addon.py           # write (says which files changed)
     python3 hardware/gen/gen_addon.py --check   # change nothing; exit 1 if a file is not current
@@ -15,6 +15,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import addon_lib  # noqa: E402
+import addon_pcb  # noqa: E402
+import board_rules  # noqa: E402
 import hub_common  # noqa: E402
 import hub_lib  # noqa: E402
 import kicad_sch as ks  # noqa: E402
@@ -44,7 +46,8 @@ def build() -> dict[Path, str]:
         finally:
             ks.LOCAL_SYMDIR = was
     d = HARDWARE / "addon"
-    return {**lib, d / "addon.kicad_sch": sch, d / "sym-lib-table": SYM_LIB_TABLE, d / "fp-lib-table": FP_LIB_TABLE}
+    return {**lib, d / "addon.kicad_sch": sch, d / "sym-lib-table": SYM_LIB_TABLE, d / "fp-lib-table": FP_LIB_TABLE,
+            d / "addon.kicad_pro": board_rules.project_json("addon"), d / "addon.kicad_dru": addon_pcb.rules()}
 
 
 def main(argv: list[str] | None = None) -> int:

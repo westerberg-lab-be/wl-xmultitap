@@ -45,11 +45,16 @@ class Addon:
     def __init__(self, s: Sheet):
         self.s = s
 
-    def r(self, value: str, a: str, b: str, version: str | None = None) -> str:
-        props = {"MPN": f"RC0603FR-07{_code(value)}L", "Manufacturer": YAGEO, "Tolerance": "1%"}
+    def r(self, value: str, a: str, b: str, version: str | None = None, size: str = "0603") -> str:
+        props = {"MPN": f"RC{size}FR-07{_code(value)}L", "Manufacturer": YAGEO, "Tolerance": "1%"}
+        if value == "150":  # YAGEO's: none at DigiKey, 2026-12-26 (hub_common._PRECISE)
+            props = {"MPN": "ERA-3AEB151V", "Manufacturer": PANASONIC, "Tolerance": "0.1%"}
+        if value == "0":
+            props = {"MPN": "RC0603JR-070RL", "Manufacturer": YAGEO}
         if version:
             props["Version"] = version
-        return self.s.r(value, a, b, props=props, dnp=version is not None)
+        fp = {"0603": "Resistor_SMD:R_0603_1608Metric", "1206": "Resistor_SMD:R_1206_3216Metric"}[size]
+        return self.s.part("Device", "R", value, {"1": a, "2": b}, fp, "R", props, dnp=version is not None)
 
     def c(self, value: str, a: str, b: str, version: str | None = None) -> str:
         props = {"MPN": _CAPS[value], "Manufacturer": MURATA}
@@ -133,9 +138,11 @@ def build(s: Sheet) -> None:
     # --- The converters' supplies: VBD only once +5V_A stands (SBAS363E p.44), and the reference.
     b.u("TPS3839DBZ", {"1": "AGND", "2": "A5_GOOD", "3": "+5V_A"}, SOT23, "TPS3839K50DBZR", TI, lib="Power_Supervisor")
     b.c("100n", "+5V_A", "AGND")
+    b.r("100k", "A5_GOOD", "AGND")  # with no +5V_A the watcher's output is undefined: VBD stays off
     b.u("TPS22943", {"5": "+3V3", "4": "A5_GOOD", "2": "AGND", "1": "ADC_VBD", "3": None}, "Package_TO_SOT_SMD:SOT-353_SC-70-5", "TPS22943DCKR", TI)
     b.u("REF3440T", {"4": "+5V_A", "3": None, "1": None, "6": "VREF", "5": None, "2": "AGND"}, "Package_TO_SOT_SMD:SOT-23-6", "REF3440TIDBVR", TI)
     b.c("100n", "+5V_A", "AGND")
+    b.c("100n", "VREF", "AGND")
     s.newline()
 
     # --- The two converters. Chip 1's result goes through chip 2: SDO -> 1 k -> CDI, pin 9.
@@ -145,16 +152,20 @@ def build(s: Sheet) -> None:
         b.u("ADS8332", {**nets, "23": "AGND", "22": mux, "21": mux, "18": "VREF", "19": "AGND", "17": "+5V_A", "16": "ADC_VBD",
                         "8": "ADC_RESET_N", "15": "ADC_CONVST", "11": "ADC_CS", "10": "ADC_SCLK", "12": "ADC_MOSI", "13": sdo, "9": cdi,
                         "20": "AGND", "14": "AGND"}, "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", "ADS8332IPW", TI)
-        # 4.7 uF each at REF+, not the sheet's 22: the reference is stable with 10 uF at most (SBAS804G p.7).
-        for net, val in (("+5V_A", "4.7u"), ("+5V_A", "100n"), ("ADC_VBD", "1u"), ("ADC_VBD", "100n"), ("VREF", "4.7u")):
+        # 3 x 1 uF each at REF+, not the sheet's 22: the reference is stable with 10 uF at most (SBAS804G p.7), and two of
+        # 4.7 uF at +10 % are more.
+        for net, val in (("+5V_A", "10u"), ("+5V_A", "100n"), ("ADC_VBD", "10u"), ("ADC_VBD", "100n"), *[("VREF", "1u")] * 3):
             b.c(val, net, "AGND")
     b.r("10k", "CHAIN_IN", "AGND")
     b.r("1k", "CHAIN_1", "CHAIN_2")
     b.c("22p", "CHAIN_2", "AGND")
+    b.r("100k", "CHAIN_2", "AGND")  # both outputs float while the chips are not selected
+    b.r("100k", "ADC_SDO", "AGND")
     b.r("10k", "ADC_VBD", "ADC_RESET_N")
     b.c("10n", "ADC_RESET_N", "AGND")
-    b.r("100k", "ADC_VBD", "ADC_CS")
-    b.r("100k", "ADC_VBD", "ADC_CONVST")
+    # 10 k, to win against the RP2350's own pull-down (36 k at least) before its firmware sets the pins.
+    b.r("10k", "ADC_VBD", "ADC_CS")
+    b.r("10k", "ADC_VBD", "ADC_CONVST")
     b.r("100k", "ADC_SCLK", "AGND")
     b.r("100k", "ADC_MOSI", "AGND")
     s.newline()
@@ -167,16 +178,17 @@ def build(s: Sheet) -> None:
     b.header("xh", "breath pressure", ["SENS_5V", None, "PRESS_SIG", None, "PRESS_RTN"])
     b.esd("FORCE_SIG", "SENS_5V")
     b.esd("PRESS_SIG", "SENS_5V")
-    b.r("22", "FORCE_RTN", "AGND")
-    b.r("4.7", "PRESS_RTN", "AGND")
-    # Input 14 is the mean of the two drops, so half their sum.
-    b.r("2k", "FORCE_RTN", "SENS_I_M")
-    b.r("2k", "PRESS_RTN", "SENS_I_M")
-    b.c("100n", "SENS_I_M", "AGND")
-    # Input 2: a stiff divider needs no amplifier (63 us).
-    b.r("7.87k", "SENS_5V", "SENS_5V_M")
-    b.r("31.6k", "SENS_5V_M", "AGND")
-    b.c("10n", "SENS_5V_M", "AGND")
+    # Input 14 is the sum of 22.1 ohm x force and 4.7 ohm x pressure: force's return goes through pressure's. A shorted
+    # force cable keeps 80 mA flowing (this switch never lets go): 0.11 W, so a 1206.
+    b.r("17.4", "FORCE_RTN", "PRESS_RTN", size="1206")
+    b.r("4.7", "PRESS_RTN", "AGND", size="1206")
+    # The monitors have 100 ohm and 1 uF: the converter's own charge, taken 6,250 times a second, then moves them by 0.1 mV.
+    b.r("100", "FORCE_RTN", "SENS_I_M")
+    b.c("1u", "SENS_I_M", "AGND")
+    # Input 2 at x 0.75, full at 5.46 V: +5V_A is 5.06 V nominal and up to 5.27 (0.75 ms).
+    b.r("1k", "SENS_5V", "SENS_5V_M")
+    b.r("3.01k", "SENS_5V_M", "AGND")
+    b.c("1u", "SENS_5V_M", "AGND")
     b.divider("FORCE_SIG", "FORCE_1")
     b.divider("PRESS_SIG", "PRESS_1")
     s.newline()
@@ -188,24 +200,26 @@ def build(s: Sheet) -> None:
         "LP5907MFX-2.5/NOPB", TI, lib="Regulator_Linear")
     b.c("1u", "CELL_2V5", "AGND")
     b.r("4.99", "CELL_RTN", "AGND")
-    b.r("1k", "CELL_RTN", "CELL_I_M")
-    b.c("100n", "CELL_I_M", "AGND")
-    b.r("1k", "CELL_2V5", "CELL_2V5_M")
-    b.c("100n", "CELL_2V5_M", "AGND")
+    b.r("100", "CELL_RTN", "CELL_I_M")
+    b.c("1u", "CELL_I_M", "AGND")
+    b.r("100", "CELL_2V5", "CELL_2V5_M")
+    b.c("1u", "CELL_2V5_M", "AGND")
     for a, c in ((1, 2), (3, 4)):
         b.header("xh", f"chair cells {a} and {c}", ["CELL_2V5", f"CELL{a}_P", f"CELL{a}_N", f"CELL{c}_P", f"CELL{c}_N", "CELL_RTN"])
     b.esd("CELL_2V5", "CELL_RTN")
     for n in (1, 2, 3, 4):
         p, m = f"CELL{n}_P", f"CELL{n}_N"
         b.esd(p, m)
-        b.r("10M", p, "CELL_2V5")  # a cut wire goes to its own end
-        b.r("10M", m, "AGND")
+        # Any cut wire takes the amplifier to its low end (tools/addon_cell_faults.py); the other way round, a cut minus
+        # wire reads 2.6 to 3.0 V, a believable load.
+        b.r("10M", p, "AGND")
+        b.r("10M", m, "CELL_2V5")
         b.r("1k", p, f"{p}A")
         b.r("1k", m, f"{m}A")
         b.clamp(f"{p}A")
         b.clamp(f"{m}A")
         b.c("10n", f"{p}A", f"{m}A")
-        b.ina(f"{p}A", f"{m}A", "200", f"CELL{n}_A", "V0R5", f"CELL{n}")
+        b.ina(f"{p}A", f"{m}A", "200", f"CELL{n}_A", "V1R0", f"CELL{n}")
         b.r("63.4k", f"CELL{n}_A", f"CELL{n}_1")
     s.newline()
 
@@ -221,13 +235,13 @@ def build(s: Sheet) -> None:
     b.clamp("PROBE_NA")
     b.ina("PROBE_PA", "PROBE_NA", "49.9", "PROBE_A", "V2R0", "PROBE")
     b.r("63.4k", "PROBE_A", "PROBE_1")
-    # Half the reference, and 0.50 V under the cells: each behind an amplifier, since the INA188's REF pin needs a stiff source.
+    # Half the reference, and 1.0 V under the cells: each behind an amplifier, since the INA188's REF pin needs a stiff source.
     b.r("10k", "VREF", "V2R0_IN")
     b.r("10k", "V2R0_IN", "AGND")
     b.c("100n", "V2R0_IN", "AGND")
-    b.r("10k", "VREF", "V0R5_IN")
-    b.r("1.4k", "V0R5_IN", "AGND")
-    b.c("100n", "V0R5_IN", "AGND")
+    b.r("10k", "VREF", "V1R0_IN")
+    b.r("3.24k", "V1R0_IN", "AGND")
+    b.c("100n", "V1R0_IN", "AGND")
     s.newline()
 
     # --- Trial inputs (the radar on its own battery): no supply goes out.
@@ -241,7 +255,7 @@ def build(s: Sheet) -> None:
     # --- The clip. Neither version is chosen: everything here is drawn "not fitted", marked with its version.
     clip_version_a(b)
     b.header("mc", "clip module", ["MOD_5V", "AGND", "MOD_PULSE", "AGND", "MOD_FLAG"], "clip module")
-    b.r("100", "+5V_A", "MOD_5V", "clip module")
+    b.r("110", "+5V_A", "MOD_5V", "clip module", size="1206")  # 0.23 W into a short
     b.r("63.4k", "MOD_PULSE", "PULSE_1", "clip module")
     b.r("10k", "MOD_FLAG", "CLIP_M", "clip module")
     b.clamp("PULSE_1")
@@ -253,14 +267,16 @@ def build(s: Sheet) -> None:
 
     # --- Ten filters and the two reference buffers, in three packages.
     amps = [b.filter(n) for n in ("FORCE", "PRESS", "PULSE", "PROBE", "CELL1", "CELL2", "CELL3", "CELL4", "RADAR1", "RADAR2")]
-    amps += [("V2R0_IN", "V2R0", "V2R0"), ("V0R5_IN", "V0R5", "V0R5")]
+    amps += [("V2R0_IN", "V2R0", "V2R0"), ("V1R0_IN", "V1R0", "V1R0")]
     for i in range(0, 12, 4):
         b.quad(amps[i:i + 4])
     s.newline()
-    for net in ("+5V_A", "ADC_VBD", "VREF", "V2R0", "V0R5", "SENS_5V", "CELL_2V5", "CLIPA_REF", "AGND"):
+    for net in ("+5V_A", "ADC_VBD", "VREF", "V2R0", "V1R0", "SENS_5V", "CELL_3V3", "CELL_2V5", "CLIPA_REF", "+3V3",
+                "A5_GOOD", "SENS_I_M", "CELL_I_M", "ADC_CONVST", "ADC_SCLK", "ADC_MOSI", "ADC_CS", "ADC_SDO", "AGND", "GND"):
         s.part("Connector", "TestPoint", net, {"1": net}, "TestPoint:TestPoint_Pad_D1.5mm", "TP")
     s.note("wl-xmultitap add-on board: the booth's sensors on the hub's J601. Generated by hardware/gen/gen_addon.py.",
            "The clip's version is not chosen: its parts are not fitted, and no board goes near an animal before the owner decides.",
+           "CLIP: version A's parts OR a module at 'clip module', NEVER BOTH: any part of A would be a path around B's barrier.",
            "Never plug this board into an unkeyed J601 (the design, section 0).")
 
 
@@ -269,7 +285,8 @@ def clip_version_a(b: Addon) -> None:
     v = "clip A"
     b.r("150", "+5V_A", "CLIPA_FEED", v)
     b.r("150", "CLIPA_FEED", "CLIPA_REF", v)
-    b.u("LM4040", {"1": "CLIPA_REF", "2": "AGND", "3": "AGND"}, SOT23, "LM4040B41IDBZR", TI, version=v)
+    b.r("0", "CLIPA_REF", "CLIPA_LM", v)  # taken out for the bench check of the two zeners
+    b.u("LM4040", {"1": "CLIPA_LM", "2": "AGND", "3": "AGND"}, SOT23, "LM4040B41IDBZR", TI, version=v)
     for _ in range(2):
         b.s.part("Device", "D_Zener", "5.1V", {"1": "CLIPA_REF", "2": "AGND"}, "Diode_SMD:D_SOD-123", "D",
                  {"MPN": "BZT52C5V1-TP", "Manufacturer": "Micro Commercial Components", "Version": v}, dnp=True)

@@ -159,7 +159,7 @@ def test_the_two_grounds_meet_only_in_the_diodes_and_one_capacitor(net):
     gnd = [(r, p) for r, p in net.nets["GND"] if not r.startswith("#")]
     j = net.fn("hub J601")
     assert {p for r, p in gnd if r == j} == {"2", "4"} and {p for (r, p), n in net.pins.items() if r == j and n == "AGND"} == {"10", "12"}
-    others = {(net.parts[r]["part"], net.parts[r]["value"]) for r, _ in gnd if r != j}
+    others = {(net.parts[r]["part"], net.parts[r]["value"]) for r, _ in gnd if r != j and not r.startswith("TP")}
     assert others == {("BAV199", "BAV199"), ("C", "10n")}
 
 
@@ -168,15 +168,18 @@ def test_no_socket_gives_more_than_its_supply(net):
     f, p = net.fn("lever force"), net.fn("breath pressure")
     sens, = [u for u in net.of("TPS22943") if net.at(u, 5) == "+5V_A"]
     assert net.at(f, 1) == net.at(p, 1) == net.at(sens, 1) and net.at(sens, 4) == "+5V_A"
-    assert net.between(net.at(f, 3), "AGND") == ["22"] and net.between(net.at(p, 5), "AGND") == ["4.7"]
+    # Force's return goes through pressure's: 22.1 ohm for force, 4.7 for pressure, summed at input 14.
+    assert net.between(net.at(f, 3), net.at(p, 5)) == ["17.4"] and net.between(net.at(p, 5), "AGND") == ["4.7"]
+    assert not net.between(net.at(f, 3), "AGND") and net.between(net.at(f, 3), adc_net(net, 14)) == ["100"]
     cell, = net.of("TPS22941")
     ldo, = net.of("LP5907MFX-2.5")
     assert net.at(cell, 5) == "+3V3" and net.at(cell, 4) == "AGND"  # ON is active low
     assert net.at(ldo, 1) == net.at(cell, 1)
     for s in ("chair cells 1 and 2", "chair cells 3 and 4"):
         assert net.at(net.fn(s), 1) == net.at(ldo, 5) and net.between(net.at(net.fn(s), 6), "AGND") == ["4.99"]
-        for pin, end in ((2, "CELL_2V5"), (3, "AGND"), (4, "CELL_2V5"), (5, "AGND")):
-            assert net.between(net.at(net.fn(s), pin), end) == ["10M"]
+        # Plus wires to AGND, minus wires to 2.5 V (tools/addon_cell_faults.py says why not the other way).
+        for pin, end, other in ((2, "AGND", "CELL_2V5"), (3, "CELL_2V5", "AGND"), (4, "AGND", "CELL_2V5"), (5, "CELL_2V5", "AGND")):
+            assert net.between(net.at(net.fn(s), pin), end) == ["10M"] and not net.between(net.at(net.fn(s), pin), other)
     # No supply net on the trial or the probe socket.
     for s in ("trial", "breath probe"):
         ref = net.fn(s)
@@ -252,3 +255,113 @@ def test_the_parts_drawn_are_the_parts_listed(net):
         listed.pop(off_board)
     listed["ESD2CANFD24DBZRQ1"] += 1  # version A's own
     assert {k: v for k, v in drawn.items() if k and "XH-A" not in k} == listed
+
+
+# Every pin of every fitted chip but the converters' inputs and the amplifiers' signals (tested above by their paths),
+# by the number in its maker's sheet. "-" is a pin left open.
+CHIP_PINS = {
+    "TPS3839DBZ": [{1: "AGND", 2: "A5_GOOD", 3: "+5V_A"}],  # SBVS193D
+    "TPS22943": [{1: "ADC_VBD", 2: "AGND", 3: "-", 4: "A5_GOOD", 5: "+3V3"}, {1: "SENS_5V", 2: "AGND", 3: "-", 4: "+5V_A", 5: "+5V_A"}],
+    "TPS22941": [{1: "CELL_3V3", 2: "AGND", 3: "-", 4: "AGND", 5: "+3V3"}],  # SLVS832D
+    "LP5907MFX-2.5": [{1: "CELL_3V3", 2: "AGND", 3: "CELL_3V3", 4: "-", 5: "CELL_2V5"}],
+    "REF3440T": [{1: "-", 2: "AGND", 3: "-", 4: "+5V_A", 5: "-", 6: "VREF"}],  # SBAS804G, Figure 5-2
+    "ADS8332": 2 * [{8: "ADC_RESET_N", 10: "ADC_SCLK", 11: "ADC_CS", 12: "ADC_MOSI", 14: "AGND", 15: "ADC_CONVST", 16: "ADC_VBD",
+                     17: "+5V_A", 18: "VREF", 19: "AGND", 20: "AGND", 23: "AGND"}],
+    "INA188": 4 * [{4: "AGND", 5: "V1R0", 7: "+5V_A"}] + [{4: "AGND", 5: "V2R0", 7: "+5V_A"}],  # SBOS632 p.3
+    "MCP6004": 3 * [{4: "+5V_A", 11: "AGND"}],  # DS20001733L Table 3-1
+}
+
+
+def test_every_chip_pin_is_where_its_sheet_and_the_design_put_it(net):
+    for part, want in CHIP_PINS.items():
+        got = []
+        for ref in net.of(part):
+            got.append({p: "-" if net.at(ref, p).startswith("unconnected-") else net.at(ref, p) for p in want[0]})
+        key = lambda d: sorted((p, n) for p, n in d.items())  # noqa: E731
+        assert sorted(got, key=key) == sorted(want, key=key), part
+
+
+def test_each_cell_and_the_probe_have_their_own_amplifier_the_right_way_round(net):
+    """Socket contact -> series resistor -> the INA188's pin 3 (plus) or 2 (minus); the gain resistor; the clamps."""
+    amps = {}
+    for function, plus, minus, series, gain in (("chair cells 1 and 2", 2, 3, "1k", "200"), ("chair cells 1 and 2", 4, 5, "1k", "200"),
+                                                ("chair cells 3 and 4", 2, 3, "1k", "200"), ("chair cells 3 and 4", 4, 5, "1k", "200"),
+                                                ("breath probe", 1, 2, "10k", "49.9")):
+        j = net.fn(function)
+        hits = [u for u in net.of("INA188") if net.between(net.at(j, plus), net.at(u, 3)) == [series]
+                and net.between(net.at(j, minus), net.at(u, 2)) == [series]]
+        assert len(hits) == 1, (function, plus, minus, hits)
+        u, = hits
+        amps[u] = function
+        assert net.between(net.at(u, 1), net.at(u, 8)) == [gain]
+        assert net.between(net.at(u, 3), net.at(u, 2), "C") == ["10n"]
+        for pin in (2, 3):
+            clamped(net, net.at(u, pin))
+    assert len(amps) == 5
+    j = net.fn("breath probe")
+    assert net.between(net.at(j, 1), "+5V_A") == ["10M"] and net.between(net.at(j, 2), "V2R0") == ["1M"] and net.at(j, 3) == "AGND"
+
+
+def clamped(net, name: str) -> None:
+    """One BAV199: its joint on the net, anode on AGND, cathode on +5V_A."""
+    d, = [r for r, p in net.nets[name] if net.parts[r]["part"] == "BAV199" and p == "3"]
+    assert (net.at(d, 1), net.at(d, 2)) == ("AGND", "+5V_A"), d
+
+
+def test_the_dividers_and_the_reference_voltages(net):
+    for function, pin in (("lever force", 2), ("breath pressure", 3), ("trial", 1), ("trial", 7)):
+        sig = net.at(net.fn(function), pin)
+        node, = [n for n in net.nets if net.between(sig, n) == ["78.7k"]]
+        assert net.between(node, "AGND") == ["316k"], function
+        clamped(net, node)
+    two = adc_net(net, 2)
+    assert net.between("SENS_5V", two) == ["1k"] and net.between(two, "AGND") == ["3.01k"] and net.between(two, "AGND", "C") == ["1u"]
+    assert 4.096 * (1 + 3.01) / 3.01 > 5.27 * 1.02  # +5V_A at its highest (5.06 V, 2.5 % and its divider's 1 %) is still inside
+    assert net.between(adc_net(net, 3), "CELL_2V5") == ["100"] and net.between(adc_net(net, 16), net.at(net.fn("chair cells 1 and 2"), 6)) == ["100"]
+    for n in (3, 14, 16):
+        assert net.between(adc_net(net, n), "AGND", "C") == ["1u"]
+    assert net.between(adc_net(net, 4), "AGND") == ["1k"]
+    for name, low, volts in (("V2R0", "10k", 2.048), ("V1R0", "3.24k", 1.002)):
+        buf, = [u for u in net.of("MCP6004") for a, b, o in ((3, 2, 1), (5, 6, 7), (10, 9, 8), (12, 13, 14))
+                if net.at(u, o) == name and net.at(u, b) == name]
+        node, = [net.at(buf, a) for a, b, o in ((3, 2, 1), (5, 6, 7), (10, 9, 8), (12, 13, 14)) if net.at(buf, o) == name]
+        assert net.between(node, "VREF") == ["10k"] and net.between(node, "AGND") == [low]
+        k = float(low[:-1])
+        assert abs(4.096 * k / (10 + k) - volts) < 0.002
+
+
+def test_no_input_floats_and_every_supply_has_its_capacitors(net):
+    first, second = chain(net)
+    for name, rail, ohm in (("ADC_CS", "ADC_VBD", "10k"), ("ADC_CONVST", "ADC_VBD", "10k"), ("ADC_RESET_N", "ADC_VBD", "10k"), ("ADC_SCLK", "AGND", "100k"),
+                            ("ADC_MOSI", "AGND", "100k"), ("A5_GOOD", "AGND", "100k"), (net.at(second, 9), "AGND", "100k"),
+                            (net.at(second, 13), "AGND", "100k")):
+        assert net.between(name, rail) == [ohm], name
+    assert net.between(net.at(second, 13), "EXP_MISO") == ["33"]
+    caps = {n: net.between(n, "AGND", "C") for n in ("+5V_A", "ADC_VBD", "VREF", "SENS_5V", "CELL_3V3", "CELL_2V5", "+3V3")}
+    assert caps["ADC_VBD"] == ["100n", "100n", "10u", "10u"] and caps["VREF"] == ["100n"] + 6 * ["1u"]  # 6.7 uF at +10 %: under the 10 uF limit
+    assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 2 + 2 + 5 + 3  # watcher, reference, converters, INA188, MCP6004
+    assert caps["SENS_5V"] == caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u"]
+
+
+def test_a_shorted_cable_overheats_no_resistor(net):
+    """80 mA is the most a TPS22943 lets through, for good (SLVS832D p.6); an 0603 takes 0.1 W, a 1206 0.25."""
+    for r, d in net.parts.items():
+        if d["value"] in ("17.4", "4.7", "110") and r.startswith("R"):
+            assert d["footprint"].endswith("R_1206_3216Metric") and d["fields"]["MPN"].startswith("RC1206FR"), r
+    assert 0.080 ** 2 * 17.4 < 0.25 / 2 and 5.27 ** 2 / 110 < 0.2525
+
+
+@pytest.mark.skipif(shutil.which("ngspice") is None, reason="ngspice not found")
+def test_a_cut_or_shorted_cell_wire_never_reads_as_a_load(net):
+    sys.path.insert(0, str(ROOT / "tools"))
+    import addon_cell_faults as cf
+
+    low, high = 0.5, 2.9  # the design's limits for a cell's amplifier, V
+    for stop in (cf.STOPS[0], cf.STOPS[-1]):
+        a, b = cf.band(stop, **cf.NOW)
+        assert low < a - 0.2 and b + 0.2 < high
+        for case in cf.CASES[1:]:
+            v = cf.output(case, 100, stop, **cf.NOW)
+            assert (not low < v < high) or case == "plus to minus", (case, v)
+    # The control: the circuit first drawn hid a cut minus wire.
+    assert low < cf.output("minus cut", 100, cf.STOPS[-1], **cf.BEFORE) < high
