@@ -4,23 +4,31 @@
 //! 2.0 V. The report fills slow-word sub-slots 6-9.
 
 use xmultitap_core::battery::{
-    Battery, BatteryReport, ChargeTable, CRITICAL, LOW, PRESENT, PROVISIONAL, SUPPLYING, UNKNOWN,
-    USB, bay_bit,
+    BACK_UPDATES, Battery, BatteryReport, CLEARLY_ABOVE_MV, CRITICAL, CRITICAL_IN_USE_MV, CRITICAL_MV, ChargeTable, GONE_UPDATES, LOW, PRESENT, PROVISIONAL,
+    SETTLE_UPDATES, SUPPLYING, UNKNOWN, USB, bay_bit,
 };
 
-/// A measured table for the tests: 6.0 V empty, 7.0 V half, 8.0 V full.
+/// A measured table for the tests: 7.0 V empty, 8.0 V half, 9.0 V full, all of it over the critical voltages.
 static FIXTURE: ChargeTable = ChargeTable {
-    points: &[(6000, 0), (7000, 50), (8000, 100)],
+    points: &[(7000, 0), (8000, 50), (9000, 100)],
     provisional: false,
 };
 
-/// The voltage at which the fixture reads `pct_x10` tenths of a percent (6000 mV + 2 mV per 0.1 %).
+/// The voltage at which the fixture reads `pct_x10` tenths of a percent (7000 mV + 2 mV per 0.1 %).
 fn fixture_mv(pct_x10: u16) -> u16 {
-    6000 + 2 * pct_x10
+    7000 + 2 * pct_x10
 }
 
 fn one_bay(b: &mut Battery, mv: Option<u16>) -> BatteryReport {
-    b.update([mv, None], [true, false], false)
+    settle(b, [mv, Some(0)], [true, false], false)
+}
+
+/// The same readings until both bays have been judged on them, or are gone; the last report.
+fn settle(b: &mut Battery, bay_mv: [Option<u16>; 2], supplying: [bool; 2], usb: bool) -> BatteryReport {
+    for _ in 0..SETTLE_UPDATES.max(GONE_UPDATES) {
+        b.update(bay_mv, supplying, usb);
+    }
+    b.update(bay_mv, supplying, usb)
 }
 
 fn has(r: &BatteryReport, bay: usize, flag: u16) -> bool {
@@ -55,12 +63,12 @@ fn test_bits_follow_sub_slot_8() {
 
     let mut b = Battery::new(&FIXTURE);
     // A at 3 % (low and critical) supplying, B at 75 % idle, USB present.
-    let r = b.update([Some(fixture_mv(30)), Some(7500)], [true, false], true);
+    let r = settle(&mut b, [Some(fixture_mv(30)), Some(8500)], [true, false], true);
     assert_eq!(r.bits, 0x1 | 0x2 | 0x4 | 0x8 | 0x10 | 0x100);
-    assert_eq!(r.bay_mv, [6060, 7500]);
+    assert_eq!(r.bay_mv, [7060, 8500]);
     assert_eq!(r.charge_pct, [3, 75]);
     // Nothing above bit 8 is ever set.
-    let r = b.update([Some(6000), Some(6000)], [true, true], true);
+    let r = settle(&mut b, [Some(7000), Some(7000)], [true, true], true);
     assert_eq!(r.bits, 0x1FF);
 }
 
@@ -68,7 +76,7 @@ fn test_bits_follow_sub_slot_8() {
 fn test_absent_below_2v() {
     for t in [&FIXTURE, &PROVISIONAL] {
         let mut b = Battery::new(t);
-        let r = b.update([Some(1900), Some(6000)], [true, true], false);
+        let r = settle(&mut b, [Some(1900), Some(6000)], [true, true], false);
         assert_eq!(r.bay_mv, [0, 6000], "1.9 V reads 0 mV");
         assert_eq!(r.charge_pct[0], 0xFF, "an absent bay's charge is unknown");
         assert!(!has(&r, 0, PRESENT));
@@ -77,10 +85,10 @@ fn test_absent_below_2v() {
         assert_eq!(r.bits & 0x0F, 0);
 
         // The edge: 1999 mV is below 2.0 V, 2000 mV is not; no reading at all is absent.
-        let r = b.update([Some(1999), Some(2000)], [false, false], false);
+        let r = settle(&mut b, [Some(1999), Some(2000)], [false, false], false);
         assert_eq!(r.bay_mv, [0, 2000]);
         assert!(!has(&r, 0, PRESENT) && has(&r, 1, PRESENT));
-        let r = b.update([None, Some(0)], [false, false], false);
+        let r = settle(&mut b, [None, Some(0)], [false, false], false);
         assert_eq!((r.bay_mv, r.charge_pct, r.bits), ([0, 0], [0xFF, 0xFF], 0));
     }
 }
@@ -90,8 +98,8 @@ fn test_provisional_table_reports_unknown_charge() {
     assert!(PROVISIONAL.provisional);
     assert!(PROVISIONAL.is_valid());
     let mut b = Battery::new(&PROVISIONAL);
-    for mv in 0..=u16::MAX {
-        let r = b.update([Some(mv), Some(u16::MAX - mv)], [true, false], false);
+    for mv in (0..=u16::MAX).step_by(97) {
+        let r = settle(&mut b, [Some(mv), Some(u16::MAX - mv)], [true, false], false);
         assert_eq!(r.charge_pct, [0xFF, 0xFF], "{mv} mV");
     }
 }
@@ -99,19 +107,19 @@ fn test_provisional_table_reports_unknown_charge() {
 #[test]
 fn test_measured_table_interpolates() {
     let mut b = Battery::new(&FIXTURE);
-    let pct = |b: &mut Battery, mv: u16| one_bay(b, Some(mv)).charge_pct[0];
-    assert_eq!(pct(&mut b, 6500), 25);
-    assert_eq!(pct(&mut b, 7500), 75, "the second segment");
-    assert_eq!(pct(&mut b, 7000), 50, "on a point");
-    assert_eq!(pct(&mut b, 6000), 0);
-    assert_eq!(pct(&mut b, 8000), 100);
-    assert_eq!(pct(&mut b, 5000), 0, "below the table: its first point");
+    let pct = |b: &mut Battery, mv: u16| b.update([Some(mv), None], [true, false], false).charge_pct[0];
+    assert_eq!(pct(&mut b, 7500), 25);
+    assert_eq!(pct(&mut b, 8500), 75, "the second segment");
+    assert_eq!(pct(&mut b, 8000), 50, "on a point");
+    assert_eq!(pct(&mut b, 7000), 0);
+    assert_eq!(pct(&mut b, 9000), 100);
+    assert_eq!(pct(&mut b, 6000), 0, "below the table: its first point");
     assert_eq!(pct(&mut b, 2000), 0);
-    assert_eq!(pct(&mut b, 9000), 100, "above the table: its last point");
-    assert_eq!(pct(&mut b, 6009), 0, "0.45 % rounds down");
-    assert_eq!(pct(&mut b, 6010), 1, "0.5 % rounds up");
-    assert_eq!(pct(&mut b, 7989), 99);
-    assert_eq!(pct(&mut b, 7990), 100);
+    assert_eq!(pct(&mut b, 9900), 100, "above the table: its last point");
+    assert_eq!(pct(&mut b, 7009), 0, "0.45 % rounds down");
+    assert_eq!(pct(&mut b, 7010), 1, "0.5 % rounds up");
+    assert_eq!(pct(&mut b, 8989), 99);
+    assert_eq!(pct(&mut b, 8990), 100);
 
     // Outside a table whose ends are not 0 and 100: the end points' charges.
     static ENDS: ChargeTable = ChargeTable { points: &[(6500, 10), (8000, 90)], provisional: false };
@@ -125,30 +133,30 @@ fn test_measured_table_interpolates() {
 fn test_low_and_critical_per_bay() {
     let mut b = Battery::new(&FIXTURE);
     // Bay A at 15 %: low, not critical; bay B full: nothing.
-    let r = b.update([Some(fixture_mv(150)), Some(8000)], [true, false], false);
+    let r = settle(&mut b, [Some(fixture_mv(150)), Some(9000)], [true, false], false);
     assert!(has(&r, 0, LOW) && !has(&r, 0, CRITICAL));
     assert!(!has(&r, 1, LOW) && !has(&r, 1, CRITICAL));
     // Just above 15 % on a fresh hub: not low.
     let mut b = Battery::new(&FIXTURE);
-    let r = b.update([Some(fixture_mv(151)), Some(8000)], [true, false], false);
+    let r = settle(&mut b, [Some(fixture_mv(151)), Some(9000)], [true, false], false);
     assert!(!has(&r, 0, LOW));
 
     // Bay B at 5 %: low and critical; bay A full: nothing.
     let mut b = Battery::new(&FIXTURE);
-    let r = b.update([Some(8000), Some(fixture_mv(50))], [false, true], false);
+    let r = settle(&mut b, [Some(9000), Some(fixture_mv(50))], [false, true], false);
     assert!(has(&r, 1, LOW) && has(&r, 1, CRITICAL));
     assert!(!has(&r, 0, LOW) && !has(&r, 0, CRITICAL));
     let mut b = Battery::new(&FIXTURE);
-    let r = b.update([Some(8000), Some(fixture_mv(51))], [false, true], false);
+    let r = settle(&mut b, [Some(9000), Some(fixture_mv(51))], [false, true], false);
     assert!(has(&r, 1, LOW) && !has(&r, 1, CRITICAL));
 
     // The provisional table sets the same flags at its two voltages.
-    let (crit, low) = (PROVISIONAL.points[0].0, PROVISIONAL.points[1].0);
+    let (crit, low) = (CRITICAL_MV, PROVISIONAL.points[1].0);
     for (mv, want_low, want_crit) in
         [(low + 1, false, false), (low, true, false), (crit + 1, true, false), (crit, true, true)]
     {
         let mut b = Battery::new(&PROVISIONAL);
-        let r = b.update([Some(8000), Some(mv)], [true, false], false);
+        let r = settle(&mut b, [Some(8000), Some(mv)], [true, false], false);
         assert_eq!((has(&r, 1, LOW), has(&r, 1, CRITICAL)), (want_low, want_crit), "{mv} mV");
         assert!(!has(&r, 0, LOW) && !has(&r, 0, CRITICAL));
     }
@@ -156,36 +164,34 @@ fn test_low_and_critical_per_bay() {
 
 #[test]
 fn test_flags_clear_two_points_past() {
-    // Measured: low sets at 15.0 %, clears only at 17.0 %; critical sets at 5.0 %, clears at 7.0 %.
+    // Measured: low sets at 15.0 % and clears at 17.0 %; critical sets at 5.0 % and clears at 7.0 %, held for ten seconds.
     let mut b = Battery::new(&FIXTURE);
     let step = |b: &mut Battery, x10: u16| {
         let r = one_bay(b, Some(fixture_mv(x10)));
         (has(&r, 0, LOW), has(&r, 0, CRITICAL))
     };
+    let ten_seconds = |b: &mut Battery, x10: u16| {
+        for _ in 0..BACK_UPDATES {
+            b.update([Some(fixture_mv(x10)), Some(0)], [true, false], false);
+        }
+    };
     assert_eq!(step(&mut b, 50), (true, true));
+    ten_seconds(&mut b, 69);
     assert_eq!(step(&mut b, 69), (true, true), "6.9 %: still critical");
-    assert_eq!(step(&mut b, 70), (true, false), "7.0 %: critical clears");
+    assert_eq!(step(&mut b, 70), (true, true), "7.0 %: not yet");
+    ten_seconds(&mut b, 70);
+    assert_eq!(step(&mut b, 70), (true, false), "7.0 % for ten seconds: critical clears");
     assert_eq!(step(&mut b, 51), (true, false), "5.1 %: not critical again");
     assert_eq!(step(&mut b, 169), (true, false), "16.9 %: still low");
     assert_eq!(step(&mut b, 170), (false, false), "17.0 %: low clears");
     assert_eq!(step(&mut b, 151), (false, false), "15.1 %: not low again");
     assert_eq!(step(&mut b, 150), (true, false));
 
-    // Provisional: each clears only 50 mV above its voltage.
-    let (crit, low) = (PROVISIONAL.points[0].0, PROVISIONAL.points[1].0);
+    // Provisional: low clears 50 mV above its voltage.
+    let low = PROVISIONAL.points[1].0;
     let mut b = Battery::new(&PROVISIONAL);
-    let step = |b: &mut Battery, mv: u16| {
-        let r = one_bay(b, Some(mv));
-        (has(&r, 0, LOW), has(&r, 0, CRITICAL))
-    };
-    assert_eq!(step(&mut b, crit), (true, true));
-    assert_eq!(step(&mut b, crit + 49), (true, true));
-    assert_eq!(step(&mut b, crit + 50), (true, false));
-    assert_eq!(step(&mut b, crit + 1), (true, false));
-    assert_eq!(step(&mut b, low + 49), (true, false));
-    assert_eq!(step(&mut b, low + 50), (false, false));
-    assert_eq!(step(&mut b, low + 1), (false, false));
-    assert_eq!(step(&mut b, low), (true, false));
+    let mut is_low = |mv: u16| has(&one_bay(&mut b, Some(mv)), 0, LOW);
+    assert!(is_low(low) && is_low(low + 49) && !is_low(low + 50) && !is_low(low + 1) && is_low(low));
 }
 
 #[test]
@@ -196,10 +202,11 @@ fn test_a_pack_at_a_threshold_does_not_flap() {
         let mut noise = Noise(seed);
         let (mut last, mut n) = (None, 0);
         let (mut below, mut above) = (false, false);
+        one_bay(&mut b, Some(centre + half as u16 + 1));
         for _ in 0..10_000 {
             let d = noise.pm(half);
             (below, above) = (below || d < 0, above || d > 0);
-            let on = has(&one_bay(&mut b, Some((centre as i32 + d) as u16)), 0, flag);
+            let on = has(&b.update([Some((centre as i32 + d) as u16), Some(0)], [true, false], false), 0, flag);
             if last.is_some_and(|l| l != on) {
                 n += 1;
             }
@@ -210,7 +217,7 @@ fn test_a_pack_at_a_threshold_does_not_flap() {
         n
     }
     for seed in [1, 0x2545_F491, 0xDEAD_BEEF] {
-        // Measured: 15.0 % ± 0.5 % is 6300 ± 10 mV on the fixture; 5.0 % ± 0.5 % is 6100 ± 10 mV.
+        // Measured: 15.0 % ± 0.5 % is 7300 ± 10 mV on the fixture; 5.0 % ± 0.5 % is 7100 ± 10 mV.
         assert!(changes(&FIXTURE, fixture_mv(150), 10, LOW, seed) <= 1);
         assert!(changes(&FIXTURE, fixture_mv(50), 10, CRITICAL, seed) <= 1);
         // Provisional: ± 20 mV around each of its voltages.
@@ -225,7 +232,7 @@ fn test_a_pack_at_a_threshold_does_not_flap() {
     let mut ever = false;
     for _ in 0..10_000 {
         let mv = (fixture_mv(150) as i32 + noise.pm(10)) as u16;
-        ever |= has(&one_bay(&mut b, Some(mv)), 0, LOW);
+        ever |= has(&b.update([Some(mv), Some(0)], [true, false], false), 0, LOW);
     }
     assert!(ever, "a pack at 15 % does read low");
 }
@@ -234,21 +241,21 @@ fn test_a_pack_at_a_threshold_does_not_flap() {
 fn test_pull_and_reseat() {
     let mut b = Battery::new(&FIXTURE);
     // A at 12.5 % (low), B at 80 % supplying.
-    let r = b.update([Some(fixture_mv(125)), Some(7600)], [false, true], false);
+    let r = settle(&mut b, [Some(fixture_mv(125)), Some(8600)], [false, true], false);
     assert!(has(&r, 0, PRESENT) && has(&r, 0, LOW));
     assert_eq!(r.bits & 0xF0, 0x30, "B present and supplying, no flag");
 
     // A pulled while B supplies: A absent and reporting nothing, B unflagged.
     for mv in [None, Some(0), Some(1500)] {
-        let r = b.update([mv, Some(7600)], [false, true], false);
-        assert_eq!(r.bay_mv, [0, 7600]);
+        let r = settle(&mut b, [mv, Some(8600)], [false, true], false);
+        assert_eq!(r.bay_mv, [0, 8600]);
         assert_eq!(r.charge_pct, [0xFF, 80]);
         assert_eq!(r.bits, 0x30);
     }
 
     // Reseated with a pack at 16 %, inside the old flag's clearing band: the new pack's flags
     // come from its own voltage, not from the pack that was pulled.
-    let r = b.update([Some(fixture_mv(160)), Some(7600)], [false, true], false);
+    let r = settle(&mut b, [Some(fixture_mv(160)), Some(8600)], [false, true], false);
     assert!(has(&r, 0, PRESENT));
     assert_eq!(r.bay_mv[0], fixture_mv(160));
     assert_eq!(r.charge_pct[0], 16);
@@ -256,9 +263,321 @@ fn test_pull_and_reseat() {
     assert_eq!(r.bits & 0xF0, 0x30);
 
     // Reseated with a pack at 4 %: low and critical at once, still only on A.
-    b.update([None, Some(7600)], [false, true], false);
-    let r = b.update([Some(fixture_mv(40)), Some(7600)], [false, true], false);
+    settle(&mut b, [None, Some(8600)], [false, true], false);
+    let r = settle(&mut b, [Some(fixture_mv(40)), Some(8600)], [false, true], false);
     assert_eq!(r.bits, 0x1 | 0x4 | 0x8 | 0x30);
+}
+
+/// Both bays at `mv` once: (bay A critical, bay B critical).
+fn both(b: &mut Battery, mv: [u16; 2]) -> [bool; 2] {
+    let r = b.update(mv.map(Some), [false; 2], false);
+    [has(&r, 0, CRITICAL), has(&r, 1, CRITICAL)]
+}
+
+#[test]
+fn test_a_pack_is_critical_at_6_80_v_unless_it_is_surely_the_one_in_use() {
+    assert_eq!((CRITICAL_MV, CRITICAL_IN_USE_MV, CLEARLY_ABOVE_MV), (6800, 6600, 300));
+    assert_eq!(PROVISIONAL.points[0].0, CRITICAL_IN_USE_MV);
+    // (this pack, the other, critical)
+    for (mv, other, want) in [
+        (6801, 7400, false), (6800, 7400, true), (6800, 6800, true), (6800, 6501, true), (6800, 6500, false),
+        (6601, 6301, false), (6601, 6302, true), (6600, 6300, true), (6700, 0, false), (6601, 0, false), (6600, 0, true),
+        (6700, 1999, false), (6700, 2000, false),
+    ] {
+        for bay in 0..2 {
+            let mut r = [Some(other); 2];
+            r[bay] = Some(mv);
+            let got = settle(&mut Battery::new(&PROVISIONAL), r, [false; 2], false);
+            assert_eq!(has(&got, bay, CRITICAL), want, "bay {bay} at {mv}, the other at {other}");
+        }
+    }
+    // The other bay could not be read: that is not "alone".
+    let r = settle(&mut Battery::new(&PROVISIONAL), [Some(6700), None], [true, false], false);
+    assert!(has(&r, 0, CRITICAL));
+    // But an empty bay with a reading lost now and then is empty, from the start and later.
+    let mut b = Battery::new(&PROVISIONAL);
+    for k in 0..5_000 {
+        let r = b.update([Some(6700), if k % 100 == 0 { None } else { Some(0) }], [true, false], false);
+        assert!(!has(&r, 0, CRITICAL), "{k}");
+    }
+    // A measured table does not lift it: the hub's stop is in volts, whatever charge is left.
+    static HIGH: ChargeTable = ChargeTable { points: &[(6000, 0), (6500, 50), (8000, 100)], provisional: false };
+    let r = settle(&mut Battery::new(&HIGH), [Some(6800), Some(7400)], [false, true], false);
+    assert!(r.charge_pct[0] > 50 && has(&r, 0, CRITICAL) && !has(&r, 1, CRITICAL));
+}
+
+#[test]
+fn test_critical_comes_at_once_and_goes_after_ten_seconds() {
+    assert_eq!((SETTLE_UPDATES, BACK_UPDATES), (300, 10_000));
+    let mut b = Battery::new(&PROVISIONAL);
+    settle(&mut b, [Some(6830), Some(7400)], [false, true], false);
+    assert_eq!(both(&mut b, [6830, 7400]), [false, false]);
+    assert_eq!(both(&mut b, [6800, 7400]), [true, false], "at the first reading");
+    // Not at 6.849 V however long, and a dip starts the ten seconds again.
+    for _ in 0..3 * BACK_UPDATES as u32 {
+        assert!(both(&mut b, [6849, 7400])[0]);
+    }
+    for _ in 1..BACK_UPDATES {
+        assert!(both(&mut b, [6850, 7400])[0]);
+    }
+    assert!(both(&mut b, [6849, 7400])[0]);
+    for _ in 1..BACK_UPDATES {
+        assert!(both(&mut b, [6850, 7400])[0]);
+    }
+    assert_eq!(both(&mut b, [6850, 7400]), [false, false]);
+    // "Critical" never stands without "low".
+    let mut b = Battery::new(&PROVISIONAL);
+    settle(&mut b, [Some(6780), Some(7400)], [false, true], false);
+    let r = settle(&mut b, [Some(7200), Some(7400)], [false, true], false);
+    assert!(has(&r, 0, CRITICAL) && has(&r, 0, LOW));
+}
+
+#[test]
+fn test_low_comes_before_critical_by_a_fifth_of_a_volt() {
+    for other in [0u16, 6400, 6700, 7400, 8400] {
+        let mut b = Battery::new(&PROVISIONAL);
+        settle(&mut b, [Some(7300), Some(other)], [true, false], false);
+        let (mut low, mut critical) = (0, 0);
+        for mv in (6500..=7300).rev() {
+            let r = b.update([Some(mv), Some(other)], [true, false], false);
+            low = low.max(if has(&r, 0, LOW) { mv } else { 0 });
+            critical = critical.max(if has(&r, 0, CRITICAL) { mv } else { 0 });
+        }
+        assert_eq!(low, 7000);
+        assert!(low - critical >= 200, "the other at {other}: low at {low}, critical at {critical}");
+    }
+}
+
+#[test]
+fn test_readings_that_jitter_change_critical_once_at_most() {
+    // (this pack's middle, the other's, the noise's half width): round 0.30 V between them, round 6.80 V, round both.
+    for (mv, other, half) in [(6700, 6400, 20u32), (6700, 6380, 30), (6800, 7400, 30), (6825, 7400, 40), (6800, 6500, 30), (6600, 6200, 30)] {
+        for seed in [1, 0x2545_F491, 0xDEAD_BEEF] {
+            let mut b = Battery::new(&PROVISIONAL);
+            settle(&mut b, [Some(6900), Some(other)], [true, false], false);
+            let (mut noise, mut last, mut changes) = (Noise(seed), false, 0);
+            for _ in 0..60_000 {
+                let read = [mv, other].map(|v| (v as i32 + noise.pm(half)) as u16);
+                let now = both(&mut b, read)[0];
+                changes += (now != last) as u32;
+                last = now;
+            }
+            assert_eq!((changes, last), (1, true), "{mv} beside {other}, +-{half}");
+        }
+    }
+}
+
+/// Bay readings as the hub's filter gives them, a millisecond a step: 28 ms (281 kohm and 100 nF, `sheet_power.py`)
+/// towards `to`, for `ms`; which of the bays was ever critical on the way.
+fn drift(b: &mut Battery, v: &mut [f64; 2], to: [f64; 2], ms: u32) -> [bool; 2] {
+    let mut ever = [false; 2];
+    for _ in 0..ms {
+        for k in 0..2 {
+            v[k] += (to[k] - v[k]) * (1.0 - (-1.0f64 / 28.0).exp());
+        }
+        let now = both(b, v.map(|x| x as u16));
+        ever = [ever[0] || now[0], ever[1] || now[1]];
+    }
+    ever
+}
+
+#[test]
+fn test_packs_that_change_roles() {
+    // A pack seated or pulled passes every voltage on its way: neither says "critical", nor does the other.
+    let (mut b, mut v) = (Battery::new(&PROVISIONAL), [0.0, 7000.0]);
+    drift(&mut b, &mut v, [0.0, 7000.0], 2_000);
+    for full in [8400.0, 7200.0, 6900.0] {
+        assert_eq!(drift(&mut b, &mut v, [full, 7000.0], 2_000), [false; 2], "seated at {full}");
+        assert_eq!(drift(&mut b, &mut v, [0.0, 7000.0], 2_000), [false; 2], "pulled from {full}");
+    }
+
+    // A alone and in use at 6.70 V: no warning. A fresh pack goes in: A rests now, and is critical.
+    let (mut b, mut v) = (Battery::new(&PROVISIONAL), [6700.0, 0.0]);
+    assert_eq!(drift(&mut b, &mut v, [6700.0, 0.0], 2_000), [false; 2]);
+    // A contact that touches for a tenth of a second changes nothing.
+    assert_eq!(drift(&mut b, &mut v, [6700.0, 8300.0], 100), [false; 2]);
+    assert_eq!(drift(&mut b, &mut v, [6700.0, 0.0], 2_000), [false; 2]);
+    assert_eq!(drift(&mut b, &mut v, [6720.0, 8300.0], 2_000), [true, false]);
+    // The fresh pack pulled: A is alone, and the warning that stood still stands, for as long as it reads so.
+    for _ in 0..30 {
+        assert!(both(&mut b, v.map(|x| x as u16))[0]);
+        drift(&mut b, &mut v, [6700.0, 0.0], 1_000);
+    }
+    assert_eq!(both(&mut b, v.map(|x| x as u16)), [true, false]);
+
+    // The pack in use is pulled, and B falls to 6.85 V under the load: once A is gone B is alone, so 6.70 V is no warning.
+    let (mut b, mut v) = (Battery::new(&PROVISIONAL), [7500.0, 7200.0]);
+    assert_eq!(drift(&mut b, &mut v, [7500.0, 7200.0], 2_000), [false; 2]);
+    assert_eq!(drift(&mut b, &mut v, [0.0, 6850.0], 1_000), [false; 2]);
+    assert_eq!(drift(&mut b, &mut v, [0.0, 6700.0], 5_000), [false; 2]);
+    assert_eq!(drift(&mut b, &mut v, [0.0, 6590.0], 5_000), [false, true]);
+    // One that falls under 6.80 V before A is known to be gone is critical: A might still be there.
+    let (mut b, mut v) = (Battery::new(&PROVISIONAL), [7500.0, 6950.0]);
+    assert_eq!(drift(&mut b, &mut v, [7500.0, 6950.0], 2_000), [false; 2]);
+    assert_eq!(drift(&mut b, &mut v, [0.0, 6700.0], 2_000), [false, true]);
+
+    // One pack passes the other, slowly, down and up: each warns once.
+    let mut b = Battery::new(&PROVISIONAL);
+    settle(&mut b, [Some(7300), Some(6820)], [true, false], false);
+    let (mut last, mut changes) = ([false; 2], [0; 2]);
+    for a in (6300..=7300).rev().chain(6300..=6840) {
+        for _ in 0..20 {
+            let now = both(&mut b, [a, 6820]);
+            changes = [0, 1].map(|k| changes[k] + (now[k] != last[k]) as u32);
+            last = now;
+        }
+    }
+    assert_eq!((changes, last), ([1, 0], [true, false]));
+}
+
+/// What a gap holds: no reading, nothing at the pin, a reading just too low.
+const GAPS: [Option<u16>; 3] = [None, Some(0), Some(1_999)];
+/// How long gaps are, in readings: up to one short of a pack that is gone.
+const LONG: [u16; 7] = [1, 2, 10, 50, 150, 300, GONE_UPDATES - 1];
+
+/// `ms` of bays A and B, bay `at` with gaps; the reading at which each bay was first critical, and how often its flag, and
+/// its presence, changed.
+fn with_gaps(b: &mut Battery, mv: [u16; 2], at: usize, ms: u32, mut gap: impl FnMut(u32) -> Option<Option<u16>>) -> [(Option<u32>, u32); 2] {
+    let mut out = [(None, 0); 2];
+    let mut last = [None; 2];
+    for k in 0..ms {
+        let mut read = mv.map(Some);
+        if let Some(g) = gap(k) {
+            read[at] = g;
+        }
+        let r = b.update(read, [false; 2], false);
+        for bay in 0..2 {
+            let now = (has(&r, bay, PRESENT), has(&r, bay, CRITICAL));
+            if now.1 && out[bay].0.is_none() {
+                out[bay].0 = Some(k);
+            }
+            out[bay].1 += last[bay].is_some_and(|l| l != now) as u32;
+            last[bay] = Some(now);
+        }
+    }
+    out
+}
+
+#[test]
+fn test_gaps_at_any_spacing_hide_no_critical_pack() {
+    assert_eq!(GONE_UPDATES, 500);
+    for bay in 0..2 {
+        // The pack that waits at 6.70 V, or its neighbor, reads with gaps from the first moment on.
+        let mut mv = [7400; 2];
+        mv[bay] = 6700;
+        for at in 0..2 {
+            for long in LONG {
+                for apart in (1..=120).chain((121..700).step_by(7)).chain([999, 1_500]) {
+                    let what = GAPS[(apart as usize + long as usize) % 3];
+                    let mut b = Battery::new(&PROVISIONAL);
+                    let every = (apart + long) as u32;
+                    let out = with_gaps(&mut b, mv, at, 4_000, |k| (k % every >= apart as u32).then_some(what));
+                    let first = out[bay].0.unwrap_or(u32::MAX);
+                    assert!(first <= 1_000 + every, "bay {bay}, gaps of {long} in bay {at} after {apart}: {first}");
+                    // Once it stands it stands; its neighbor is never critical, and neither pack ever seems to be gone.
+                    assert_eq!((out[bay].1, out[1 - bay]), (1, (None, 0)), "bay {bay}, gaps of {long} in bay {at} after {apart}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn test_random_gaps_hide_no_critical_pack() {
+    for seed in 1..=60u32 {
+        let mut noise = Noise(seed.wrapping_mul(0x9E37_79B9));
+        let mut left = [0i32; 2];
+        let (longest, apart) = (1 + noise.next() % (GONE_UPDATES as u32 - 1), 1 + noise.next() % 600);
+        let mut b = Battery::new(&PROVISIONAL);
+        let (mut first, mut last, mut changes) = (None, false, 0);
+        for k in 0..20_000u32 {
+            // Both bays at once, each with gaps of its own: at least one good reading between two.
+            let read = [6700, 7400].map(|v| Some((v + noise.pm(15)) as u16));
+            let read = [0, 1].map(|bay| {
+                left[bay] -= 1;
+                if left[bay] < -1 && noise.next() % apart == 0 {
+                    left[bay] = 1 + (noise.next() % longest) as i32;
+                }
+                if left[bay] > 0 { GAPS[noise.next() as usize % 3] } else { read[bay] }
+            });
+            let r = b.update(read, [false; 2], false);
+            let now = has(&r, 0, CRITICAL);
+            assert!(!has(&r, 1, CRITICAL));
+            if now && first.is_none() {
+                first = Some(k);
+            }
+            changes += (now != last) as u32;
+            last = now;
+        }
+        assert!(first.is_some_and(|k| k <= 1_000 + 2 * longest) && changes == 1, "seed {seed}: {first:?}, {changes}");
+    }
+}
+
+#[test]
+fn test_gaps_leave_the_ten_seconds_running() {
+    let mut b = Battery::new(&PROVISIONAL);
+    settle(&mut b, [Some(6700), Some(7400)], [false; 2], false);
+    // A reading lost every 0.1 s: neither good nor bad, so "critical" goes after ten seconds of good ones.
+    let gone = (0..20_000u32).find(|k| !has(&b.update([if k % 100 == 50 { None } else { Some(6900) }, Some(7400)], [false; 2], false), 0, CRITICAL));
+    assert!(gone.is_some_and(|k| (10_000..10_600).contains(&k)), "{gone:?}");
+}
+
+#[test]
+fn test_a_real_pull_and_a_real_swap_are_recognized() {
+    for gap in GAPS {
+        let mut b = Battery::new(&PROVISIONAL);
+        let r = settle(&mut b, [Some(6700), Some(7400)], [false; 2], false);
+        assert!(has(&r, 0, CRITICAL));
+        // Pulled: it stands as it was until it has been missing for half a second, then nothing of it is left.
+        for k in 1..=GONE_UPDATES {
+            let r = b.update([gap, Some(7400)], [false; 2], false);
+            assert_eq!((has(&r, 0, PRESENT), has(&r, 0, CRITICAL), r.bay_mv[0]), if k < GONE_UPDATES { (true, true, 6700) } else { (false, false, 0) }, "{k}");
+        }
+        // The next pack is judged on its own voltage alone.
+        for _ in 0..2_000 {
+            assert_eq!(both(&mut b, [6950, 7400]), [false; 2]);
+        }
+    }
+
+    // The neighbor is pulled: 6.70 V is critical while it may still be there, and is not once it has gone.
+    for (fall, want) in [(GONE_UPDATES - 1, true), (GONE_UPDATES, false)] {
+        let mut b = Battery::new(&PROVISIONAL);
+        settle(&mut b, [Some(6820), Some(7400)], [false; 2], false);
+        for _ in 1..fall {
+            b.update([Some(6820), Some(0)], [false; 2], false);
+        }
+        let mut ever = false;
+        for k in 0..3_000 {
+            ever |= has(&b.update([Some(if k < 1 { 6770 } else { 6700 }), Some(0)], [false; 2], false), 0, CRITICAL);
+        }
+        assert_eq!(ever, want, "{fall}");
+    }
+
+    // And while the neighbor is missing, a pack is still held against where that last stood: under 0.30 V above it is not surely in use.
+    let mut b = Battery::new(&PROVISIONAL);
+    settle(&mut b, [Some(6900), Some(6450)], [false; 2], false);
+    for (mv, want) in [(6900, false), (6820, false), (6750, false), (6749, true)] {
+        assert_eq!(has(&b.update([Some(mv), None], [false; 2], false), 0, CRITICAL), want, "{mv}");
+    }
+
+    // A swap by hand, through the sense filter, from 0.1 s to 3 s: the fresh pack is never called critical for good.
+    for away in [100, 300, 460, 500, 700, 1_000, 3_000] {
+        let (mut b, mut v) = (Battery::new(&PROVISIONAL), [6900.0, 7400.0]);
+        assert_eq!(drift(&mut b, &mut v, [6900.0, 7400.0], 2_000), [false; 2]);
+        assert_eq!(drift(&mut b, &mut v, [0.0, 7400.0], away), [false; 2]);
+        assert_eq!(drift(&mut b, &mut v, [8300.0, 7400.0], 2_000), [false; 2], "away for {away} ms");
+        assert_eq!(b.update([Some(8300), Some(7400)], [false; 2], false).bay_mv, [8300, 7400]);
+    }
+}
+
+#[test]
+fn test_a_reading_that_never_comes_to_rest_is_judged_all_the_same() {
+    let mut b = Battery::new(&PROVISIONAL);
+    let mut ever = false;
+    for k in 0..2_000 {
+        ever |= both(&mut b, [if k % 2 == 0 { 6300 } else { 6500 }, 7400])[0];
+    }
+    assert!(ever);
 }
 
 #[test]

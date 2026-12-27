@@ -28,16 +28,16 @@ SETUP = {
     # Outputs, and the level each starts at. EXP_CONVST is held low: nothing on the expansion header converts (XH-061).
     **{net: OUT.format("Low") for net in ("STATUS_LED", "EXP_CONVST", "EXP_SCLK", "ADC_RESET", "CONVST")},
     **{net: OUT.format("High") for net in ("ADC_CS", "ADC_SCLK")},
-    # Plain inputs, and the chip's own ADC's.
+    # Plain inputs, and the chip's own ADC's. P14_FAULT_N is in `adc`'s word too: a PIO block reads any pin's level.
     **{net: FLOATING for net in ("ADC_BUSY", "ADC_FRSTDATA", "USB_PRESENT", "AMB_FAULT_N")},
+    "P14_FAULT_N": ".into_pull_up_input()",
     **{net: FLOATING + ".into_dyn_pin()" for net in ("BAY_A_SENSE", "BAY_B_SENSE", "MIC1_PH_I", "MIC2_PH_I")},
     # Open drain, against the board's pull-ups (`InOutPin`).
     "I2C_SDA": ".into_pull_type::<PullNone>()",
     "I2C_SCL": ".into_pull_type::<PullNone>()",
 }
-# Left at the chip's reset state: the expansion header's, which no board uses, and the +-14 V switch's FAULT until the
-# firmware reads it (XH-150; then FLOATING, the board pulls it up).
-UNUSED = {"EXP_MISO", "EXP_CS", "EXP_MOSI", "P14_FAULT_N"}
+# Left at the chip's reset state: the expansion header's, which no board uses.
+UNUSED = {"EXP_MISO", "EXP_CS", "EXP_MOSI"}
 # After the start-up check, the ADC's lines go to the PIO blocks by the names they were given.
 HANDED_OVER = ("let _convst = convst.into_function::<FunctionPio0>();", "let _cs = cs.into_function::<FunctionPio1>();",
                "let _sclk = sclk.into_function::<FunctionPio1>();", "let _busy = busy.into_function::<FunctionPio1>();")

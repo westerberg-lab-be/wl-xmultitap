@@ -309,6 +309,9 @@ mod hub {
         let _b2 = hub_gpio!(pins, BUTTON_PRESENT_N).into_pull_type::<PullNone>().into_function::<FunctionPio1>();
         let _b3 = hub_gpio!(pins, BOOTH_FAULT_N).into_pull_type::<PullNone>().into_function::<FunctionPio1>();
         let _b4 = hub_gpio!(pins, BUTTON_FAULT_N).into_pull_type::<PullNone>().into_function::<FunctionPio1>();
+        // The ±14 V switch's FAULT line: `adc` samples it with the booth's, as a plain input. The pad's own pull-up
+        // keeps it from floating where the way to the board's is broken (RP2350 data sheet, PADS_BANK0 PUE).
+        let _p14_fault = hub_gpio!(pins, P14_FAULT_N).into_pull_up_input();
         let _link_pin = hub_gpio!(pins, LINK_TX).into_function::<FunctionPio1>();
 
         let (mut pio0, sm00, sm01, _, _) = pac.PIO0.split(&mut pac.RESETS);

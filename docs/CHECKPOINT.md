@@ -27,7 +27,7 @@ The design and the plan are approved (2026-12-19), and the build (`build-1`, wit
   ground. Carried into the routed board without a new route (`route_pcb.py --carry`); [parts.md](hardware/parts.md), "The expansion header, J601".
 - **The hub was repaired before its first order (2026-12-26), and is not cleared to order:** three checks had failed it
   ([checks-2026-12.md](hardware/checks-2026-12.md)). It has wider battery copper, the LM74700 in the package that is in stock, and a switch (U110) that
-  ends a short of +14 V and locks off until the hub's power is taken away (XH-150). The first switch would have kept the supply from starting (calculated); since the same day it is an electronic fuse, TPS259474L, with a supervisor that starts the boost after the inverter (XH-151, measured on unit 1). Its word reaches the MCU's GPIO16; the firmware doesn't read it yet. Its checker repeated the checks: the board passes, by calculation; a Schottky, D106, came after that (XH-152). But for BUTTON_N under the MCU, every other track stayed in its place
+  ends a short of +14 V and locks off until the hub's power is taken away. The first switch would have kept the supply from starting (calculated); since the same day it is an electronic fuse, TPS259474L, with a supervisor that starts the boost after the inverter (XH-151, to be measured on unit 1). Its word reaches the MCU's GPIO16; the firmware reads it and marks every analog channel but the light "not measured", until the supply is proven again (design §11), in simulation only. Its checker repeated the checks: the board passes, by calculation; a Schottky, D106, came after that. But for BUTTON_N under the MCU, every other track stayed in its place
   (`route_pcb.py --rework`).
 - **The BNCs are Amphenol RF 31-5431 since 2026-12-25,** on the same land: no copper, hole or placement changed ([parts.md](hardware/parts.md), "The BNC sockets").
 - **Firmware:** `firmware/link` (the link's format), `core` (the hub's logic), `pio`, `sim`, `hub` and `standin`. It builds for
@@ -59,7 +59,7 @@ After any change of a board or a part, run `gen_fab.py` and `assembly_drawing.py
 
 ## What is next
 1. The rename: once merged, the GitHub repository's new name, then the registry's entry (XH-001).
-2. The replacements for parts without stock (XH-142) and the battery warning (XH-141).
+2. The replacements for parts without stock (XH-142).
    Then, before the order: [order-2026-12.md](hardware/order-2026-12.md). The PI approved its terms on 2026-12-25; he sees the price before anything is paid. Open: two
    10-minute checks in the lab (S1, S4) and PCBWay's sources (S3). The battery cable's joints (XH-117) come before any battery. The front panel comes later, in its own order
    (XH-118), after its connectors (XH-104) and the case (XH-084) are in hand.
@@ -69,7 +69,7 @@ After any change of a board or a part, run `gen_fab.py` and `assembly_drawing.py
 - **Booth climate and door:** the door's switch (XH-123), the air sensor's cover and place (XH-122).
 - **The lever's sensor** is not chosen; it must be ratiometric (XH-103).
 - **Batteries.** The hub may take a pack down to 5.11 V, which some cells' makers allow and others do not. A stopped hub
-  still drains its pack. So: only packs with stated over-discharge protection, stop at "critical", take the pack out
+  still drains its pack. So: only packs with stated over-discharge protection, change a "critical" pack while the other is not, end or pause the session if both are, take the pack out
   after a stop (XH-010, XH-090). Which pack to buy is his choice.
 - **A pack under about 7.1 V (7.43 V at worst) does not start a stopped hub**, though it carries a running one. Tell him before
   the order.

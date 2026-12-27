@@ -301,7 +301,7 @@ stop_v = [5.30, 5.52]        # the bus at which the converter stops (parts.md, "
 critical_v = [6.60, 6.41]    # the voltage behind a reading of 6.60 V: exact, and 3 % high
 sensed_after = ["pack", "resistor", "fuse", "cable and contacts"]  # the board reads each bay at J101 (R101 to R104)
 watts = { "typical use" = 2.0, "everything on" = 5.72, "everything on, add-on" = 6.54, "everything on, 95 %" = 5.12, "everything on, add-on, 95 %" = 5.85 }  # case design, section 7; the swap bench; 0.82 W more; the last two at the sheet's 95 % instead of 85
-threshold_v = 6.60           # firmware/core/src/battery.rs, PROVISIONAL
+threshold_v = 6.60           # firmware/core/src/battery.rs, CRITICAL_IN_USE_MV; a pack that may be resting has warned from 6.80 V since 2026-12-26
 reading_high = 1.03
 [low_battery.ohm]
 pack = { typical = 0.20, worst = 0.20, why = "gen_benches.PACK_R, UNVERIFIED: no pack was measured, so no worst is known" }

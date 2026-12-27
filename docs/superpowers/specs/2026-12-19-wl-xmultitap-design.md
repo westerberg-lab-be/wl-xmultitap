@@ -236,7 +236,7 @@ phantom feed and its sense").
   the received power sits inside that window over the fiber lengths used, not higher than needed.
 - **Maker figures:** the HFBR parts add 50–140 ns (typical to maximum) and up to 30 ns of pulse-width
   distortion; fiber adds about 5 ns/m (Broadcom AV02-0176EN, AV02-1501EN, read 2026-12-14).
-- The edge lines keep working while the clock link is down: they need no tick.
+- The edge lines keep working while the clock link is down: they need no tick. They stop with the ±14 V supply (§11): the comparators and the LEDs have power, the amplifiers before them none.
 - **A dead or pulled edge fiber gives a missing onset, never a wrong one:** it reads "no light" at
   the board and carries no flag of its own. (Pulled while lit, it makes one false "light off" edge.)
   **[call] No hardware change to the hub; three checks catch it:**
@@ -664,8 +664,8 @@ every 1.28 ms (2.56 ms in the 12.5 MBd fallback, §8.3). **[call]** layout:
   carry a threshold only once the DAC has read it back: code, reference, gain and power bits. Until then a
   new setting is acknowledged (sub-slot 13) and the old one still reported, for about 0.5 ms (calculated: one
   write and one read at 333 kHz; unmeasured). If the DAC does not answer or holds something else, that threshold is reported as
-  **`0x8000`, code 0 with the default bit**: a word the format already allows and the hub sends for nothing
-  else. The board's compare then fails and it resends; the hub also retries on its own every 10 ms, and
+  **`0x8000`, code 0 with the default bit**: a word the format already allows, and a reader takes it for "threshold unknown", never for 0 V. The hub sends it for one
+  other thing: while the ±14 V supply is off (§11), since the edges' amplifiers hang on it; the DAC then keeps its setting. The board's compare then fails and it resends; the hub also retries on its own every 10 ms, and
   checks a confirmed setting every 100 ms. A check that gets no answer changes nothing.
 - **LEVER_THRESH is wl-xcon's setting too** (PI, 2026-12-19, via wl-sync), on PD_THRESH's path, and
   follows the same rules: until a command arrives the hub uses the unit block's defaults (§5.6),
@@ -899,7 +899,17 @@ The PI decided on 2026-12-19, through wl-sync, that the monkey's lever and butto
 - **Reporting:** each bay's voltage measured by the MCU; charge estimated from a voltage table taken
   from a bench discharge at the hub's load (test P2); presence and which bay supplies.
 - **Warnings [call], set from that discharge curve:** "low" near 15 % of a pack, "critical" near 5 %,
-  each per bay; the hub's own undervoltage lockout above the packs' protection cut-off. *Task 15j:* the
+  each per bay; until the curve, "low" at 7.00 V. **"Critical" is also in volts, and stays so with the curve** (2026-12-26): when the pack in use
+  is pulled or runs out, the resting one takes the whole load at once, and near empty it then falls so far that the hub stops and stays off. So every pack
+  is critical at **6.80 V**, except one that is alone or reads 0.30 V or more above the other, which is surely the one in use: **6.60 V**. With the add-on board the worst case needs 6.67 V, on the battery copper of the repair of 2026-12-26 (calculated); without the add-on board 6.55 V
+  would do, but nothing tells the hub whether it is there (XH-161). The hub measures two voltages and no current, and the two readings can be 0.20 V off
+  against each other, so it cannot say which pack rests; the rule needs no answer. Its price: a pack in use can be called critical 0.20 V early, when both read alike.
+  "Critical" comes at the first reading and goes after ten seconds at 6.85 V or more; a bay is judged once its reading has settled, 0.3 s after a pack goes in.
+  One lost reading or a contact that bounces changes nothing: a pack is gone, and the other alone, only after half a second without a reading. So a pack that falls under 6.80 V
+  in the half second after the other is pulled is called critical too, and stays so while it carries the load.
+- **What staff do:** at "low", have a charged pack ready. Change a pack as soon as it says "critical", while the other doesn't. With only one pack in, put the fresh one in the empty bay before taking the old one out. If both say it, pulling either may stop the hub: end or pause the session first, then change
+  both, the one with the lower voltage first. **"Supplying" does not decide it:** when both read within about 0.3 V it can name the wrong pack (XH-160).
+- **The stop.** The hub's own undervoltage lockout is above the packs' protection cut-off. *Task 15j:* the
   hub turns itself off when its bus falls to 5.30 V (5.11 to 5.52 V worst case), below "critical" at any load,
   and starts again only on a pack above 7.14 V (6.73 to 7.43 V), so an empty pack cannot make it stop and
   start by itself (ARITH; parts.md, "The rails"). A pack too low to start a hub still carries a running
@@ -967,13 +977,14 @@ the power being the fills (Task 15d).
 | Slow bus quieted by SLOW_BUS (§8.5) | the booth words not measured, reason 7; stopped, the light goes stale (reason 3); it ends by itself | slow word 18 |
 | Mic absent (phantom current low) | `0x8000` on that mic, reason code | that mic ≤ −4.90 V |
 | ADC fault, stopped converter or self-check failure | `0x8000` on the ADC's channels (all but ch 7), reason 4 or 5; bit 8 set. The button is read from its pin at each tick, both fault lines with it (§5.6), and stays measured, up to two ticks late | those channels ≤ −4.90 V; the button as it is |
+| The ±14 V supply's switch tripped (a short circuit in or behind the joystick, the lever, a mic or the hub; `P14_FAULT_N` low, or two of mic 1, mic 2 and the lever ended together) | `0x8000` on channels 0–6 and 8, reason 2 (an unplugged lever stays 1), whatever the ADC gives; bit 8 set; sub-slots 11–12 `0x8000`. It lasts until the supply is proven good, or restarts (below). In the hub's first 0.6 s it is reason 3, not measured yet. The firmware never restarts the supply | those channels ≤ −4.90 V. **Up to 16 ms before them can be wrong and unmarked** (below); **the PD edges stop** (their amplifiers have no supply; perhaps one false edge as it falls); the button, the light and the link as they are |
 | I²C line held low, or a part on it stuck | `0x8000` on ch 7, reason 2; the bus is freed when the line lets go. Thresholds already set stay; from power-up they are never set, and read `0x8000` in sub-slots 11–12 | AMB ≤ −4.90 V; no restart |
 | Threshold DAC silent or holding another value | nothing on the channels; `0x8000` in sub-slot 11 or 12 (§8.5); retried | the PD edges are not to be trusted; the waveforms are |
 | Bad ticks from the clock fiber | no frame for each tick refused; thresholds kept (§7) | lost ticks counted |
 | Tilt unplugged | pull-down: 0 V | Tilt 0 V = dead (its own contract, not "not measured") |
 | PD edge fiber dead or pulled | nothing (the waveform is still sent) | no onset (missing, never wrong); "edge line dead" from the board's cross-check (§5.4) |
-| One pack low or removed | continues on the other; warns | slow word; console warning |
-| Both packs critical | continues to lockout, then dies | as "hub dead", after the console's warnings |
+| One pack low, critical or removed | continues on the other, if that one can carry the load alone (§9) | slow word; console warning |
+| Both packs critical | continues to lockout, then dies; pulling either may stop it at once: end or pause the session first (§9) | as "hub dead", after the console's warnings |
 | CRC error | (board) hold ≤ 1 frame, then sentinel | count at the CM5 |
 | Lever unplugged, or its presence or return wire broken: the hub cannot tell which (§5.6) | `0x8000` on ch 8, reason 1; bit 8 set, bit 0 sent 0 (§5.6, §8.8) | lever position ≤ −4.90 V |
 | Button unplugged | bit 9 set, bit 1 sent 0 (§8.8) | the button's not-measured level (wl-sync) |
@@ -988,16 +999,42 @@ reports a still chair and does not gate the task. The record shows the level; du
 only live sign is the console's "not measured" warning (§12; wl-xcon tracks its side as XC-893;
 wl-xtilt's interface note at `431b0ed`).
 
+**The supply's trip and the milliseconds before it** (XH-150). After a trip the switch stays off and its FAULT line low until the hub's power is taken away; a restart of the processor alone changes nothing. The line also goes low without a trip,
+on reverse current or in a brown-out, and comes back by itself: so the line alone never marks for good, only the line without proof (below). It reports an
+overload up to 16 ms after it begins (its timer, `docs/hardware/parts.md`), and the rails may be gone sooner. The samples of that time go out as measured. They can't be held back: a frame leaves within its 20 µs, and 16 ms of delay
+would be 16 ms on every channel, always. They can't be marked afterwards: format v1.3 has no word for it. **So whoever reads a record distrusts the
+20 ms before the first frame with reason 2 on channels 0–6.** From the line's fall the hub is at most a tick late (simulated).
+
+*An earlier sign, sometimes:* two of mic 1's current, mic 2's current and the plugged lever ending within 10 ms of each other. The lever's own supply falls out of its window
+as +12V_A sags. The bound stays 16 ms, because the capacitors can feed a mic for 0.12 s (calculated) and no sheet says how fast the rails fall. If the FAULT line itself is broken, these signs are all there is,
+beside the ADC's own silence: the wrong samples can then last about 0.12 s, and with fewer than two of the three plugged in as long as the ADC converts. The lever's end alone is no sign: a bad cable does the same.
+
+*What ends it* **[call]**. Proof that the supply works: the ADC converts, and a mic draws at least 1.0 mA (measurable or not) or the plugged lever's line is good with its code between 7 and 93 % of 5 V.
+After 0.6 s of proof in a row the marking ends, whatever the line says; that is longer than the capacitors can feed 1.0 mA (0.58 s, calculated). A line still low then is broken, and is not believed again until the
+proof fails or it was high for 0.6 s. Without a mic or a lever nothing can prove it: the marking then ends after 5 s of the line high with the ADC converting. With neither proof nor a high line it stays.
+So each finding lasts at least 0.6 s, a line stuck low costs a good hub 0.6 s once at each start, and two mics pulled out at once cost the other analog channels 0.6 s, or 5 s with no lever (simulated).
+**The proof is of +14 V alone:** the mics, the lever and the ADC all hang on it. 
+**−14 V lost alone is not noticed (XH-165).** The switch stands before both converters, so no trip does it, but the inverter or −12V_A's regulator can fail alone. Then no line falls and nothing is marked. Negative joystick
+voltages likely read near 0 V, a believable center, since the followers can't go under their lower supply; the microphones are clipped or stuck at one side. Tilt, the lever and the photodiodes, all of them positive, likely go on. What an
+amplifier does with one supply missing is in no sheet, so this is expected, not known. Nor is there a sign when the boost
+never starts and +14 V stands near 4 V: a mic might even draw 1.0 mA then. The switch's trip takes that away too, so it can't be mistaken for the end of one.
+*At power-up* the line is low for about a millisecond and the two rails come up 6.5 to 13.5 ms apart. The firmware takes its first tick at least 100 ms after its own start, so it sees neither.
+
+No other cause gives channels 0–6 reason 2, so all of them with it means the supply. One or two low readings of the line (under 14 µs) void only the
+ticks they lie in. **The photodiodes' edges** go from comparators to fibers without passing the MCU, so the hub can't stop them; it says in sub-slots 11–12 that they are not to be trusted (§8.5).
+Words of its own wait for format v1.4 (XH-164).
+
 Reason codes **[call]**: 1 sensor absent, 2 sensor fault, 3 stale reading, 4 ADC fault, 5 self-check,
 6 phantom fault, 7 slow bus quieted by command (v1.3), 8 implausible value (v1.3); others reserved.
 
 ## 12. What wl-xcon's console shows
 
-- **Per pack:** charge estimate and voltage, which bay supplies, low and critical warnings.
+- **Per pack:** charge estimate and voltage, which bay supplies (a guess when both read alike, never a reason to pull a pack: §9), low and critical warnings.
 - **Link:** up or down, CRC errors and lost ticks since session start, format and firmware version,
   unit ID.
 - **PD thresholds** in force, in volts, marked "hub default" until wl-xcon's setting is acked; the
   **lever's threshold and hysteresis** in force, in ADC codes, marked the same way.
+- **The sensor supply off** (reason 2 on every one of channels 0–6): a message with what to do (`docs/asks/wl-xcon.md`).
 - Per-channel "not measured" with its reason; mic phantom current; USB-present and temperature
   warnings. All are warnings, not refusals.
 

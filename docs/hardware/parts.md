@@ -617,10 +617,10 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 - **How it starts again: only when the hub loses power.** "Faults which are latched internally can be cleared either by power cycling the part (pulling VIN to 0V) or by
   pulling the EN/UVLO pin voltage below VSD" (p.38), 0.45 V. EN hangs on +5V0 by R125 and R126 (22k over 10k: on at 3.84 V, off at 3.49 V, and EN stays under the 5 V
   its table allows, p.7), so +5V0 under 1.4 V resets it. Both packs out, or a stop by the lockout, does that; the converter doesn't discharge its output (S-CONF at VIN).
-  **For the staff: "Take both battery packs out, wait 10 seconds, then put a full one in."** At the lightest load it takes 5.0 s at the most (ARITH, `tests/test_hub_power.py::seconds_to_reset`): 1.5 s for VBUS from a full
+  **For the staff: "Take both battery packs out, wait 10 seconds, then put a full one in,"** after a microphone or the lever, plugged in and left in, has not brought the sensors back (`docs/asks/wl-xcon.md`). At the lightest load it takes 5.0 s at the most (ARITH, `tests/test_hub_power.py::seconds_to_reset`): 1.5 s for VBUS from a full
   8.4 V to the lockout's lowest 5.1 V, drained by nothing but half the 5 V converter's own current (5 mA typical, SLVSFP4B p.5); then 3.4 s for +5V0, with +3V3's capacitors behind it, down to 1.44 V through the two
   dividers on it alone (21 kohm). Every capacitor is taken whole and 20 % over its name.
-  Until then the hub has no +14 V and no -14 V: no analog inputs, no phantom, no lever supply, and no photodiode amplifiers (they run on +12V_A and -12V_A), so the screen's timing signal is gone too; the other edges, the link and the bus work.
+  Until then the hub has no +14 V and no -14 V: no analog inputs, no phantom, no lever supply, and no photodiode amplifiers (they run on +12V_A and -12V_A), so the photodiodes' edges, the screen's timing signal, are gone too; the button, the light, the link and the bus work.
 - **What stands between it and a false trip,** since that costs a session its screen timing (ARITH): running, 0.60 A against 1.46 at the least, 2.4 times; starting, 1.32 ms over the limit against 4.6 ms, 3.5 times, and a mean of
   2.16 A against the fast trip's 2.92 A at the least, 1.35 times (the coils' peaks, which C114 and C115 take, 1.09 times). A trip at the start shows before any session; from then on only a fault draws that much.
 - **Its fast trip rests on a typical figure,** 201 % of the limit (p.10); no spread is given. The most it must pass at a start is 2.58 A by the checker's model (`supply_start.py`), in the first 0.3 ms, where U110's own rise at 1.73 times its typical slope fills the
@@ -636,20 +636,25 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 
   None is better without being worse elsewhere, so nothing was changed. It is measured first on unit 1 (XH-151), at the ILM pin, which gives 182 uA (165 to 200) for each ampere into R123 (p.10, given up to the limit; section 7.3.6, p.34; no more than 50 pF there, p.35); if there is little to spare, R123 becomes 1.8 kohm, ERA-3AEB182V (34,194 at DigiKey, read 2026-12-26), on the same land.
 - **Drop** (ARITH): 45 mOhm at the most (p.9) x 0.601 A = 27 mV. With +5V0 at its lowest, 4.852 V, the converter sees about 4.82 V; it needs 2.7 V. 17 mW.
-- **How the hub notices** (XH-150). The ADC's own 5 V, +5V_A, is made from +14 V, so a latched switch takes the ADC's supply away as well. No conversion, no
-  record: the firmware then marks every ADC channel (both microphones, light, joystick, tilt, lever) "not measured", reason 4, in every frame; the button and
-  the edges stay. A session doesn't record false values as true ones, but reason 4 doesn't say that the supply is the cause. **Two limits:** for the few milliseconds the rails take to fall, readings
-  can be wrong and unmarked; and TI's sheet doesn't say what the ADC's BUSY pin does with its digital supply on and its analog supply gone (SBAS642A asks for DVDD at or under AVDD, p.7), so that it
-  stands still is very likely, not proven: bring-up step 1.3 forces it. The second sign is separate from the ADC: the current monitors of both microphones, on +5V_A and read by the
-  MCU's own converter, fall to zero together.
+- **How the hub notices** (XH-150; `firmware/core/src/supply.rs`, in simulation only). From FAULT's third low reading in a row the firmware marks both microphones, the
+  photodiodes' waveforms, joystick, tilt and lever "not measured", reason 2, in every frame, whatever the ADC gives, and the photodiodes' edges as not to be trusted (sub-slots 11 and 12, `0x8000`); the button and the light stay.
+  Another sign is any two of microphone 1's current, microphone 2's and the plugged lever ending within 10 ms. In the hub's first 0.6 s it is "not measured yet", reason 3. The firmware never starts the supply again.
+  - *What ends it:* 0.6 s of proof that +14 V is there, whatever FAULT says: the ADC converts, and a microphone draws at least 1.0 mA (its shunt stands behind +12V_PH, the monitor on +5V_A) or
+    the plugged lever's line is good and its code lies between 7 and 93 % (its supply comes from +12V_A). All of these are made from +14 V. After a trip the 40 uF of +12V_PH, 20 % over, can feed 4.8 mA for 0.12 s and
+    1.0 mA for 0.58 s (ARITH), so the proof lasts longer. The lever's line alone proves nothing: U903 without +5V_A lets it go high. Nothing plugged in: 5 s of FAULT high with the ADC converting.
+  - *The pin's own pull-up is on* once the firmware runs (RP2350 data sheet, PADS_BANK0 bit PUE, off at reset; 32 to 86 kOhm at 3.3 V, its electrical specifications), so a break that leaves R124 on the far side reads high and doesn't float.
+  - **Three limits:** for up to 16 ms before the first sign readings can be wrong and unmarked (design §11). The proof says nothing of -14 V; the switch stands before both, but an inverter that
+    fails alone goes unseen. And TI's sheet doesn't say what the ADC's BUSY pin does with its digital supply on and its analog supply gone (SBAS642A asks
+    for DVDD at or under AVDD, p.7), so that it stands still is very likely, not proven: bring-up step 1.3 forces it.
 - **Its word goes to the MCU's GPIO16** (pin 27, net P14_FAULT_N), 10 kOhm (R124) up to the MCU's own +3V3, never to 5 V. R124, an 0402, stands beside the MCU: where the track breaks on its 32 mm to the switch, the pin reads high and doesn't float. It is the fuse's PG, an open drain: low after "Persistent
   Overcurrent" and "Overtemperature" (Table 7-5, p.40), **so low = tripped, as before**. New: it is also low until the switch is fully on, a millisecond after +5V0, and while P14_5V is under
-  3.5 V (R127, R128), both long before the firmware reads it. It comes when the switch opens, up to 16 ms after a soft fault begins, so readings of those milliseconds can be wrong before it.
+  3.5 V (R127, R128), both long before the firmware reads it. And it falls without a trip on reverse current (the same table) or when +5V0 sags, and comes back by itself: so the firmware never takes the line alone
+  for a trip that lasts, and a hub whose channels go on well has them marked for 0.6 s and no longer. The word comes when the switch opens, up to 16 ms after a soft fault begins, so readings of those milliseconds can be wrong before it.
   - *Before the firmware runs* the pin has no role: the RP2350 chooses its boot by QSPI CSn and SD1 (its data sheet, section 5.2.8), and its bootrom touches a pin of this bank only where
     OTP names it as a second flash's select or a boot LED (section 5.4.8.3), which ours doesn't. After reset it is high-impedance, its input off, pulled down inside (section 9.3; 36 to 113 kOhm at
     3.3 V): the line stands at 2.58 V or more when all is well (ARITH; a sure high begins at 2.0 V) and under 0.2 V when tripped. Nothing drives it either way.
-  - *Stuck low* (a short to ground): a false alarm on a healthy supply; the ADC goes on converting, which tells the two apart. *Stuck high* (an open track beyond R124): it says
-    nothing, and the two signs above remain. Only a break between the pin and R124 (about 10 mm, three vias) or R124's own joint leaves it floating; the firmware may turn on the pin's own pull-up against that.
+  - *Stuck low* (a short to ground): with a microphone or a lever it costs a healthy hub 0.6 s once, then the line is not believed. With neither, those channels stay "not measured".
+    *Stuck high* (an open track): it says nothing, and the signs above remain; so does a break between the pin and R124 (about 10 mm, three vias) or at R124's own joint, by the pin's own pull-up.
   - *The way there:* the finished fan-out shut the pin in, so one track gave way: BUTTON_N on B.Cu under the MCU, 0.8 mm further north for 3 mm
     (`gen_pcb.fault_line`). Its least distance to every microphone, joystick, lever and light track is what it was; its filter and protection stand before U901, untouched.
 - IN and OUT have 1 uF each (C151, C152); OVLO is at ground, DVDT open. The land is TI's RPW0010A (4225183/A, p.73), its stencil openings too (p.74, for 0.1 mm).
@@ -679,7 +684,8 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   | | Typical | Worst case |
   |---|---|---|
   | Pack that still carries the greatest load, 5.96 W through 0.79 ohm (5.72 W by the swap bench since 2026-12-26) | 6.19 V | 6.37 V |
-  | The pack when "critical" shows (6.60 V read, the reading 3 % high at worst) | 6.60 V | 6.41 V |
+  | A pack that may be resting, when "critical" shows (6.80 V read, the reading 3 % high at worst) | 6.80 V | 6.60 V |
+  | A pack surely in use, or alone (6.60 V read) | 6.60 V | 6.41 V |
   | Lowest pack a running hub draws its load from, at next to no load | 5.30 V, 2.65 V a cell | 5.11 V, 2.55 V a cell |
   | What a stopped hub still draws from its pack, at 5.3 V | 175 uA, 4.2 mAh a day | 295 uA, 7.1 mAh a day |
   | Pack that starts a stopped hub | 7.14 V | 6.73 to 7.43 V |

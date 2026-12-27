@@ -39,17 +39,31 @@
 //! range is reason 1 or 6 (`xmultitap_core::phantom`). A failed start-up check makes every ADC channel
 //! reason 5.
 //!
+//! **The ±14 V supply** (`xmultitap_core::supply`, XH-150). Its switch's FAULT line is in each record's levels (without
+//! one, in the live pins). While the supply is off, channels 0-6 and the lever are "not measured", reason 2 (sensor
+//! fault), whatever the ADC gives or its start-up check said; an unplugged lever stays reason 1. No other cause gives
+//! channels 0-6 reason 2. In the hub's first moments it is reason 3 instead, not measured yet. One or two low readings
+//! void only the ticks they lie in, without the lever's lockout. The photodiodes' edges, which no pin of the MCU holds, are
+//! called untrue the same way as with a silent threshold DAC (`edges_ok`). The button and the light do not hang on that supply.
+//!
 //! Hot path: fixed work per tick, nothing allocated.
 
 use xmultitap_core::fir::{self, Decimator, R};
 use xmultitap_core::link_state::BREAK_NS;
 use xmultitap_core::phantom::phantom_reason;
 use xmultitap_core::sample::{Reason, Sample};
+use xmultitap_core::supply::{DRAWS_100UA, LEVER_CODES, LeverSign, START_NS, Supply, SupplyWatch};
 use xmultitap_link::digital::BoothRaw;
 use xmultitap_pio::{ADC_READ_CYCLES, ADC_RECORD_WORDS, SYS_CLK_HZ, SYS_CYCLES_PER_FRAME};
 
 use crate::pins;
 use crate::record::{self, MISSING, Record};
+use crate::selfcheck;
+
+const _: () = assert!(
+    START_NS >= selfcheck::SUPPLY_WAIT_NS + selfcheck::ATTEMPTS as u64 * selfcheck::GAP_NS,
+    "the start-up check may still be waiting for the supply"
+);
 
 /// Words in one record, as a count of words.
 const RW: u64 = ADC_RECORD_WORDS as u64;
@@ -139,6 +153,17 @@ pub struct TickSamples {
     pub samples: [Sample; 8],
     pub clip_in: u8,
     pub booth: BoothRaw,
+    /// False while the ±14 V supply is off: the photodiodes' edges then come from amplifiers without a supply.
+    pub edges_ok: bool,
+}
+
+/// What the lever says of the supply: its line over the tick's records, and its code.
+fn lever_sign(b: &BoothRaw) -> LeverSign {
+    match b.lever_code {
+        _ if !b.present[0] => LeverSign::Absent,
+        Some(c) if b.lever_ok && LEVER_CODES.contains(&c) => LeverSign::Works,
+        _ => LeverSign::Fails,
+    }
 }
 
 /// Core 0's state between ticks: the mics' decimators and how long their run is.
@@ -149,6 +174,7 @@ pub struct Front {
     last_tick_ns: Option<u64>,
     /// The live pins' levels at the last two ticks, the older first.
     live: [u32; 2],
+    supply: SupplyWatch,
     adc_ok: bool,
 }
 
@@ -160,13 +186,60 @@ impl Front {
             run: 0,
             last_tick_ns: None,
             live: [MISSING; 2],
+            supply: SupplyWatch::new(),
             adc_ok,
         }
     }
 
     /// The tick read at `now_ns`: its records (`None`: reason 4), every GPIO's level as core 0 took the
-    /// tick, the mics' phantom currents (0.1 mA) and channel 7's sample.
+    /// tick, the mics' phantom currents (0.1 mA) and whether each was read, and channel 7's sample.
     pub fn on_tick(
+        &mut self,
+        now_ns: u64,
+        recs: Option<&Records>,
+        gpio: u32,
+        phantom_100ua: [u8; 2],
+        phantom_read: [bool; 2],
+        ambient: Sample,
+    ) -> TickSamples {
+        let mut out = self.read(now_ns, recs, gpio, phantom_100ua, ambient);
+        let mics = core::array::from_fn(|m| phantom_read[m].then_some(phantom_100ua[m] as u16 >= DRAWS_100UA));
+        let supply = self.supply(now_ns, recs, gpio, mics, lever_sign(&out.booth));
+        let why = match supply {
+            Supply::On => return out,
+            Supply::Unsure | Supply::Off => Reason::Fault,
+            Supply::Starting => Reason::Stale,
+        };
+        // Whatever the ADC gave, or said of itself.
+        out.samples[..7].fill(Sample::NotMeasured(why));
+        out.clip_in = 0;
+        out.booth.lever_code = None;
+        out.booth.lever_ok &= supply != Supply::Off;
+        if supply != Supply::Unsure {
+            // What the filters took in meanwhile is no sound, and what the edges' amplifiers give is no light.
+            self.run = 0;
+            out.edges_ok = false;
+        }
+        out
+    }
+
+    /// The supply, by its switch's FAULT line at each of the tick's conversions (at the pin now, where a record's levels are
+    /// not in hand) and by the other signs.
+    fn supply(&mut self, now_ns: u64, recs: Option<&Records>, gpio: u32, mics: [Option<bool>; 2], lever: LeverSign) -> Supply {
+        let now = record::high(record::levels(gpio), pins::P14_FAULT_N);
+        let at = |r: &Records, i: usize| match record::sampled(r[i * ADC_RECORD_WORDS]) {
+            MISSING => now,
+            w => record::high(w, pins::P14_FAULT_N),
+        };
+        let mut tick = |high: &[bool], converts| self.supply.on_tick(now_ns, high, converts, mics, lever);
+        match recs {
+            None => tick(&[now], false),
+            Some(r) => tick(&[at(r, 0), at(r, 1), at(r, 2)], true),
+        }
+    }
+
+    /// The tick's channels, the supply taken as good.
+    fn read(
         &mut self,
         now_ns: u64,
         recs: Option<&Records>,
@@ -184,7 +257,7 @@ impl Front {
         self.last_tick_ns = Some(now_ns);
         let nm = |r: Reason| Sample::NotMeasured(r);
         // Without a record the booth is its live pins: the ADC's failure is not the button's.
-        let mut out = TickSamples { samples: [nm(Reason::AdcFault); 8], clip_in: 0, booth: record::booth(live, None) };
+        let mut out = TickSamples { samples: [nm(Reason::AdcFault); 8], clip_in: 0, booth: record::booth(live, None), edges_ok: true };
         // The lever has no reading here, so it is not measured whatever its line says; the line as it is now only
         // gives the reason. A read not in hand is no fault of its cable (§8.8: absent, at start).
         out.booth.lever_ok = record::high(live[2], pins::BOOTH_FAULT_N);

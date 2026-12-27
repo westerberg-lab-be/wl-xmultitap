@@ -86,6 +86,8 @@ pub struct Shared {
     pub battery: BatteryReport,
     pub temp_decic: i16,
     pub phantom_100ua: [u8; 2],
+    /// Whether each was read; one that was not stands as 0.
+    pub phantom_read: [bool; 2],
     pub usb: bool,
     /// The ambient sensor's latest reading, and a count that moves with each one (wrapping), so
     /// core 0 hands each to `Ambient::on_reading` once.
@@ -103,6 +105,7 @@ impl Shared {
         battery: BatteryReport { bay_mv: [0; 2], charge_pct: [0; 2], bits: 0 },
         temp_decic: 0,
         phantom_100ua: [0; 2],
+        phantom_read: [false; 2],
         usb: false,
         ambient: Err(SensorError::NoAck),
         ambient_count: 0,
@@ -123,7 +126,12 @@ impl Shared {
             b.bay_mv[0] as u32 | (b.bay_mv[1] as u32) << 16,
             b.charge_pct[0] as u32 | (b.charge_pct[1] as u32) << 8 | (b.bits as u32) << 16,
             self.temp_decic as u16 as u32 | (self.phantom_100ua[0] as u32) << 16 | (self.phantom_100ua[1] as u32) << 24,
-            e as u32 | status << 8 | (self.usb as u32) << 16 | (self.ambient_count as u32) << 24,
+            e as u32
+                | status << 8
+                | (self.usb as u32) << 16
+                | (self.phantom_read[0] as u32) << 17
+                | (self.phantom_read[1] as u32) << 18
+                | (self.ambient_count as u32) << 24,
             m,
             pack_thresholds(self.pd_in_force),
             pair(0),
@@ -148,6 +156,7 @@ impl Shared {
             temp_decic: w[2] as u16 as i16,
             phantom_100ua: [(w[2] >> 16) as u8, (w[2] >> 24) as u8],
             usb: (w[3] >> 16) & 1 == 1,
+            phantom_read: [(w[3] >> 17) & 1 == 1, (w[3] >> 18) & 1 == 1],
             ambient,
             ambient_count: (w[3] >> 24) as u8,
             pd_in_force: unpack_thresholds(w[5]),
