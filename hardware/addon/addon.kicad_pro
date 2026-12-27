@@ -116,6 +116,14 @@
       },
       {
         "netclass": "RAIL",
+        "pattern": "HUB_5V"
+      },
+      {
+        "netclass": "RAIL",
+        "pattern": "HUB_3V3"
+      },
+      {
+        "netclass": "RAIL",
         "pattern": "+5V_A"
       },
       {

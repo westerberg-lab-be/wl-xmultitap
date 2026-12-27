@@ -25,6 +25,8 @@ From `hardware/gen/sheet_panel.py`, `hardware/spice/gen_benches.py` and the desi
 
 **On this board:** a 12-wire ribbon (its plugs must have the key, UNVERIFIED for the one listed) to an equal header (BHR-12-VUA). Two low-leakage diodes in opposite directions join AGND and GND. They carry nothing in use; if both AGND pins open, AGND rises at most about 1.25 V.
 
+**No chip hangs bare on a wire that leaves the board** (since 2026-12-28). A supply wire shorted to ground lets the capacitors behind it swing below ground through the wire's inductance, and the chips bear −0.3 V. So each supply has a resistor between its last capacitor and the plug, and no capacitor beyond it: 1 Ω in each of the ribbon's two (the hub has 1 Ω at its end for its own chips), 10 Ω for force and pressure, 4.7 Ω for the chair's cells, 120 Ω for the clip's module, and version A's own resistors. Without them the board's 5 V would reach −4.4 V and its 3.3 V −3.0 V; with them both stay at 0 V or more, up to 1 µH (ARITH; a ribbon of 0.3 m has about 0.1 to 0.5 µH [call], and **longer than 0.3 m it must not be**). The price, from the hub's lowest 4.75 and 3.135 V: 4.69 and 3.08 V in use, 4.53 and 2.97 V while a sensor's cable leaks at its switch's limit. The converters still work then, and that sensor's readings are marked as not measured.
+
 **Current per rail** (mA; the hub's present load is the greatest in `LOADS`):
 
 | Rail | Regulator, rating | Hub now | Room | Add-on, typical / greatest | Cost at the pack |

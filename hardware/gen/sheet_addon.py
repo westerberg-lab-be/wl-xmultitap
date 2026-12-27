@@ -134,9 +134,9 @@ class Addon:
 def build(s: Sheet) -> None:
     b = Addon(s)
     # --- J601's ribbon. The nets on it carry the hub's names; behind 330 ohm (10 mA into a converter without supply; its sheet gives no such limit, UNVERIFIED) this board's.
-    b.s.part("Connector_Generic", "Conn_02x06_Odd_Even", "hub J601", dict(HEADER), "Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical", "J",
+    b.s.part("Connector_Generic", "Conn_02x06_Odd_Even", "hub J601", {**HEADER, "9": "HUB_5V", "8": "HUB_3V3"}, "Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical", "J",
              {"MPN": "BHR-12-VUA", "Function": "hub J601"})
-    for net in ("+5V_A", "+3V3", "AGND", "GND"):
+    for net in ("HUB_5V", "HUB_3V3", "+5V_A", "+3V3", "AGND", "GND"):
         s.flag(net)
     for hub in ("EXP_CONVST", "EXP_SCLK", "EXP_MOSI", "EXP_CS"):
         b.r("330", hub, hub.replace("EXP_", "ADC_"))
@@ -324,6 +324,10 @@ def build(s: Sheet) -> None:
     # swings the regulator's output to -2 V through the cable's inductance; -0.3 V is its limit (SNVS798, 5.1). With 4.7 ohm it
     # stays at 0 V or more, and at -0.03 V with twice the inductance assumed (6 uH, 0.05 ohm, 0.7 uF; ARITH).
     b.r("4.7", "CELL_2V5", "CELL_EXC")
+    # In each supply wire of the ribbon, last too: with the ribbon shorted, this board's own capacitors would swing its 5 V to -4.4 V and
+    # its 3.3 V to -3.0 V, where its chips bear -0.3. With 1 ohm both stay at 0 V or more, to 1 uH (ARITH). A 1206, for the pulse: 5 A, some 20 us.
+    b.r("1", "HUB_5V", "+5V_A", size="1206")
+    b.r("1", "HUB_3V3", "+3V3", size="1206")
     s.newline()
     for net in ("+5V_A", "ADC_VBD", "VREF1", "VREF2", "V2R0", "V1R0", "SENS_5V", "CELL_3V3", "CELL_2V5", "CLIPA_REF", "+3V3",
                 "A5_GOOD", "SENS_I_M", "CELL_I_M", "ADC_CONVST", "ADC_SCLK", "ADC_MOSI", "ADC_CS", "ADC_SDO", "AGND"):

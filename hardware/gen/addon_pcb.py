@@ -53,7 +53,7 @@ POURED = ("PROBE_P", "PROBE_N", "PROBE_PA", "PROBE_NA", "PROBE_PM", "PROBE_NM")
 CRACK_HOLE, CRACK_EDGE, CRACK_HEADER = 6.0, 5.0, 2.5
 
 board_rules.CLASSES[NAME] = {
-    "RAIL": (0.3, 0.15, ["+5V_A", "+3V3", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_EXC", "CELL_RTN", "FORCE_RTN", "PRESS_RTN", "ADC_VBD", "VREF1", "VREF2"]),
+    "RAIL": (0.3, 0.15, ["HUB_5V", "HUB_3V3", "+5V_A", "+3V3", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_EXC", "CELL_RTN", "FORCE_RTN", "PRESS_RTN", "ADC_VBD", "VREF1", "VREF2"]),
     "GROUND": (0.3, 0.15, ["AGND", "GND"]),
 }
 for table, value in ((board_rules.TRACK, 0.2), (board_rules.HOLE_TO_HOLE, 0.3), (board_rules.ANNULAR, 0.15), (board_rules.OWN_HOLES, []),
@@ -180,6 +180,9 @@ def plan(comps):
             beside(cap, [(net, pin(ic, pad_of(ic, net)))], 5.0)
         p.relax(ic, 0.25, 1)
 
+    # The two resistors in the ribbon's supply wires, beside the header, away from the converters.
+    for rail, hub, y in (("+3V3", "HUB_3V3", 19.8), ("+5V_A", "HUB_5V", 23.4)):
+        p.fix(_by(comps, p, "R", hub, rail), 184.6, y, 0)
     # The converters first: their own capacitors, then the last RC of every input at its pin.
     ref_net = {ic: comps[ic].pads["18"] for ic in ("U104", "U105")}
     for ic, net in ref_net.items():

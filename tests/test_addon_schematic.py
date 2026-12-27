@@ -448,7 +448,7 @@ OUTPUTS = {"MCP6004": (1, 7, 8, 14), "MCP6001": (1,), "INA188": (1, 6, 8), "TLV3
 def test_a_lead_near_the_animal_may_only_stand_beside_harmless_nets(net):
     """What the 3 mm rule lets near a lead (addon_pcb.LEADS): no supply, no chip's output, and no amplifier's input pin past both of
     a wire's resistors. The far end of the lead's own single resistor is the exception: a bridge there shorts only that one."""
-    supplies = {"+5V_A", "+3V3", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_EXC", "ADC_VBD", "VREF1", "VREF2", "V1R0", "V2R0", "CLIPA_FEED", "MOD_5V"}
+    supplies = {"HUB_5V", "HUB_3V3", "+5V_A", "+3V3", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_EXC", "ADC_VBD", "VREF1", "VREF2", "V1R0", "V2R0", "CLIPA_FEED", "MOD_5V"}
     driven = {net.at(u, pin) for part, pins in OUTPUTS.items() for u in net.of(part) for pin in pins}
     inputs = {net.at(u, pin) for u in net.of("INA188") for pin in (2, 3)}
     middles = {"PROBE_PM", "PROBE_NM", "PROBE_SM", "CLIPA_LEAD", "CLIPA_BACK", "CLIPA_MID"}
@@ -481,6 +481,16 @@ def test_a_cell_cable_shorted_to_its_shield_leaves_the_regulator_above_its_limit
     # No capacitor on the sockets' side, where nothing would damp it; the same for force and pressure, behind their 10 ohm.
     assert not net.between("CELL_EXC", "AGND", "C") and not net.between("SENS_5V", "AGND", "C")
     assert min(lowest(10.0, *c, volts=5.06) for c in ((0.35e-6, 6e-6, 0.05), (1.1e-6, 6e-6, 0.05), (0.35e-6, 0.3e-6, 0.05))) > -0.1
+
+
+def test_a_shorted_ribbon_leaves_this_boards_supplies_above_ground(net):
+    """1 ohm between the header and everything this board has on each supply: no part of it hangs on the ribbon's side."""
+    j = net.fn("hub J601")
+    for pin, hub, rail in ((9, "HUB_5V", "+5V_A"), (8, "HUB_3V3", "+3V3")):
+        assert net.at(j, pin) == hub and net.between(hub, rail) == ["1"]
+        r, = [r for r, _ in net.nets[hub] if not r.startswith("#") and r != j]
+        assert net.parts[r]["footprint"].endswith("R_1206_3216Metric")
+        assert 0.110 ** 2 * 1.01 < 0.25 / 2
 
 
 def test_every_supply_capacitor_is_soft_ended(net):
