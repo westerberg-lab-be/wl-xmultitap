@@ -243,7 +243,31 @@ def plan(comps):
     right = [(cx, e), (W - e, e), (W - e, H - e), (CLIP_X, H - e), (CLIP_X, cy), (cx, cy)]
     zones = [("AGND", "In1.Cu", whole, "AGND In1.Cu", 0), ("+5V_A", "In2.Cu", right, "+5V_A In2.Cu", 0),
              ("AGND", "B.Cu", whole, "AGND B.Cu", 0), ("AGND", "F.Cu", whole, "AGND F.Cu", 0), *zones]
-    return p.at, W, H, 4, STACKUP, zones, fanout.Copper(fanout.PadField([]))
+    return p.at, W, H, 4, STACKUP, zones, ground_vias(comps, p.at, zones)
+
+
+def ground_vias(comps, at, zones) -> fanout.Copper:
+    """A via of its own for each surface pad on AGND that has room for one, laid before the router: the router counts a pad joined
+    by the pour on F.Cu, and its tracks then cut that pour to one spoke (five pads in the trial of 2026-12-27)."""
+    pads = fanout.board_pads(comps, at)
+    cu = fanout.Copper(fanout.PadField(pads))
+    centers = {ref: at[ref][:2] for ref in comps}
+    for ref in ("U104", "U105", "U117", "U118", "U119"):  # the close-pitched chips' own ways out stay free
+        fanout.signal_rays(cu, [q for q in pads if q.ref == ref and q.net != "AGND"], centers[ref], 1.6)
+    kept = [[(min(x for x, _ in z[2]), min(y for _, y in z[2])), (max(x for x, _ in z[2]), max(y for _, y in z[2]))]
+            for z in zones if z[0] == g.NO_VIA]
+    holes = [(*xy, g.MOUNT_KEEP) for xy in HOLES.values()] + [(*xy, g.FIDUCIAL_KEEP) for xy in FIDS.values()]
+
+    def region_ok(net, x, y, dia):
+        r, e = dia / 2, board_rules.EDGE + dia / 2
+        return (e <= x <= W - e and e <= y <= H - e
+                and not any(a[0] <= x <= b[0] and a[1] <= y <= b[1] for a, b in kept)
+                and all((x - hx) ** 2 + (y - hy) ** 2 > (k + r + 0.2) ** 2 for hx, hy, k in holes))
+
+    for q in pads:
+        if q.smd and q.net == "AGND" and q.ref[0] not in "HF":
+            fanout.plane_via(cu, q, "AGND", lambda x, y: True, False, centers[q.ref], region_ok)
+    return cu
 
 
 def supply_cap(c) -> bool:
