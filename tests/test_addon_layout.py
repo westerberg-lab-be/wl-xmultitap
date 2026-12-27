@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "hardware" / "gen"), str(ROOT / "tests")]
 
 import addon_pcb  # noqa: E402
+import board_read  # noqa: E402
 import board_rules  # noqa: E402
 import gen_pcb  # noqa: E402
 from test_addon_schematic import CLI  # noqa: E402
@@ -118,6 +119,59 @@ def test_the_grounds_meet_at_the_hub_header():
     assert len(links) == 2
     for r in links:
         assert min(math.dist(a, (p["x"], p["y"])) for a in gnd for p in b["fps"][r]["pads"] if p["net"] == "GND") < 13, r
+
+
+def area(pts) -> float:
+    return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))) / 2
+
+
+def tracks() -> list[tuple]:
+    """(net, layer, x0, y0, x1, y1, width) of every track."""
+    k = board_read.kid
+    out = [(k(t, "net")[-1], k(t, "layer")[1], *(float(v) for v in (*k(t, "start")[1:3], *k(t, "end")[1:3], k(t, "width")[1])))
+           for t in board_read.kids(board_read.sexpr((HERE / "addon.kicad_pcb").read_text()), "segment")]
+    assert len(out) > 500
+    return out
+
+
+def test_the_leads_keep_out_and_the_ground_plane_are_there():
+    """KiCad's check stays clean without either of them (the review of 2026-12-27 took both away)."""
+    b = board("addon")
+    keep = [z for z in b["zones"] if z["rule_area"] and z["name"] == "no tracks under the leads"]
+    assert len(keep) == 1 and list(keep[0]["layers"]) == ["In2.Cu"]
+    cx, cy = addon_pcb.PROBE_CUT
+    assert {tuple(p) for p in keep[0]["pts"]} == {(0, 0), (cx, 0), (cx, cy), (addon_pcb.CLIP_X, cy), (addon_pcb.CLIP_X, addon_pcb.H), (0, addon_pcb.H)}
+    block = next(z for z in (HERE / "addon.kicad_pcb").read_text().split("\n\t(zone") if '(name "no tracks under the leads")' in z)
+    assert "(tracks not_allowed)" in block and "(copperpour not_allowed)" in block
+    assert not [t for t in tracks() if t[1] == "In1.Cu"]
+    plane = [z for z in b["zones"] if "In1.Cu" in z["layers"] and not z["rule_area"]]
+    assert [z["net"] for z in plane] == ["AGND"]
+    fills = [pts for layer, pts in plane[0]["fill"] if layer == "In1.Cu"]
+    assert sum(area([tuple(p) for p in f]) for f in fills) > 0.9 * addon_pcb.W * addon_pcb.H
+
+
+def test_nothing_driven_runs_beneath_a_lead():
+    """Under the pads and tracks of a lead, on every layer: AGND and the lead's own few nets alone."""
+    pads = [p for f in board("addon")["fps"].values() for p in f["pads"]]
+    laid = tracks()
+    seen = 0
+    for lead, own in addon_pcb.LEADS.items():
+        spots = [(p["x"], p["y"]) for p in pads if p["net"] == lead]
+        seen += len(spots)
+        for net, layer, x0, y0, x1, y1, width in laid:
+            if net in ("AGND", lead, *own):
+                continue
+            for x, y in spots:
+                dx, dy = x1 - x0, y1 - y0
+                k = max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / ((dx * dx + dy * dy) or 1)))
+                assert math.dist((x, y), (x0 + k * dx, y0 + k * dy)) - width / 2 > 1.5, (lead, net, layer, x, y)
+    assert seen >= 20
+
+
+def test_the_probes_shield_and_inputs_stand_off_the_ground_pour():
+    text = (HERE / "addon.kicad_dru").read_text()
+    assert addon_pcb.SHIELD_GAP >= 0.5 and addon_pcb.POUR_GAP >= 0.6
+    assert '(rule "probe shield off AGND"' in text and '(rule "pour off the probe\'s inputs"' in text
 
 
 def inside(x, y, pts) -> bool:

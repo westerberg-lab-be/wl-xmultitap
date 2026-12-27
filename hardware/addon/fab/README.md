@@ -36,6 +36,7 @@ The lab's standard order. On PCBWay's quote form:
 **Assembly notes for the order:**
 
 - Every ceramic capacitor of 0.1 uF, 1 uF and 10 uF is a soft-ended type (flexible termination). An ordinary one is **not** a substitute.
+- **Wash and dry the assembled board; leave no flux residue**, above all round U113 and R159 to R162: the probe's amplifier works there at 200 kohm.
 - The parts of the pulse clip, version A, its watcher, and both clip headers are drawn but **not fitted**, and are on no list.
 
 ## Substitutes
