@@ -8,7 +8,7 @@ Marks: **DATA SHEET**; **ARITH**, calculated (`python3 tools/addon_board.py` pri
 
 - **Two ADS8332 converters** give 16 inputs on J601's one SPI, each converted 6,250 times a second. Fifteen are used. A command chooses which go out as channels 9 to 15, each with the identity of its source; four do by default, and three places are free.
 - **Only +5V_A and +3V3 are used;** the hub's ±12 V stay off the board. No one shorted sensor cable can pull down a rail of the hub.
-- **Power:** 0.68 W. At a 2 W hub, a pack's 49.0 h become 36.5 h (98 Wh, 2026-12-27).
+- **Power:** 0.69 W. At a 2 W hub, a pack's 49.0 h become 36.5 h (98 Wh, 2026-12-27).
 - **The clip near the animal is worked out twice** (section 7): A, from the hub; B, on its own battery behind an optocoupler. A qualified person judges; the owner chooses.
 - **The hub's expansion header becomes a keyed one** before the hub is ordered (section 0).
 - **Parts:** $103.54 with A, $151.87 with B, without the bare board, passives, rear panel, M12 sockets, cables or sensors.
@@ -30,7 +30,7 @@ From `hardware/gen/sheet_panel.py`, `hardware/spice/gen_benches.py` and the desi
 | Rail | Regulator, rating | Hub now | Room | Add-on, typical / greatest | Cost at the pack |
 |---|---|---|---|---|---|
 | +3V3 | TLV70233, 300 | 129.5 | 73 | 25.4 / 27.3 | 5.9 mW per mA |
-| +5V_A | TPS7A4901, 150 | 25.2 | 125 | 24.4 / 29.5 | 21.9 mW per mA |
+| +5V_A | TPS7A4901, 150 | 25.2 | 125 | 24.5 / 29.7 | 21.9 mW per mA |
 | ±12V_A | — | 62.4 and 31.4 | not used | 0 | — |
 
 Room is the lower of the rating and the heat limit (125 °C junction, 40 °C air [call]), less the hub's load. The cost uses the bench file's converter efficiencies, 0.75 and 0.85 (UNVERIFIED). The boost converter would carry at most 127 mA (ARITH) of about 200 mA (its sheet's front page; its curves were not read closely).
@@ -53,7 +53,7 @@ The cells stay on +3V3: from +5V_A they would cost 0.40 W more, and a shorted fo
 
 With that short, +5V_A carries at most 135 mA of 150 and its regulator reaches about 116 °C (ARITH). The shared switch costs no accuracy; its price is that one shorted cable makes both sensors not measured.
 
-**Battery** (ARITH, the whole 98 Wh of the pack chosen on 2026-12-27, so a real run is some hours less; with version A): 0.68 W takes a 2 W hub from 49.0 to 36.5 h, and a 1.5 W hub from 65.3 to 44.9 h.
+**Battery** (ARITH, the whole 98 Wh of the pack chosen on 2026-12-27, so a real run is some hours less; with version A): 0.69 W takes a 2 W hub from 49.0 to 36.5 h, and a 1.5 W hub from 65.3 to 44.8 h.
 
 ## 1. The converter
 
@@ -392,7 +392,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
   - **The barrier includes the mechanics:** the small board's screws and standoffs, the wires to the clip's socket and the battery holder, and whatever a loosened wire could touch in the case keep section 7's distances too.
   - **The header can't mislead:** it is a shrouded 5-way with one way in. Unplugged, input 5 rests at 0 V, which is outside the clip's band: not measured. The probe's header is of another family with 2.0 mm between its contacts (JST PH), so its plug cannot enter the clip's headers.
 - **A cracked capacitor:** those straight on +5V_A and +3V3 have no switch of this board before them, only the hub's regulators. By their limits and heat these feed a soft short with about 1.2 W on +5V_A and 0.5 W on +3V3 (ARITH), without end. So those capacitors stand at least 6 mm off the screws' keep-outs, 4 mm off the edges and 2.5 mm off every header, and **soft-ended types of the same size are to be chosen before the order** (XH-171).
-- **Heat:** 0.68 W in a closed case. The hub's +3V3 regulator reaches about 106 °C at full load (ARITH), under its 125 °C.
+- **Heat:** 0.69 W in a closed case. The hub's +3V3 regulator reaches about 106 °C at full load (ARITH), under its 125 °C.
 
 ## 9. What the bench tests must answer first
 

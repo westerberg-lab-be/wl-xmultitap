@@ -49,7 +49,7 @@ ADDON = (
     ("+5V_A", 2 * adc_ma(IA_ON, IA_NAP), 2 * adc_ma(IA_ON_MAX, IA_NAP_MAX), "two ADS8332 at 50 kS/s, auto-nap"),
     ("+5V_A", 0.07 + 0.41, 0.095 + 0.41, "REF3440 and the converters' two 20 kOhm reference inputs"),
     ("+5V_A", 5 * 1.4, 5 * 1.6, "five INA188"),
-    ("+5V_A", 12 * 0.10, 12 * 0.17, "three MCP6004"),
+    ("+5V_A", 13 * 0.10, 13 * 0.17, "three MCP6004 and the probe's MCP6001"),
     ("+5V_A", 3.0 + 3.8, 3.0 + 5.5, "lever force and breath pressure"),
     ("+5V_A", A_MA, A_MA * 1.15, "the pulse clip, version A"),
     ("+3V3", BRIDGES_MA, BRIDGES_MA * 1.02 * 402 / 396, "four bridges at 2.5 V"),
