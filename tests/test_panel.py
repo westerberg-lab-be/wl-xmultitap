@@ -3,7 +3,6 @@
 import json
 import math
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -120,3 +119,14 @@ def test_the_labels_do_not_touch():
     assert all(b.x - a.x > (width[a.ref] + width[b.ref]) / 2 for a, b in zip(row, row[1:]))
     assert all(gp.LABEL_Y - gp.LABEL / 2 > max(y for _, y in _outline(h)) for h in row if h.poly or h.circle)
     assert len(re.findall(r'\(gr_text "', gp.build())) == len(row) + 2
+
+
+def test_the_paper_print_has_every_hole_whole_on_one_a4_sheet():
+    cut = gp.seam(gp.holes())
+    for h in gp.holes():
+        xs = [h.x - h.circle / 2, h.x + h.circle / 2] if h.circle else [x for x, _ in h.poly] or [h.x]
+        assert max(xs) < cut - 1 or min(xs) > cut + 1, h.ref
+    assert cut + 15 < 297 - 20 and gp.W - cut + 15 < 297 - 20  # each half on its sheet, with a printer's margins
+    for wide, page in zip((420, 297, 297), gp.sheets()):
+        assert f'width="{wide}mm"' in page and f'viewBox="0 0 {wide} ' in page  # one unit is one millimeter
+        assert all(f'cx="{h.x:.4f}" cy="{h.y:.4f}" r="{h.circle / 2:.4f}"' in page for h in gp.holes() if h.circle)

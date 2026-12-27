@@ -14,7 +14,8 @@
 | The XLR's PUSH tab, its frame clearance | the socket in the received case | notch 12 mm wide, 17.5 mm above the axis | scaled from a drawing |
 | Case: opening, front datum, stock screws, sleeves | the received case (XH-084) | the case maker's drawing | every height hangs on it |
 
-Then print the panel on paper or plastic at full size and try every plug.
+Then print the panel at full size and try every plug on the hub's board: `python3 hardware/gen/gen_panel.py --print panel.pdf` makes one page for A3
+and two for A4. Measure the 100 mm line on the paper first; a printer that fits the page to its margins makes every hole wrong.
 
 ## What the panel doesn't do
 

@@ -7,6 +7,7 @@ case (case_fit), so the panel cannot drift from the board. The three round socke
     python3 hardware/gen/gen_panel.py            # writes hardware/panel/panel.kicad_pcb and its rules
     python3 hardware/gen/gen_panel.py --check    # exits 1 if the committed file is not this generator's
     python3 hardware/gen/gen_panel.py --table    # the holes, as a table
+    python3 hardware/gen/gen_panel.py --print FILE.pdf   # full size on paper, to try the plugs: page 1 on A3, or pages 2 and 3 on A4 (needs rsvg-convert)
 
 DIRECTION. F.Cu is the outside, seen as a person sees the case. The board lies parts up with its connectors at its edge y = 0, so that
 person sees the board's x grow from right to LEFT: X() mirrors it. Millimeters: panel x from its left edge seen from outside, y down
@@ -20,7 +21,9 @@ from __future__ import annotations
 
 import json
 import math
+import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -302,10 +305,86 @@ def table() -> str:
     return "\n".join(rows + [f"| {h.label} | {h.ref} | {h.x:.2f} | {h.y:.2f} |" for h in sorted(holes(), key=lambda h: h.x)])
 
 
+INK, GRAY, HAIR, PAPER_TEAL = "#16202E", "#55606F", "#8894A6", "#0A6E6B"
+
+
+def seam(hs: list[Hole]) -> float:
+    """Where the two A4 sheets meet: the middle of the widest gap between two cut-outs that leaves each half room on its sheet."""
+    ends = sorted((h.x - h.circle / 2, h.x + h.circle / 2) if h.circle else (min(x for x, _ in h.poly), max(x for x, _ in h.poly)) for h in hs if h.circle or h.poly)
+    gaps = [(b[0] - a[1], (a[1] + b[0]) / 2) for a, b in zip(ends, ends[1:]) if 60 < (a[1] + b[0]) / 2 < W - 60]
+    return max(gaps)[1]
+
+
+def sheet(wide: float, high: float, x0: float, x1: float, note: str, cut: float | None = None) -> str:
+    """One page in mm, SVG: the panel from x0 to x1 at its true size, seen from outside; `cut` is the seam's place."""
+    hs = holes()
+    ox, oy = (wide - (x1 - x0)) / 2 - x0, 48.0
+    line = f'fill="none" stroke="{INK}" stroke-width="0.2"'
+    ring = f'fill="none" stroke="{HAIR}" stroke-width="0.15" stroke-dasharray="1 1"'
+
+    def words(x, y, t, size=3.2, color=INK, anchor="middle"):
+        return f'<text x="{x:.3f}" y="{y:.3f}" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="{size}" fill="{color}" stroke="#FFFFFF" stroke-width="0.8" paint-order="stroke" text-anchor="{anchor}">{t}</text>'
+
+    def path(pts, style):
+        return f'<path d="M{" L".join(f"{x:.4f} {y:.4f}" for x, y in pts)} Z" {style}/>'
+
+    body = [path(_rect(W / 2, HIGH / 2, W, HIGH), line)]
+    for h in hs:
+        if h.keep:
+            body.append(path(h.keep, ring))
+        if h.circle:
+            body.append(f'<circle cx="{h.x:.4f}" cy="{h.y:.4f}" r="{h.circle / 2:.4f}" {line}/>')
+        elif h.poly:
+            body.append(path(h.poly, line))
+        for x, y, d in h.small:
+            body.append(f'<circle cx="{x:.4f}" cy="{y:.4f}" r="{d / 2}" {line}/>')
+        if h.circle or h.poly and h.ref != "U401":
+            body.append(f'<path d="M{h.x - 1.5:.4f} {h.y:.4f} h3 M{h.x:.4f} {h.y - 1.5:.4f} v3" {line}/>')
+        body.append(words(h.x, LABEL_Y, h.label, 2.6))
+    body += [f'<circle cx="{x:.4f}" cy="{y:.4f}" r="{SCREW_HOLE / 2}" {line}/>' for x, y in screws()]
+    left, top = x0 + ox, oy + HIGH
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide}mm" height="{high}mm" viewBox="0 0 {wide} {high}">',
+           f'<rect width="{wide}" height="{high}" fill="#FFFFFF"/>',
+           f'<clipPath id="c"><rect x="{x0 - 0.2}" y="-1" width="{x1 - x0 + 0.4}" height="{HIGH + 2}"/></clipPath>',
+           words(left, 16, "wl-xmultitap, front panel at full size", 6, INK, "start"),
+           words(left, 23, note, 3.6, GRAY, "start"),
+           words(left, 29, "Draft, for trying plugs only. Seen from outside. Cut out the solid lines; the dashed rings are free of copper.", 3.6, GRAY, "start"),
+           f'<g transform="translate({ox:.4f} {oy})"><g clip-path="url(#c)">{"".join(body)}</g>']
+    if cut is not None:
+        out.append(f'<path d="M{cut:.4f} -6 V{HIGH + 6}" stroke="{PAPER_TEAL}" stroke-width="0.25" stroke-dasharray="3 1.5"/>')
+        out.append(words(cut, -7.5, "both sheets meet here", 3.2, PAPER_TEAL))
+    out.append("</g>")
+    y = top + 22
+    out.append(f'<path d="M{left} {y} h100 M{" M".join(f"{left + 10 * i} {y - (3 if i % 5 else 5)} V{y}" for i in range(11))}" {line}/>')
+    out.append(words(left, y + 6, "100 mm. Measure it: if it is not 100.0, print again at 100 %, without &quot;fit to page&quot;.", 3.6, INK, "start"))
+    out.append(f'<path d="M{wide - 18} {oy} v40 M{" M".join(f"{wide - 18} {oy + 10 * i} h-3" for i in range(5))}" {line}/>')
+    out.append(words(wide - 18, oy + 46, "40 mm", 3.6))
+    return "\n".join([*out, "</svg>"]) + "\n"
+
+
+def sheets() -> list[str]:
+    s = seam(holes())
+    return [sheet(420, 297, 0, W, "A3, landscape. On A4, print pages 2 and 3 instead."),
+            sheet(297, 210, 0, s + 15, "A4, landscape, left part. The right part is on page 3.", s),
+            sheet(297, 210, s - 15, W, "A4, landscape, right part. Cut it at the teal line and lay it on page 2.", s)]
+
+
+def to_pdf(path: Path) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        files = [Path(tmp) / f"{i}.svg" for i in range(3)]
+        for f, t in zip(files, sheets()):
+            f.write_text(t)
+        subprocess.run(["rsvg-convert", "-f", "pdf", "-o", str(path), *map(str, files)], check=True)
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv == ["--table"]:
         print(table())
+        return 0
+    if len(argv) == 2 and argv[0] == "--print":
+        to_pdf(Path(argv[1]))
+        print(f"wrote {argv[1]}")
         return 0
     files = {OUT / "panel.kicad_pcb": build(), OUT / "panel.kicad_pro": project()}
     if argv == ["--check"]:
