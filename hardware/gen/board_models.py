@@ -1,6 +1,6 @@
 """3D models and pictures of the boards, made from the committed board files, which this script never writes.
 
-    python3 hardware/gen/board_models.py --out DIR [hub amb air standin ...]   # NAME.glb, NAME.stl, NAME-top.png, NAME-bottom.png
+    python3 hardware/gen/board_models.py --out DIR [hub amb air standin addon panel ...]   # NAME.glb, NAME.stl, NAME-top.png, NAME-bottom.png
     python3 hardware/gen/board_models.py --list [NAME ...]                     # parts drawn here, and marks without a body
 
 KiCad's own library gives most bodies. A part it has none for gets a plain body: the outline of its footprint's fabrication
@@ -18,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 HARDWARE = Path(__file__).resolve().parents[1]
-BOARDS = ("hub", "amb", "air", "standin")
+BOARDS = ("hub", "amb", "air", "standin", "addon", "panel")
 SHARED = Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels")
 
 # Footprint -> (height in mm, color, where the height comes from). UNVERIFIED: taken from the part's name or class.
@@ -44,7 +44,7 @@ BODIES = {
 # KiCad's own body under another name than the footprint asks for.
 RENAMED = {"RJ45_Amphenol_RJHSE5380": "Connector_RJ.3dshapes/RJ45_Amphenol_RJHSE538X.step"}
 # Marks in the copper, not parts.
-MARKS = re.compile(r"^(Fiducial|MountingHole|NetTie|TestPoint)")
+MARKS = re.compile(r"^(Fiducial|MountingHole|NetTie|TestPoint|[HM]$)")  # H and M: the panel's screw holes
 
 
 def blocks(text: str) -> list[tuple[int, int]]:
@@ -118,7 +118,7 @@ def kicad(*args: str) -> None:
         raise SystemExit(f"kicad-cli {' '.join(args[:3])}: {(run.stdout + run.stderr)[-800:]}")
 
 
-def make(name: str, out: Path) -> None:
+def make(name: str, out: Path, quality: str = "high", pictures: bool = True) -> None:
     source = HARDWARE / name / f"{name}.kicad_pcb"
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -129,8 +129,8 @@ def make(name: str, out: Path) -> None:
         kicad("pcb", "export", "glb", *shared, "--include-tracks", "--include-pads", "--include-soldermask", "--include-silkscreen",
               "-o", str(out / f"{name}.glb"), str(pcb))
         kicad("pcb", "export", "stl", *shared, "-o", str(out / f"{name}.stl"), str(pcb))
-        for side in ("top", "bottom"):
-            kicad("pcb", "render", "--side", side, "-w", "2400", "--height", "1400", "--quality", "high", "--zoom", "0.82", "--background", "transparent",
+        for side in ("top", "bottom") if pictures else ():
+            kicad("pcb", "render", "--side", side, "-w", "2400", "--height", "1400", "--quality", quality, "--zoom", "0.82", "--background", "transparent",
                   "-o", str(out / f"{name}-{side}.png"), str(pcb))
 
 
@@ -148,6 +148,8 @@ def main(argv=None) -> int:
     ap.add_argument("boards", nargs="*", default=list(BOARDS))
     ap.add_argument("--out", type=Path)
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--draft", action="store_true", help="quick pictures, while a board still changes")
+    ap.add_argument("--models-only", action="store_true", help="no pictures")
     a = ap.parse_args(argv)
     if a.list:
         print("\n".join(listing(n) for n in a.boards))
@@ -156,7 +158,7 @@ def main(argv=None) -> int:
         ap.error("--out or --list")
     a.out.mkdir(parents=True, exist_ok=True)
     for name in a.boards:
-        make(name, a.out)
+        make(name, a.out, "basic" if a.draft else "high", not a.models_only)
         print(f"wrote {name}")
     return 0
 

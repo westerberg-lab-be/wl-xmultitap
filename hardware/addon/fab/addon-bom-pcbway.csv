@@ -1,0 +1,46 @@
+Line#,Qty,Designator,MPN,Manufacturer,Description,Package,Type,Substitutes
+1,8,"C101,C121,C134,C136,C138,C140,C145,C153",GCM188R71H103KA37D,Murata Electronics,"10000 pF +-10 % 50V X7R 0603 (X7R required, not X5R)",C_0603_1608Metric,SMD,Yes
+2,6,"C102,C103,C108,C112,C114,C118",12105C106K4Z2A,KYOCERA AVX,"10 uF +-10 % 50V X7R 1210, soft-ended (flexible termination required)",C_1210_3225Metric,SMD,No
+3,22,"C104,C106,C107,C109,C111,C113,C115,C117,C119,C135,C137,C139,C141,C143,C146,C148,C149,C184,C185,C186,C187,C188",C0603X104K5RACTU,KEMET,"0.1 uF +-10 % 50V X7R 0603, soft-ended (flexible termination required)",C_0603_1608Metric,SMD,No
+4,15,"C105,C110,C116,C122,C123,C124,C125,C126,C127,C128,C129,C130,C131,C132,C133",GCJ188R71E105KA01D,Murata Electronics,"1 uF +-10 % 25V X7R 0603, soft-ended (flexible termination required)",C_0603_1608Metric,SMD,No
+5,1,C120,GCM1885C1H220JA16D,Murata Electronics,22 pF +-5 % 50V C0G 0603 (C0G required),C_0603_1608Metric,SMD,Yes
+6,1,C142,GCM1885C1H101JA16D,Murata Electronics,100 pF +-5 % 50V C0G 0603 (C0G required),C_0603_1608Metric,SMD,Yes
+7,11,"C147,C156,C159,C162,C165,C168,C171,C174,C177,C180,C183",GCM1885C1H102JA16D,Murata Electronics,1000 pF +-5 % 50V C0G 0603 (C0G required),C_0603_1608Metric,SMD,Yes
+8,10,"C154,C157,C160,C163,C166,C169,C172,C175,C178,C181",GCM1885C1H472JA16D,Murata Electronics,4700 pF +-5 % 50V C0G 0603 (C0G required),C_0603_1608Metric,SMD,Yes
+9,10,"C155,C158,C161,C164,C167,C170,C173,C176,C179,C182",GCM1885C1H332JA16D,Murata Electronics,3300 pF +-5 % 50V C0G 0603 (C0G required),C_0603_1608Metric,SMD,Yes
+10,14,"D101,D104,D105,D108,D109,D111,D112,D114,D115,D117,D118,D121,D122,D127",BAV199LT1G,onsemi,"Dual series diode, low leakage, SOT-23",SOT-23,SMD,No
+11,10,"D102,D103,D106,D107,D110,D113,D116,D119,D120,D128",ESD2CANFD24DBZRQ1,Texas Instruments,"TVS diode, 2 lines, 24 V standoff, 2.5 pF, SOT-23-3 (TI SLVSFW5D)",SOT-23,SMD,No
+12,1,J101,BHR-12-VUA,Adam Tech,"Box header, 2 x 6, 2.54 mm, straight, through-hole, center key, 0.64 mm square posts",IDC-Header_2x06_P2.54mm_Vertical,THT,No
+13,1,J102,B3B-XH-A,JST,"Connector Header Through Hole 3 position 0.098"" (2.50mm)",JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,THT,No
+14,1,J103,B5B-XH-A,JST,"Connector Header Through Hole 5 position 0.098"" (2.50mm)",JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical,THT,No
+15,2,"J104,J105",B6B-XH-A,JST,"Connector Header Through Hole 6 position 0.098"" (2.50mm)",JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,THT,No
+16,1,J106,B3B-PH-K,JST,"Connector Header Through Hole 3 position 0.079"" (2.00mm)",JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical,THT,No
+17,1,J107,B8B-XH-A,JST,"Connector Header Through Hole 8 position 0.098"" (2.50mm)",JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical,THT,No
+18,15,"R101,R102,R103,R104,R167,R196,R198,R200,R202,R204,R206,R208,R210,R212,R214",RC0603FR-07330RL,YAGEO,"330 ohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+19,1,R105,RC0603FR-0733RL,YAGEO,"33 ohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+20,11,"R106,R109,R110,R115,R116,R159,R160,R161,R162,R215,R216",RC0603FR-07100KL,YAGEO,"100 kohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+21,7,"R107,R112,R113,R114,R168,R169,R170",RC0603FR-0710KL,YAGEO,"10 kohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+22,11,"R108,R121,R129,R132,R133,R138,R139,R144,R145,R150,R151",RC0603FR-071KL,YAGEO,"1 kohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+23,1,R111,RC0603FR-072K2L,YAGEO,"2.2 kohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+24,1,R117,RC0603FR-0710RL,YAGEO,"10 ohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+25,1,R118,RC1206FR-0717R4L,YAGEO,"17.4 ohm +-1 % 0.25 W 1206, thick film",R_1206_3216Metric,SMD,Yes
+26,1,R119,RC1206FR-074R7L,YAGEO,"4.7 ohm +-1 % 0.25 W 1206, thick film",R_1206_3216Metric,SMD,Yes
+27,3,"R120,R128,R163",RC0603FR-07100RL,YAGEO,"100 ohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+28,1,R122,RC0603FR-073K01L,YAGEO,"3.01 kohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+29,4,"R123,R125,R172,R174",RC0603FR-0778K7L,YAGEO,"78.7 kohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+30,4,"R124,R126,R173,R175",RC0603FR-07316KL,YAGEO,"316 kohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+31,1,R127,RC0603FR-074R99L,YAGEO,"4.99 ohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+32,15,"R130,R131,R136,R137,R142,R143,R148,R149,R154,R155,R156,R157,R158,R193,R194",RC0603FR-0710ML,YAGEO,"10 Mohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+33,4,"R134,R140,R146,R152",RC0603FR-07200RL,YAGEO,"200 ohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+34,15,"R135,R141,R147,R153,R164,R195,R197,R199,R201,R203,R205,R207,R209,R211,R213",RC0603FR-0763K4L,YAGEO,"63.4 kohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+35,2,"R165,R166",RC0603FR-07200KL,YAGEO,"200 kohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+36,1,R171,RC0603FR-073K24L,YAGEO,"3.24 kohm +-1 % 0.1 W 0603, thick film",R_0603_1608Metric,SMD,Yes
+37,1,U101,TPS3839K50DBZR,Texas Instruments,"Voltage supervisor for 5 V, SOT-23-3",SOT-23,SMD,No
+38,1,U102,TPS22943DCKR,Texas Instruments,"Load switch with current limit, SC-70-5",SOT-353_SC-70-5,SMD,No
+39,2,"U103,U120",REF3440TIDBVR,Texas Instruments,"4.096 V series voltage reference, SOT-23-6",SOT-23-6,SMD,No
+40,2,"U104,U105",ADS8332IPW,Texas Instruments,"16-bit 500 kS/s 8-channel ADC, SPI, TSSOP-24",TSSOP-24_4.4x7.8mm_P0.65mm,SMD,No
+41,2,"U106,U107",TPS22941DCKR,Texas Instruments,"Load switch with 40 mA least current limit, retries after a fault, SC-70-5",SOT-353_SC-70-5,SMD,No
+42,1,U108,LP5907MFX-2.5/NOPB,Texas Instruments,"2.5 V 250 mA linear regulator, SOT-23-5",SOT-23-5,SMD,No
+43,5,"U109,U110,U111,U112,U113",INA188IDR,Texas Instruments,"Zero-drift instrumentation amplifier, SOIC-8",SOIC-8_3.9x4.9mm_P1.27mm,SMD,No
+44,1,U114,MCP6001T-I/OT,Microchip Technology,"Operational amplifier, rail to rail, 1 MHz, SOT-23-5",SOT-23-5,SMD,No
+45,3,"U117,U118,U119",MCP6004-I/ST,Microchip Technology,"Quad operational amplifier, rail to rail, 1 MHz, TSSOP-14",TSSOP-14_4.4x5mm_P0.65mm,SMD,No

@@ -78,7 +78,7 @@ class Copper:
         c, n = self.limits["copper"], len(self.layers)
         um = [c["outer_um"] if i in (0, n - 1) else c["inner_um"] for i in range(n)]
         # the middle of each layer, from parts.md's stack-up
-        z = [0.0, 0.1545, 0.6195, 0.8295, 1.2945, 1.449] if n == 6 else [0.0, 1.565]
+        z = {6: [0.0, 0.1545, 0.6195, 0.8295, 1.2945, 1.449], 4: [0.0, 0.235, 1.335, 1.57], 2: [0.0, 1.565]}[n]
         rho = c["rho_20"] * (1 + c["alpha"] * (c["hot_c"] - 20))
         self.stack = cm.Stack(um, z, c["barrel_um"], rho)
         self.grid = rb.grid(self.board)
@@ -231,7 +231,7 @@ def drops(cu: Copper, spec: dict, res: Result, gnd: list[tuple]) -> None:
         if top > lim["rise_c"]:
             res.faults.append(f"{name}: copper {top:.0f} degC over the board, limit {lim['rise_c']:g}")
         src = np.mean([u for p in r["source"] for u in cu.volts(mesh, v, p)])
-        ref = regulator_ground(cu, r["source"][0])
+        ref = regulator_ground(cu, r["source"][0], spec["return"]["nets"])
         for x in r["loads"]:
             fall = max(((src - u) * (1 if total > 0 else -1), p) for p in x["pins"] for u in cu.volts(mesh, v, p))
             rise = 0.0
@@ -250,10 +250,10 @@ def drops(cu: Copper, spec: dict, res: Result, gnd: list[tuple]) -> None:
         res.lines.append(f"{name}: {total * 1000:.0f} mA, warmest copper {top:.1f} degC over the board, {len(spots)} places listed")
 
 
-def regulator_ground(cu: Copper, source: str) -> str | None:
-    """A pin of the source's own part on the return."""
+def regulator_ground(cu: Copper, source: str, nets: list[str]) -> str | None:
+    """A pin of the source's own part on the return (`nets`: a board with two grounds has a pin of each at its plug)."""
     ref = source.split(".")[0]
-    return next((k for k, v in cu.pads.items() if k.split(".")[0] == ref and v[0].net in ("GND", "AGND")), None)
+    return next((k for k, v in cu.pads.items() if k.split(".")[0] == ref and v[0].net in nets), None)
 
 
 def fault_rise(k: float, amps: float, thick: float, inner: bool, seconds: float, start: float) -> float:

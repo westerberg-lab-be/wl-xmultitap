@@ -108,3 +108,9 @@ The board's order rests on the first pack's measured full voltage (XH-168).
 **The outside connectors, the same day.** The lab's rule: an RJ45 only for networks; other wires on round screwed sockets, M12 or M8. Asked about the hub's light sensor and lever, the PI chose **"Change both"**. The light sensor's cable goes from an RJ45
 to a JST XH header on both boards and a round M8 socket in the panel; the lever's panel socket becomes an M12 with 8 poles, without a change of the board. The coordinator ruled that the lever's and the light sensor's shields end on the case, at the hub's end only, and that all three round sockets' shells, the button's too, sit on it.
 This closes XH-031 (the RJ45 whose drawing nobody could read) and XH-119.
+
+## The add-on board, 2026-12-27
+- **No chair motion** on it: no accelerometer, input or socket (the PI, through wl-xspectator; wl-xtilt's box has that job).
+- **The pulse clip keeps a plug type of its own,** an exception to the lab's connector rule, so it can't be plugged into a socket that carries 5 V. The PI: "Own plug type (Recommended)". The part stays open until the clip's circuit is judged.
+- **The rear panel becomes a circuit board,** like the front, with a copper-free ring around each socket. The PI: "Yes, circuit board (Recommended)".
+Engineering choices under that, not his words ([the design](superpowers/specs/2026-12-25-addon-board-design.md), section 3): one contact layout for all M12 sockets, two sockets for the chair's cells, the probe's own thermocouple plug kept.

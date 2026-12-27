@@ -151,7 +151,7 @@ case at one point, and the openings are small (§5). Being stock or custom chang
   4. **An assembly test** measures the panel-to-body bond (below about 10 mΩ [call]) and AGND-to-case
      isolation with the star strap lifted (open circuit), so a cut bond or a stray contact cannot pass
      unseen (XH-071).
-- **The rear panel** is the stock aluminum panel: the case stud (open by default), the status light
+- **The rear panel** is the stock aluminum panel until the add-on board comes, then a circuit board like the front (the PI, 2026-12-27; [its design](2026-12-25-addon-board-design.md), section 8): the case stud (open by default), the status light
   (rear, switchable off, design §10) and the covered USB-C port for firmware.
 
 ## 6. The front panel: a circuit board

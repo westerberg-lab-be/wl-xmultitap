@@ -39,11 +39,19 @@ def test_every_rail_holds_the_add_on_and_the_read_fits_the_frame():
     assert 1 / ab.SCAN >= 2000
 
 
-def test_no_shorted_cable_takes_a_rail_down():
-    limit = 80.0  # mA, TPS22943 at most (SLVS832D)
-    assert limit + ab.addon_load("+5V_A", 2) < ab.room("+5V_A")
-    assert ab.junction_c("+5V_A", ab.hub_load("+5V_A") + ab.addon_load("+5V_A", 2) + limit) < ab.TJ_MAX
-    assert limit + ab.addon_load("+3V3", 2) > ab.room("+3V3")  # XH-167: open since the hub's regulator is a TLV70233
+def test_a_hard_short_of_a_cable_takes_no_rail_down():
+    peak, mean = ab.sensor_short_ma()
+    assert peak < ab.LDO_MAX["+5V_A"] and ab.junction_c("+5V_A", mean) < ab.junction_c("+5V_A", peak) < ab.TJ_MAX
+    assert f"{peak:.0f} mA of 150 for 20 ms and {mean:.0f} mA on average" in DOC and f"about {ab.junction_c('+5V_A', mean):.0f} °C on the average" in DOC
+    # A leak under the limit: seen well before the TPS7A49's absolute maximum of 125 degC (SBVS121E 6.1), and said so.
+    assert ab.leak_c(ab.leak_seen_ma()) < 110 and ab.leak_c(73) < ab.TJ_MAX < ab.leak_c(75) < ab.leak_c(80) < 129.5
+    assert f"a leak of {ab.leak_seen_ma():.0f} mA on" in DOC and f"about {ab.leak_c(ab.leak_seen_ma()):.0f} °C and the highest" in DOC
+    # Both switches retry (TPS22941): the regulator's rating holds while it conducts, its heat on the average.
+    peak, mean = ab.cell_short_ma()
+    assert peak < ab.LDO_MAX["+3V3"] and ab.junction_c("+3V3", mean) < ab.TJ_MAX < ab.junction_c("+3V3", peak)
+    assert f"{peak:.0f} mA" in DOC and f"about {ab.junction_c('+3V3', mean):.0f} °C" in DOC
+    # A leak just under the limit never trips it. That heat is over the limit and accepted, in words (section 0).
+    assert f"without end, about {ab.junction_c('+3V3', peak):.0f} °C" in DOC and "**Accepted [call]:**" in DOC
     assert ab.addon_load("+12V_A") == 0
 
 
@@ -68,6 +76,37 @@ def test_the_designs_parts_table_is_the_scripts():
         assert f"${common + ab.parts_price(extra):.2f}" in DOC
 
 
+def test_the_m12_contact_table_shares_supply_and_returns_and_only_the_known_signals():
+    """Section 3: one layout. Where two plugs do share a live signal contact, another check must tell them apart."""
+    pins = {}
+    for line in DOC.split("### Sockets")[1].split("**A plug in the wrong socket**")[0].splitlines():
+        if m := re.match(r"^\| ([\d, and]+) \| (.*) \|$", line):
+            for pin in re.findall(r"\d", m[1]):
+                pins[int(pin)] = [c.strip() for c in m[2].split("|")]
+    assert sorted(pins) == list(range(1, 9)) and all(len(c) == 5 for c in pins.values())
+    assert pins[1] == ["supply, 5 V", "supply, 5 V", "supply, 2.5 V", "empty", "supply, 5 V"]
+    assert all(pins[p] == ["return"] * 5 for p in (4, 6, 8))
+    sockets = ("force", "pressure", "cells", "trial", "lever")
+    signals = {s: {p for p in pins if pins[p][i].startswith("signal")} for i, s in enumerate(sockets)}
+    assert signals == {"force": {7}, "pressure": {2}, "cells": {2, 3, 5, 7}, "trial": {2, 7}, "lever": {5}}
+    assert pins[2][4] == "supply sense" and pins[3][4] == "presence"
+
+
+def test_input_14_tells_a_wrong_plug_where_the_signal_would_be_believed():
+    low, high = ab.HEALTHY_14
+    alone = [ab.input14_mv(0, p) for p in ab.PRESS_MA]
+    # Cells in the force or the pressure socket, the other sensor there or not.
+    for other in (0.0, *ab.PRESS_MA):
+        assert ab.input14_mv(ab.CELL_PAIR_5V, other) > 5 * high
+    for other in (0.0, ab.FORCE_MA):
+        assert ab.input14_mv(other, ab.CELL_PAIR_5V) > high + 20
+    # The trial plug brings no current: what is left lies outside the window for "both in their band".
+    assert ab.input14_mv(ab.FORCE_MA, 0) < low - 15 and max(alone) < low - 15
+    # Pressure in the force socket and trial in the pressure socket: outside the window for pressure alone.
+    assert ab.input14_mv(ab.PRESS_MA[0], 0) > max(alone) + 50
+    assert f"| {low:.0f} to {high:.0f} mV | both" in DOC and f"| {alone[0]:.0f} to {alone[1]:.0f} mV | pressure" in DOC
+
+
 def test_the_designs_delay_table_is_the_scripts():
     for label, tc in (("Pulse", False), ("Breath, probe", True)):
         row = next(line for line in DOC.splitlines() if line.startswith(f"| {label}"))
@@ -78,7 +117,7 @@ def test_the_designs_delay_table_is_the_scripts():
 def test_the_designs_totals_hold_each_amplifiers_delay():
     probe = ab.total_delay(10, True)[0] + ab.ina_delay(ab.INA_G_TC)
     cells = ab.total_delay(10)[0] + ab.ina_delay(ab.INA_G_CELL)
-    assert f"**{probe * 1e3:.2f} ms ± 0.06**" in DOC and f"**{cells * 1e3:.2f} ms ± 0.03**" in DOC
+    assert f"**{probe * 1e3:.2f} ms ± 0.04**" in DOC and f"**{cells * 1e3:.2f} ms ± 0.03**" in DOC
     assert ab.cell_clip_n(ab.INA_G_CELL) > ab.CELL_N
 
 

@@ -47,19 +47,21 @@ A_MA = (A_RAIL - A_CLAMP) / A_FEED * 1e3  # drawn whatever the clip takes
 # (rail, typical mA, greatest mA in use, what); the clip as version A
 ADDON = (
     ("+5V_A", 2 * adc_ma(IA_ON, IA_NAP), 2 * adc_ma(IA_ON_MAX, IA_NAP_MAX), "two ADS8332 at 50 kS/s, auto-nap"),
-    ("+5V_A", 0.07 + 0.41, 0.095 + 0.41, "REF3440 and the converters' two 20 kOhm reference inputs"),
+    ("+5V_A", 2 * 0.07 + 0.41 + 0.51, 2 * 0.095 + 0.41 + 0.51, "two REF3440, the dividers of 2.0 and 1.0 V, and the converters' two 20 kOhm reference inputs"),
     ("+5V_A", 5 * 1.4, 5 * 1.6, "five INA188"),
-    ("+5V_A", 16 * 0.10, 16 * 0.17, "four MCP6004"),
+    ("+5V_A", 13 * 0.10, 13 * 0.17, "three MCP6004 and the probe's MCP6001"),
     ("+5V_A", 3.0 + 3.8, 3.0 + 5.5, "lever force and breath pressure"),
     ("+5V_A", A_MA, A_MA * 1.15, "the pulse clip, version A"),
     ("+3V3", BRIDGES_MA, BRIDGES_MA * 1.02 * 402 / 396, "four bridges at 2.5 V"),
-    ("+3V3", 0.15 + 0.5, 1.5, "accelerometer (a public copy of its sheet, not its maker's), and the converters' digital side"),
+    ("+3V3", 0.5 + 1.5, 1.5 + 1.5, "the converters' digital side, and its 2.2 kOhm bleeder"),
 )
 RADAR = ("+3V3", 75.0, 75.0, "the radar, if the hub fed it")
 LDO_MAX = {"+5V_A": 150.0, "+12V_A": 150.0, "-12V_A": 200.0, "+3V3": 300.0}  # mA, data sheets p.1
 THETA = {"+5V_A": 63.4, "+12V_A": 63.4, "+3V3": 249.2}  # degC/W: TPS7A49 DGN, TLV702 DBV (SLVSAG6D p.4)
 DROP = {"+5V_A": V14 - 5.06, "+12V_A": V14 - 12.05, "+3V3": V5 - 3.3}
-CASE_C, TJ_MAX = 40.0, 125.0  # the air in the case [call]
+CASE_C, TJ_MAX = 45.0, 125.0  # the air in the case [call], as the hub's own checks take it
+# The two sensor switches (the cells', and force and pressure's), TPS22941 (SLVS832D p.4, 5): mA at most; s on at most and off at least while a short lasts.
+CELL_LIM, CELL_ON, CELL_OFF = 80.0, 20e-3, 40e-3
 
 
 def hub_load(rail: str) -> float:
@@ -76,6 +78,34 @@ def room(rail: str) -> float:
     return min(LDO_MAX[rail], heat) - hub_load(rail)
 
 
+def cell_short_ma() -> tuple[float, float]:
+    """mA on +3V3 with a chair-cell cable shorted: while the switch conducts, and averaged over its retries. The
+    limit holds for both cell sockets together, so the bridges' own current is inside it."""
+    rest = hub_load("+3V3") + addon_load("+3V3", 2) - BRIDGES_MA * 1.02 * 402 / 396
+    return rest + CELL_LIM, rest + CELL_LIM * CELL_ON / (CELL_ON + CELL_OFF)
+
+
+def sensor_short_ma() -> tuple[float, float]:
+    """The same on +5V_A with a force or pressure cable shorted (the two sensors' own current counted on top)."""
+    rest = hub_load("+5V_A") + addon_load("+5V_A", 2)
+    return rest + CELL_LIM, rest + CELL_LIM * CELL_ON / (CELL_ON + CELL_OFF)
+
+
+# A leak just under the switch's limit never trips it. The 10 ohm behind the force and pressure switch shows it on input 2.
+SENS_R, SENS_USE, A5_MAX, BAND = 10.0, 3.0 + 5.5, 5.27, 0.05  # ohm; mA in use; +5V_A at most; input 2's valid band (section 1)
+V14_MAX = 14.84  # V: the hub's highest, from its own check's 129 degC at 136 mA and 45 degC (wl-xcon, 2026-12-27)
+
+
+def leak_seen_ma() -> float:
+    """The leak (mA) from which input 2 is out of its band on the board that shows it last, one with the highest +5V_A."""
+    return (A5_MAX - 5.06 * (1 - BAND)) / SENS_R * 1e3 - SENS_USE
+
+
+def leak_c(ma: float) -> float:
+    """The +5V_A regulator's junction with that leak, at the highest +14 V."""
+    return CASE_C + (hub_load("+5V_A") + addon_load("+5V_A", 2) + ma) / 1e3 * (V14_MAX - 5.06) * THETA["+5V_A"]
+
+
 def watts(radar: bool = False, col: int = 1) -> float:
     return sum(row[col] * COST[row[0]] for row in ADDON + ((RADAR,) if radar else ())) / 1e3
 
@@ -88,7 +118,7 @@ def hours(base: float, extra: float = 0.0) -> float:
 SCAN = 8 * FRAME  # each input is converted once in eight frames
 SK_R, SK_C1, SK_C2 = 63.4e3, 4.7e-9, 3.3e-9  # two-pole Sallen-Key, unity gain, near Bessel
 R_TOL, C_TOL = 0.01, 0.05
-TC_RS, TC_CD = 10e3, 10e-9  # the thermocouple's two series resistors and the capacitor between them
+TC_RS, TC_CD = 200e3, 100e-12  # the thermocouple's two series resistors (2 x 100 k each) and the capacitor between them
 MEAN_N = 8  # the firmware's running mean
 # From the conversion, at tick n, to tick n + 2, which begins the period of the frame that carries it; held fixed [call].
 # Not in it: that tick to the frame's first bit (at most 20 us, a target), and the frame's 16.4 us on the wire.
@@ -143,10 +173,12 @@ VREF = 4.096
 ADC_NOISE = VREF / 2 / math.sqrt(2) / 10 ** (90.5 / 20)  # V rms, SNR 90.5 dB (SBAS363E p.9)
 LINK_LSB = 5.0 / 32768
 DIVIDER = 316 / (78.7 + 316)  # the 0 to 5 V inputs; Thevenin 63.0 kOhm
-INA_G_CELL, INA_G_TC = 1 + 50e3 / 200, 1 + 50e3 / 49.9
+INA_G_CELL, INA_G_TC = 1 + 50e3 / 200, 1 + 50e3 / 100
 INA_GBW = 1.5e6  # Hz: 15 kHz at a gain of 100, 1.5 kHz at 1,000 (typical, SBOS632); no limits are given
-CELL_TOP, CELL_ZERO = 2.1, 0.5  # V at a cell's amplifier: where it clips (UNVERIFIED), and at no load
+CELL_TOP, CELL_ZERO = 2.6, 1.0  # V at a cell's amplifier: where it clips (UNVERIFIED), and at no load
 INA_E, INA_PP = 12.5e-9, 0.25e-6  # V/rtHz at 1 kHz, and Vpp 0.1 to 10 Hz (INA188, SBOS632)
+INA_I = 440e-15  # A/rtHz at 1 kHz, typical, in each input (the same sheet); taken as flat below that [call]
+INA_IOS = 2.5e-9  # A, greatest at 25 degC
 INA_DRIFT = 0.2e-6  # V/degC, greatest (SBOS632 p.1); the INA826 first drawn has 2
 CELL_N = 50 * 9.80665
 CELL_UV_N = 2e-3 * EXC_V / CELL_N * 1e6  # uV per newton
@@ -164,7 +196,8 @@ def johnson(r: float) -> float:
 
 
 def ina_noise(bw: float, g: float, rs: float) -> float:
-    white = math.hypot(INA_E, 118e-9 / g, johnson(rs)) * math.sqrt(bw)
+    """`rs` is both wires' resistance together; each input's current noise runs through half of it."""
+    white = math.hypot(INA_E, 118e-9 / g, johnson(rs), INA_I * rs / 2 * math.sqrt(2)) * math.sqrt(bw)
     return math.hypot(white, INA_PP / 6.6, adc_noise(bw) / g)
 
 
@@ -173,7 +206,17 @@ def chair_noise_n(bw: float) -> float:
     return ina_noise(bw, INA_G_CELL, 350 + 2e3) / (CELL_UV_N * 1e-6) * math.sqrt(CELLS)
 
 
-SENSE_EXC, SENSE_FORCE, SENSE_PRESS = 4.99, 22.0, 4.7  # Ohm, in the return wires [call]
+SENSE_EXC, SENSE_FORCE, SENSE_PRESS = 4.99, 22.1, 4.7  # Ohm, in the return wires [call]; force's is 17.4 and then pressure's 4.7
+FORCE_MA, PRESS_MA = 3.0, (3.8, 5.5)  # typical; typical and greatest (test I measures them)
+CELL_PAIR_5V = 2 * 5.0 / BRIDGE_R * 1e3  # mA: a two-cell plug in a 5 V socket
+
+
+def input14_mv(force_ma: float, press_ma: float) -> float:
+    """mV on input 14 for the currents that leave the force and the pressure socket."""
+    return force_ma * SENSE_FORCE + press_ma * SENSE_PRESS
+
+
+HEALTHY_14 = tuple(input14_mv(FORCE_MA, p) for p in PRESS_MA)
 
 
 # --- The clip, version A: from the hub's +5V_A ---------------------------------------------------------------------
@@ -299,13 +342,14 @@ def barrier_ua(c: float, v: float = MAINS_V, f: float = MAINS_HZ) -> float:
 
 # --- Parts (one board; DigiKey, one piece, USD, read 2026-12-25; the design's section 10 is held to this list) ------
 PARTS = (
-    ("ADS8332IPW", 2, 23.02), ("INA188IDR", 5, 5.01), ("MCP6004-I/ST", 4, 0.53), ("REF3440TIDBVR", 1, 4.32),
-    ("TPS22943DCKR", 3, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("LP5907MFX-2.5/NOPB", 1, 0.89),
-    ("LP5907MFX-3.0/NOPB", 1, 0.74), ("BAV199LT1G", 18, 0.16), ("PESD2CANFD24V-TR", 10, 0.44),
+    ("ADS8332IPW", 2, 23.02), ("INA188IDR", 5, 5.01), ("MCP6004-I/ST", 3, 0.53), ("REF3440TIDBVR", 2, 4.32),
+    ("TPS22943DCKR", 1, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("LP5907MFX-2.5/NOPB", 1, 0.89),
+    ("BAV199LT1G", 14, 0.16),
     ("BHR-12-VUA", 1, 0.61), ("FCS-12-SG", 2, 0.43), ("HR30-6R-6S(71)", 1, 11.76),
-    ("54-00348", 1, 5.51), ("54-00374", 1, 5.30), ("MSAS-08PFFR-SF7003", 1, 9.49), ("171-015-203L001", 1, 2.29),
-    ("54-00396", 1, 11.26), ("MPJ-T-F", 1, 5.71),
+    ("MPJ-T-F", 1, 5.71),
 )
+UNPRICED = (("TPS22941DCKR", 2), ("MCP6001T-I/OT", 1), ("B3B-PH-K", 1), ("ESD2CANFD24DBZRQ1", 10))  # no price or stock read at DigiKey
+M12_SOCKETS, M12_EACH = 5, 25.18  # Phoenix 1419690, proposed for the lab; RSP Supply's page, 2026-12-27
 PARTS_A = (("LM4040B41IDBZR", 1, 0.84), ("BZT52C5V1-TP", 2, 0.14))
 PARTS_B = (
     ("HCNR201-500E", 1, 6.59), ("MCP6002-I/SN", 2, 0.42), ("TPS7A4901DGNR", 1, 3.68), ("1SMA5920BT3G", 1, 0.56), ("F0603G0R10FNTR", 1, 1.08), ("TLV3012AIDBVR", 2, 3.24),
@@ -379,15 +423,32 @@ def main() -> None:
     print(f"cells clip at {cell_clip_n(INA_G_CELL):.0f} N ({cell_clip_n(1 + 50e3 / 124):.0f} at a gain of 404); link's greatest sum {4.75 / 4e-3:.0f} N")
     print(f"amplifier's own delay: probe {ina_delay(INA_G_TC) * 1e3:.3f} ms, total {(total_delay(10, True)[0] + ina_delay(INA_G_TC)) * 1e3:.2f}; "
           f"cells {ina_delay(INA_G_CELL) * 1e3:.3f} ms, total {(total_delay(10)[0] + ina_delay(INA_G_CELL)) * 1e3:.2f}")
-    print(f"+5V_A with one sensor cable shorted: {hub_load('+5V_A') + addon_load('+5V_A', 2) + 80:.0f} mA, {junction_c('+5V_A', hub_load('+5V_A') + addon_load('+5V_A', 2) + 80):.0f} degC")
+    peak, mean = sensor_short_ma()
+    print(f"+5V_A with one sensor cable shorted: {peak:.0f} mA for {CELL_ON * 1e3:.0f} ms at most, {mean:.0f} mA on average; "
+          f"junction {junction_c('+5V_A', mean):.0f} degC on the average, {junction_c('+5V_A', peak):.0f} if it stayed on")
     print(f"drift for 10 degC: {INA_DRIFT * 10 / (CELL_UV_N * 1e-6):.2f} N a cell; INA826 {2e-6 * 10 / (CELL_UV_N * 1e-6):.1f} N; "
-          f"probe {INA_DRIFT * 10 / TYPE_T:.3f} degC; range +-{(VREF / 2 - 0.25) / INA_G_TC / TYPE_T:.0f} degC")
+          f"probe {INA_DRIFT * 10 / TYPE_T:.3f} degC; range +-{(VREF / 2 - 0.25) / INA_G_TC / TYPE_T:.0f} degC, "
+          f"less {INA_IOS * TC_RS / TYPE_T:.0f} degC of offset at most from the amplifier's own input currents")
     print(f"return sense: force {3 * SENSE_FORCE:.0f} mV, pressure {3.8 * SENSE_PRESS:.0f} to {5.5 * SENSE_PRESS:.0f} mV")
     for t, name in ((0.1, "IT-18, 0.1 s"), (5e-3, "SDP816, 5 ms")):
         print(f"{name}: own delay " + ", ".join(f"{lag_delay(f, t) * 1e3:.1f} ms at {f} Hz" for f in (1, 10, 50)))
     for r in (False, True):
         ma = hub_load("+3V3") + addon_load("+3V3", 2, r)
         print(f"+3V3 regulator at {ma:.0f} mA{' (radar)' if r else ''}: junction {junction_c('+3V3', ma):.0f} degC")
+    print(f"a leak on the force or pressure cable shows from {leak_seen_ma():.0f} mA, at {leak_c(leak_seen_ma()):.0f} degC and the highest +14 V; at 80 mA {leak_c(80):.0f} degC")
+    peak, mean = cell_short_ma()
+    print(f"a chair-cell cable shorted: +3V3 at {peak:.0f} mA for {CELL_ON * 1e3:.0f} ms at most, {mean:.0f} mA on average; "
+          f"junction {junction_c('+3V3', mean):.0f} degC on the average, {junction_c('+3V3', peak):.0f} if it stayed on")
+    typ = peak - CELL_LIM + 65
+    print(f"a leak just under the switch's limit, steady: {junction_c('+3V3', peak):.0f} degC at 80 mA, {junction_c('+3V3', typ):.0f} at 65")
+    bridges = BRIDGES_MA * 1.02 * 402 / 396
+    print(f"start-up: {(40 - bridges) * 5 / 3.3:.0f} uF at most behind the switch; cells on +5V_A instead: "
+          f"{BRIDGES_MA * (COST['+5V_A'] - COST['+3V3']) / 1e3:.2f} W more, "
+          f"{hub_load('+5V_A') + addon_load('+5V_A', 2) - 3.0 - 5.5 + bridges + 80:.0f} mA with a force or pressure cable shorted")
+    print(f"input 14: healthy {HEALTHY_14[0]:.0f} to {HEALTHY_14[1]:.0f} mV; cells in the force socket {input14_mv(CELL_PAIR_5V, 0):.0f}, "
+          f"in the pressure socket {input14_mv(0, CELL_PAIR_5V):.0f}; pressure in the force socket {input14_mv(PRESS_MA[0], 0):.0f} to {input14_mv(PRESS_MA[1], 0):.0f}")
+    boost = sum(hub_load(r) + addon_load(r, 2) for r in ("+12V_A", "+12V_PH", "+5V_A") if r in COST or hub_load(r))
+    print(f"M12 sockets: {M12_SOCKETS} x ${M12_EACH} = ${M12_SOCKETS * M12_EACH:.0f}; rings {M12_SOCKETS * 23} mm; the boost converter at most {boost:.0f} mA; not priced: {UNPRICED}")
     iso = ISO_MIN_MA * COST["+5V_A"] / 1e3
     print(f"isolated converter at its least load: {ISO_MIN_MA:.0f} mA, {iso:.2f} W; hours {hours(2.0, watts() + iso):.1f} at 2.0 W")
     print(f"version A draws {A_MA:.1f} mA, {A_MA * COST['+5V_A']:.0f} mW; short of its leads "

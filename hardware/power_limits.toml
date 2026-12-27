@@ -265,6 +265,64 @@ loads = [{ pins = ["U101.5"], gnd = ["U101.9"], ma = 0.48, need = 1.62, why = "H
 nets = ["GND"]
 take = [{ pins = ["J101.3"], rail = "AIR_VDD" }]
 
+# The add-on board (design of 2026-12-25), both sensor cables plugged in, clip version A. Its supplies come in at J101.
+[addon.rail."+5V_A"]
+source = ["J101.9"]
+v = 4.75                # what the hub's own entry for J601 asks for there
+limit_ma = 230          # shorted, the hub's TPS7A4901 gives up to 500 mA for a moment, then heats itself off and on: at 170 degC of junction (its
+                        # typical cut-off), 37.1 degC/W and 14.84 V no more than 227 mA stays on average (ARITH)
+loads = [
+  { pins = ["U104.17"], gnd = ["U104.14", "U104.19", "U104.20"], ma = 7.75, need = 4.5, why = "ADS8332 awake: VA 4.5 V [call], at 7.75 mA (SBAS363E p.11)" },
+  { pins = ["U105.17"], gnd = ["U105.14", "U105.19", "U105.20"], ma = 7.75, need = 4.5, why = "the second ADS8332" },
+  { pins = ["U103.4"], gnd = ["U103.2"], ma = 1.0, need = 4.35, why = "REF3440 and its loads: 4.096 V and 0.25 V of room [call]" },
+  { pins = ["U120.4"], gnd = ["U120.2"], ma = 1.0, need = 4.35, why = "the second REF3440" },
+  { pins = ["U109.7", "U110.7", "U111.7", "U112.7", "U113.7"], gnd = ["U109.4", "U110.4", "U111.4", "U112.4", "U113.4"], ma = 8.0, need = 4.5, why = "five INA188, 1.6 mA each at most; 4.5 V [call]" },
+  { pins = ["U114.5", "U117.4", "U118.4", "U119.4"], gnd = ["U114.2", "U117.11", "U118.11", "U119.11"], ma = 2.2, need = 4.5, why = "the MCP600x, 13 at 0.17 mA; 4.5 V [call]" },
+  { pins = ["U106.5"], gnd = [], ma = 80.0, need = 4.5, why = "TPS22941, a force or pressure cable shorted: its greatest limit (SLVS832D p.5), taken as steady", from = "SENS_SW" },
+  { pins = ["R176.1"], gnd = ["D124.2"], ma = 3.7, need = 4.5, why = "clip version A's supply" },
+]
+[addon.rail.SENS_SW]
+source = ["U106.1"]
+limit_ma = 80
+loads = [{ pins = ["R117.1"], gnd = [], ma = 80.0, why = "a cable shorted", from = "SENS_5V" }]
+[addon.rail.SENS_5V]
+source = ["R117.2"]
+limit_ma = 80
+loads = [
+  { pins = ["J102.1"], gnd = ["R119.2"], ma = 80.0, why = "the force cable shorted; back through R118 and R119" },
+  { pins = ["J103.1"], gnd = ["R119.2"], ma = 5.5, why = "the pressure sensor" },
+]
+[addon.rail."+3V3"]
+source = ["J101.8"]
+v = 3.135               # what the hub's own entry for J601 asks for there
+limit_ma = 300          # the same for the hub's TLV70233: up to 860 mA for a moment; 170 degC, 85.3 degC/W and 5.12 V leave 286 mA (ARITH)
+loads = [
+  { pins = ["U107.5"], gnd = [], ma = 80.0, need = 3.0, why = "TPS22941, a chair cell's cable shorted: its greatest limit, taken as steady; 3.0 V [call]", from = "CELL_3V3" },
+  { pins = ["U102.5"], gnd = ["U102.2"], ma = 3.0, need = 3.0, why = "TPS22943: the converters' digital side and its bleeder; 3.0 V [call]" },
+  { pins = ["U116.6"], gnd = ["U116.2"], ma = 0.1, need = 3.0, why = "the watcher; 3.0 V [call]" },
+]
+[addon.rail.CELL_3V3]
+source = ["U107.1"]
+limit_ma = 80
+loads = [{ pins = ["U108.1", "U108.3"], gnd = [], ma = 80.0, why = "the cells' regulator", from = "CELL_2V5" }]
+[addon.rail.CELL_2V5]
+source = ["U108.5"]
+limit_ma = 80
+loads = [
+  { pins = ["J104.1"], gnd = ["R127.2"], ma = 12.6, why = "two bridges, 402 ohm" },
+  { pins = ["J105.1"], gnd = ["R127.2"], ma = 80.0, why = "the other socket's cable shorted; back through R127" },
+]
+[addon.rail.ADC_VBD]
+source = ["U102.1"]
+limit_ma = 300
+loads = [
+  { pins = ["U104.16"], gnd = [], ma = 0.75, why = "ADS8332's logic" },
+  { pins = ["U105.16"], gnd = [], ma = 0.75, why = "the second" },
+]
+[addon.return]
+nets = ["AGND"]
+take = [{ pins = ["J101.10", "J101.12"], rail = "+5V_A" }, { pins = ["J101.10", "J101.12"], rail = "+3V3" }]
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Hot parts: heat in mW at the loads above, the resistance to the air, the greatest junction (or body) temperature.
 [hot]
@@ -293,6 +351,14 @@ amb = [
   { ref = "R120", mw = 94, ja = 600, jb = 600, max_c = 155, why = "120 ohm 0603, 0.1 W at 70 degC, the spare bus shorted (its derating UNVERIFIED)" },
 ]
 air = []
+addon = [
+  { ref = "U106", mw = 135, ja = 300, jb = 100, max_c = 125, why = "TPS22941 with a cable shorted: 5.06 V x 26.7 mA on average (80 mA for 20 of 60 ms); 300 and 100 degC/W [call], its sheet's own not read" },
+  { ref = "U107", mw = 90, ja = 300, jb = 100, max_c = 125, why = "the same at 3.3 V" },
+  { ref = "U108", mw = 65, ja = 193.4, jb = 45.3, max_c = 125, why = "LP5907-2.5: 80 mA through 0.8 V" },
+  { ref = "U104", mw = 39, ja = 100, jb = 50, max_c = 125, why = "ADS8332 awake all the time: 7.75 mA at 5.06 V; its resistances [call]" },
+  { ref = "U105", mw = 39, ja = 100, jb = 50, max_c = 125, why = "the second" },
+  { ref = "R117", mw = 64, ja = 600, jb = 600, max_c = 155, why = "10 ohm 0603 at 80 mA, 0.1 W at 70 degC: a leak just under the limit" },
+]
 
 # ---------------------------------------------------------------------------------------------------------------------
 # The low-battery sum (hardware/gen/low_battery.py): each piece of the pack's way, ohm, typical and worst. Added 2026-12-26.

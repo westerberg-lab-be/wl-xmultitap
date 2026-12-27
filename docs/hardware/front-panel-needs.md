@@ -2,6 +2,9 @@
 
 `hardware/gen/gen_panel.py` draws the panel from the hub's own placement (case design, section 6). It is a draft. The boards don't wait for it.
 
+The three round sockets are chosen: the lever's Phoenix 1419690 (M12, 8 poles), the button's Tensility 54-00296 (M8, 3 poles) and the light
+sensor's Phoenix 1424229 (M8, 8 poles). Their shells sit on the case; every other connector's shell stands in a copper-free ring. The order is XH-118.
+
 ## To measure or read
 
 | What | On | Drawn as | Why it matters |
@@ -12,7 +15,10 @@
 | The button's flats: which way they face | the socket's drawing or the part | upright, 7.3 mm apart | the plug's keyway |
 | Light sensor's socket: the panel thickness it holds | a scrap of 2.4 mm board | 2.4 mm | its drawing's "≥4" is unclear |
 | The XLR's PUSH tab, its frame clearance | the socket in the received case | notch 12 mm wide, 17.5 mm above the axis | scaled from a drawing |
-| Case: opening, front datum, stock screws, sleeves | the received case (XH-084) | the case maker's drawing | every height hangs on it |
+| BNC sockets: how far the face stands behind the board's edge | the parts received | a 0.25 mm shim, ± 0.3 mm | the nut must not bend the board |
+| The three round sockets: depth and wires behind the panel, plugs side by side with a BNC | the parts received (XH-104) | the case design's table | they share 49.6 mm |
+| Fiber ports: outlines, and the ST nut's wall limit against 2.4 mm | the parts received | the makers' drawings | the ports pass through the panel |
+| Case: opening, 59 mm inside, front datum, stock screws, sleeves | the received case (XH-084) | the case maker's drawing | every height hangs on it |
 
 Then print the panel on paper or plastic at full size and try every plug.
 
