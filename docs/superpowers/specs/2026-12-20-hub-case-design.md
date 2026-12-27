@@ -259,7 +259,7 @@ case at one point, and the openings are small (§5). Being stock or custom chang
     spare since Task 15j's divider. That load is far above the typical, where the bus stands about 0.2 V
     under the pack. When the hub stops and what starts it again: `docs/hardware/parts.md`, "The rails".
   - **The warnings:** the board reads each bay behind the resistor, so the supplying pack reads low by
-    0.12 V at the typical load and 0.37 V at the greatest. "Low" (7.00 V) and "critical" (6.60 V) come
+    0.12 V at the typical load and 0.37 V at the greatest. "Low" (7.00 V) and "critical" (6.60 V in use; 6.80 V for a pack that may be resting, design §9) come
     that much early, never late, and a pack's reading rises when the other takes over. Both are
     placeholders (XH-010); test P2 sets them with this cable in place.
   - The fuse is replaced without tools, so each holder is outside the case, under its plate.

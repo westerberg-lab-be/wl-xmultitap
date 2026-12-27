@@ -230,6 +230,35 @@ TPS2553 = Part(
     right=(_n("6", "OUT", PO), _n("4", "FAULT", OC), _n("2", "GND", PI)),
 )
 
+# --- TI TPS25947 (order code ...4L: adjustable limit, circuit breaker, latches off), SLVSFC9C (October 2020, revised May 2026),
+# RPW (VQFN-HR, 10 pins), Table 5-1 p.5, read 2026-12-26. PG: open drain, low until the switch is fully on and after it has
+# tripped (Table 7-5). DVDT open: the output rises at the part's own rate.
+TPS259474L = Part(
+    "TPS259474L", "U", f"{LIB}:RPW0010A",
+    "Electronic fuse, 2.7 to 23 V, 28 mOhm, circuit breaker with timer, latches off, power-good output (VQFN-HR-10)",
+    "TI SLVSFC9C p.5",
+    left=(_n("5", "IN", PI), _n("1", "EN/UVLO", IN), _n("2", "OVLO", IN), None, _n("9", "ILM", PAS), _n("10", "ITIMER", PAS)),
+    right=(_n("6", "OUT", PO), _n("4", "PGTH", IN), _n("3", "PG", OC), None, _n("7", "DVDT", PAS), _n("8", "GND", PI)),
+)
+
+# --- TI TLV809E, SLVSES2J (August 2018, revised May 2021), DBZ (SOT-23), "Pin Functions": push-pull output, low while VDD is
+# under the threshold and for the delay after it has come up. Read 2026-12-26.
+TLV809E = Part(
+    "TLV809E", "U", "Package_TO_SOT_SMD:SOT-23",
+    "Supply supervisor, fixed threshold and delay, push-pull output low in reset, SOT-23", "TI SLVSES2J",
+    left=(_n("3", "VDD", PI),), right=(_n("2", "~{RESET}", OUT), _n("1", "GND", PI)),
+)
+
+# --- TI LM74700-Q1 in the DDF package (SOT-23-THIN, 8 pins), SNOSD17G (December 2020), Figure 5-2 and Table 5-2 p.4
+# (read 2026-12-26). KiCad's own LM74700 is the 6-pin DBV, whose pins stand in another order. Pins 3 and 7: "No connection".
+LM74700DDF = Part(
+    "LM74700DDF", "U", "wl-xmultitap:DDF0008A",
+    "Ideal diode controller, 3.2 to 65 V, drives an N-channel MOSFET, SOT-23-THIN-8 (DDF)",
+    "TI SNOSD17G p.4",
+    left=(_n("5", "ANODE", PI), _n("1", "EN", IN), _n("4", "VCAP", PAS), _n("3", "NC", NC)),
+    right=(_n("8", "CATHODE", PAS), _n("6", "GATE", OUT), _n("7", "NC", NC), _n("2", "GND", PI)),
+)
+
 # --- TI ESD2CAN24-Q1, SLVSFW5D (April 2022, revised March 2026), DBZ (SOT-23), Table 4-1 p.3.
 ESD2CAN24 = Part(
     "ESD2CAN24", "D", "Package_TO_SOT_SMD:SOT-23",
@@ -264,7 +293,7 @@ HDC3120 = Part(
 )
 
 PARTS = (ADS8588S, TPS65131, TPS7A4901, TPS7A3001, TLV3502, TLV9024, AFBR_1624Z, AFBR_2624Z, HFBR_1414TZ, HFBR_2412TZ, IRLML0030,
-         OPA2197, THAT1512, INA181, TPS2553, ESD2CAN24, OPT4001,
+         OPA2197, THAT1512, INA181, TPS2553, TPS259474L, TLV809E, LM74700DDF, ESD2CAN24, OPT4001,
          TLA2024, HDC3120)
 
 
@@ -686,20 +715,26 @@ def def_pads() -> dict[str, tuple[float, float, float, float]]:
 DEF_PASTE = (1.13, 1.71)
 
 
-def _leadless(name: str, descr: str, tags: str, pads: dict, body: tuple, paste: dict | None = None) -> str:
-    """A leadless part's footprint: its pads, the body on F.Fab with pin 1's corner cut, and pin 1's dot on the silkscreen."""
+def _leadless(name: str, descr: str, tags: str, pads: dict | list, body: tuple, paste: dict | None = None) -> str:
+    """A leadless part's footprint: its pads, the body on F.Fab with pin 1's corner cut, and pin 1's dot on the silkscreen. `pads`:
+    pin -> (x, y, width, height), or (pin, x, y, width, height) each where a pin has more than one. `paste`: a pin's own opening,
+    (width, height) at its pad's center, or a list of openings (x, y, width, height)."""
     bx, by = body[0] / 2, body[1] / 2
+    items = [(n, tuple(at)) for n, *at in pads] if isinstance(pads, list) else list(pads.items())
+    pads = dict(enumerate(at for _, at in items))
     cx = max(bx, *(abs(x) + w / 2 for x, _, w, _ in pads.values())) + 0.25
     cy = max(by, *(abs(y) + h / 2 for _, y, _, h in pads.values())) + 0.25
     out = []
-    for num, (x, y, w, h) in sorted(pads.items(), key=lambda p: int(p[0])):
+    drawn = set()
+    for num, (x, y, w, h) in sorted(items, key=lambda p: int(p[0])):
         own = (paste or {}).get(num)
         layers = '"F.Cu" "F.Mask"' + ("" if own else ' "F.Paste"')
         out.append(f'\t(pad "{num}" smd roundrect\n\t\t(at {_fmt(x)} {_fmt(y)})\n\t\t(size {_fmt(w)} {_fmt(h)})\n'
                    f"\t\t(layers {layers})\n\t\t(roundrect_rratio {_fmt(0.05 / min(w, h))})\n\t)")
-        if own:
-            out.append(f'\t(pad "" smd rect\n\t\t(at {_fmt(x)} {_fmt(y)})\n\t\t(size {_fmt(own[0])} {_fmt(own[1])})\n'
+        for px, py, pw, ph in ([] if not own or num in drawn else own if isinstance(own, list) else [(x, y, *own)]):
+            out.append(f'\t(pad "" smd rect\n\t\t(at {_fmt(px)} {_fmt(py)})\n\t\t(size {_fmt(pw)} {_fmt(ph)})\n'
                        '\t\t(layers "F.Paste")\n\t)')
+        drawn.add(num)
     c = 0.4
     fab = "\n".join(
         f'\t(fp_line\n\t\t(start {_fmt(a[0])} {_fmt(a[1])})\n\t\t(end {_fmt(b[0])} {_fmt(b[1])})\n'
@@ -724,6 +759,66 @@ def def_footprint_text() -> str:
                      "WSON DEF HDC3120", def_pads(), (2.5, 2.5), {"9": DEF_PASTE})
 
 
+# TI DDF0008A (SOT-23-THIN, 8 pins), the LM74700-Q1's: the example board layout of SNOSD17G, drawing 4222047/E (07/2024),
+# read 2026-12-26 from the sheet's p.31 (p.30 the outline, p.32 the stencil, whose windows are the lands): "8X (1.05)",
+# "8X (0.45)", "6X (0.65)", "(2.6)" between the rows' centers, "(R0.05) TYP". Pins 1 to 4 down the left, 5 to 8 up the right.
+# The body: 2.95 greatest along the pins, 1.65 across; 2.95 greatest over the leads.
+DDF_PAD, DDF_PITCH, DDF_ROWS, DDF_BODY = (1.05, 0.45), 0.65, 2.6, (1.65, 2.95)
+
+
+def ddf_pads() -> dict[str, tuple[float, float, float, float]]:
+    """pin -> (x, y, width, height)"""
+    row = [round((k - 1.5) * DDF_PITCH, 4) for k in range(4)]
+    return {**{str(k + 1): (-DDF_ROWS / 2, y, *DDF_PAD) for k, y in enumerate(row)},
+            **{str(k + 5): (DDF_ROWS / 2, y, *DDF_PAD) for k, y in enumerate(reversed(row))}}
+
+
+def ddf_footprint_text() -> str:
+    return _leadless("DDF0008A", "TI DDF0008A (SOT-23-THIN, 8 pins, 0.65 mm, 1.1 mm high), the example board layout 4222047/E of SNOSD17G p.31",
+                     "SOT-23-THIN DDF LM74700", ddf_pads(), DDF_BODY)
+
+
+# TI RPW0010A (VQFN-HR, 10 pins, 2 x 2 mm, 1 mm high), the TPS259474L's: drawing 4225183/A (08/2019), the example board layout and
+# stencil of SLVSFC9C p.73 and p.74, read 2026-12-26: 5 and 6 (IN, OUT) bars of 0.3 x 2.4 mm, 0.25 mm from the center; 2, 3, 8, 9
+# of 0.6 x 0.25 mm at 0.9 and 0.225 mm; the corners' 1, 4, 7, 10 an L of 0.6 x 0.3 mm and a leg of 0.25 mm to 1.2 mm from the
+# middle, here two pads each that overlap. Its stencil (0.1 mm): two openings a bar, the corners' 0.025 mm smaller.
+def rpw_pads() -> list[tuple[str, float, float, float, float]]:
+    """(pin, x, y, width, height); a corner pin has two."""
+    out = [("5", -0.25, 0.0, 0.3, 2.4), ("6", 0.25, 0.0, 0.3, 2.4)]
+    out += [(n, sx * 0.9, sy * 0.225, 0.6, 0.25) for n, sx, sy in (("2", -1, -1), ("3", -1, 1), ("8", 1, 1), ("9", 1, -1))]
+    for n, sx, sy in (("1", -1, -1), ("4", -1, 1), ("7", 1, 1), ("10", 1, -1)):
+        out += [(n, sx * 0.9, sy * 0.7, 0.6, 0.3), (n, sx * 0.725, sy * 0.925, 0.25, 0.55)]
+    return [(n, *(round(v, 4) for v in at)) for n, *at in out]
+
+
+def rpw_footprint_text() -> str:
+    paste = {n: [(x, -0.63, 0.28, 1.06), (x, 0.63, 0.28, 1.06)] for n, x in (("5", -0.25), ("6", 0.25))}
+    paste.update({n: [(sx * 0.9, sy * 0.6875, 0.6, 0.275), (sx * 0.7125, sy * 1.0125, 0.225, 0.375)]
+                  for n, sx, sy in (("1", -1, -1), ("4", -1, 1), ("7", 1, 1), ("10", 1, -1))})
+    return _leadless("RPW0010A", "TI RPW0010A (VQFN-HR-10, 2 x 2 mm, 1 mm high), the example board layout and stencil 4225183/A of SLVSFC9C p.73-74",
+                     "VQFN-HR RPW TPS25947", rpw_pads(), (2.0, 2.0), paste)
+
+
+# ST PowerFLAT 5x6 as a single diode, the STPS30L30DJF's (DS8955 rev 2, December 2022): table 4 p.6 (body 5.4 x 6.35 x 1.0 mm at the
+# most) and figure 10 p.6, "recommended footprint", read 2026-12-26: a land of 4.6 x 4.1 mm for the cathode with four fingers 0.55 mm
+# further, two at its corners (4.6 to 3.15 mm across) and two in the middle (from 1.9 mm across; their inner edges, 0.62 mm, by scale), 0.8 mm
+# to four lands of 0.65 x 1.25 mm at 1.27 mm, all the anode, 6.7 mm in all. Here pin 1 is the cathode and to the left, as in KiCad's
+# diodes; 2 the four anodes. Paste: four windows on the cathode, 68 % of it (ours; ST gives none).
+def powerflat_pads() -> list[tuple[str, float, float, float, float]]:
+    """(pin, x, y, width, height)"""
+    out = [("1", -0.75, 0.0, 4.1, 4.6)]
+    out += [("1", -2.975, s * y, 0.75, h) for y, h in ((1.9375, 0.725), (0.63, 0.64)) for s in (-1, 1)]
+    return out + [("2", 2.725, k * 1.27, 1.25, 0.65) for k in (-1.5, -0.5, 0.5, 1.5)]
+
+
+def powerflat_footprint_text() -> str:
+    paste = {"1": [(-0.75 + sx * 1.025, sy * 1.15, 1.7, 1.9) for sx in (-1, 1) for sy in (-1, 1)]}
+    text = _leadless("D_PowerFLAT_5x6", "ST PowerFLAT 5x6, single diode (5.4 x 6.35 x 1.0 mm), the recommended footprint of DS8955 rev 2 p.6; 1 cathode, 2 anode",
+                     "PowerFLAT Schottky STPS30L30DJF", powerflat_pads(), (6.35, 5.4), paste)
+    bar = '\t(fp_line\n\t\t(start -3.8 -2.5)\n\t\t(end -3.8 2.5)\n\t\t(stroke\n\t\t\t(width 0.15)\n\t\t\t(type solid)\n\t\t)\n\t\t(layer "F.SilkS")\n\t)\n'
+    return text.replace("\t(fp_rect", bar + "\t(fp_rect", 1)  # the cathode's bar
+
+
 # Each footprint written here: file name -> text.
 def footprints() -> dict[str, str]:
     out = {"HFBR_ST.kicad_mod": hfbr_footprint_text(), "DTS0008A.kicad_mod": dts_footprint_text(),
@@ -733,7 +828,9 @@ def footprints() -> dict[str, str]:
            "L_Bourns_SRP3212A.kicad_mod": srp3212a_footprint_text(),
            "C_Wurth_WCAP-ASNP_6.3x5.5.kicad_mod": asnp_footprint_text(),
            "BNC_Amphenol_31-5431_Horizontal.kicad_mod": bnc_footprint_text(),
-           "RUG0010A.kicad_mod": rug_footprint_text(), "DEF0008A.kicad_mod": def_footprint_text()}
+           "RUG0010A.kicad_mod": rug_footprint_text(), "DEF0008A.kicad_mod": def_footprint_text(),
+           "DDF0008A.kicad_mod": ddf_footprint_text(), "RPW0010A.kicad_mod": rpw_footprint_text(),
+           "D_PowerFLAT_5x6.kicad_mod": powerflat_footprint_text()}
     out.update({f"{name}.kicad_mod": ep_vias_footprint_text(name) for name in EP_VIAS})
     return out
 

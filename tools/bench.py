@@ -389,6 +389,10 @@ _PLUG = ("a bare 150 Ω or a generator draws none. Use the test plug of docs/bri
          "each signal pin to pin 1, 4.8 mA, calculated)")
 WHY_NOT = {  # §11's reason codes
     1: f"no phantom load. {_LOAD}; {_PLUG}, or a real mic",
+    2: ("the hub's sensor supply (+-14 V) is off, most likely after a short circuit. Plug in a microphone or the lever and "
+        "leave it in. If the sensors return, the hub works, but have it checked. If not, unplug the joystick, lever and microphones. "
+        "Take both battery packs out, wait 10 seconds, then put a full one in. Plug the sensors back in one at a time, a microphone or "
+        "the lever first. If the sensors don't return with a microphone or the lever plugged in either, stop using the hub"),
     3: "stale: ticks were missed, or the hub had just started. Record again",
     4: "the hub's ADC did not answer (ADC fault)",
     5: "the hub's ADC failed its check at start",

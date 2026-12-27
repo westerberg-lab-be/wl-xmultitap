@@ -23,7 +23,7 @@ footprint's pads, so a symbol, a footprint and this page cannot disagree silentl
 | Frames out | Broadcom | AFBR-1624Z | AV02-4369EN, February 4, 2014 | link, adapter |
 | Edge transmitter x2 | Broadcom | HFBR-1414TZ | AV02-0176EN (PDF dated 2025-06-18) | edges |
 | Edge receiver x2 | Broadcom | HFBR-2412TZ | AV02-0176EN | adapter |
-| Ideal diode x2 | Texas Instruments | LM74700QDBVRQ1 | SNOSD17G, October 2017, revised December 2020 | power |
+| Ideal diode x2 | Texas Instruments | LM74700QDDFRQ1 | SNOSD17G, October 2017, revised December 2020 | power |
 | N-FET x4 | Infineon | IRLML0030TRPBF | PD-96278B, 02/29/12 | power, edges |
 | Buck | Texas Instruments | TPS62913RPUR | SLVSFP4B, August 2020, revised March 2021 | power |
 | Boost and inverter | Texas Instruments | TPS65131RGER | SLVS493E, March 2004, revised April 2022 | power |
@@ -38,6 +38,9 @@ footprint's pads, so a symbol, a footprint and this page cannot disagree silentl
 | Op amp x6 | Texas Instruments | OPA2197IDR | SBOS737C, January 2016, revised March 2018 | mics, analog |
 | Phantom current sense x2 | Texas Instruments | INA181A1IDBVR | SBOS793H, April 2017, revised November 2023 | mics |
 | Current-limited switch | Texas Instruments | TPS2553DBVR | SLVS841G, November 2008, revised October 2026 | ambient |
+| Electronic fuse, latches off | Texas Instruments | TPS259474LRPWR | SLVSFC9C, October 2020, revised May 2026 | power |
+| Supply supervisor, 2.64 V, 10 ms | Texas Instruments | TLV809EC26DBZR | SLVSES2J, August 2018, revised May 2021 | power |
+| Schottky, 30 V 30 A | STMicroelectronics | STPS30L30DJF-TR | DS8955 Rev 2, December 2022 | power |
 | Quad comparator x2 | Texas Instruments | TLV9024PWR | SNOSDA3H, June 2020, revised November 2025 | booth |
 | Humidity and temperature | Texas Instruments | HDC3120DEFR | SNAS758A, February 2025, revised June 2025 | air |
 | Converter x2 (door; air and spare switch) | Texas Instruments | TLA2024IRUGR | SBAS846, November 2017 | amb |
@@ -124,6 +127,7 @@ None fails. "Covers" means the pad reaches past the part's terminal on every sid
 | L 0805 | Murata LQM21PN, JELF243B_0014R-01 | 1.0 wide, 1.2 apart | 1.25 apart | good |
 | SOD-123 | 1N4148W-7-F, DS30086 Rev. 32 p.4; MBR0520L, 98ASB42927B | 0.91 x 1.22 at 3.27 c-c | 0.9 x 1.2 at 3.3 | good |
 | PowerDI-123 | DFLS140, DS30446 Rev. 9-2 p.4 | 2.40 and 1.05 x 1.5, gap 0.65, overall 4.10 | the same | identical |
+| PowerFLAT 5x6, one diode | STPS30L30DJF, DS8955 Rev 2 p.6 | cathode 4.6 x 4.1 with four fingers, anodes 0.65 x 1.25 at 1.27, 6.7 overall | drawn to it (`hub_lib.py`) | the maker's; the middle fingers' width by scale |
 | SMB | Vishay SMB outline | its land | 2.5 x 2.3 at 4.3 c-c | good |
 | DO-204AL, axial | 1N4004GP | lead 0.71 to 0.86 | hole 1.1 | good |
 | SOT-23 | BAT54S, IRLML0030; ESD2CAN24 (TI DBZ0003A) | 1.3 x 0.6 at 2.1 c-c | 1.475 x 0.6 at 1.88 | good: longer toward the body |
@@ -363,7 +367,7 @@ filter in its response, and the EQ case above is the budget that decision implie
 | 24 | SWCLK | SWCLK |
 | 25 | SWDIO | SWDIO |
 | 26 | RUN | MCU_RUN |
-| 27 | GPIO16 | (spare) |
+| 27 | GPIO16 | P14_FAULT_N |
 | 28 | GPIO17 | BUTTON_FAULT_N |
 | 29 | GPIO18 | BUTTON_N |
 | 30 | IOVDD | +3V3 |
@@ -523,20 +527,137 @@ the anti-alias filter. **Hysteresis**: 2 MOhm from the output to +IN, against th
 
 ### LM74700-Q1 (SNOSD17G)
 
-Pins (p.3, DBV). Absolute maximum (p.5): "ANODE to GND -65 65 V"; "GATE to ANODE -0.3 15 V".
+Pins (Figure 5-2 and Table 5-2, p.4, DDF). Absolute maximum (p.5): "ANODE to GND -65 65 V"; "GATE to ANODE -0.3 15 V".
 Recommended (p.5): "External capacitance CATHODE, VCAP to ANODE 0.1 uF"; "External MOSFET max VGS
 rating GATE to ANODE 15 V". EN tied to ANODE: always on.
 
-#### Pins: LM74700
+**The 8-pin package, LM74700QDDFRQ1, since the repair of 2026-12-26**: the 6-pin LM74700QDBVRQ1 had no stock anywhere, and this is the
+same chip with its pins in another order. Its footprint, `wl-xmultitap:DDF0008A`, is TI's example board layout (4222047/E, p.31 of the
+sheet, read 2026-12-26): eight lands of 1.05 x 0.45 mm, 0.65 mm apart, 2.6 mm between the rows' centers; the stencil the same (p.32); the
+part 2.95 x 1.65 mm at the most and 1.1 mm high (p.30). KiCad's TSOT-23-8 has longer lands closer together, so it isn't used.
+**100 nF from ANODE to ground at each** (C149, C150; section 11, p.22: "an input ceramic bypass capacitor higher than 22 nF" when the
+supply is more than a few inches away, and a pack's lead is).
+
+#### Pins: LM74700DDF
 
 | Pin | Name | Use |
 |---|---|---|
-| 1 | VCAP | 100 nF to ANODE |
+| 1 | EN | ANODE |
 | 2 | GND | ground |
-| 3 | EN | ANODE |
-| 4 | CATHODE | VBUS |
-| 5 | GATE | the FET's gate |
-| 6 | ANODE | the bay |
+| 3 | NC | unconnected |
+| 4 | VCAP | 100 nF to ANODE |
+| 5 | ANODE | the bay |
+| 6 | GATE | the FET's gate |
+| 7 | NC | unconnected |
+| 8 | CATHODE | VBUS |
+
+### The +-14 V converter's switch, TPS259474L (SLVSFC9C)
+
+A dead short on +14 V ran from +5V0 through L102 and D101 to ground, past the TPS65131's own switch: up to 5.1 A with nothing to
+end it (checks-2026-12.md, check E). U110 stands before all of that converter, its input capacitors C114 and C115 after it (net P14_5V).
+Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order found by calculation that the supply would not start behind it.
+
+- **Why the TPS2553-1 didn't do.** The TPS65131 limits only its coils' peaks, 1.8 to 2.2 A in each half (SLVS493E p.5); its soft start raises
+  that limit "in about 1 ms" (section 7.3.5) and nothing below it holds the input back. Boost and inverter start together and ask up to
+  3.4 A. A switch that gives 1.2 or 1.6 A lets the 9.4 uF behind it run empty in under 0.2 ms, the converter's lockout stops it at 2.1 to
+  2.7 V, and it begins again. The 1.8 ms given here before took the input to stay near 4.8 V, which it can't.
+- **What was compared** (ARITH, `python3 hardware/gen/breaker_start.py`; every corner of the sheets, both ways where they are silent):
+
+  | Switch | Starts in one go | Not up in 45 ms | Longest over its limit | Most current: mean, coils' peaks |
+  |---|---|---|---|---|
+  | TPS2553-1, 20 kohm, both halves at once (as it was) | 0 of 256 | 139 | latches (3 ms) | 1.39, 3.57 A |
+  | the same, 100 uF more behind it | 0 of 256 | 64 | latches | 1.39, 4.40 A |
+  | the same, inverter first | 28 of 1024 | 877 | latches | 1.39, 4.02 A |
+  | TPS2553-1, 15 kohm, both at once | 0 of 256 | 69 | latches | 1.82, 4.36 A |
+  | the same, inverter first | 456 of 1024 | 463 | 0.30 ms | 1.82, 4.36 A |
+  | TPS259474L, 2 kohm, both at once | 384 of 512 | 8 | latches (4.6 ms) | 3.42, 4.40 A |
+  | the same, boost first | 1968 of 2048 | 0 | 1.12 ms | 2.40, 3.82 A |
+  | **the same, inverter first: built** | **2048 of 2048** | **0** | **1.32 ms** | **2.16, 2.68 A** |
+
+  So it takes both: a switch that lets the start through, and the two halves one after the other. *Not taken:* a breaker near 3.8 A (it would
+  pass the start, but the 5 V converter, 3 A rated and limiting at 3.7 A at the least, can't give 3.4 A and the hub's other 0.48 A; and a
+  short of 3 A would heat D101 for ever); more capacitance (filling the outputs takes 8 to 13 mJ, 100 uF holds about 1); a chip fuse (5 A for a
+  few milliseconds and 3.4 A at the start are too near for one, and once blown the hub is out of use until someone solders); a switch
+  that starts again by itself, with the firmware to turn it off (when the firmware hangs it goes on for ever, into the short).
+- **Which one: TPS259474LRPWR.** The L latches off; the ...4A starts again by itself (p.4). "4": a circuit breaker with an adjustable limit.
+- **What it does** (RILM 2.00 kohm, 0.1 %, R123; timer 10 nF, C153):
+  - its limit is 3334 / 2000 = 1.67 A (Equation 5, p.30), 1.46 to 1.85 A over the sheet's spread (p.9, read between its lines for 1 and 2 A). The
+    greatest load is 601 mA (482 into the boost, 119 into the inverter: `power_limits.toml`), 2.4 times less;
+  - over that limit it stays closed until its timer has run, 4.6 to 16 ms (8.4 typical: p.10, p.30), then opens and stays open;
+  - over twice the limit, 2.9 to 3.7 A, it opens at once, tries again after 30 us at its limit and no more, and latches when its die is at
+    about 154 degC (p.34, p.37). A dead short of +14 V would draw 4.2 to 5.1 A, so it is this kind;
+  - whatever it lets through for ever is under 1.85 A: D101 then takes 1.06 W and stays at about 104 of its 125 degC (ARITH, `board_heat.py`; `short_parts`). No firmware takes part.
+- **What a short pulls below ground, and D106** (STPS30L30DJF-TR, DS8955 Rev 2; ARITH, `python3 hardware/gen/short_undershoot.py`, worst of its corners). With +14 V shorted, U110 opens, but L102 already carries current,
+  empties C114 and C115, comes to 15 A and pulls P14_5V below ground. U110's OUT allows -0.3 V, and -0.8 V for under 1 us (SLVSFC9C p.7); U104 and U111 allow -0.3 V. TI asks for a Schottky from OUT to ground "physically close to the
+  OUT pins" (p.60, p.63). So D106: cathode on P14_5V, 5.7 mm from OUT, eight vias at its anode. A part of its size has no room at L102; at U110 it guards the pin with the strictest need, and C114 sees 0.1 V more.
+
+  | Dead short | D106 | Board | U110's OUT, lowest | Under -0.3 V | Under -0.8 V | At C114, lowest |
+  |---|---|---|---|---|---|---|
+  | +14 V | without | 25 degC | -4.8 V (the chips would clamp sooner) | 75 us | 75 us | -4.8 V |
+  | **+14 V** | **with** | **10 degC** | **-0.49 V** | **29 us** | **never** | **-0.63 V** |
+  | +14 V | with | 25 degC | -0.48 V | 26 us | never | -0.62 V |
+  | +14 V | with | 85 degC | -0.41 V | 10 us | never | -0.54 V |
+  | P14_5V itself, at C114 | without | 25 degC | -15 V | 1.2 us | 0.7 us | -6.5 V |
+  | P14_5V itself, at C114 | with | 25 degC | -7.6 V | 0.7 us | 0.3 us | -5.5 V |
+
+  - **What is left over.** *+14 V:* the sheets' -0.3 V isn't held, by up to 0.2 V at U110 and 0.3 V at C114, for some 30 us a short. No diode in stock holds it at 15 A; a second one beside it would give -0.40 V. TI's own cure is a Schottky, and no
+    Schottky holds 0.3 V at such a current; that the chips' insides carry little at half a volt is likely, and in no sheet. *P14_5V itself* (a slipped probe, a solder bridge at C114 or L102): for 0.3 us it goes past the pulse limit too. The
+    calculation takes +5V0 as stiff and U110 as a plain resistor, so it is worse than the board; still, U110 may be lost, and no step of the bring-up makes this short.
+  - **Which.** 0.44 V at the most at 15 A and 25 degC, 0.35 V at 125 (table 3, p.2). *Not taken:* the board's own DFLS140 (over 0.8 V at such a current); V10PL45 (0.52 V at 10 A), SBR12U45LH1 (0.50 V at 12 A); MBRS410L (0.35 V at 8 A, but 100 mA of leakage at
+    100 degC). A diode's forward voltage grows by about 1 mV for each degree colder.
+  - **Its leakage** at 5 V is about 0.1 mA at 25 degC, 2 mA at 75, 7 mA at 100 (typical, figure 5), against 1.46 A at the least before U110 counts.
+  - **If it fails short** it is a short of P14_5V: U110 opens at once and stays off, +5V0 and the rest go on. If it comes off, all is as without it. Turned round it would short P14_5V at the first start: the bar on the board is its cathode.
+- **The boost waits: U111, TLV809EC26DBZR** (SLVSES2J). Its output, low until 6.5 to 13.5 ms after P14_5V has passed 2.64 V, is the boost's enable (ENP, U104's
+  pin 8, net P14_ENP); the inverter's (ENN, pin 10) stays on P14_VIN: "Both converters can be enabled or disabled individually" (SLVS493E section 7.3.3).
+  The inverter goes first because with the boost off +14V already stands at about 4.3 V through L102 and D101, while with the inverter off -12V_A would be drawn up by its loads.
+  The output follows its supply, so no resistor and no tolerance of a resistor is in it.
+- **Starting** (ARITH, not measured, XH-151): both rails stand 7.1 to 16.6 ms after +5V0. The worst corner is 1.32 ms over the limit, against the timer's 4.6 at the least;
+  its coils' peaks sum to 2.68 A against the fast trip's 2.9; it still starts with a limit a sixth lower. The 5 V converter gives at most 2.16 + 0.48 A, of 3 A.
+  The first check of analog values the firmware makes is 100 ms after its own start, long after.
+- **How it starts again: only when the hub loses power.** "Faults which are latched internally can be cleared either by power cycling the part (pulling VIN to 0V) or by
+  pulling the EN/UVLO pin voltage below VSD" (p.38), 0.45 V. EN hangs on +5V0 by R125 and R126 (22k over 10k: on at 3.84 V, off at 3.49 V, and EN stays under the 5 V
+  its table allows, p.7), so +5V0 under 1.4 V resets it. Both packs out, or a stop by the lockout, does that; the converter doesn't discharge its output (S-CONF at VIN).
+  **For the staff: "Take both battery packs out, wait 10 seconds, then put a full one in,"** after a microphone or the lever, plugged in and left in, has not brought the sensors back (`docs/asks/wl-xcon.md`). At the lightest load it takes 5.0 s at the most (ARITH, `tests/test_hub_power.py::seconds_to_reset`): 1.5 s for VBUS from a full
+  8.4 V to the lockout's lowest 5.1 V, drained by nothing but half the 5 V converter's own current (5 mA typical, SLVSFP4B p.5); then 3.4 s for +5V0, with +3V3's capacitors behind it, down to 1.44 V through the two
+  dividers on it alone (21 kohm). Every capacitor is taken whole and 20 % over its name.
+  Until then the hub has no +14 V and no -14 V: no analog inputs, no phantom, no lever supply, and no photodiode amplifiers (they run on +12V_A and -12V_A), so the photodiodes' edges, the screen's timing signal, are gone too; the button, the light, the link and the bus work.
+- **What stands between it and a false trip,** since that costs a session its screen timing (ARITH): running, 0.60 A against 1.46 at the least, 2.4 times; starting, 1.32 ms over the limit against 4.6 ms, 3.5 times, and a mean of
+  2.16 A against the fast trip's 2.92 A at the least, 1.35 times (the coils' peaks, which C114 and C115 take, 1.09 times). A trip at the start shows before any session; from then on only a fault draws that much.
+- **Its fast trip rests on a typical figure,** 201 % of the limit (p.10); no spread is given. The most it must pass at a start is 2.58 A by the checker's model (`supply_start.py`), in the first 0.3 ms, where U110's own rise at 1.73 times its typical slope fills the
+  capacitors; 2.68 A as the sum of both coils' peaks by the builder's (`breaker_start.py`). *Weighed on 2026-12-26: a cure by values alone* (ARITH, 1024 and 2048 corners, 8.4 V):
+
+  | | The fast trip may fall to, checker's / builder's | Margin | What gets worse |
+  |---|---|---|---|
+  | **as built: 2 kohm, DVDT open** | 177 / 184 % | 1.13 / 1.09 | |
+  | R123 1.8 kohm (limit 1.63 to 2.03 A) | 158 / 164 % | 1.27 / 1.22 | D101 in a lasting fault about 111 degC of 125, not 104; a short may draw 4.1 A for 16 ms, not 3.7, of the 3.2 A the 5 V converter surely has left |
+  | R123 1.65 kohm (1.80 to 2.20 A) | 143 / 149 % | 1.41 / 1.35 | the same, more: a dead short's steady 4.2 A no longer surely passes the fast trip (4.4 A) |
+  | twice the wait before the boost (another U111) | 177 / 184 % | 1.13 / 1.09 | up after 31 ms; no gain, the peak comes before it |
+  | 330 pF at DVDT, a new part (2.2 to 10.5 V/ms) | 148 / 184 % | 1.36 / 1.09 | the inverter starts on a slow rise and the lockout stops it at 36 of 2048 corners |
+
+  None is better without being worse elsewhere, so nothing was changed. It is measured first on unit 1 (XH-151), at the ILM pin, which gives 182 uA (165 to 200) for each ampere into R123 (p.10, given up to the limit; section 7.3.6, p.34; no more than 50 pF there, p.35); if there is little to spare, R123 becomes 1.8 kohm, ERA-3AEB182V (34,194 at DigiKey, read 2026-12-26), on the same land.
+- **Drop** (ARITH): 45 mOhm at the most (p.9) x 0.601 A = 27 mV. With +5V0 at its lowest, 4.852 V, the converter sees about 4.82 V; it needs 2.7 V. 17 mW.
+- **How the hub notices** (XH-150; `firmware/core/src/supply.rs`, in simulation only). From FAULT's third low reading in a row the firmware marks both microphones, the
+  photodiodes' waveforms, joystick, tilt and lever "not measured", reason 2, in every frame, whatever the ADC gives, and the photodiodes' edges as not to be trusted (sub-slots 11 and 12, `0x8000`); the button and the light stay.
+  Another sign is any two of microphone 1's current, microphone 2's and the plugged lever ending within 10 ms. In the hub's first 0.6 s it is "not measured yet", reason 3. The firmware never starts the supply again.
+  - *What ends it:* 0.6 s of proof that +14 V is there, whatever FAULT says: the ADC converts, and a microphone draws at least 1.0 mA (its shunt stands behind +12V_PH, the monitor on +5V_A) or
+    the plugged lever's line is good and its code lies between 7 and 93 % (its supply comes from +12V_A). All of these are made from +14 V. After a trip the 40 uF of +12V_PH, 20 % over, can feed 4.8 mA for 0.12 s and
+    1.0 mA for 0.58 s (ARITH), so the proof lasts longer. The lever's line alone proves nothing: U903 without +5V_A lets it go high. Nothing plugged in: 5 s of FAULT high with the ADC converting.
+  - *The pin's own pull-up is on* once the firmware runs (RP2350 data sheet, PADS_BANK0 bit PUE, off at reset; 32 to 86 kOhm at 3.3 V, its electrical specifications), so a break that leaves R124 on the far side reads high and doesn't float.
+  - **Three limits:** for up to 16 ms before the first sign readings can be wrong and unmarked (design §11). The proof says nothing of -14 V; the switch stands before both, but an inverter that
+    fails alone goes unseen. And TI's sheet doesn't say what the ADC's BUSY pin does with its digital supply on and its analog supply gone (SBAS642A asks
+    for DVDD at or under AVDD, p.7), so that it stands still is very likely, not proven: bring-up step 1.3 forces it.
+- **Its word goes to the MCU's GPIO16** (pin 27, net P14_FAULT_N), 10 kOhm (R124) up to the MCU's own +3V3, never to 5 V. R124, an 0402, stands beside the MCU: where the track breaks on its 32 mm to the switch, the pin reads high and doesn't float. It is the fuse's PG, an open drain: low after "Persistent
+  Overcurrent" and "Overtemperature" (Table 7-5, p.40), **so low = tripped, as before**. New: it is also low until the switch is fully on, a millisecond after +5V0, and while P14_5V is under
+  3.5 V (R127, R128), both long before the firmware reads it. And it falls without a trip on reverse current (the same table) or when +5V0 sags, and comes back by itself: so the firmware never takes the line alone
+  for a trip that lasts, and a hub whose channels go on well has them marked for 0.6 s and no longer. The word comes when the switch opens, up to 16 ms after a soft fault begins, so readings of those milliseconds can be wrong before it.
+  - *Before the firmware runs* the pin has no role: the RP2350 chooses its boot by QSPI CSn and SD1 (its data sheet, section 5.2.8), and its bootrom touches a pin of this bank only where
+    OTP names it as a second flash's select or a boot LED (section 5.4.8.3), which ours doesn't. After reset it is high-impedance, its input off, pulled down inside (section 9.3; 36 to 113 kOhm at
+    3.3 V): the line stands at 2.58 V or more when all is well (ARITH; a sure high begins at 2.0 V) and under 0.2 V when tripped. Nothing drives it either way.
+  - *Stuck low* (a short to ground): with a microphone or a lever it costs a healthy hub 0.6 s once, then the line is not believed. With neither, those channels stay "not measured".
+    *Stuck high* (an open track): it says nothing, and the signs above remain; so does a break between the pin and R124 (about 10 mm, three vias) or at R124's own joint, by the pin's own pull-up.
+  - *The way there:* the finished fan-out shut the pin in, so one track gave way: BUTTON_N on B.Cu under the MCU, 0.8 mm further north for 3 mm
+    (`gen_pcb.fault_line`). Its least distance to every microphone, joystick, lever and light track is what it was; its filter and protection stand before U901, untouched.
+- IN and OUT have 1 uF each (C151, C152); OVLO is at ground, DVDT open. The land is TI's RPW0010A (4225183/A, p.73), its stencil openings too (p.74, for 0.1 mm).
 
 ### The rails (ARITH)
 
@@ -544,6 +665,7 @@ rating GATE to ANODE 15 V". EN tied to ANODE: always on.
 |---|---|---|---|
 | VBUS | either bay, ideal diodes | the packs | 6.0-8.4 V (2 cells; UNVERIFIED, XH-010) |
 | +5V0 | TPS62913, 2.2 MHz | 0.8 V x (1 + 52.3k/10k) | 4.98 V |
+| P14_5V, the +-14 V converter's input | +5V0 through the TPS259474L | its 45 mOhm | +5V0 less 27 mV at the most |
 | +14V | TPS65131 boost | 1.213 V x (1 + 909k/86.6k) | 13.95 V |
 | -14V | TPS65131 inverter | -1.213 V x 1.21M/105k | -13.98 V |
 | +12V_A, +12V_PH | TPS7A4901 | 1.194 V x (1 + 90.9k/10k) | 12.05 V |
@@ -561,8 +683,9 @@ rating GATE to ANODE 15 V". EN tied to ANODE: always on.
 
   | | Typical | Worst case |
   |---|---|---|
-  | Pack that still carries the greatest load, 5.96 W through 0.79 ohm (5.68 W since the booth's own switch went) | 6.19 V | 6.37 V |
-  | The pack when "critical" shows (6.60 V read, the reading 3 % high at worst) | 6.60 V | 6.41 V |
+  | Pack that still carries the greatest load, 5.96 W through 0.79 ohm (5.72 W by the swap bench since 2026-12-26) | 6.19 V | 6.37 V |
+  | A pack that may be resting, when "critical" shows (6.80 V read, the reading 3 % high at worst) | 6.80 V | 6.60 V |
+  | A pack surely in use, or alone (6.60 V read) | 6.60 V | 6.41 V |
   | Lowest pack a running hub draws its load from, at next to no load | 5.30 V, 2.65 V a cell | 5.11 V, 2.55 V a cell |
   | What a stopped hub still draws from its pack, at 5.3 V | 175 uA, 4.2 mAh a day | 295 uA, 7.1 mAh a day |
   | Pack that starts a stopped hub | 7.14 V | 6.73 to 7.43 V |
@@ -601,7 +724,7 @@ rating GATE to ANODE 15 V". EN tied to ANODE: always on.
   (up to 5.1 A, SLVSFP4B Table 6.5, as the review reads it), and L102/L103's 1.8 A Isat,min under the
   TPS65131's 2.2 A current limit (SLVS493E, the review's figure). Both matter only in an overload or
   a short, where the inductors saturate before the converters limit; the +5V0 load is about 1 A at
-  most (the review's ARITH, with two TPS2553s at their 150 mA limit; one since), far inside both. TI lists the
+  most (the review's ARITH, with two TPS2553s at their 150 mA limit; one since), far inside both. Since 2026-12-26 U110 ends a lasting overload of L102 and L103 over 1.85 A. TI lists the
   B82462G4 for the TPS65131 (SLVS493E Table 8-3, the review's citation). Kept, so the stages' land
   and layout (Task 15f) stand; a fault test on the first unit (P-series) shows the overload.
 - **TPS65131** (SLVS493E): "Application input voltage range ... 2.7 5.5 V" (p.4); VPOS "The maximum
@@ -1465,12 +1588,12 @@ apart (the mic cable's shell open from pin 1).
 ## Simulation (Task 14)
 
 **SIMULATION, not measurement**: what the parts' models predict for the circuit KiCad's netlist
-holds, run in ngspice-47 on 2026-12-19. `hardware/spice/gen_benches.py` writes each bench from that
+holds, run in ngspice-47 on 2026-12-19, the pack swap again on 2026-12-26. `hardware/spice/gen_benches.py` writes each bench from that
 netlist (`tests/test_spice.py::test_benches_are_current`); the makers' models where they publish one
 ngspice can read (OPA2197, THAT 1512, TLV3502, TPS7A4901, TPS7A3001: `docs/dependencies.md`, "SPICE
 models"), labeled stand-ins everywhere else (`hardware/spice/standins.lib`): the ADS8588S's input and
-filter (16 kHz, its typical corner; no limits given), the power converters (averaged), the LM74700-Q1,
-the IRLML0030, the diodes and the ESD2CAN24. `tests/test_spice.py` asserts every figure below against
+filter (16 kHz, its typical corner; no limits given), the power converters (averaged), the LM74700-Q1, the TPS259474L,
+the TLV809E, the TPS2553, the IRLML0030, the diodes and the ESD2CAN24. `tests/test_spice.py` asserts every figure below against
 its limit. A hub's own figures come from the bench tests (A2, A4, P1).
 
 - **Mics** (`mic1_front.cir`, `mic1_back.cir`; two halves cut at the THAT's output, XH-036): the
@@ -1499,8 +1622,8 @@ its limit. A hub's own figures come from the bench tests (A2, A4, P1).
   ("The phantom feed and its sense", above).
 - **The pack swap** (`swap_a.cir`, `swap_b.cir`; sheet power whole, at the full estimated load,
   `gen_benches.LOADS`: every part at its data sheet's maximum, the ambient switch at its current
-  limits, 0.72 A from an 8.4 V pack, 5.68 W on the bus): the supplying pack pulled, the other at 7.2 V, the bus
-  falls to 6.628 V and the buck's EN to 1.125 V; at XH-010's 6.6 V, 5.965 V and 1.012 V, against EN's
+  limits, 0.72 A from an 8.4 V pack, 5.72 W on the bus, 0.04 W of it in the +-14 V converter's switch, which carries 0.49 A): the supplying pack pulled, the other at 7.2 V, the bus
+  falls to 6.624 V and the buck's EN to 1.124 V; at XH-010's 6.6 V, 5.960 V and 1.011 V, against EN's
   0.93 V maximum falling threshold (SLVSFP4B p.5; Task 15j's divider, before it 0.954 V). No rail moves by 1 %:
   +5V0 4.984 V (the TPS7A2033 needs 3.445 V, the TPS65131 2.7 V), +3V3 3.300 V (the RP2350's VREG_AVDD
   needs 3.135 V), +14V 13.945 V and -14V -13.978 V (the LDOs need 12.65 V and -12.76 V with their
@@ -1577,6 +1700,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | ERA-3AEB1022V | Panasonic Electronic Components | No | Active, no stock figure |
 | ERA-3AEB1472V | Panasonic Electronic Components | No | Active, 9,322 |
 | ERA-3AEB151V | Panasonic Electronic Components | No | Active, 39,601 |
+| ERA-3AEB202V | Panasonic Electronic Components | No | Active, 382,999, read 2026-12-26 |
 | ERA-3AEB4992V | Panasonic Electronic Components | No | Active, 108,351 |
 | ESD2CAN24DBZRQ1 | Texas Instruments | No | Active, no stock figure |
 | GCM1885C1H101JA16D | Murata Electronics | Yes | Active, 1,515,855 |
@@ -1606,7 +1730,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | IRLML0030TRPBF | Infineon Technologies | No | Active, 4,063 |
 | KAM05CR71A105KH | KYOCERA AVX | Yes | Active, 714 |
 | KMR211NG LFS | C&K | No | Active, 28,699 |
-| LM74700QDBVRQ1 | Texas Instruments | No | Active, no stock figure |
+| LM74700QDDFRQ1 | Texas Instruments | No | Active, 2,154 (26 weeks from the factory), read 2026-12-26 |
 | LQM21PN1R0MC0D | Murata Electronics | No | Active, 126,626 |
 | MBR0520LT1G | onsemi | No | Active, 1,864 |
 | MCP4728-E/UN | Microchip Technology | No | Active, 3,376 |
@@ -1616,6 +1740,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | PCA9615DPZ | NXP Semiconductors | No | Active, no stock figure |
 | PPTC201LFBN-RC | Sullins Connector Solutions | Yes | Active, 19,625 |
 | RC0402FR-071KL | YAGEO | Yes | Active, 2,048,000 |
+| RC0402FR-0710KL | YAGEO | Yes | Active, 11,497,328, read 2026-12-26 |
 | RC0402FR-0727RL | YAGEO | Yes | Active, 396,017 |
 | RC0402FR-0733RL | YAGEO | Yes | Active, 1,397,311 |
 | RC0603FR-07100KL | YAGEO | Yes | Active, no stock figure |
@@ -1631,6 +1756,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | RC0603FR-071M21L | YAGEO | Yes | Active, 198,172 |
 | RC0603FR-071ML | YAGEO | Yes | Active, 1,082,860 |
 | RC0603FR-071RL | YAGEO | Yes | Active, 1,188,307 |
+| RC0603FR-0720KL | YAGEO | Yes | Active, 837,508, read 2026-12-26 |
 | RC0603FR-07210KL | YAGEO | Yes | Active, 5,785 |
 | RC0603FR-07220RL | YAGEO | Yes | Active, 9,796, read 2026-12-25 |
 | RC0603FR-0722KL | YAGEO | Yes | Active, 223,608 |
@@ -1674,10 +1800,13 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | SM04B-SRSS-TB | JST | No | Active, 223,040, read 2026-12-25 |
 | SMBJ12A-E3/52 | Vishay General Semiconductor | No | Active, 30,655 |
 | SRP3212A-2R2M | Bourns | No | Active, 21,452 |
+| STPS30L30DJF-TR | STMicroelectronics | No | Active, 12,919 (15 weeks from the factory), read 2026-12-26 |
 | TLA2024IRUGR | Texas Instruments | No | Active, 2,302, read 2026-12-25 |
 | TLV3502AIDCNR | Texas Instruments | No | Active, no stock figure |
+| TLV809EC26DBZR | Texas Instruments | No | Active, 2,523 (26 weeks from the factory), read 2026-12-26 |
 | TLV9024PWR | Texas Instruments | No | no stock on 2026-12-23 (a search extract: UNVERIFIED). Approved alternate: TLV9024QPWRQ1, the same part qualified for cars |
 | TPS2553DBVR | Texas Instruments | No | Active, no stock figure |
+| TPS259474LRPWR | Texas Instruments | No | Active, 40,796 (26 weeks from the factory), read 2026-12-26 |
 | TPS62913RPUR | Texas Instruments | No | Active, 2,662 |
 | TPS65131RGER | Texas Instruments | No | Active, 298 |
 | TPS7A2033PDBVR | Texas Instruments | No | Active, no stock figure |
@@ -1916,5 +2045,11 @@ rules are `hardware/gen/board_rules.py`'s, written into its `.kicad_pro` and `.k
   thin tracks between the two screw holes so little heat reaches it. All its copper is drawn by `gen_pcb.air_plan`. DRC clean.
 - **The stand-in's adapter** (64 x 80 mm, two layers): the four fiber ports on the front edge, the
   Pico 2 at the rear with its USB off the rear edge, a GND pour on B.Cu. Routed, DRC clean.
+- **The repair before the first order (2026-12-26).** `gen_pcb.power_copper` draws the hub's whole battery way and the +-14 V converter's own
+  5 V: on B.Cu, nearly empty in that corner, a zone of 3 mm from each pin of J101 to its MOSFET, one of 2.8 to 4.3 mm from the MOSFETs to the
+  5 V converter, and one of 4 mm from the switch to L102; at each change of layer 8 vias or more of 0.3 mm. J101's, C105's and C106's pins keep their
+  thermal relief, with spokes of 0.5 mm over a gap of 0.5 mm, so that they can be soldered by hand; 1 mm spokes would carry a dead bay short longer, but a sound joint counts every day, and after such a short the board is replaced anyway (`board_rules.py`). The two gate lines run on In2.Cu under the bays'
+  strips. The rest of the board was not routed again: `route_pcb.py --rework` kept every other track and via where it was, the analog area
+  whole. `tests/test_hub_power.py` holds the widths, the vias, the footprint's lands, the switch and the capacitors.
 - **The NP-F bays.** Both bays reach the hub through one 4-pin JST XH, J101 (1 BAY_A, 2-3 GND, 4
   BAY_B), the holders' own wiring meeting there; the holder is not chosen (XH-022).

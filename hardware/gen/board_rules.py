@@ -61,7 +61,7 @@ EDGE = 0.5  # copper to the board edge; PCBWay asks 0.3 (above)
 # MCU's 0.4 mm pitch without necking; a rail there carries well under an ampere.
 CLASSES = {
     "hub": {
-        "POWER": (0.5, 0.15, ["VBUS", "BAY_A", "BAY_B", "+5V0", "+14V", "-14V", "P5V0_SW", "P14_LP",
+        "POWER": (0.5, 0.15, ["VBUS", "BAY_A", "BAY_B", "+5V0", "P14_5V", "+14V", "-14V", "P5V0_SW", "P14_LP",
                              "P14_LN"]),
         # P14_VIN is the TPS65131's own supply, fed from +5V0 through R109's 100 ohms (Task 15b): at
         # 10 mA it would drop 1 V there, so it carries milliamperes, and a rail's width is its pins'.
@@ -145,7 +145,7 @@ ANALOG_SPLIT = "SPLIT_ANALOG"
 # The switchers' F.Cu fills (gen_pcb.switcher_fills) each lie under a rule area of the same outline
 # named FILL_<net>, which no other net's track or via may enter (Task 15e: the second router trial
 # ran U103's enable across the switching node's fill, which then reached neither its pin nor L101).
-FILL_NETS = {"hub": ("P5V0_SW", "VBUS", "+5V0", "GND", "P14_LP", "+14V", "P14_LN", "-14V")}
+FILL_NETS = {"hub": ("P5V0_SW", "VBUS", "+5V0", "P14_5V", "GND", "P14_LP", "+14V", "P14_LN", "-14V")}
 
 
 def fill_area(net: str) -> str:
@@ -173,7 +173,9 @@ SPOKED = {"hub": (("U103", "U104", "U201"), 0.2)}
 # The parts those fills join solid (gen_pcb.switcher_fills): inductors, diodes, capacitors.
 SOLID = {"hub": ("L101", "L102", "L103", "D101", "D102", "C107", "C108", "C121",
                  # the buck's output and the boost/inverter's input and -14 V capacitors (Task 15e)
-                 "C110", "C111", "C148", "C114", "C115", "C125", "C126")}
+                 "C110", "C111", "C148", "C114", "C115", "C125", "C126",
+                 # the bays' MOSFETs and the +-14 V converter's switch, in the bays' copper (gen_pcb.power_copper)
+                 "Q101", "Q102", "U110", "C151", "R125")}
 
 
 def _spokes(board: str) -> str:
@@ -194,6 +196,16 @@ def _spokes(board: str) -> str:
 (rule "switcher parts solid"
   (condition "A.Type == 'Pad' && ({solid}) && B.Layer == 'F.Cu'")
   (constraint zone_connection solid))
+
+# The battery connector and the bulk capacitors in the battery's copper on B.Cu: spokes of 0.5 mm over a
+# gap of 0.5 mm, an ordinary joint for a soldering iron; two of them carry a bay's 1.15 A. Wider ones
+# would carry a dead bay short longer, but a sound joint counts every day, and after such a short the
+# board is replaced anyway.
+(rule "battery pins by spokes"
+  (layer "B.Cu")
+  (condition "A.Type == 'Pad' && (A.Reference == 'J101' || A.Reference == 'C105' || A.Reference == 'C106')")
+  (constraint thermal_relief_gap (min 0.5mm))
+  (constraint thermal_spoke_width (opt 0.5mm)))
 
 """
 
@@ -303,7 +315,7 @@ NOISY = {"hub": {
     "link data": ("TICK_RX", "LINK_TX"),
     "comparator outputs and LED drives": ("EDGE1_GATE", "EDGE2_GATE", "EDGE1_K", "EDGE2_K", "EDGE1_A", "EDGE2_A"),
     "switch nodes": ("P5V0_SW", "P14_LP", "P14_LN", "MCU_VREG_LX"),
-    "raw rails": ("+14V", "-14V", "P14_VIN", "VBUS", "+5V0"),
+    "raw rails": ("+14V", "-14V", "P14_VIN", "VBUS", "+5V0", "P14_5V"),
 }}
 _MIC_IN = ("CG", "COLD", "COLD_C", "COLD_FEED", "HOT", "HOT_C", "HOT_FEED", "INM", "INP", "PRE", "RF", "RG1", "RG2",
            "SKN", "SKP", "TB")
@@ -407,7 +419,9 @@ def _own_holes(board: str) -> str:
 # its class (the TPS62913's 0.2 mm pins, the TPS65131's 0.25 mm, the RP2354A's 0.2 mm at 0.4 mm pitch), and
 # a track enters a pad no wider than the pad. Each is the narrowest such pad of that part (Task 15).
 NECKS = {
-    "hub": {("POWER", "U103"): 0.2, ("POWER", "U104"): 0.25, ("RAIL", "U201"): 0.2,
+    "hub": {**{("POWER", r): 0.4 for r in ("U101", "U102")},  # pins 0.45 mm wide, and 0.6
+            ("POWER", "U110"): 0.3,  # its bars, 0.3 mm wide
+            ("POWER", "U103"): 0.2, ("POWER", "U104"): 0.25, ("RAIL", "U201"): 0.2,
             # the LDOs' input pins, 0.5 mm wide and 0.14 mm apart (Task 15c, fanout.ldo_inputs)
             **{("POWER", r): 0.35 for r in ("U105", "U106", "U107", "U108")}},
     "amb": {},

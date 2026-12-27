@@ -353,6 +353,62 @@ def test_carry_takes_a_part_and_its_nets_and_nothing_else():
         route_pcb.carry(before, before + " ", pcb(new, other), stamp)
 
 
+def test_rework_keeps_every_track_the_change_does_not_touch():
+    """route_pcb.py --rework puts the routed board's tracks into a changed placement: what the router laid stays, byte for byte
+    where it is, but for the nets the generator now draws whole and what touches a new pad or new copper of another net; the
+    generator's own copper follows the generator, and what the finished board had lost of it stays out."""
+    import fanout
+    import route_pcb
+
+    def seg(net, x, y0=0, y1=9, layer="F.Cu", uid="u"):
+        return f'(segment (start {x} {y0}) (end {x} {y1}) (width 0.2) (layer "{layer}") (net "{net}") (uuid "{uid}{x}"))'
+
+    def lying(x0, x1):
+        return f'(segment (start {x0} 9) (end {x1} 9) (width 0.2) (layer "F.Cu") (net "S") (uuid "l{x0}"))'
+
+    def via(net, x, y):
+        return f'(via (at {x} {y}) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net "{net}") (uuid "v{x}"))'
+
+    def pcb(*items):
+        return "(kicad_pcb\n" + "".join(f"\t{i}\n" for i in items) + ")\n"
+
+    old = [seg("G", 1), seg("G", 2), seg("G", 3)]  # the generator's: kept, gone from it, and lost by the finished board
+    def part(ref, x):
+        return f'(footprint "r" (at {x} 5) (property "Reference" "{ref}"))'
+    before = pcb(part("R2", 80), '(zone "old")', *old)
+    laid = [seg("S", 10), seg("BAY", 20), seg("S", 30), seg("S", 40), seg("S", 50, layer="B.Cu"), seg("S", 60), via("S", 70, 0), seg("S", 80),
+            # 110 is taken out, so the way from it to 115, where the net goes on, leads nowhere
+            seg("S", 110), lying(110, 112), lying(112, 115), lying(115, 120), seg("S", 115)]
+    routed = pcb(part("R2", 80), '(zone "old" filled)', *old[:2], *laid)
+    fresh = [seg("P", 30.25), seg("P", 50.1), via("P", 60.3, 4), seg("BAY", 21), seg("P", 109.8)]
+    new_zone = '(zone (net "S") (layers "F.Cu" "B.Cu") (name "new") (polygon (pts (xy -1 -1) (xy 100 -1) (xy 100 10) (xy -1 10))))'
+    placed = pcb(part("R1", 40), part("R2", 80), new_zone, old[0], old[2], *fresh)
+    pads = fanout.PadField([fanout.Pad(ref="R1", num="1", net="P", x=40.3, y=5, w=0.3, h=0.3, ang=0, smd=True, hole=0),
+                            fanout.Pad(ref="R1", num="2", net="S", x=10.3, y=5, w=0.3, h=0.3, ang=0, smd=True, hole=0),
+                            fanout.Pad(ref="R1", num="3", net="P", x=70.5, y=0, w=0.3, h=0.3, ang=0, smd=True, hole=0),
+                            fanout.Pad(ref="R2", num="1", net="P", x=80.2, y=5, w=0.3, h=0.3, ang=0, smd=True, hole=0),  # as it was
+                            fanout.Pad(ref="R2", num="2", net="S", x=120, y=9, w=0.3, h=0.3, ang=0, smd=True, hole=0),
+                            fanout.Pad(ref="R2", num="3", net="S", x=115, y=0, w=0.3, h=0.3, ang=0, smd=True, hole=0)])
+    stamp = {"placed_sha256": hashlib.sha256(before.encode()).hexdigest()}
+    text, out = route_pcb.rework(routed, before, placed, stamp, pads, {"BAY"})
+
+    # a part that stays, one of its pads on a new net: that pad is held clear of, the other has cleared what it clears
+    def chip(net):
+        return f'(footprint "u"\n (at 200 5) (property "Reference" "U1") (pad "1" smd (net "P")) (pad "2" smd (net "{net}")))'
+    was, lines = pcb(chip("nc")), [seg("Q", 200), seg("S", 210)]
+    two = fanout.PadField([fanout.Pad(ref="U1", num=n, net="P", x=x, y=5, w=0.3, h=0.3, ang=0, smd=True, hole=0) for n, x in (("1", 200.2), ("2", 210.2))])
+    assert route_pcb.rework(pcb(chip("nc"), *lines), was, pcb(chip("P")), {"placed_sha256": hashlib.sha256(was.encode()).hexdigest()}, two, set())[1] == [lines[1]]
+
+    def where(items):
+        return sorted(route_pcb._bare(i) for i in items)
+    have = [i for i in route_pcb._items(text) if route_pcb._tag(i) in route_pcb._TRACKS]
+    assert new_zone in text and "old" not in text
+    assert where(have) == where([old[0], laid[0], laid[4], laid[7], *laid[11:], *fresh])
+    assert where(out) == where([old[1], laid[1], laid[2], laid[3], laid[5], laid[6], *laid[8:11]])
+    with pytest.raises(ValueError, match="not routed from"):
+        route_pcb.rework(routed, before + " ", placed, stamp, pads, set())
+
+
 def test_the_expansion_headers_two_analog_grounds_are_apart():
     """J601's pins 10 and 12 each reach the analog ground planes by tracks and a via of their own: with either's copper gone
     the other still joins an add-on's ground. And no copper of +-12 V comes within 3 mm of the header."""
@@ -1392,8 +1448,8 @@ def test_switcher_capacitors_in_their_loops():
             bad.append(f"{r} {math.dist((p['x'], p['y']), (lp['x'], lp['y'])):.1f} mm from L101's output")
     inn = [_pad("U104", n) for n in ("5", "6")]
     near = [r for r, fp in b["fps"].items() if r.startswith("C") and fp["value"].startswith("4.7u")
-            and {p["net"] for p in fp["pads"]} == {"+5V0", "GND"}
-            and min(_gap(_pads_on(r, "+5V0")[0], q) for q in inn) <= INN_CAP_MM]
+            and {p["net"] for p in fp["pads"]} == {"P14_5V", "GND"}
+            and min(_gap(_pads_on(r, "P14_5V")[0], q) for q in inn) <= INN_CAP_MM]
     if not near:
         bad.append("no 4.7 uF at U104's INN pins")
     an = _pads_on("D102", "-14V")[0]
@@ -1801,8 +1857,8 @@ def test_inverter_loop_closes_on_top():
     b = board("hub")
     inn = [_pad("U104", n) for n in ("5", "6")]
     cin = min((r for r, fp in b["fps"].items() if r.startswith("C") and fp["value"].startswith("4.7u")
-               and {p["net"] for p in fp["pads"]} == {"+5V0", "GND"}),
-              key=lambda r: min(_gap(_pads_on(r, "+5V0")[0], q) for q in inn))
+               and {p["net"] for p in fp["pads"]} == {"P14_5V", "GND"}),
+              key=lambda r: min(_gap(_pads_on(r, "P14_5V")[0], q) for q in inn))
     an = _pads_on("D102", "-14V")[0]
     outs = [r for r, fp in b["fps"].items() if r.startswith("C") and {p["net"] for p in fp["pads"]} == {"-14V", "GND"}
             and math.dist((_pads_on(r, "-14V")[0]["x"], _pads_on(r, "-14V")[0]["y"]), (an["x"], an["y"])) <= NEG_CAP_MM]
@@ -1830,7 +1886,7 @@ def test_second_review_minors_at_their_pins():
     """(Review 2's N-7, N-15, N-17, N-22) The comparator dividers' nodes short, their long runs the TIA's
     low-impedance outputs; the ADC's REGCAP2 capacitor against its pin and a 1 uF at its corner AVDD
     pin; a 100 nF straight across the buck's VIN and PGND; each ideal-diode controller's VCAP
-    capacitor across its VCAP (1) and EN (3, tied to its anode) pins."""
+    capacitor across its VCAP (4) and ANODE (5) pins."""
     b = board("hub")
     bad = []
     for net in ("PD1_CMP", "PD2_CMP"):
@@ -1852,8 +1908,8 @@ def test_second_review_minors_at_their_pins():
         bad.append("no 100 nF across U103's VIN (6) and PGND (4)")
     for u in ("U101", "U102"):
         cap = next(r for r, fp in b["fps"].items() if r.startswith("C")
-                   and {p["net"] for p in fp["pads"]} == {_pad(u, "1")["net"], _pad(u, "3")["net"]})
-        for n in ("1", "3"):
+                   and {p["net"] for p in fp["pads"]} == {_pad(u, "4")["net"], _pad(u, "5")["net"]})
+        for n in ("4", "5"):
             q = _pads_on(cap, _pad(u, n)["net"])[0]
             if _gap(_pad(u, n), q) > SMALL_CAP_MM:
                 bad.append(f"{u} pin {n}: {cap} {_gap(_pad(u, n), q):.2f} mm")

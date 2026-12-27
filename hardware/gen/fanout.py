@@ -968,14 +968,15 @@ def usb_pair(cu: Copper, mcu_at, plan: UsbPlan, refs: dict) -> dict:
 def boost_pins(cu: Copper, at3) -> None:
     """U104's (TPS65131, QFN-24 at 0.5 mm, rotation 0) pins that Task 15b's trials left open, joined
     here: +14V's pin 23 by a stub straight up into its F.Cu fill (gen_pcb.switcher_fills), so the fill
-    meets a track and not a 0.25 mm pin by a spoke; and P14_VIN's pins 8 and 10 to each other, round
-    the tip of GND's pin 9 between them, so the router has one place to reach them both."""
+    meets a track and not a 0.25 mm pin by a spoke; and P14_VIN's pin 10 (the inverter's enable) round the
+    tip of GND's pin 9 to the place its via stands. Pin 8, the boost's, has its own net since the
+    December 2026 repair (gen_pcb.boost_enable)."""
     cx, cy, rot = at3
     assert rot == 0, "U104's pins are drawn for rotation 0"
     w = 0.25  # the pins' width, and board_rules' POWER neck at U104
     tip = cy + 1.99 + 0.3875  # the bottom row's outer ends
     paths = {"+14V": [(cx - 0.75, cy - 1.99), (cx - 0.75, cy - 3.0)],
-             "P14_VIN": [(cx - 0.75, cy + 1.99), (cx - 0.75, tip + 0.5), (cx + 0.25, tip + 0.5), (cx + 0.25, cy + 1.99)]}
+             "P14_VIN": [(cx - 0.25, tip + 0.5), (cx + 0.25, tip + 0.5), (cx + 0.25, cy + 1.99)]}
     for net, pts in paths.items():
         for a, b in zip(pts, pts[1:]):
             assert cu.seg_ok(net, "F.Cu", w, a, b), f"U104: {net} {a}->{b} does not clear"

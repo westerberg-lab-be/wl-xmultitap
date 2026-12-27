@@ -785,6 +785,31 @@ fn test_the_latches_hold_until_their_sub_slot_goes_out() {
 }
 
 #[test]
+fn test_a_tripped_supply_is_said_in_the_words_of_v1_3() {
+    // As `front` gives it (XH-150): channels 0-6 and the lever reason 2, the light and the button as they are.
+    let mut f = Feed::new(UnitBlock::DEFAULT);
+    f.up();
+    for _ in 0..300 {
+        f.tick(IDLE_CHUNK);
+    }
+    f.input.samples[..7].fill(Sample::NotMeasured(Reason::Fault));
+    f.input.booth.lever_code = None;
+    f.input.booth.lever_ok = false;
+    f.input.hk.phantom_100ua = [0; 2];
+    f.input.hk.pd_in_force = [PD_NOT_IN_FORCE; 2];
+    for _ in 0..200 {
+        let d = f.tick(IDLE_CHUNK).unwrap();
+        for ch in 0..9 {
+            assert_eq!(d.channels[ch] == NOT_MEASURED, ch != 7, "channel {ch}");
+        }
+        assert_eq!(d.digital & LEVER_NM, LEVER_NM);
+    }
+    assert_eq!([19, 20, 21, 26, 27].map(|s| f.slow(s)), [0x007F, 0x2222, 0x0222, 0x0001, 0x0002]);
+    assert_eq!(f.slow(23), 0, "both phantom currents, 0.1 mA each");
+    assert_eq!([f.slow(11), f.slow(12)], [0x8000; 2], "the edges are not to be trusted");
+}
+
+#[test]
 fn test_the_lockout_comes_from_the_unit_block() {
     // Frames from a press to the release being reported, and sub-slot 17.
     fn lockout(unit: UnitBlock) -> (u64, u16) {
@@ -1223,7 +1248,7 @@ fn test_whole_session_never_a_plausible_wrong_value() {
     assert!(r.applied_as_sent >= 1_100, "{}", r.applied_as_sent);
     // The channels: clipped bursts, every kind of absence.
     assert!(r.clip_frames > 10);
-    assert!(r.nm_frames[0] > 5_000 && r.nm_frames[1] > 2_000 && r.nm_frames[7] > 10_000 && r.nm_frames[2] > 100);
+    assert!(r.nm_frames[0] > 5_000 && r.nm_frames[1] > 2_000 && r.nm_frames[7] > 10_000 && r.nm_frames[2] > 800, "{:?}", r.nm_frames);
     assert!(r.lever_nm_by_reason.iter().all(|&n| n > 100), "{:?}", r.lever_nm_by_reason);
     // The booth inputs reached the board pressed, released and not measured.
     for j in 0..2 {

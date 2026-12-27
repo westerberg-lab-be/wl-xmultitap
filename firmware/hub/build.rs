@@ -13,7 +13,7 @@ use std::{env, fs, path::PathBuf};
 
 use xmultitap_pio::{ADC_BUSY_INDEX, ADC_LEVELS_COUNT};
 
-/// Every net the firmware drives or reads, and what for. The booth's five are the last five.
+/// Every net the firmware drives or reads, and what for. The last six are `adc`'s levels: the booth's five and the ±14 V supply's FAULT line.
 const NETS: &[(&str, &str)] = &[
     ("TICK_RX", "tick_rx's input and JMP pin"),
     ("CONVST", "tick_rx's and sample_timer's side-set pin"),
@@ -41,6 +41,7 @@ const NETS: &[(&str, &str)] = &[
     ("BUTTON_PRESENT_N", "the button plug's presence pin, read by adc"),
     ("BUTTON_FAULT_N", "the button's fault line, read by adc"),
     ("BOOTH_FAULT_N", "the lever's fault line, read by adc"),
+    ("P14_FAULT_N", "the +-14 V supply's switch, read by adc"),
 ];
 
 /// The RP2354A's bank 0: GPIO0-29 (RP2350 data sheet §9.4, Table 677).
@@ -95,11 +96,11 @@ fn main() {
         "ADC_BUSY must be ADC_DOUTA + ADC_BUSY_INDEX (adc's WAIT index)",
     );
     need(p("ADC_SCLK") == p("ADC_CS") + 1, "ADC_SCLK must be the GPIO after ADC_CS (adc's two side-set pins)");
-    for &(net, _) in &NETS[NETS.len() - 5..] {
+    for &(net, _) in &NETS[NETS.len() - 6..] {
         let off = p(net) - p("ADC_DOUTA");
         need(
             (0..ADC_LEVELS_COUNT as i64).contains(&off),
-            &format!("{net} must lie within ADC_DOUTA .. ADC_DOUTA + {} (adc reads the booth's pins there)", ADC_LEVELS_COUNT - 1),
+            &format!("{net} must lie within ADC_DOUTA .. ADC_DOUTA + {} (adc reads the fault lines and the booth's pins there)", ADC_LEVELS_COUNT - 1),
         );
     }
     for net in ["BAY_A_SENSE", "BAY_B_SENSE", "MIC1_PH_I", "MIC2_PH_I"] {

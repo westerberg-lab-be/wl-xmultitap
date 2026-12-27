@@ -32,9 +32,15 @@ These hold from the first pack on, and in every session after.
 | Rule | Why |
 |---|---|
 | Use only packs whose maker states over-discharge protection. | The hub stops at 5.30 V, and at the worst only at **5.11 V, 2.55 V a cell** [calc]. Some cells' data sheets allow 2.5 V; others ask 2.75 V or 3.0 V [sheet]. No NP-F pack's own limit could be read: UNVERIFIED (XH-010). The hub sees only the whole pack, so one weak cell can be lower. |
-| End the session at "critical" (6.60 V). | It shows before the hub stops, by 0.04 V at the least [calc]. The 6.60 V is a placeholder until test P2 (XH-010). |
+| A pack says "low": have a charged pack ready. | "Critical" comes next. How long that takes is not measured yet (XH-162). |
+| **Change a pack as soon as it says "critical", while the other does not.** | The pack that stays in must carry the whole load alone. Near empty it falls so far that the hub stops and stays off. So "critical" comes at **6.80 V** already [calc]. |
+| **Only one pack in the hub: put the fresh pack in the empty bay before you take the old one out.** | Without any pack the hub stops at once. |
+| **Both packs "critical": end or pause the session first.** Then change both, the one with the lower voltage first. | Pulling either may stop the hub. |
+| Go by "critical" and "low", **never by "supplying"**. | When both packs read within about 0.3 V, "supplying" can name the wrong one (XH-160). |
+| Look again after a change: the pack that stayed in may say "critical" now. | It carries the load alone and reads lower. If it still says so 10 s after the fresh pack is in, change it too. |
+| A pack alone in the hub, or 0.30 V or more above the other, is "critical" from 6.60 V. End the session then if there is no fresh pack. | It is surely the one in use. 6.60 V is a placeholder until test P2 (XH-010). |
 | **When a hub has stopped, take the pack out.** | A stopped hub still drains its pack: about **175 µA typical, 295 µA at most, 4 to 7 mAh a day** [calc]. Nothing on the board ends it (XH-090). |
-| Start on a full pack. | A stopped hub starts at 7.14 V typical, **7.43 V at the worst** [calc]. A half-used pack may leave it dark. A running hub carries on with such a pack. |
+| Start on a full pack. | A stopped hub starts at 7.14 V typical, **7.43 V at the worst** [calc]. A half-used pack may leave it dark, or let it start and stop again and again. That harms nothing. A running hub carries on with such a pack. **For the staff: "If the hub stays dark or keeps restarting, the battery pack is too low to start it. The hub isn't broken: put a full pack in."** |
 | Do not charge a pack that was left in a stopped hub until you have measured it. | A cell taken below its maker's limit and then charged is a safety risk. Under 5.0 V, set the pack aside. (5.0 V is 2.5 V a cell, the lowest limit read; the rule is the builder's call, UNVERIFIED.) |
 
 ### Records
@@ -169,6 +175,23 @@ blank, and this stage tests the power before any chip is asked to work.**
 - *If not:* switch off. One rail wrong: its regulator and its two feedback resistors (parts.md, "The rails"). All wrong
   that hang on +14V: start at U104.
 
+- *The ±14 V supply has a switch that locks itself off* (U110; parts.md, "The +-14 V converter's switch") when its current stays over about 1.7 A for 5 to 16 ms, or passes about 3 A at all.
+  TP103, TP104 and TP301 to TP304 then all read zero while TP102 and TP105 are good. **Only taking the hub's power away resets it: supply off, wait until
+  TP102 is under 0.5 V, on again.** If it locks again, look for a short on +14 V or -14 V; don't bridge the switch.
+  *For the staff, when a session's hub reports its sensor supply off:* **"Plug in a microphone or the lever and leave it in. If the sensors don't return, take both battery packs out, wait 10 seconds, then put a full one in."** (5 s are enough at the lightest load, calculated: parts.md.) Never short C114, C115 or L102's pad at them: that is the switch's own output (parts.md, D106).
+- **The deliberate short below: on unit 1 only,** and only at TP103. The sheets allow neither short, that of +14 V or that of P14_5V (U110's own output). *+14 V:* U110's output goes to about -0.5 V for some 30 µs, where its sheet allows -0.3 V; damage is unlikely (UNVERIFIED).
+  *P14_5V:* it goes about 6 V below ground for 0.27 µs and may destroy U110 (calculated; at the worst corner -7.6 V, parts.md, "What a short pulls below ground"). **No step makes that one:** keep clips and probes off C114, C115 and L102's pad.
+- *What the hub says then* (once the firmware runs, stage 5, both microphones plugged in): short TP103 to TP106 for a second with a clip, the hub's frames recorded. GPIO16 (R124's end toward the MCU) must go from about 3 V to under 0.2 V and stay there. Every analog channel but the light must read "not measured",
+  reason 2 (channels 0 to 6 and the lever), and stay so; count the wrong samples before it: at most 16 ms of them [sheet]. Sub-slots 11 and 12 must read `0x8000` meanwhile. Note how long both microphones' currents (sub-slot 23) take to fall under 1.0 mA: under 0.6 s [calc], or the hub would take them for proof that the supply is back.
+  Watch both photodiode fibers too: at most one false edge. In the same short, scope D106's cathode, the side with the bar, on a ground spring: not under -0.6 V, and back over -0.3 V within 40 µs (calculated: -0.5 V, 29 µs). Any later value from joystick, tilt, photodiode or lever stops the board for sessions.
+- *If GPIO16 falls but the channels go on well,* the switch has not tripped: its word also falls on harmless reverse current or a sag of +5V0 (parts.md). The hub then marks the channels for 0.6 s with a microphone or a working lever plugged in, 5 s after the line is high again without, and goes on. Note when it happened and what was switched.
+- *And its start under load* (XH-151): switch on ten times at 7.5 V, then ten at 8.4 V, scope on TP103 and TP104. (Not lower: a stopped hub may need up to 7.43 V to start, step 1.2, and under that a failed start says nothing about U110.)
+  **First of all measure the current into the ±14 V converter at each start:** scope R123's end toward U110 (its ILM pin copies the current: 0.36 V for each ampere on 2 kΩ, within 10 %, parts.md) through a 10:1 probe of 10 pF or less, over the first millisecond and over the boost's start. At most 2.6 A are calculated, against a fast trip near 2.9 A, for which the maker gives a typical value only. Over 2.5 A (0.91 V): R123 becomes 1.8 kΩ (parts.md) before any session.
+  Both must come up every time in one rise, -14 V first and +14 V 6 to 14 ms later (it stands near 4 V until then), all within 20 ms. A rail that climbs in steps means the converter's lockout stops it: stop there. Do the
+  ten starts again in stage 5 with every microphone and the lever plugged in.
+- *What the hub shows without -12V_A* (XH-165; stage 5, last of all, and only on a board that may be reworked): the output of -12V_A's regulator lifted, everything else running. Record a run, nothing plugged in, and again with
+  a microphone and with the joystick at -4 V and +4 V. Nothing will be marked. Note where both microphone channels and the joystick stand; that decides whether the firmware can notice it. Put the regulator back and do 1.3 again.
+
 **1.4 Look at the switching spikes.**
 - *Need:* the scope at full bandwidth, a ground spring, no long ground lead.
 - *Do:* probe U104 pin 23 against its nearest ground (XH-078), then TP104, then TP102. Note the peaks, the ripple, and
@@ -256,7 +279,7 @@ Still on the bench supply, 8.4 V and 0.5 A.
   |---|---|
   | 0 | high byte `0x13`, the link format 1.3 |
   | 2, 3 | `0xFFFF`: no unit block yet |
-  | 6 | bay A in mV, within 3 % of the supply less its lead (the 3 % is parts.md's allowance [calc]) |
+  | 6 | bay A in mV, within 3 % of the supply less its lead (the 3 % is parts.md's allowance [calc]). Write the difference down; then the same on bay B in 7. A reading that is too **high** makes "critical" late (XH-163) |
   | 8 | `0x0003`: bay A present and supplying; no USB. Low and critical clear at 8.4 V |
   | 10 | the chip's temperature in 0.1 °C, near the room's or some degrees above (XH-046) |
   | 11, 12 | `0x8333`: threshold 819, the hub's default, as the DAC read it back. `0x8000`: the DAC has not confirmed one (XH-112) |
@@ -386,7 +409,8 @@ Still on the bench supply, 8.4 V and 0.5 A.
   the other pack at 6.6 to 7.2 V. Scope TP101 for some of them. Then `python3 tools/p1_hot_swap.py p1.rec`.
 - *Good:* PASS: at least 100 changes of bay, no frame lost, no reset [target, §13]. TP101 stays above 5.52 V; the
   simulation gives 5.94 V with the other pack at 6.6 V and the greatest load [sim].
-- *Also:* the bay the hub reports must be the one that carries the current. Check with a clamp meter at equal voltages.
+- *Also:* with 0.5 V or more between the packs, the bay the hub reports must be the one that carries the current. With less it may be wrong, and the script may
+  miss or add a change (XH-160): use packs 0.5 V apart for the count. Look with a clamp meter at equal voltages too, and write down what each carries.
 - *If not:* a reset with TP101 above 5.52 V is not the battery path: scope +5V0 and +3V3. Below it: the bulk capacitors
   C105 and C106, or the diode parts. A wrong bay: the firmware's rule needs replacing.
 
@@ -555,7 +579,8 @@ wl-sync's budget waits on it.
   cells recover is UNVERIFIED, and this reading settles it. The pack is not under its maker's limit.
 - *If not:* a pack that recovers past 6.73 V could make a hub start, stop and start again: raise the start voltage before any session.
   A pack that cuts off before the hub does is safe, but set "critical" above it.
-- *Then:* the table replaces the placeholders in the firmware, a normal change with its tests.
+- *Then:* the table replaces the placeholders in the firmware, a normal change with its tests. "Critical" keeps its two voltages beside it (design §9).
+  Read off the run how long the pack took from 7.00 to 6.80 V: too short to fetch a fresh pack, and "low" must come earlier (XH-162).
 
 **5.11 The lever's supply, too high and too low.** Nothing has tested the "too high" comparator before this, not even a simulation.
 - *Need:* 5.6's breakout and potentiometer; the bench supply, its limit at 20 mA. Never over 5.8 V, and mind the polarity: below 0 V breaks U902.

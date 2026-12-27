@@ -80,6 +80,10 @@ MAKER_MODELS = (
 
 # Makers' models that exist but are not used, and why (read 2026-12-19). Each part has a stand-in.
 NOT_USED = {
+    "TPS2553": "the ambient cable's switch, on in every bench: a stand-in of its resistance does",
+    "TPS259474L": "an electronic fuse, on in every bench: a stand-in of its resistance does; whether it lets the converter start is "
+                  "hardware/gen/breaker_start.py's",
+    "TLV809E": "a supervisor, long past its delay in every bench: a stand-in that follows its supply does",
     "LM74700-Q1": "TI's LM74700-Q1 PSpice Transient Model (SNOM667) is encrypted PSpice ($CDNENCSTART), "
                   "which ngspice cannot read",
     "TPS62913": "TI's TPS62913 PSpice Transient Model (SLVMDF8B) is encrypted PSpice ($CDNENCSTART_ADV2); its "
@@ -91,7 +95,7 @@ NOT_USED = {
                 "(SBAM310) is digital I/O only",
     "ESD2CAN24": "not searched for: the stand-in is the data sheet's capacitance and leakage, which is all a bench "
                  "below its 24 V stand-off sees",
-    "1N4004GP, 1N4148W, DFLS140": "not searched for (XH-031, XH-023): generic stand-ins, reverse-biased in every bench",
+    "1N4004GP, 1N4148W, DFLS140, STPS30L30DJF": "not searched for (XH-031, XH-023): generic stand-ins, reverse-biased in every bench",
     "HFBR-1414TZ": "not searched for: the stand-in is a diode fitted to the data sheet's forward voltage",
 }
 
