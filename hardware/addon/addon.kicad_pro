@@ -140,6 +140,10 @@
       },
       {
         "netclass": "RAIL",
+        "pattern": "CELL_EXC"
+      },
+      {
+        "netclass": "RAIL",
         "pattern": "CELL_RTN"
       },
       {

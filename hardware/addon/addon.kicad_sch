@@ -10786,7 +10786,7 @@
 			)
 		)
 	)
-	(global_label "CELL_2V5"
+	(global_label "CELL_EXC"
 		(shape bidirectional)
 		(at 622.3 354.33 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -10924,7 +10924,7 @@
 			)
 		)
 	)
-	(global_label "CELL_2V5"
+	(global_label "CELL_EXC"
 		(shape bidirectional)
 		(at 27.940000000000005 383.54 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -11035,7 +11035,7 @@
 			)
 		)
 	)
-	(global_label "CELL_2V5"
+	(global_label "CELL_EXC"
 		(shape bidirectional)
 		(at 83.82000000000001 383.54 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -11139,7 +11139,7 @@
 			)
 		)
 	)
-	(global_label "CELL_2V5"
+	(global_label "CELL_EXC"
 		(shape bidirectional)
 		(at 139.7 383.54 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -11367,7 +11367,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
-	(global_label "CELL_2V5"
+	(global_label "CELL_EXC"
 		(shape bidirectional)
 		(at 337.82 392.43 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -12250,7 +12250,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
-	(global_label "CELL_2V5"
+	(global_label "CELL_EXC"
 		(shape bidirectional)
 		(at 398.78 425.45 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -13133,7 +13133,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
-	(global_label "CELL_2V5"
+	(global_label "CELL_EXC"
 		(shape bidirectional)
 		(at 454.66 453.39 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -14016,7 +14016,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
-	(global_label "CELL_2V5"
+	(global_label "CELL_EXC"
 		(shape bidirectional)
 		(at 530.86 481.33 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -24228,31 +24228,98 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 27.94 947.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "fda45ac8-a813-5a99-99cc-5c81b4d0cb09")
+		(property "Reference" "R217"
+			(at 29.972 947.42 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "3.3"
+			(at 29.972 949.9599999999999 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 27.94 947.42 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 27.94 947.42 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "RC0603FR-073R3L"
+			(at 27.94 947.42 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 27.94 947.42 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Tolerance" "1%"
+			(at 27.94 947.42 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "b48e2c63-8638-57fb-b1c9-eb136589592e"))
+		(pin "2" (uuid "1a37c004-eaab-5e4d-a677-665914e3bbe8"))
+		(instances
+			(project "addon"
+				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
+					(reference "R217") (unit 1)
+				)
+			)
+		)
+	)
+	(global_label "CELL_2V5"
+		(shape bidirectional)
+		(at 27.94 943.61 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "fc6026ac-85ab-5001-a499-0326d283bb46")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 27.94 943.61 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(global_label "CELL_EXC"
+		(shape bidirectional)
+		(at 27.94 951.2299999999999 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "98d19df5-4b4d-5d7d-a422-967872cc4cc8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 27.94 951.2299999999999 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 27.94 952.5 0)
+		(at 27.94 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "1a37c004-eaab-5e4d-a677-665914e3bbe8")
+		(uuid "dacec382-d0d0-58b6-8b38-8b4dd07fa0a6")
 		(property "Reference" "TP101"
-			(at 29.972 952.5 0)
+			(at 29.972 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "+5V_A"
-			(at 29.972 955.04 0)
+			(at 29.972 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 27.94 952.5 0)
+			(at 27.94 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 27.94 952.5 0)
+			(at 27.94 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "b48e2c63-8638-57fb-b1c9-eb136589592e"))
+		(pin "1" (uuid "6f67db2b-29c4-5596-b543-121b3a2f1ebf"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24263,40 +24330,40 @@
 	)
 	(global_label "+5V_A"
 		(shape bidirectional)
-		(at 27.94 952.5 0)
+		(at 27.94 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "fda45ac8-a813-5a99-99cc-5c81b4d0cb09")
+		(uuid "bbae59a6-01c6-5aa5-8e0a-57fcf2f8074c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 27.94 952.5 0)
+			(at 27.94 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 83.82 952.5 0)
+		(at 83.82 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "98d19df5-4b4d-5d7d-a422-967872cc4cc8")
+		(uuid "b170bb27-72c0-5c84-b1d7-ee91b5bff53d")
 		(property "Reference" "TP102"
-			(at 85.85199999999999 952.5 0)
+			(at 85.85199999999999 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "ADC_VBD"
-			(at 85.85199999999999 955.04 0)
+			(at 85.85199999999999 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 83.82 952.5 0)
+			(at 83.82 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 83.82 952.5 0)
+			(at 83.82 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "fc6026ac-85ab-5001-a499-0326d283bb46"))
+		(pin "1" (uuid "97e953bf-9028-5445-8e1c-c7f3959fa600"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24307,40 +24374,40 @@
 	)
 	(global_label "ADC_VBD"
 		(shape bidirectional)
-		(at 83.82 952.5 0)
+		(at 83.82 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "6f67db2b-29c4-5596-b543-121b3a2f1ebf")
+		(uuid "840ef3db-1bde-5364-96dc-fdf394927252")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 83.82 952.5 0)
+			(at 83.82 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 139.7 952.5 0)
+		(at 139.7 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "bbae59a6-01c6-5aa5-8e0a-57fcf2f8074c")
+		(uuid "2b385e78-e7c5-5279-8908-5ac12be96147")
 		(property "Reference" "TP103"
-			(at 141.732 952.5 0)
+			(at 141.732 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "VREF1"
-			(at 141.732 955.04 0)
+			(at 141.732 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 139.7 952.5 0)
+			(at 139.7 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 139.7 952.5 0)
+			(at 139.7 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "dacec382-d0d0-58b6-8b38-8b4dd07fa0a6"))
+		(pin "1" (uuid "836fbd80-734a-5370-900f-aa723c4368b0"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24351,40 +24418,40 @@
 	)
 	(global_label "VREF1"
 		(shape bidirectional)
-		(at 139.7 952.5 0)
+		(at 139.7 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "97e953bf-9028-5445-8e1c-c7f3959fa600")
+		(uuid "52d60a00-5346-516a-b446-2fbe596a26b8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 139.7 952.5 0)
+			(at 139.7 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 195.58 952.5 0)
+		(at 195.58 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "840ef3db-1bde-5364-96dc-fdf394927252")
+		(uuid "11d8f351-85ed-5520-8f1b-d9fff4ae4f3b")
 		(property "Reference" "TP104"
-			(at 197.61200000000002 952.5 0)
+			(at 197.61200000000002 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "VREF2"
-			(at 197.61200000000002 955.04 0)
+			(at 197.61200000000002 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 195.58 952.5 0)
+			(at 195.58 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 195.58 952.5 0)
+			(at 195.58 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "b170bb27-72c0-5c84-b1d7-ee91b5bff53d"))
+		(pin "1" (uuid "bf0d3bcc-7821-5f0d-8f55-916b91c2d275"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24395,40 +24462,40 @@
 	)
 	(global_label "VREF2"
 		(shape bidirectional)
-		(at 195.58 952.5 0)
+		(at 195.58 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "836fbd80-734a-5370-900f-aa723c4368b0")
+		(uuid "58e78e16-3b20-5c64-911c-f0f45cdc98c5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 195.58 952.5 0)
+			(at 195.58 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 251.46 952.5 0)
+		(at 251.46 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "52d60a00-5346-516a-b446-2fbe596a26b8")
+		(uuid "179b235e-2506-5a1c-bb1f-54c43e0fa560")
 		(property "Reference" "TP105"
-			(at 253.49200000000002 952.5 0)
+			(at 253.49200000000002 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "V2R0"
-			(at 253.49200000000002 955.04 0)
+			(at 253.49200000000002 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 251.46 952.5 0)
+			(at 251.46 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 251.46 952.5 0)
+			(at 251.46 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "2b385e78-e7c5-5279-8908-5ac12be96147"))
+		(pin "1" (uuid "b58f68e0-220b-585b-8843-9c1ce09d7a55"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24439,40 +24506,40 @@
 	)
 	(global_label "V2R0"
 		(shape bidirectional)
-		(at 251.46 952.5 0)
+		(at 251.46 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "bf0d3bcc-7821-5f0d-8f55-916b91c2d275")
+		(uuid "261e835a-a483-5cda-a2ef-54da5c0d0860")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 251.46 952.5 0)
+			(at 251.46 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 307.34 952.5 0)
+		(at 307.34 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "58e78e16-3b20-5c64-911c-f0f45cdc98c5")
+		(uuid "e110d24b-ce2a-5563-a829-c15d4e3b841f")
 		(property "Reference" "TP106"
-			(at 309.37199999999996 952.5 0)
+			(at 309.37199999999996 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "V1R0"
-			(at 309.37199999999996 955.04 0)
+			(at 309.37199999999996 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 307.34 952.5 0)
+			(at 307.34 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 307.34 952.5 0)
+			(at 307.34 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "11d8f351-85ed-5520-8f1b-d9fff4ae4f3b"))
+		(pin "1" (uuid "83da1c9f-ab1b-50d3-932a-948d83154f24"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24483,40 +24550,40 @@
 	)
 	(global_label "V1R0"
 		(shape bidirectional)
-		(at 307.34 952.5 0)
+		(at 307.34 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "b58f68e0-220b-585b-8843-9c1ce09d7a55")
+		(uuid "e3fc4132-d23e-5021-80b4-cfd6e80477ba")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 307.34 952.5 0)
+			(at 307.34 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 363.22 952.5 0)
+		(at 363.22 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "261e835a-a483-5cda-a2ef-54da5c0d0860")
+		(uuid "772deb58-890f-5b4d-ad5e-2fe2382315d0")
 		(property "Reference" "TP107"
-			(at 365.252 952.5 0)
+			(at 365.252 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "SENS_5V"
-			(at 365.252 955.04 0)
+			(at 365.252 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 363.22 952.5 0)
+			(at 363.22 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 363.22 952.5 0)
+			(at 363.22 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "179b235e-2506-5a1c-bb1f-54c43e0fa560"))
+		(pin "1" (uuid "10223b1b-aa0e-5f41-a4d3-21b7a965d032"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24527,40 +24594,40 @@
 	)
 	(global_label "SENS_5V"
 		(shape bidirectional)
-		(at 363.22 952.5 0)
+		(at 363.22 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "83da1c9f-ab1b-50d3-932a-948d83154f24")
+		(uuid "a8ce1efd-a644-591b-ad8e-4d8352883e90")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 363.22 952.5 0)
+			(at 363.22 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 419.1 952.5 0)
+		(at 419.1 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "e3fc4132-d23e-5021-80b4-cfd6e80477ba")
+		(uuid "05f0ab50-bf0b-5595-b47b-3fc95b3697d1")
 		(property "Reference" "TP108"
-			(at 421.132 952.5 0)
+			(at 421.132 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "CELL_3V3"
-			(at 421.132 955.04 0)
+			(at 421.132 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 419.1 952.5 0)
+			(at 419.1 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 419.1 952.5 0)
+			(at 419.1 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "e110d24b-ce2a-5563-a829-c15d4e3b841f"))
+		(pin "1" (uuid "a5c7e21b-c789-5b4f-a3ca-e1019a739949"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24571,40 +24638,40 @@
 	)
 	(global_label "CELL_3V3"
 		(shape bidirectional)
-		(at 419.1 952.5 0)
+		(at 419.1 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "10223b1b-aa0e-5f41-a4d3-21b7a965d032")
+		(uuid "0535f9f9-6706-5194-b875-1f6234513c22")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 419.1 952.5 0)
+			(at 419.1 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 474.98 952.5 0)
+		(at 474.98 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "a8ce1efd-a644-591b-ad8e-4d8352883e90")
+		(uuid "b3c38084-af43-5545-b9cb-ad08acb32ec3")
 		(property "Reference" "TP109"
-			(at 477.012 952.5 0)
+			(at 477.012 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "CELL_2V5"
-			(at 477.012 955.04 0)
+			(at 477.012 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 474.98 952.5 0)
+			(at 474.98 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 474.98 952.5 0)
+			(at 474.98 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "772deb58-890f-5b4d-ad5e-2fe2382315d0"))
+		(pin "1" (uuid "dff41a0c-d7a8-5ad4-a8ed-196965c18c8b"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24615,40 +24682,40 @@
 	)
 	(global_label "CELL_2V5"
 		(shape bidirectional)
-		(at 474.98 952.5 0)
+		(at 474.98 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "a5c7e21b-c789-5b4f-a3ca-e1019a739949")
+		(uuid "b6c3b112-db99-5b03-b97c-e612af9086c0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 474.98 952.5 0)
+			(at 474.98 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 530.86 952.5 0)
+		(at 530.86 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "0535f9f9-6706-5194-b875-1f6234513c22")
+		(uuid "0a68f901-4757-50d8-9647-3abf348cc60a")
 		(property "Reference" "TP110"
-			(at 532.892 952.5 0)
+			(at 532.892 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "CLIPA_REF"
-			(at 532.892 955.04 0)
+			(at 532.892 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 530.86 952.5 0)
+			(at 530.86 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 530.86 952.5 0)
+			(at 530.86 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "05f0ab50-bf0b-5595-b47b-3fc95b3697d1"))
+		(pin "1" (uuid "93bc386b-5f5d-5bf9-9f8d-ff6beae65ad2"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24659,40 +24726,40 @@
 	)
 	(global_label "CLIPA_REF"
 		(shape bidirectional)
-		(at 530.86 952.5 0)
+		(at 530.86 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "dff41a0c-d7a8-5ad4-a8ed-196965c18c8b")
+		(uuid "4909865b-aabd-5df4-b1eb-615d8a177e6a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 530.86 952.5 0)
+			(at 530.86 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 586.74 952.5 0)
+		(at 586.74 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "b6c3b112-db99-5b03-b97c-e612af9086c0")
+		(uuid "79e82592-a96d-5476-98ef-79bf849e1dd0")
 		(property "Reference" "TP111"
-			(at 588.772 952.5 0)
+			(at 588.772 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "+3V3"
-			(at 588.772 955.04 0)
+			(at 588.772 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 586.74 952.5 0)
+			(at 586.74 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 586.74 952.5 0)
+			(at 586.74 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "b3c38084-af43-5545-b9cb-ad08acb32ec3"))
+		(pin "1" (uuid "44a2acdd-be72-560b-a805-2e2b7643d60b"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24703,40 +24770,40 @@
 	)
 	(global_label "+3V3"
 		(shape bidirectional)
-		(at 586.74 952.5 0)
+		(at 586.74 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "93bc386b-5f5d-5bf9-9f8d-ff6beae65ad2")
+		(uuid "36261af8-f77e-5817-b660-5d23681bf8da")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 586.74 952.5 0)
+			(at 586.74 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 642.62 952.5 0)
+		(at 642.62 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "4909865b-aabd-5df4-b1eb-615d8a177e6a")
+		(uuid "f491a16d-94b1-5c70-8e7a-33dc301f8bb6")
 		(property "Reference" "TP112"
-			(at 644.652 952.5 0)
+			(at 644.652 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "A5_GOOD"
-			(at 644.652 955.04 0)
+			(at 644.652 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 642.62 952.5 0)
+			(at 642.62 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 642.62 952.5 0)
+			(at 642.62 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "0a68f901-4757-50d8-9647-3abf348cc60a"))
+		(pin "1" (uuid "f4cccd11-a05f-506a-8f1f-88e4d09dd8a1"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24747,40 +24814,40 @@
 	)
 	(global_label "A5_GOOD"
 		(shape bidirectional)
-		(at 642.62 952.5 0)
+		(at 642.62 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "44a2acdd-be72-560b-a805-2e2b7643d60b")
+		(uuid "8dc93211-fbc6-5722-8401-c98c036e09cb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 642.62 952.5 0)
+			(at 642.62 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 698.5 952.5 0)
+		(at 698.5 980.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "36261af8-f77e-5817-b660-5d23681bf8da")
+		(uuid "b46e1119-c488-5e9f-9f5d-7ab541148cbe")
 		(property "Reference" "TP113"
-			(at 700.532 952.5 0)
+			(at 700.532 980.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "SENS_I_M"
-			(at 700.532 955.04 0)
+			(at 700.532 982.98 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 698.5 952.5 0)
+			(at 698.5 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 698.5 952.5 0)
+			(at 698.5 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "79e82592-a96d-5476-98ef-79bf849e1dd0"))
+		(pin "1" (uuid "7a97ec3a-8031-59db-8f2c-222d24627cd8"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24791,40 +24858,40 @@
 	)
 	(global_label "SENS_I_M"
 		(shape bidirectional)
-		(at 698.5 952.5 0)
+		(at 698.5 980.44 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "f4cccd11-a05f-506a-8f1f-88e4d09dd8a1")
+		(uuid "8b727d10-9f1e-5524-b46c-694cb3890a07")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 698.5 952.5 0)
+			(at 698.5 980.44 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 27.94 972.82 0)
+		(at 27.94 1000.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "8dc93211-fbc6-5722-8401-c98c036e09cb")
+		(uuid "40a04fbe-2a0b-55c4-8ec7-2f4eb1d0e269")
 		(property "Reference" "TP114"
-			(at 29.972 972.82 0)
+			(at 29.972 1000.76 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "CELL_I_M"
-			(at 29.972 975.36 0)
+			(at 29.972 1003.3 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 27.94 972.82 0)
+			(at 27.94 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 27.94 972.82 0)
+			(at 27.94 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "f491a16d-94b1-5c70-8e7a-33dc301f8bb6"))
+		(pin "1" (uuid "ed3fa6de-b529-5aec-8131-75e3a6e1a85d"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24835,40 +24902,40 @@
 	)
 	(global_label "CELL_I_M"
 		(shape bidirectional)
-		(at 27.94 972.82 0)
+		(at 27.94 1000.76 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "7a97ec3a-8031-59db-8f2c-222d24627cd8")
+		(uuid "c7570a64-cd99-59e8-b7a1-4ebc6b67ddf1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 27.94 972.82 0)
+			(at 27.94 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 83.82 972.82 0)
+		(at 83.82 1000.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "8b727d10-9f1e-5524-b46c-694cb3890a07")
+		(uuid "aee07844-f858-5c33-9d80-4fa8d876c8c2")
 		(property "Reference" "TP115"
-			(at 85.85199999999999 972.82 0)
+			(at 85.85199999999999 1000.76 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "ADC_CONVST"
-			(at 85.85199999999999 975.36 0)
+			(at 85.85199999999999 1003.3 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 83.82 972.82 0)
+			(at 83.82 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 83.82 972.82 0)
+			(at 83.82 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "b46e1119-c488-5e9f-9f5d-7ab541148cbe"))
+		(pin "1" (uuid "d2563b8c-8121-56ce-a0e0-4e80056f7d97"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24879,40 +24946,40 @@
 	)
 	(global_label "ADC_CONVST"
 		(shape bidirectional)
-		(at 83.82 972.82 0)
+		(at 83.82 1000.76 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "ed3fa6de-b529-5aec-8131-75e3a6e1a85d")
+		(uuid "63eab194-c7d4-591f-a510-fcf80b852c97")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 83.82 972.82 0)
+			(at 83.82 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 139.7 972.82 0)
+		(at 139.7 1000.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "c7570a64-cd99-59e8-b7a1-4ebc6b67ddf1")
+		(uuid "e293b9c9-b12e-536e-8deb-daf3dbfd9211")
 		(property "Reference" "TP116"
-			(at 141.732 972.82 0)
+			(at 141.732 1000.76 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "ADC_SCLK"
-			(at 141.732 975.36 0)
+			(at 141.732 1003.3 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 139.7 972.82 0)
+			(at 139.7 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 139.7 972.82 0)
+			(at 139.7 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "40a04fbe-2a0b-55c4-8ec7-2f4eb1d0e269"))
+		(pin "1" (uuid "613e826c-e769-5cd9-b038-58880e1798d0"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24923,40 +24990,40 @@
 	)
 	(global_label "ADC_SCLK"
 		(shape bidirectional)
-		(at 139.7 972.82 0)
+		(at 139.7 1000.76 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "d2563b8c-8121-56ce-a0e0-4e80056f7d97")
+		(uuid "a0c2b161-f02d-5399-ab64-1171b55941a4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 139.7 972.82 0)
+			(at 139.7 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 195.58 972.82 0)
+		(at 195.58 1000.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "63eab194-c7d4-591f-a510-fcf80b852c97")
+		(uuid "8781df33-e7a6-5703-8873-9f3b1729bd54")
 		(property "Reference" "TP117"
-			(at 197.61200000000002 972.82 0)
+			(at 197.61200000000002 1000.76 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "ADC_MOSI"
-			(at 197.61200000000002 975.36 0)
+			(at 197.61200000000002 1003.3 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 195.58 972.82 0)
+			(at 195.58 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 195.58 972.82 0)
+			(at 195.58 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "aee07844-f858-5c33-9d80-4fa8d876c8c2"))
+		(pin "1" (uuid "5877fd52-8be9-5873-9549-e9ab581bb282"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -24967,40 +25034,40 @@
 	)
 	(global_label "ADC_MOSI"
 		(shape bidirectional)
-		(at 195.58 972.82 0)
+		(at 195.58 1000.76 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "613e826c-e769-5cd9-b038-58880e1798d0")
+		(uuid "03c838fb-3cde-5ace-b6a7-e41dd3a02007")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 195.58 972.82 0)
+			(at 195.58 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 251.46 972.82 0)
+		(at 251.46 1000.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "a0c2b161-f02d-5399-ab64-1171b55941a4")
+		(uuid "0f06a3b3-4712-52dc-a73c-acfcf303d344")
 		(property "Reference" "TP118"
-			(at 253.49200000000002 972.82 0)
+			(at 253.49200000000002 1000.76 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "ADC_CS"
-			(at 253.49200000000002 975.36 0)
+			(at 253.49200000000002 1003.3 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 251.46 972.82 0)
+			(at 251.46 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 251.46 972.82 0)
+			(at 251.46 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "e293b9c9-b12e-536e-8deb-daf3dbfd9211"))
+		(pin "1" (uuid "34cb986d-cafc-5532-85af-19288aab4b9a"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -25011,40 +25078,40 @@
 	)
 	(global_label "ADC_CS"
 		(shape bidirectional)
-		(at 251.46 972.82 0)
+		(at 251.46 1000.76 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "5877fd52-8be9-5873-9549-e9ab581bb282")
+		(uuid "6f042223-1b3b-5011-900b-c67f2bac9724")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 251.46 972.82 0)
+			(at 251.46 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 307.34 972.82 0)
+		(at 307.34 1000.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "03c838fb-3cde-5ace-b6a7-e41dd3a02007")
+		(uuid "32034147-3275-5fa1-97ed-174a14fbfc89")
 		(property "Reference" "TP119"
-			(at 309.37199999999996 972.82 0)
+			(at 309.37199999999996 1000.76 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "ADC_SDO"
-			(at 309.37199999999996 975.36 0)
+			(at 309.37199999999996 1003.3 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 307.34 972.82 0)
+			(at 307.34 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 307.34 972.82 0)
+			(at 307.34 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "8781df33-e7a6-5703-8873-9f3b1729bd54"))
+		(pin "1" (uuid "de95ef33-7aba-56e8-9f27-942855f2006d"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -25055,40 +25122,40 @@
 	)
 	(global_label "ADC_SDO"
 		(shape bidirectional)
-		(at 307.34 972.82 0)
+		(at 307.34 1000.76 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "34cb986d-cafc-5532-85af-19288aab4b9a")
+		(uuid "3ad862a4-df36-5d90-b05b-bfeea3d31729")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 307.34 972.82 0)
+			(at 307.34 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 363.22 972.82 0)
+		(at 363.22 1000.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "6f042223-1b3b-5011-900b-c67f2bac9724")
+		(uuid "a3e025e7-7c30-59aa-b48e-fac15105432d")
 		(property "Reference" "TP120"
-			(at 365.252 972.82 0)
+			(at 365.252 1000.76 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "AGND"
-			(at 365.252 975.36 0)
+			(at 365.252 1003.3 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 363.22 972.82 0)
+			(at 363.22 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 363.22 972.82 0)
+			(at 363.22 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "0f06a3b3-4712-52dc-a73c-acfcf303d344"))
+		(pin "1" (uuid "077a401d-c0a2-5723-98c2-7e4237c8285b"))
 		(instances
 			(project "addon"
 				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
@@ -25099,77 +25166,33 @@
 	)
 	(global_label "AGND"
 		(shape bidirectional)
-		(at 363.22 972.82 0)
+		(at 363.22 1000.76 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "de95ef33-7aba-56e8-9f27-942855f2006d")
+		(uuid "253d90b2-bb38-591c-a734-3cc686ebc5bd")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 363.22 972.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 419.1 972.82 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "3ad862a4-df36-5d90-b05b-bfeea3d31729")
-		(property "Reference" "TP121"
-			(at 421.132 972.82 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "GND"
-			(at 421.132 975.36 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 419.1 972.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(property "Datasheet" ""
-			(at 419.1 972.82 0)
-			(effects (font (size 1.27 1.27)) (hide yes))
-		)
-		(pin "1" (uuid "32034147-3275-5fa1-97ed-174a14fbfc89"))
-		(instances
-			(project "addon"
-				(path "/9c3cb66f-2b19-5422-87a8-101fab51ff17"
-					(reference "TP121") (unit 1)
-				)
-			)
-		)
-	)
-	(global_label "GND"
-		(shape bidirectional)
-		(at 419.1 972.82 0)
-		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "077a401d-c0a2-5723-98c2-7e4237c8285b")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 419.1 972.82 0)
+			(at 363.22 1000.76 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
 	(text "wl-xmultitap add-on board: the booth's sensors on the hub's J601. Generated by hardware/gen/gen_addon.py."
-		(at 25.4 995.68 0)
-		(effects (font (size 1.27 1.27)))
-		(uuid "a3e025e7-7c30-59aa-b48e-fac15105432d")
-	)
-	(text "The clip's version is not chosen: its parts are not fitted, and no board goes near an animal before the owner decides."
-		(at 25.4 1000.76 0)
-		(effects (font (size 1.27 1.27)))
-		(uuid "253d90b2-bb38-591c-a734-3cc686ebc5bd")
-	)
-	(text "CLIP: version A's parts OR a module at 'clip module', NEVER BOTH: any part of A would be a path around B's barrier."
-		(at 25.4 1005.84 0)
+		(at 25.4 1023.62 0)
 		(effects (font (size 1.27 1.27)))
 		(uuid "74b07a34-af27-5d1e-aea8-5ca91fa78f46")
 	)
-	(text "Never plug this board into an unkeyed J601 (the design, section 0)."
-		(at 25.4 1010.92 0)
+	(text "The clip's version is not chosen: its parts are not fitted, and no board goes near an animal before the owner decides."
+		(at 25.4 1028.7 0)
 		(effects (font (size 1.27 1.27)))
 		(uuid "56266d51-23ea-58e0-af75-9254e6f7eea6")
+	)
+	(text "CLIP: version A's parts OR a module at 'clip module', NEVER BOTH: any part of A would be a path around B's barrier."
+		(at 25.4 1033.78 0)
+		(effects (font (size 1.27 1.27)))
+		(uuid "1ab39c02-9685-5467-93e4-7a22783a2972")
+	)
+	(text "Never plug this board into an unkeyed J601 (the design, section 0)."
+		(at 25.4 1038.86 0)
+		(effects (font (size 1.27 1.27)))
+		(uuid "e18d03bf-6aa7-5e3b-9f3b-5c4f25cf4738")
 	)
 	(sheet_instances
 		(path "/" (page "1"))

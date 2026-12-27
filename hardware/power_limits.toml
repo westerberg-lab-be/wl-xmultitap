@@ -308,6 +308,10 @@ loads = [{ pins = ["U108.1", "U108.3"], gnd = [], ma = 80.0, why = "the cells' r
 [addon.rail.CELL_2V5]
 source = ["U108.5"]
 limit_ma = 80
+loads = [{ pins = ["R217.1"], gnd = [], ma = 80.0, why = "a socket's cable shorted", from = "CELL_EXC" }]
+[addon.rail.CELL_EXC]
+source = ["R217.2"]
+limit_ma = 80
 loads = [
   { pins = ["J104.1"], gnd = ["R127.2"], ma = 12.6, why = "two bridges, 402 ohm" },
   { pins = ["J105.1"], gnd = ["R127.2"], ma = 80.0, why = "the other socket's cable shorted; back through R127" },
