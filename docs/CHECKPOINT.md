@@ -59,7 +59,7 @@ After any change of a board or a part, run `gen_fab.py` and `assembly_drawing.py
 
 ## What is next
 1. The rename: once merged, the GitHub repository's new name, then the registry's entry (XH-001).
-2. The replacements for parts without stock (XH-142).
+2. The PI's choice for each part without stock (XH-142; the table at the top of the order sheet, stock and prices of 2026-12-27). The hub's 3.3 V regulator has no proven replacement yet.
    Then, before the order: [order-2026-12.md](hardware/order-2026-12.md). The PI approved its terms on 2026-12-25; he sees the price before anything is paid. Open: two
    10-minute checks in the lab (S1, S4) and PCBWay's sources (S3). The battery cable's joints (XH-117) come before any battery. The front panel comes later, in its own order
    (XH-118), after its connectors (XH-104) and the case (XH-084) are in hand.

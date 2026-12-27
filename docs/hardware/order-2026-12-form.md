@@ -2,6 +2,8 @@
 
 Ready to copy, one block for each of the three order lines. **Nothing has been sent.** The files to upload, with their marks, and the form's
 settings are in [order-2026-12.md](order-2026-12.md); the source of each note is `hardware/<board>/fab/README.md`.
+Written for the hub as repaired on 2026-12-26, `amb` revision B and `air` of 2026-12-25; read again on 2026-12-27. **Not to be sent yet:** the owner has still to decide on the parts
+without stock, and part 4 then changes with the parts lists. Before paying, a person checks the preview as the order sheet's part 1 says.
 
 ## 1. Hub
 
@@ -21,10 +23,13 @@ edge; no rail or panel neighbor there.
 ASSEMBLY.
 - C707, C708, C709, C720, C721 and C722 are bipolar electrolytics, marked BP on the drawing: no polarity.
 - R812 and R817 are drawn but not fitted, and are on no list.
-- Pin 1 or the cathode of every directional part is on the assembly drawing. Please send photographs of D103, D104 and D105 before reflow.
+- Pin 1 or the cathode of every directional part is on the assembly drawing. Please send photographs of D101 to D106
+  and U110 before reflow.
 - The five BNC sockets J801 to J805 are Amphenol RF 31-5431, not 031-5431-10RFX: that one does not fit our front panel.
 - Pack the loose nuts and washers of the five BNC sockets (31-5431) with the boards.
 - The RP2354A (order code SC1511-A4) stays blank. No programming and no function test.
+
+NO PART IS ON THE BOTTOM SIDE. If your preview or placement file shows one there, please stop and ask us.
 
 PARTS. You may buy a part from any authorized distributor of its maker, not only from the one you use first.
 A line marked "Substitutes: Yes" may be replaced by a part with the same description.
@@ -49,6 +54,8 @@ ASSEMBLY.
 - U104 and U105 (TLA2024) have no visible leads: please send an X-ray, or a photograph from the side.
 - R121 and R122 are drawn but not fitted, and are on no list.
 
+NO PART IS ON THE BOTTOM SIDE. If your preview or placement file shows one there, please stop and ask us.
+
 PARTS. You may buy a part from any authorized distributor of its maker, not only from the one you use first.
 A line marked "Substitutes: Yes" may be replaced by a part with the same description.
 A line marked "Substitutes: No" is protected: do not replace it, not even with a similar part number, before we have agreed in writing.
@@ -70,6 +77,8 @@ ASSEMBLY. U101 (HDC3120) has an open humidity sensor in its top.
 - No-clean solder paste only. Do not wash this board, no ultrasonic cleaning, no conformal coating, nothing on the sensor's opening.
 - One reflow. Pack in a metallic anti-static bag, not polyethylene.
 - Pick-up nozzle: inside diameter 0.915 to 1.875 mm, so that it does not touch the sensor.
+
+NO PART IS ON THE BOTTOM SIDE. If your preview or placement file shows one there, please stop and ask us.
 
 PARTS. You may buy a part from any authorized distributor of its maker, not only from the one you use first.
 A line marked "Substitutes: Yes" may be replaced by a part with the same description.
