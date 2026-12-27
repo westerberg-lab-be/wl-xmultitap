@@ -231,7 +231,7 @@ def drops(cu: Copper, spec: dict, res: Result, gnd: list[tuple]) -> None:
         if top > lim["rise_c"]:
             res.faults.append(f"{name}: copper {top:.0f} degC over the board, limit {lim['rise_c']:g}")
         src = np.mean([u for p in r["source"] for u in cu.volts(mesh, v, p)])
-        ref = regulator_ground(cu, r["source"][0], spec["return"]["nets"])
+        ref = regulator_ground(cu, r["source"][0], spec.get("return", {}).get("nets", ["GND", "AGND"]))
         for x in r["loads"]:
             fall = max(((src - u) * (1 if total > 0 else -1), p) for p in x["pins"] for u in cu.volts(mesh, v, p))
             rise = 0.0
