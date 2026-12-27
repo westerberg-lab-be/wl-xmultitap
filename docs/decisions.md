@@ -100,3 +100,9 @@ Asked about replacement parts, the PI answered: "Yes, all eight (Recommended)". 
 
 Asked for someone to compare the network socket with its drawing and to measure the box's place, he answered: "find a way to do it yourself please." Both are
 answered from other sources and by leaving the place open: [check-network-socket.md](hardware/check-network-socket.md), [check-box-place.md](hardware/check-box-place.md).
+
+## The add-on board, 2026-12-27
+- **No chair motion** on it: no accelerometer, input or socket (the PI, through wl-xspectator; wl-xtilt's box has that job).
+- **The pulse clip keeps a plug type of its own,** an exception to the lab's connector rule, so it can't be plugged into a socket that carries 5 V. The PI: "Own plug type (Recommended)". The part stays open until the clip's circuit is judged.
+- **The rear panel becomes a circuit board,** like the front, so no socket's shell touches the case. The PI: "Yes, circuit board (Recommended)".
+Engineering choices under that, not his words ([the design](superpowers/specs/2026-12-25-addon-board-design.md), section 3): one contact layout for all M12 sockets, two sockets for the chair's cells, the probe's own thermocouple plug kept.

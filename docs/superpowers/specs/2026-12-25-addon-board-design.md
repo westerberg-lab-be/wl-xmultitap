@@ -1,17 +1,17 @@
 # The add-on board for the booth sensors — design on paper
 
-**Status:** DRAFT, 2026-12-25. Nothing is drawn, ordered or measured. The board is drawn after the sensors' bench tests (section 9).
+**Status:** DRAFT, 2026-12-25, revised 2026-12-27: no chair motion (the PI), sockets by the lab's connector rule, the chair cells' switch. Nothing is drawn, ordered or measured. Drawing may start; **no board is ordered before the sensors' bench tests are in** (section 9), and the clip's version stays open.
 
 Marks: **DATA SHEET**; **ARITH**, calculated (`python3 tools/addon_board.py` prints it); **[call]**, this draft's choice; **UNVERIFIED**, not read at its source; **‡**, rests on the HCNR201's sheet, which a person must read first (section 7). No figure here is a measurement.
 
 ## Summary
 
-- **Two ADS8332 converters** give 16 inputs on J601's one SPI, each converted 6,250 times a second. A command chooses which seven go out as channels 9 to 15, each with the identity of its source.
+- **Two ADS8332 converters** give 16 inputs on J601's one SPI, each converted 6,250 times a second. Thirteen are used. A command chooses which go out as channels 9 to 15, each with the identity of its source; four do by default, and three places are free.
 - **Only +5V_A and +3V3 are used;** the hub's ±12 V stay off the board. No one shorted sensor cable can pull down a rail of the hub.
-- **Power:** 0.69 W. At a 2 W hub, a pack's 20.0 h become 14.9 h.
+- **Power:** 0.68 W. At a 2 W hub, a pack's 20.0 h become 14.9 h.
 - **The clip near the animal is worked out twice** (section 7): A, from the hub; B, on its own battery behind an optocoupler. A qualified person judges; the owner chooses.
 - **The hub's expansion header becomes a keyed one** before the hub is ordered (section 0).
-- **Parts:** $145.11 with A, $193.44 with B, without the bare board, passives, rear panel, cables or sensors.
+- **Parts:** $108.58 with A, $156.91 with B, without the bare board, passives, rear panel, M12 sockets, cables or sensors.
 
 ## 0. What the header gives
 
@@ -29,28 +29,29 @@ From `hardware/gen/sheet_panel.py`, `hardware/spice/gen_benches.py` and the desi
 
 | Rail | Regulator, rating | Hub now | Room | Add-on, typical / greatest | Cost at the pack |
 |---|---|---|---|---|---|
-| +3V3 | TLV70233, 300 | 129.5 | 73 | 25.5 / 27.3 | 5.9 mW per mA |
-| +5V_A | TPS7A4901, 150 | 25.2 | 125 | 24.8 / 30.2 | 21.9 mW per mA |
+| +3V3 | TLV70233, 300 | 129.5 | 73 | 25.4 / 27.3 | 5.9 mW per mA |
+| +5V_A | TPS7A4901, 150 | 25.2 | 125 | 24.4 / 29.5 | 21.9 mW per mA |
 | ±12V_A | — | 62.4 and 31.4 | not used | 0 | — |
 
 Room is the lower of the rating and the heat limit (125 °C junction, 40 °C air [call]), less the hub's load. The cost uses the bench file's converter efficiencies, 0.75 and 0.85 (UNVERIFIED). The boost converter would carry at most 128 mA (ARITH) of about 200 mA (its sheet's front page; its curves were not read closely).
 
 **Since 2026-12-27 the hub's 3.3 V regulator is a TLV70233**, which sheds heat worse (249 °C/W, SLVSAG6D p.4, instead of 187). In use the add-on still fits. **A shorted
-chair-cell cable no longer does:** with it +3V3 carries 237 mA, and the formula gives about 140 °C, 125 allowed. Feed the cells' switch from the header's +5 V, or limit it lower, before this board is drawn (XH-167).
+chair-cell cable would not** behind a switch that stays on: 211 mA and about 128 °C by the formula, 125 allowed. So the cells' switch is a **TPS22941** (SLVS832D p. 3 to 5, read 2026-12-27): the same limit, 40 to 80 mA, but
+it switches off after 5 to 20 ms and tries again after 40 to 160 ms. +3V3 then carries 211 mA for at most 20 ms, under the regulator's 300, and 158 mA on average: about 106 °C (ARITH, to be measured with a cable shorted). Its ON pin is active low, unlike the TPS22943's.
+The cells stay on +3V3: from +5V_A they would cost 0.40 W more, and a shorted cable would ask 161 mA of a regulator rated 150 (ARITH).
 
 **A shorted cable** (greatest current, DATA SHEET or ARITH):
 
 | Socket | Limited by | Shorted | Room |
 |---|---|---|---|
 | Lever force and breath pressure | one TPS22943 switch for both, from +5V_A | 80 mA, one or both | 125 |
-| Chair cells | a TPS22943 before their regulator, from +3V3 | 80 mA | **73: too much, XH-167** |
-| Chair motion | 470 Ω before its regulator, from +3V3 | 7 mA | 73 |
+| Chair cells, both sockets | one TPS22941 before their regulator, from +3V3 | 80 mA for 20 ms at most, 27 on average | 73 |
 | Clip, version A | its resistors | 7 mA | 125 |
 | Probe, trial | no supply on the socket | — | — |
 
 With that short, +5V_A carries at most 135 mA of 150 and its regulator reaches about 116 °C (ARITH). The shared switch costs no accuracy; its price is that one shorted cable makes both sensors not measured.
 
-**Battery** (ARITH, from the design's own "about 20 h" at 2 W, so 40 Wh; with version A): 0.69 W takes a 2 W hub from 20.0 to 14.9 h, and a 1.5 W hub from 26.7 to 18.2 h.
+**Battery** (ARITH, from the design's own "about 20 h" at 2 W, so 40 Wh; with version A): 0.68 W takes a 2 W hub from 20.0 to 14.9 h, and a 1.5 W hub from 26.7 to 18.3 h.
 
 ## 1. The converter
 
@@ -73,7 +74,7 @@ With that short, +5V_A carries at most 135 mA of 150 and its regulator reaches a
 | Pulse | 6,250 | 0.418, 0.418, 0.419 | ±0.03 ms | 0.56 ms | 0.04 ms | **1.02 ms ± 0.03** |
 | Breath, probe | 6,250 | 0.618, 0.618, 0.618, and 0.11 for its amplifier | ±0.06 ms | 0.56 ms | 0.04 ms | **1.32 ms ± 0.06** |
 | Chair force | 6,250 | as pulse, and 0.03 for its amplifier | ±0.03 ms | 0.56 ms | 0.04 ms | **1.05 ms ± 0.03** |
-| Breath pressure, lever force, chair motion | 6,250 | as pulse | ±0.03 ms | 0.56 ms | 0.04 ms | **1.02 ms ± 0.03** |
+| Breath pressure, lever force | 6,250 | as pulse | ±0.03 ms | 0.56 ms | 0.04 ms | **1.02 ms ± 0.03** |
 
 The amplifiers' share comes from the INA188's typical bandwidth, 1.5 kHz at a gain of 1,000; its sheet gives no limits, so ±20 % of it is in the spread [call].
 
@@ -94,7 +95,7 @@ The amplifiers' share comes from the INA188's typical bandwidth, 1.5 kHz at a ga
 | Converter input | Source |
 |---|---|
 | 1 | Lever force |
-| 2, 3, 4 | Chair motion X, Y, Z |
+| 2, 3, 4 | None: tied to AGND through 1 kΩ. A reading there tests the converter [call] |
 | 5 | Pulse |
 | 6 | Breath, probe |
 | 7 | Breath, pressure |
@@ -104,16 +105,17 @@ The amplifiers' share comes from the INA188's typical bandwidth, 1.5 kHz at a ga
 | 15 | Version A: the clip's current. Version B: its battery flag |
 | 16 | Supply current of the four chair cells |
 
-Inputs 1 to 13 have the filter of section 1; 14 to 16 are slow monitors with one resistor and capacitor.
+Inputs 1 and 5 to 13 have the filter of section 1; 14 to 16 are slow monitors with one resistor and capacitor.
 
-**Setting [call]:** the command SOURCES (the next free opcode, 5) maps sources to channels 9 to 15, one 5-bit chunk each: nine chunks in all, 180 µs. The default is lever force, pulse, breath (probe), chair X, Y, Z, and the chair cells' sum. The pressure sensor or a trial input takes another's place.
+**Setting [call]:** the command SOURCES (the next free opcode, 5) maps sources to channels 9 to 15, one 5-bit chunk each: nine chunks in all, 180 µs. The default is lever force, pulse, breath (probe) and the chair cells' sum on channels 9 to 12, and "none" on 13 to 15: the pressure sensor and the trial inputs go there and push nothing out. A channel set to "none" sends `0x8000` with a reason of its own, "no source chosen", numbered with wl-sync in v1.4 (XH-164).
+**Still two converters:** thirteen inputs remain, and one chip has eight.
 
 **So that a wrong setting cannot pass one sensor for another:**
 
 1. Each channel sends a **source number** and scale in the reserved slow words 45 to 63. "None" is not 0. A decoder names the channel from this word, never from its place.
 2. **At a change** the hub sends `0x8000` on that channel from the change until its new source word has gone out at least once (each word comes every 1.28 ms). The sync box holds "not measured" until it has read that word, and draws no line across the change. If the frame with the word is lost, it waits for the next one [call].
 3. The firmware checks TAG and chip against the map in every frame; a mismatch is not measured, reason 4.
-4. Every sensor's plug differs (section 3).
+4. A plug in the wrong socket reads as not measured, or cannot go in (section 3).
 
 **The command (agreed with the sync box's session, except where marked [call]):**
 
@@ -121,7 +123,7 @@ Inputs 1 to 13 have the filter of section 1; 14 to 16 are slow monitors with one
 - **After a hub restart** the hub is back on its default. The box sends the session's choice again as soon as the link is up. Until the source words match that choice, the box holds the channels at not measured [call].
 - **Acknowledgment**, in slow word 13, whose two result bits are all taken: an unknown source, or one source on two channels, gives result 1, "bad check", as SLOW_BUS does for its mode 0 [call]. A hub older than v1.4 gives 2, "unknown opcode". A refusal changes nothing, and the source words show the map in force. A source with no sensor plugged in is accepted and reads not measured, reason 1.
 
-**At the 12.5 MBd fallback** channels 9 to 15 are off. The frame has no room even for their `0x8000`, so slow words 26 to 28 flag them not measured with a new reason, 9, "not carried at this line rate" [call], and the box holds their outputs at not measured.
+**At the 12.5 MBd fallback** channels 9 to 15 are off. The frame has no room even for their `0x8000`, so slow words 26 to 28 flag them not measured with a new reason, "not carried at this line rate" [call] (its number is settled with wl-sync in v1.4: this draft's 9 is also XH-164's), and the box holds their outputs at not measured.
 
 **The longer frame** (14 bytes more, 5.6 µs) takes the joystick's delay through the box from about 76 to 82 µs, against its target of 100 (the box's figures). All this makes link format v1.4, a minor version.
 
@@ -135,7 +137,6 @@ Inputs 1 to 13 have the filter of section 1; 14 to 16 are slow monitors with one
 | Pulse clip | 0.3 to about 3 V, resting near 1.6 V | section 7 | 7 or 8 µV in 50 Hz | section 7 |
 | Breath pressure, SDP816 | 10 to 90 % of supply | × 0.80, buffer | below the sensor's own 0.5 mV | 0 to 5.1 V |
 | Breath probe, IT-18 | about 41 µV/°C | INA188, gain 1,003, mid-supply | 106 nV in 20 Hz, 2.6 m°C | ±1.9 mV, about ±44 °C |
-| Chair motion, ADXL354 (figures from a public copy of its sheet, not from its maker) | 0.4 V/g around 0.9 V | buffer × 2 | below the sensor's own | about ±2 g |
 | Chair force, four 50 kg cells | 10.2 µV/N each at 2.5 V | INA188 each, gain 251 | 15 mN in 20 Hz, the sum | rated 490 N each; clips near 625 N |
 | Trial inputs | 0 to 5 V | × 0.80, buffer | 7 µV in 50 Hz | 0 to 5.1 V |
 
@@ -148,7 +149,41 @@ The noise leaves out supplies, cable pick-up and the sensor. The bridges' amplif
 - **Protection:** at least 63 kΩ (10 kΩ for the probe, 1 kΩ for the cells) in series, low-leakage clamps (BAV199) and a transient suppressor at each socket. With the limited supplies this also covers hot-plugging. Each socket's shield goes only to its own return, by the hub's rule.
 - **Cable:** up to 2 m [call], shielded; the IT-18 has its own 1.0 m lead, and the cells' 0.35 m leads end in a junction box on the chair.
 
-**Sockets, none of which accepts another's plug:** clip, Hirose HR30 6-way (the lever's is the larger 12-way); force, M12 B-coded 5; pressure, M12 D-coded 4; motion, M12 A-coded 8; cells, 15-way D-sub; trial, M12 X-coded 8; probe, miniature type T. The clip's mating plug, HR30-6P-6P(31), showed no stock.
+### Sockets
+
+By the lab's rule of 2026-12-27 (one connector type per job): **sensors on M12, A-coded, 8-pole.** The network types drawn before (X- and D-coded) are gone. Two exceptions:
+
+- **The clip keeps a plug that fits no other socket on the hub** (the PI, 2026-12-27), so it can never reach another sensor's 5 V. Drawn as Hirose HR30, 6-way; the hub's lever leaves that family. The part is not final: version B needs a plastic socket rated for its barrier (section 7), and the HR30's mating plug, HR30-6P-6P(31), showed no stock.
+- **The breath probe keeps its miniature type T plug [call]:** it comes on the probe's own lead, and contacts of another metal would add thermocouples of their own.
+
+**All M12 plugs of this kind fit each other, so the contacts make a mix-up harmless and visible:** supply and return lie on the same contacts everywhere, and each sensor's signal on its own. The lever's column is wl-xcon's proposal for the hub's front panel, to be checked again once that is on `main`.
+
+| Contact | Lever force | Breath pressure | Cells (two sockets) | Trial | Hub's lever |
+|---|---|---|---|---|---|
+| 1 | supply, 5 V | supply, 5 V | supply, 2.5 V | empty | supply, 5 V |
+| 2 | empty | signal | signal, first cell + | signal, radar 1 | supply sense |
+| 3 | empty | empty | signal, first cell − | empty | presence |
+| 5 | empty | empty | signal, second cell + | empty | signal |
+| 7 | signal | empty | signal, second cell − | signal, radar 2 | empty |
+| 4, 6 and 8 | return | return | return | return | return |
+
+**A plug in the wrong socket** (from the circuit, to be tried on the first unit):
+
+| Plug | In the socket of | What the hub sees |
+|---|---|---|
+| Force, pressure, lever | another of these three | the signal contact is open or at the supply, or presence is open: not measured |
+| Force, pressure, lever | cells | an open cell wire: that amplifier at a rail, not measured |
+| Cells | force | about 2.5 V, **a believable force**, but input 14 rises from 66 to about 550 mV. **So the firmware checks input 14 against an upper limit too:** not measured |
+| Cells | pressure | about 2.5 V, and input 14 about 25 mV above its healthy sum †; the same check, the narrowest here |
+| Cells | hub's lever | the sense wire at 2.5 V instead of 5: its fault line, not measured |
+| Cells, first pair | second pair | the sum is right; a dead cell is named wrongly |
+| Trial (radar, own battery) | force, pressure | a voltage in the band, but no sensor current on input 14: not measured |
+| Trial | hub's lever | presence and position open: not measured |
+| Any sensor | trial | no supply there. **A trial input has no check of its own** and shows some level |
+
+- **The chair cells need ten wires,** so they take two sockets of two cells each. One pulled plug ends the sum (reason 1 or 2).
+- **Parts:** the lab's proposed socket is Phoenix 1419690, a panel part with 0.5 m leads. So the board carries keyed JST XH headers and does not depend on which socket is chosen. Different pole counts, or labels where two are equal, keep the inside plugs apart.
+- **Shields:** ready-made M12 cables join the shield to the plug's shell. The shell then goes by a lug to its own sensor's return at the socket, and touches nothing else: not the rear panel's copper, not the case, and nothing at the sensor. The hub's lever is proposed the same way. For the clip, section 7 rules.
 
 ## 4. When a sensor is missing or broken
 
@@ -159,13 +194,10 @@ Limits are ARITH from data sheets; the readings marked † must be measured firs
 | Lever force | Signal cut, unplugged, supply cut or shorted: 0 V. Shorted to supply: about 5 V. **Ground cut:** the output may sit near 4.4 V †, inside the band, but its current on input 14 is gone | 1 or 2 | A drift inside 0.3 to 4.9 V |
 | Breath pressure | As lever force; the valid band is 10 to 90 % of the supply | 1 or 2 | Blocked, wet or slipped tube: reads as no breath |
 | Pulse | Section 7 | 1 or 2 | Off the ear: mid-level and noise. Only a missing rhythm shows it |
-| Chair motion | Output cut: 0 V. Supply off or ground cut: outputs off band †. Total not near 1 g at rest: swapped or shorted axes | 1, 2 or 8 | A small gain error |
 | Chair cells | Signal wire cut: amplifier at a rail. Excitation wire cut: input 16 falls by 31 of 124 mV, and the cell that went to zero is the one | 2 | Signal wires shorted together: reads as no load; flagged only as "too light" against the empty chair (reason 8) |
 | Breath probe | Cut or unplugged: 10 MΩ on the lead's side of the series resistors pulls the amplifier to a rail | 1 or 2 | Shorted lead: reads the short's temperature, a flat line |
 
-**Input 14** reads the voltage across two small resistors in the return wires, 22 Ω for force and 4.7 Ω for pressure, added: about 66 mV and 18 to 26 mV before adding. The sizes differ so that the step tells which current is gone. The 66 mV shifts the force reading by a constant.
-
-**The accelerometer proposal:** the total of 1 g at every start. The header has no spare line to switch the chip's self-test, so that is a bench tool only.
+**Input 14** (checked on both sides, section 3) reads the voltage across two small resistors in the return wires, 22 Ω for force and 4.7 Ω for pressure, added: about 66 mV and 18 to 26 mV before adding. The sizes differ so that the step tells which current is gone. The 66 mV shifts the force reading by a constant.
 
 **The lever stays as decided by the owner.** Position keeps the hub's own input and "pressed"; force takes a place here. A swap is not better: a good force cell may rest at 0.30 V and reach 4.9 V, outside that input's window of 7 to 93 %, and would read as not measured.
 
@@ -305,20 +337,19 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
 ## 8. Place, heat and cables
 
 - **Place [call]:** a board of about 200 × 40 mm stands behind the hub's board, in the 38 mm between it and the rear panel. The fit, with sockets reaching inward and the status light and USB cover there, must be checked in a drawing.
-- **Cables:** seven sockets through the **rear** panel, as the front is full. The rear is stock 2 mm aluminum; it becomes a circuit-board panel like the front, with copper-free rings, so no shield touches the case. The one bond stays at H301.
+- **Cables:** seven sockets through the **rear** panel, as the front is full: five M12, the clip's and the probe's. The rear is stock 2 mm aluminum; **it becomes a circuit-board panel like the front (the PI, 2026-12-27)**, with copper-free rings at least 23 mm wide for the M12 sockets, so no shield touches the case. Five such rings take 115 mm side by side (ARITH). The one bond stays at H301.
 - **Order:** clip and probe at one end, away from the USB cover and J601's clocks. Version B adds the battery holder.
-- **Heat:** 0.69 W in a closed case. The hub's +3V3 regulator reaches about 89 °C at full load (ARITH), under its 125 °C.
+- **Heat:** 0.68 W in a closed case. The hub's +3V3 regulator reaches about 106 °C at full load (ARITH), under its 125 °C.
 
 ## 9. What the bench tests must answer first
 
-The sensors' plan (tests A to H) covers signals and noise, but no broken wires. **To add**, items 1 and 2 first:
+The sensors' plan (tests A to H) covers signals and noise, but no broken wires. **To add**, item 1 first:
 
 1. **Clip, at 3.1 V and 3.3 V**, not only at 5 V: is its light and signal enough? Its current worn, idle and in the dark; current and output with each wire cut, each pair shorted, and unplugged; its highest and lowest healthy output; how long a knock holds it at a limit; how its output falls after power goes.
-2. **Accelerometer:** all three outputs with each wire cut, each pair shorted, supply off, and ground cut; the total at rest over a day.
-3. **Force and pressure:** zero and full scale of the force cell, unit by unit, against 0.3 and 4.9 V; for both, the output and current with the **ground wire cut**, and whether input 14's step stays clear over units.
-4. **Chair cells:** each cell's load from the empty chair, which sets "too light"; the weight of chair and animal; the noise at **2.5 V**, not only at 5 V.
-5. **Probe and pressure:** the probe's plug, resistance and swing in front of a nostril; the pressure with a blocked and a wet tube.
-6. **Hub:** core 0's time with 16 channels (XH-044); rail noise with 25 mA on +3V3 and 25 mA on +5V_A; the real pack hours.
+2. **Force and pressure:** zero and full scale of the force cell, unit by unit, against 0.3 and 4.9 V; for both, the output and current with the **ground wire cut**, and whether input 14's step stays clear over units.
+3. **Chair cells:** each cell's load from the empty chair, which sets "too light"; the weight of chair and animal; the noise at **2.5 V**, not only at 5 V.
+4. **Probe and pressure:** the probe's plug, resistance and swing in front of a nostril; the pressure with a blocked and a wet tube.
+5. **Hub:** core 0's time with 16 channels (XH-044); rail noise with 25 mA on +3V3 and 25 mA on +5V_A; the real pack hours.
 
 ## 10. Parts (DigiKey, one piece, read 2026-12-25)
 
@@ -328,22 +359,16 @@ The two after `MPJ-T-F` are version A's; the last ten are version B's.
 |---|---|---|---|
 | `ADS8332IPW` | 2 | 23.02 | 321 |
 | `INA188IDR` | 5 | 5.01 | 8,673 |
-| `MCP6004-I/ST` | 4 | 0.53 | 2,131 |
+| `MCP6004-I/ST` | 3 | 0.53 | 2,131 |
 | `REF3440TIDBVR` | 1 | 4.32 | 3,862 |
-| `TPS22943DCKR` | 3 | 1.41 | 18,255 |
+| `TPS22943DCKR` | 2 | 1.41 | 18,255 |
 | `TPS3839K50DBZR` | 1 | 0.53 | 1,829 |
 | `LP5907MFX-2.5/NOPB` | 1 | 0.89 | 13,955 |
-| `LP5907MFX-3.0/NOPB` | 1 | 0.74 | 13,899 |
 | `BAV199LT1G` | 18 | 0.16 | 422,504 |
 | `PESD2CANFD24V-TR` | 10 | 0.44 | 43,227 |
 | `BHR-12-VUA` | 1 | 0.61 | 4,442 |
 | `FCS-12-SG` | 2 | 0.43 | 10,266 |
 | `HR30-6R-6S(71)` | 1 | 11.76 | 1,508 |
-| `54-00348` | 1 | 5.51 | 439 |
-| `54-00374` | 1 | 5.30 | 460 |
-| `MSAS-08PFFR-SF7003` | 1 | 9.49 | 930 |
-| `171-015-203L001` | 1 | 2.29 | 3,011 |
-| `54-00396` | 1 | 11.26 | 1,801 |
 | `MPJ-T-F` | 1 | 5.71 | 2,970 |
 | `LM4040B41IDBZR` | 1 | 0.84 | 29,583 |
 | `BZT52C5V1-TP` | 2 | 0.14 | 48,611 |
@@ -358,7 +383,7 @@ The two after `MPJ-T-F` are version A's; the last ten are version B's.
 | `BX0013/1` | 1 | 28.07 | 120 |
 | `LR6XWA/BXU` | 3 | 0.49 | 895,891 |
 
-**Common $143.99; A adds $1.12, total $145.11; B adds $49.45, total $193.44.** UNVERIFIED: every figure of the HCNR201, MEJ2S0505SC, suppressor, BAV199, zeners, fuse, VO617A, BSS84, holder and connectors. Not priced: bare board, passives, rear panel, mating plugs, cables, assembly.
+**Common $107.46; A adds $1.12, total $108.58; B adds $49.45, total $156.91.** UNVERIFIED: every figure of the HCNR201, MEJ2S0505SC, suppressor, BAV199, zeners, fuse, VO617A, BSS84, holder and connectors. **The five M12 sockets come on top:** about $126 at $25.18 each (Phoenix 1419690, RSP Supply's page, 2026-12-27; not yet a lab standard). `TPS22941DCKR` (one) and the JST XH headers were not looked up at DigiKey. The counts of `BAV199LT1G` and `PESD2CANFD24V-TR` are the first draft's, a little high now. Not priced: bare board, passives, rear panel, mating plugs, cables, assembly.
 
 ## 11. Open questions
 
@@ -366,8 +391,8 @@ The two after `MPJ-T-F` are version A's; the last ten are version B's.
 
 1. **The clip:** A or B, after a qualified person has read section 7.
 2. **Hours:** is about 14.9 h on a pack, instead of 20, enough?
-3. **The rear panel:** may it become a circuit board with seven sockets?
+Settled 2026-12-27: the clip's plug is of its own kind, and the rear panel becomes a circuit board ([decisions.md](../../decisions.md)).
 
 **For the sensors' session:** does the clip give enough signal at 3.1 V? Settled: relative breath temperature, one summed chair force with a dead cell flagged, nothing above 100 Hz, the radar on its own battery.
 
-**Not checked:** the ADXL354's figures were read from an older public copy of its data sheet, not from its maker; the type T slope and the IT-18's plug are UNVERIFIED; no circuit was simulated; the battery's capacity and the clip's current at 3 V are assumed.
+**Not checked:** the type T slope and the IT-18's plug are UNVERIFIED; no circuit was simulated; the battery's capacity and the clip's current at 3 V are assumed.

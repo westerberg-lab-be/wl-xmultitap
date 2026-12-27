@@ -43,7 +43,10 @@ def test_no_shorted_cable_takes_a_rail_down():
     limit = 80.0  # mA, TPS22943 at most (SLVS832D)
     assert limit + ab.addon_load("+5V_A", 2) < ab.room("+5V_A")
     assert ab.junction_c("+5V_A", ab.hub_load("+5V_A") + ab.addon_load("+5V_A", 2) + limit) < ab.TJ_MAX
-    assert limit + ab.addon_load("+3V3", 2) > ab.room("+3V3")  # XH-167: open since the hub's regulator is a TLV70233
+    # The chair cells' switch retries (TPS22941): the regulator's rating holds while it conducts, its heat on the average.
+    peak, mean = ab.cell_short_ma()
+    assert peak < ab.LDO_MAX["+3V3"] and ab.junction_c("+3V3", mean) < ab.TJ_MAX < ab.junction_c("+3V3", peak)
+    assert f"{peak:.0f} mA" in DOC and f"about {ab.junction_c('+3V3', mean):.0f} °C" in DOC
     assert ab.addon_load("+12V_A") == 0
 
 
@@ -66,6 +69,25 @@ def test_the_designs_parts_table_is_the_scripts():
     common = ab.parts_price()
     for extra in (ab.PARTS_A, ab.PARTS_B):
         assert f"${common + ab.parts_price(extra):.2f}" in DOC
+
+
+def test_no_mixed_up_m12_plug_passes_for_another_sensor():
+    """Section 3's contact table: supply and returns agree on every socket, and a wrong plug leaves the signal open."""
+    rows = [[c.strip() for c in line.strip("|").split("|")] for line in DOC.splitlines() if re.match(r"^\| [\d, and]+ \| .*\|$", line)
+            and line.count("|") == 7]
+    pins = {}
+    for row in rows:
+        for pin in re.findall(r"\d", row[0]):
+            pins[int(pin)] = row[1:]
+    assert sorted(pins) == list(range(1, 9))
+    sockets = ("force", "pressure", "cells", "trial", "lever")
+    assert all(c == "return" for p in (4, 6, 8) for c in pins[p])
+    assert not any(c.startswith(("supply", "+")) for p in (2, 3, 5, 7) for c in pins[p] if "sense" not in c)
+    signals = {s: {p for p in pins if pins[p][i].startswith("signal")} for i, s in enumerate(sockets)}
+    assert signals["force"] and signals["pressure"] and signals["lever"]
+    for a in ("force", "pressure", "lever"):
+        for b in ("force", "pressure", "lever"):
+            assert a == b or not signals[a] & signals[b]
 
 
 def test_the_designs_delay_table_is_the_scripts():

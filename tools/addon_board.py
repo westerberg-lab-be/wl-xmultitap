@@ -49,17 +49,19 @@ ADDON = (
     ("+5V_A", 2 * adc_ma(IA_ON, IA_NAP), 2 * adc_ma(IA_ON_MAX, IA_NAP_MAX), "two ADS8332 at 50 kS/s, auto-nap"),
     ("+5V_A", 0.07 + 0.41, 0.095 + 0.41, "REF3440 and the converters' two 20 kOhm reference inputs"),
     ("+5V_A", 5 * 1.4, 5 * 1.6, "five INA188"),
-    ("+5V_A", 16 * 0.10, 16 * 0.17, "four MCP6004"),
+    ("+5V_A", 12 * 0.10, 12 * 0.17, "three MCP6004"),
     ("+5V_A", 3.0 + 3.8, 3.0 + 5.5, "lever force and breath pressure"),
     ("+5V_A", A_MA, A_MA * 1.15, "the pulse clip, version A"),
     ("+3V3", BRIDGES_MA, BRIDGES_MA * 1.02 * 402 / 396, "four bridges at 2.5 V"),
-    ("+3V3", 0.15 + 0.5, 1.5, "accelerometer (a public copy of its sheet, not its maker's), and the converters' digital side"),
+    ("+3V3", 0.5, 1.5, "the converters' digital side"),
 )
 RADAR = ("+3V3", 75.0, 75.0, "the radar, if the hub fed it")
 LDO_MAX = {"+5V_A": 150.0, "+12V_A": 150.0, "-12V_A": 200.0, "+3V3": 300.0}  # mA, data sheets p.1
 THETA = {"+5V_A": 63.4, "+12V_A": 63.4, "+3V3": 249.2}  # degC/W: TPS7A49 DGN, TLV702 DBV (SLVSAG6D p.4)
 DROP = {"+5V_A": V14 - 5.06, "+12V_A": V14 - 12.05, "+3V3": V5 - 3.3}
 CASE_C, TJ_MAX = 40.0, 125.0  # the air in the case [call]
+# The chair cells' switch, TPS22941 (SLVS832D p.4, 5): mA at most; s on at most and off at least while a short lasts.
+CELL_LIM, CELL_ON, CELL_OFF = 80.0, 20e-3, 40e-3
 
 
 def hub_load(rail: str) -> float:
@@ -74,6 +76,13 @@ def room(rail: str) -> float:
     """mA a rail still has for the add-on: its regulator's rating or its heat, less the hub's greatest load."""
     heat = (TJ_MAX - CASE_C) / THETA[rail] / DROP[rail] * 1e3
     return min(LDO_MAX[rail], heat) - hub_load(rail)
+
+
+def cell_short_ma() -> tuple[float, float]:
+    """mA on +3V3 with a chair-cell cable shorted: while the switch conducts, and averaged over its retries. The
+    limit holds for both cell sockets together, so the bridges' own current is inside it."""
+    rest = hub_load("+3V3") + addon_load("+3V3", 2) - BRIDGES_MA * 1.02 * 402 / 396
+    return rest + CELL_LIM, rest + CELL_LIM * CELL_ON / (CELL_ON + CELL_OFF)
 
 
 def watts(radar: bool = False, col: int = 1) -> float:
@@ -299,13 +308,14 @@ def barrier_ua(c: float, v: float = MAINS_V, f: float = MAINS_HZ) -> float:
 
 # --- Parts (one board; DigiKey, one piece, USD, read 2026-12-25; the design's section 10 is held to this list) ------
 PARTS = (
-    ("ADS8332IPW", 2, 23.02), ("INA188IDR", 5, 5.01), ("MCP6004-I/ST", 4, 0.53), ("REF3440TIDBVR", 1, 4.32),
-    ("TPS22943DCKR", 3, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("LP5907MFX-2.5/NOPB", 1, 0.89),
-    ("LP5907MFX-3.0/NOPB", 1, 0.74), ("BAV199LT1G", 18, 0.16), ("PESD2CANFD24V-TR", 10, 0.44),
+    ("ADS8332IPW", 2, 23.02), ("INA188IDR", 5, 5.01), ("MCP6004-I/ST", 3, 0.53), ("REF3440TIDBVR", 1, 4.32),
+    ("TPS22943DCKR", 2, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("LP5907MFX-2.5/NOPB", 1, 0.89),
+    ("BAV199LT1G", 18, 0.16), ("PESD2CANFD24V-TR", 10, 0.44),
     ("BHR-12-VUA", 1, 0.61), ("FCS-12-SG", 2, 0.43), ("HR30-6R-6S(71)", 1, 11.76),
-    ("54-00348", 1, 5.51), ("54-00374", 1, 5.30), ("MSAS-08PFFR-SF7003", 1, 9.49), ("171-015-203L001", 1, 2.29),
-    ("54-00396", 1, 11.26), ("MPJ-T-F", 1, 5.71),
+    ("MPJ-T-F", 1, 5.71),
 )
+UNPRICED = (("TPS22941DCKR", 1),)  # no price or stock read at DigiKey
+M12_SOCKETS, M12_EACH = 5, 25.18  # Phoenix 1419690, proposed for the lab; RSP Supply's page, 2026-12-27
 PARTS_A = (("LM4040B41IDBZR", 1, 0.84), ("BZT52C5V1-TP", 2, 0.14))
 PARTS_B = (
     ("HCNR201-500E", 1, 6.59), ("MCP6002-I/SN", 2, 0.42), ("TPS7A4901DGNR", 1, 3.68), ("1SMA5920BT3G", 1, 0.56), ("F0603G0R10FNTR", 1, 1.08), ("TLV3012AIDBVR", 2, 3.24),
@@ -388,6 +398,9 @@ def main() -> None:
     for r in (False, True):
         ma = hub_load("+3V3") + addon_load("+3V3", 2, r)
         print(f"+3V3 regulator at {ma:.0f} mA{' (radar)' if r else ''}: junction {junction_c('+3V3', ma):.0f} degC")
+    peak, mean = cell_short_ma()
+    print(f"a chair-cell cable shorted: +3V3 at {peak:.0f} mA for {CELL_ON * 1e3:.0f} ms at most, {mean:.0f} mA on average; "
+          f"junction {junction_c('+3V3', mean):.0f} degC on the average, {junction_c('+3V3', peak):.0f} if it stayed on")
     iso = ISO_MIN_MA * COST["+5V_A"] / 1e3
     print(f"isolated converter at its least load: {ISO_MIN_MA:.0f} mA, {iso:.2f} W; hours {hours(2.0, watts() + iso):.1f} at 2.0 W")
     print(f"version A draws {A_MA:.1f} mA, {A_MA * COST['+5V_A']:.0f} mW; short of its leads "
