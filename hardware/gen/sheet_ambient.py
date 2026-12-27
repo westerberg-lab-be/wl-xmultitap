@@ -108,7 +108,7 @@ def _converter(s: Sheet, addr: str, inputs: tuple[str, str, str, str]) -> None:
     s.part("wl-xmultitap", "TLA2024", "TLA2024",
            {"1": addr, "2": None, "3": "GND", **{str(4 + i): n for i, n in enumerate(inputs)}, "8": "+3V3",
             "9": "SENS_SDA", "10": "SENS_SCL"}, "wl-xmultitap:RUG0010A", "U", {"MPN": "TLA2024IRUGR"})
-    s.c("100n", "+3V3", "GND", C0603)
+    s.c("220n", "+3V3", "GND", C0603)  # "at least a 0.1-uF" (SBAS846, p.24): 100 nF keeps 0.077
 
 
 def _filtered(s: Sheet, r: str, net: str) -> None:
@@ -125,8 +125,9 @@ def build_board(s: Sheet) -> None:
     s.part("Regulator_Linear", "LP5907MFX-3.3", "LP5907",
            {"1": "SENS_5V", "2": "GND", "3": "SENS_5V", "4": None, "5": "+3V3"},
            "Package_TO_SOT_SMD:SOT-23-5", "U", {"MPN": "LP5907MFX-3.3/NOPB"})
-    s.c("1u", "SENS_5V", "GND")
-    s.c("1u", "+3V3", "GND")
+    # 0.7 uF at least, 10 at most, over all conditions (SNVS798, p.6): a 1 uF keeps 0.6 at 5 V (docs/hardware/parts.md)
+    s.c("2.2u", "SENS_5V", "GND")
+    s.c("2.2u", "+3V3", "GND")
     s.part("wl-xmultitap", "OPT4001", "OPT4001", {"1": "+3V3", "2": "GND", "3": None, "4": "GND", "5": "SENS_SCL",
                                               "6": None, "7": "SENS_INT", "8": "SENS_SDA"},
            "wl-xmultitap:DTS0008A", "U", {"MPN": "OPT4001DTSR"})

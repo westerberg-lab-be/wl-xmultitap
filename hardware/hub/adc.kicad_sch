@@ -2638,7 +2638,7 @@
 			(at 131.572 50.8 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "10u"
+		(property "Value" "22u"
 			(at 131.572 53.339999999999996 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -2650,11 +2650,11 @@
 			(at 129.54 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GRM21BZ71C106KE15L"
+		(property "MPN" "C0805C226M8PACTU"
 			(at 129.54 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Manufacturer" "KEMET"
 			(at 129.54 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -2701,7 +2701,7 @@
 			(at 187.452 50.8 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "10u"
+		(property "Value" "22u"
 			(at 187.452 53.339999999999996 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -2713,11 +2713,11 @@
 			(at 185.42 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GRM21BZ71C106KE15L"
+		(property "MPN" "C0805C226M8PACTU"
 			(at 185.42 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Manufacturer" "KEMET"
 			(at 185.42 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

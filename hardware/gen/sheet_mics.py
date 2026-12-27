@@ -86,7 +86,7 @@ def _mic(s: Sheet, n: int, opamp_pins: tuple[str, str, str]) -> dict[str, str]:
     s.part("wl-xmultitap", "INA181", "INA181A1", {"3": "+12V_PH", "4": f"{m}_PH", "5": "AGND", "6": "+5V_A",
                                               "1": f"{m}_PHI_OUT", "2": "AGND"},
            "Package_TO_SOT_SMD:SOT-23-6", "U", {"MPN": "INA181A1IDBVT"})
-    s.c("100n", "+5V_A", "AGND", C0603)
+    s.c("220n", "+5V_A", "AGND", C0603)  # "at least 0.1 uF is required" (SBOS793): 100 nF keeps 0.077
     s.r("10k", f"{m}_PHI_OUT", f"{m}_PH_I")
     s.c("100n", f"{m}_PH_I", "GND", C0603)
     s.newline()

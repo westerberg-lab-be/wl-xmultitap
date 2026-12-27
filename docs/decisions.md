@@ -108,3 +108,10 @@ The board's order rests on the first pack's measured full voltage (XH-168).
 **The outside connectors, the same day.** The lab's rule: an RJ45 only for networks; other wires on round screwed sockets, M12 or M8. Asked about the hub's light sensor and lever, the PI chose **"Change both"**. The light sensor's cable goes from an RJ45
 to a JST XH header on both boards and a round M8 socket in the panel; the lever's panel socket becomes an M12 with 8 poles, without a change of the board. The coordinator ruled that the lever's and the light sensor's shields end on the case, at the hub's end only, and that all three round sockets' shells, the button's too, sit on it.
 This closes XH-031 (the RJ45 whose drawing nobody could read) and XH-119.
+
+**The battery and a cracked capacitor, the same day.** The question: "The sensor hub has the same battery hazard as the juice pump: a small capacitor across the battery can crack and get hot, and nothing switches it off, even when the hub is off. As drawn, that could be up to
+45 W with one battery and 90 W with both (calculated, not measured). Two changes need no new wiring on the board: capacitors made to withstand bending, and a 1 A fuse instead of 3 A in each battery cable. A crack is then much less likely, but if one happens, up to 17 W (one battery) or 35 W (both)
+could still go on until the battery is empty or taken out, so a fire can't be fully ruled out. For the pump you accepted a similar remaining risk today. Is this enough for the hub?" The owner answered: **"Yes, with these two changes (Recommended)"**.
+- **The risk that stays, accepted with it:** up to 17 W on one battery, 35 W on both, until it is empty or taken out; a fire can't be ruled out. Calculated, not measured.
+- **Done:** fourteen soft-ended capacitors and a 1 A fuse in each lead ([parts.md](hardware/parts.md), "Capacitors that may not crack"; the case design, §7). The larger bodies of C107 and C108 did move a little copper round them.
+- **If the fuse has to become 2 A** after bring-up 3.2's cold starts (32 W and 64 W), he is asked again.

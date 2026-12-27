@@ -1484,7 +1484,7 @@
 			(at 162.05200000000002 50.8 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100n"
+		(property "Value" "1u"
 			(at 162.05200000000002 53.339999999999996 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -1496,7 +1496,11 @@
 			(at 160.02 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GCJ188R71E105KA01D"
+			(at 160.02 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
 			(at 160.02 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

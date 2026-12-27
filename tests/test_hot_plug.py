@@ -32,6 +32,9 @@ def test_the_converters_pin_stays_inside_its_limits():
 
 
 def test_the_cables_resistor_is_what_does_it():
-    """The check can fail: without the resistor both limits are broken."""
-    volts, amps = hp.corners(0.0311 + 0.05)
+    """The check can fail: without the resistor the current passes the transistor's pulse, and with the fuse bridged too the
+    converter's pin passes its greatest."""
+    volts, amps = hp.corners(0.123 + 0.05)
+    assert volts < hp.PIN_MOST_V and amps > 21.0
+    volts, amps = hp.corners(0.05)
     assert volts > hp.PIN_MOST_V and amps > 21.0

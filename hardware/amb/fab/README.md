@@ -28,12 +28,12 @@ The lab's standard order. On PCBWay's quote form:
 | Surface finish | Immersion gold (ENIG) |
 | Via process | Tenting vias |
 | Special options | **None. Never choose "Via in pad" together with "All vias filled with resin and capped"**: the form makes them exclusive. This board needs neither: no routed via stands in a pad (`tests/test_layout.py`) |
-| Unique parts; SMD, through-hole | 21 lines; 49 SMD parts (20 lines), 1 through-hole (1 lines) |
+| Unique parts; SMD, through-hole | 22 lines; 49 SMD parts (21 lines), 1 through-hole (1 lines) |
 
 **The panel is PCBWay's to make**; no panel file is sent. Its pages, read 2026-12-25: "Min panel for assembly can be 50*50mm", "usually there are 3
 fiducial marks in each panel", 1.0 mm with a 1.7 mm mask opening "in the middle of edge rails" ("Panel Requirements for Assembly"); rails "at the
 two longer paralleled edges" ("PCB assembly capabilities", which also gives 50 x 100 mm as the least board that needs no panel). In the notes: *"Please make the panel: at least 50 x 50 mm, break-away rails along the
-panel's two longer edges, three fiducials on the rails. Sockets open at the board's long edges, at both sides; the 7-pin header stands
+panel's two longer edges, three fiducials on the rails. Rout the boards out or cut them with a saw, never snap them. Sockets open at the board's long edges, at both sides; the 7-pin header stands
 upright: place no tab at a socket's mouth. Send us the panel drawing before making it."*
 
 **Assembly notes for the order:**

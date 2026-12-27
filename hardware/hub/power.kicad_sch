@@ -3785,7 +3785,7 @@
 			(at 167.132 50.8 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100n"
+		(property "Value" "220n"
 			(at 167.132 53.339999999999996 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -3797,7 +3797,7 @@
 			(at 165.1 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GRM188R71H224KAC4D"
 			(at 165.1 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4272,7 +4272,7 @@
 			(at 598.932 50.8 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100n"
+		(property "Value" "220n"
 			(at 598.932 53.339999999999996 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -4284,7 +4284,7 @@
 			(at 596.9 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GRM188R71H224KAC4D"
 			(at 596.9 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5007,11 +5007,11 @@
 			(at 329.692 116.84 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "10u 25V"
+		(property "Value" "10u 50V"
 			(at 329.692 119.38000000000001 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
 			(at 327.66 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5019,11 +5019,15 @@
 			(at 327.66 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GRM31CR71E106KA12L"
+		(property "MPN" "12105C106K4Z2A"
 			(at 327.66 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
+			(at 327.66 116.84 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "KYOCERA AVX"
 			(at 327.66 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5070,11 +5074,11 @@
 			(at 385.572 116.84 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "10u 25V"
+		(property "Value" "10u 50V"
 			(at 385.572 119.38000000000001 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
 			(at 383.54 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5082,11 +5086,15 @@
 			(at 383.54 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GRM31CR71E106KA12L"
+		(property "MPN" "12105C106K4Z2A"
 			(at 383.54 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
+			(at 383.54 116.84 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "KYOCERA AVX"
 			(at 383.54 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5145,11 +5153,15 @@
 			(at 439.42 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM155R71H104KE02D"
+		(property "MPN" "CGA2B3X7R1H104K050BE"
 			(at 439.42 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
+			(at 439.42 116.84 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "TDK Corporation"
 			(at 439.42 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5271,11 +5283,15 @@
 			(at 551.18 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM32ER71A226KE12L"
+		(property "MPN" "C1210X226K8RACTU"
 			(at 551.18 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
+			(at 551.18 116.84 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "KEMET"
 			(at 551.18 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5334,11 +5350,15 @@
 			(at 607.06 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM32ER71A226KE12L"
+		(property "MPN" "C1210X226K8RACTU"
 			(at 607.06 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
+			(at 607.06 116.84 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "KEMET"
 			(at 607.06 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -9883,7 +9903,11 @@
 			(at 322.58 388.62 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71E105KA64D"
+		(property "MPN" "GCJ188R71E105KA01D"
+			(at 322.58 388.62 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
 			(at 322.58 388.62 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -10087,11 +10111,15 @@
 			(at 27.94 459.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM32ER71A226KE12L"
+		(property "MPN" "C1210X226K8RACTU"
 			(at 27.94 459.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
+			(at 27.94 459.74 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "KEMET"
 			(at 27.94 459.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -10666,11 +10694,15 @@
 			(at 665.48 459.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "C0603X104K5RACTU"
 			(at 665.48 459.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
+			(at 665.48 459.74 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "KEMET"
 			(at 665.48 459.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -10729,11 +10761,15 @@
 			(at 27.94 487.68 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "C0603X104K5RACTU"
 			(at 27.94 487.68 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
+			(at 27.94 487.68 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "KEMET"
 			(at 27.94 487.68 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -10937,7 +10973,11 @@
 			(at 165.1 487.68 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71E105KA64D"
+		(property "MPN" "GCJ188R71E105KA01D"
+			(at 165.1 487.68 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
 			(at 165.1 487.68 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -11570,7 +11610,7 @@
 			(at 29.972 520.7 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100n"
+		(property "Value" "220n"
 			(at 29.972 523.24 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -11582,7 +11622,7 @@
 			(at 27.94 520.7 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GRM188R71H224KAC4D"
 			(at 27.94 520.7 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

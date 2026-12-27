@@ -17,7 +17,7 @@ to them, beside the star point (Task 15e, review I-5).
 
 from __future__ import annotations
 
-from hub_common import Sheet
+from hub_common import SOFT, Sheet
 
 TITLE = "power"
 FILE = "power.kicad_sch"
@@ -28,9 +28,9 @@ C1206 = "Capacitor_SMD:C_1206_3216Metric"
 C1210 = "Capacitor_SMD:C_1210_3225Metric"
 # The buck's output capacitors (Task 15e, review I-6): SLVSFP4B section 6.3 asks 40 uF effective at
 # least (8.2.2.2.3, p.25), and its Table 8-1 uses three 22 uF. Three 22 uF 10 V X7R 1210s
-# (GCM32ER71A226KE12L): Murata's own curve for this part number has about 21 uF left at 5 V (its product
-# sheet, 2018-04-09, p.2, "DC bias characteristics"); with -10 % tolerance and 19.4 of 22.7 uF at
-# 125 C, three keep about 48 uF (ARITH; parts.md; closes XH-058).
+# (KEMET C1210X226K8RACTU, soft-ended, 2026-12-27; Murata's GCM32ER71A226KE12L before): the maker's own curve for this part
+# number loses 21 % at 5 V (its specification sheet, p.2, generated 2026-12-26), 17.4 uF; with -10 % tolerance and a further 13 % at a
+# ripple of almost nothing (p.3), three keep about 41 uF (ARITH; parts.md; XH-058).
 COUT = "22u 10V"
 # The boost's and the inverter's rectifiers (Task 15e, review M-9): the inverter's sees VIN + |VNEG|,
 # 5 + 14 = 19 V, against the MBRM120's 20 V. DFLS160 (Diodes Inc., DS30548 Rev. 10-2, November 2026;
@@ -57,7 +57,7 @@ def _bay(s: Sheet, bay: str) -> None:
     s.part("wl-xmultitap", "LM74700DDF", "LM74700-Q1",  # the 8-pin package: the 6-pin one has no stock (parts.md)
            {"5": pack, "8": "VBUS", "6": f"P_GATE_{bay}", "4": f"P_VCAP_{bay}", "1": pack, "2": "GND", "3": None, "7": None},
            "wl-xmultitap:DDF0008A", "U", {"MPN": "LM74700QDDFRQ1"})
-    s.c("100n", f"P_VCAP_{bay}", pack)  # VCAP to ANODE, 0.1 uF minimum (SNOSD17G p.5)
+    s.c("220n", f"P_VCAP_{bay}", pack)  # VCAP to ANODE, 0.1 uF minimum (SNOSD17G p.5): 100 nF keeps 0.077
     s.part("wl-xmultitap", "IRLML0030", "IRLML0030", {"1": f"P_GATE_{bay}", "2": pack, "3": "VBUS"},
            "Package_TO_SOT_SMD:SOT-23", "Q", {"MPN": "IRLML0030TRPBF"})
     # The pack's own voltage, read by GPIO26/27 (ADC0/1, not 5 V tolerant): 16.8 V reads 2.56 V.
@@ -92,12 +92,12 @@ def build(s: Sheet) -> None:
            {"6": "VBUS", "1": "P5V0_EN", "2": "P5V0_SW", "3": "+5V0", "4": "GND", "5": "P5V0_PG",
             "7": "GND", "8": "P5V0_NRSS", "9": "P5V0_FB", "10": "VBUS"},
            "Package_DFN_QFN:Texas_RPU0010A_VQFN-HR-10_2x2mm_P0.5mm", "U", {"MPN": "TPS62913RPUR"})
-    s.c("10u 25V", "VBUS", "GND", C1206)
-    s.c("10u 25V", "VBUS", "GND", C1206)
-    s.c("100n 50V", "VBUS", "GND", "Capacitor_SMD:C_0402_1005Metric")  # across VIN and PGND (gen_pcb, N-15)
+    s.c("10u 50V", "VBUS", "GND", C1210, SOFT["10u 50V", "1210"])
+    s.c("10u 50V", "VBUS", "GND", C1210, SOFT["10u 50V", "1210"])
+    s.c("100n 50V", "VBUS", "GND", "Capacitor_SMD:C_0402_1005Metric", SOFT["100n 50V", "0402"])  # across VIN and PGND (gen_pcb, N-15)
     s.l("2.2u", "P5V0_SW", "+5V0", "wl-xmultitap:L_Bourns_SRP3212A")  # Bourns' own layout (hub_lib)
-    s.c(COUT, "+5V0", "GND", C1210)
-    s.c(COUT, "+5V0", "GND", C1210)
+    s.c(COUT, "+5V0", "GND", C1210, SOFT[COUT, "1210"])
+    s.c(COUT, "+5V0", "GND", C1210, SOFT[COUT, "1210"])
     s.r("52.3k", "+5V0", "P5V0_FB")  # VOUT = 0.8 V x (1 + 52.3k/10k) = 4.98 V (ARITH)
     s.r("10k", "P5V0_FB", "GND")
     s.c("4.7n", "P5V0_NRSS", "GND")
@@ -174,7 +174,7 @@ def build(s: Sheet) -> None:
     s.part("Regulator_Linear", "TLV70233_SOT23-5", "TLV70233",
            {"1": "+5V0", "2": "GND", "3": "+5V0", "4": None, "5": "+3V3"},
            "Package_TO_SOT_SMD:SOT-23-5", "U", {"MPN": "TLV70233DBVR"})
-    s.c("1u", "+5V0", "GND")
+    s.c("1u", "+5V0", "GND", props=SOFT["1u", "0603"])
     s.c("1u", "+3V3", "GND")
     s.c("10u", "+3V3", "GND", C0805)
     s.note("Pack bus VBUS: either pack runs the hub through its own ideal diode; no priority logic (section 9).",
@@ -183,7 +183,7 @@ def build(s: Sheet) -> None:
     s.newline()
     # Added in Task 15e, last so no earlier reference moves: the buck's third output capacitor (I-6)
     # and the digital side's rails' test points (M-7). The fiducials are the board's own (gen_pcb.py).
-    s.c(COUT, "+5V0", "GND", C1210)
+    s.c(COUT, "+5V0", "GND", C1210, SOFT[COUT, "1210"])
     for net in ("VBUS", "+5V0", "+14V", "-14V", "+3V3", "GND"):
         test_point(s, net)
     # Task 15j (hardware review 5), last so no earlier reference moves.
@@ -201,7 +201,7 @@ def build(s: Sheet) -> None:
     # LM74700-Q1's section 11 (SNOSD17G p.22): "an input ceramic bypass capacitor higher than 22 nF" when the supply is more than
     # a few inches away, as each pack is: 100 nF from ANODE to ground at each controller.
     for bay in ("A", "B"):
-        s.c("100n", f"BAY_{bay}", "GND")
+        s.c("100n", f"BAY_{bay}", "GND", props=SOFT["100n", "0603"])
     # A dead short on +14 V runs from +5V0 through L102 and D101, past the TPS65131's own switch, and nothing ended it. An
     # electronic fuse before all of that converter (TI SLVSFC9C): over its limit until its timer has run it opens and stays open
     # (p.30), over twice the limit at once (p.34), until its input has gone away or EN has been under 0.45 V (p.38). EN hangs
@@ -210,7 +210,7 @@ def build(s: Sheet) -> None:
     s.part("wl-xmultitap", "TPS259474L", "TPS259474L",
            {"1": "P14_UVLO", "2": "GND", "3": "P14_FAULT_N", "4": "P14_PGTH", "5": "+5V0", "6": SWITCHED, "7": None, "8": "GND",
             "9": "P14_ILIM", "10": "P14_ITIMER"}, "wl-xmultitap:RPW0010A", "U", {"MPN": "TPS259474LRPWR"})
-    s.c("1u", "+5V0", "GND")
+    s.c("1u", "+5V0", "GND", props=SOFT["1u", "0603"])
     s.r("2k", "P14_ILIM", "GND", props={"Tolerance": "0.1%"})  # 3334 / 2000 = 1.67 A (Equation 5, p.30)
     # PG, an open drain: low until the switch is fully on, and low once it has tripped (Table 7-5): to the MCU's GPIO16, up to its
     # own +3V3 and never to 5 V.
@@ -226,7 +226,7 @@ def build(s: Sheet) -> None:
     # round because +14V already has 4.3 V through L102 and D101, while an idle inverter would leave -12V_A to float up.
     s.part("wl-xmultitap", "TLV809E", "TLV809E", {"1": "GND", "2": "P14_ENP", "3": SWITCHED}, "Package_TO_SOT_SMD:SOT-23", "U",
            {"MPN": "TLV809EC26DBZR"})
-    s.c("100n", SWITCHED, "GND")
+    s.c("220n", SWITCHED, "GND")  # "a minimum 0.1-uF" (SLVSES2, p.24)
     # When +14V or P14_5V is shorted, U110 opens but L102 still carries up to 15 A and pulls P14_5V below ground: 3 V and more, where
     # U110's OUT stands 0.3 V (SLVSFC9C p.7). The sheet asks for this diode, output to ground, "physically close to the OUT pins" (p.60).
     # It holds 0.45 V (hardware/gen/short_undershoot.py).

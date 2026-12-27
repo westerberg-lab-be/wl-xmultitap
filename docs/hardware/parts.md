@@ -233,7 +233,7 @@ header with +12 V on pin 11 and -12 V on pin 12; a plug one column off put an ad
   "DVDD ... decouple with AGND on pin 26." Layout (section 10, p.51, and 11.1, p.52, Figure 11-1): a
   1 uF at each AVDD pin and at DVDD, and REFIO's and REFCAP's 10 uF on the top layer "directly"
   at their pins, no vias. The hub (Task 15e, review I-2): C305-C308 1 uF at AVDD pins 1, 37/38 and 48,
-  C310 1 uF at DVDD pin 23, C309 10 uF beside them; C301, C302 (10 uF), C303 (1 uF) just outside the
+  C310 1 uF at DVDD pin 23, C309 10 uF beside them; C301, C302 (22 uF since 2026-12-27), C303 (1 uF) just outside the
   ADC's courtyard over their pins, C304 one row out, each joined to its pin by F.Cu, no via.
 
 ### Timing, R and the readout
@@ -544,7 +544,7 @@ the anti-alias filter. **Hysteresis**: 2 MOhm from the output to +IN, against th
 ### LM74700-Q1 (SNOSD17G)
 
 Pins (Figure 5-2 and Table 5-2, p.4, DDF). Absolute maximum (p.5): "ANODE to GND -65 65 V"; "GATE to ANODE -0.3 15 V".
-Recommended (p.5): "External capacitance CATHODE, VCAP to ANODE 0.1 uF"; "External MOSFET max VGS
+Recommended (p.5): "External capacitance CATHODE, VCAP to ANODE 0.1 uF", as its minimum: 220 nF (C101, C103) since 2026-12-27; "External MOSFET max VGS
 rating GATE to ANODE 15 V". EN tied to ANODE: always on.
 
 **The 8-pin package, LM74700QDDFRQ1, since the repair of 2026-12-26**: the 6-pin LM74700QDBVRQ1 had no stock anywhere, and this is the
@@ -690,6 +690,17 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 | -12V_A | TPS7A3001 | Table 2: 93.1k / 10k | -12 V |
 | +3V3 | TLV70233 (hub), LP5907 (`amb`) | fixed | 3.3 V |
 
+- **U107's heat, +5V_A** (ARITH, 2026-12-27). **125 degC is the absolute maximum of its junction** (SBVS121E 6.1, p.5), not only a working range; it cuts off at 170 typically (p.6). By the formula, 63.4 degC/W, at 45 degC of air in the case and the highest +14 V, 14.8 V:
+
+  | State | +5V_A | Junction |
+  |---|---|---|
+  | The hub alone, everything at its greatest (the ADC 24.0, the current sensors 0.5, the lever's comparators 0.7) | 25.2 mA | 61 degC |
+  | With the add-on board, in use | 55.5 mA | 79 degC |
+  | A leak behind the add-on's sensor switch, at its limit of 80 mA | 136 mA, **the hub's own 25.2 in it** | **129 degC; 121 at 13.95 V: over, or next to, the maximum** |
+
+  No fault of the hub's own cables draws on +5V_A: outside the board it reaches only J601, so the hub alone stays far under 125. In the last row the rail still holds (150 mA rated, the limit 220 at the least) and the hub's own channels stay right. The add-on's design has 10 ohm behind that switch, so its
+  firmware names a leak from 38 mA on; one of 74 to 80 mA with everything at its worst can hold U107 at 125 to 129, accepted there. **Today's firmware doesn't know the add-on and names nothing.** If U107 did cut off, the ADC would go silent and every analog channel say "not measured", reason 4. U110 carries about 0.9 A of its 1.46 then.
+  The hub's +3V3 regulator, TLV70233, has 150 degC as its absolute maximum, 125 as recommended (SLVSAG6D).
 - **The undervoltage lockout** (Task 15j, hardware review 5's m-4; ARITH, `tests/test_schematic.py::test_the_lockout_stops_below_critical_and_restarts_only_on_a_better_pack`):
   EN/SYNC from 115k over 10.2k, both 0.1 %, on VBUS, and 93.1k from EN to PG (V-mount packs, 2026-12-27; 49.9k and 46.4k for two cells before). PG is open while +5V0 is good
   and low while the buck is off or its output is under 88 to 93 % (p.5, p.20), so it sets the hysteresis:
@@ -699,7 +710,7 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 
   | | Typical | Worst case |
   |---|---|---|
-  | Pack that still carries the greatest load, 6.54 W with the add-on board, through 1.45 ohm | 11.91 V | 12.33 V |
+  | Pack that still carries the greatest load, 6.54 W with the add-on board, through 1.59 ohm | 11.99 V | 12.41 V |
   | A pack that may be resting, when "critical" shows (13.60 V read, the reading 3.2 % high at worst) | 13.60 V | 13.18 V |
   | A pack surely in use, or alone (13.20 V read) | 13.20 V | 12.79 V |
   | Lowest pack a running hub draws its load from, at next to no load | 11.05 V, 2.76 V a cell | 10.64 V, 2.66 V a cell |
@@ -707,7 +718,7 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   | Pack that starts a stopped hub | 13.88 V, 3.47 V a cell | 13.05 to 14.47 V |
 
   So "critical" always shows first; the hub stops once and stays off, since a pack that stopped it at the greatest load
-  comes back to at most 12.33 V and the cells' own recovery, against 13.05 V (0.72 V to spare, 0.18 V a cell; how far these
+  comes back to at most 12.41 V and the cells' own recovery, against 13.05 V (0.64 V to spare, 0.16 V a cell; how far these
   cells recover is UNVERIFIED, test P2). 2.5 V a cell is taken as the safe least (UNVERIFIED for these packs,
   XH-010): some cells' data sheets allow it, others ask 2.75 V or 3.0 V. **A stopped hub does not let go of its pack.** Its
   drain (ARITH, from data-sheet currents) is the LM74700-Q1's 80 uA typical and 130 uA greatest, the divider's 89 uA, 93 at most
@@ -723,12 +734,12 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   Table 7-1, p.18). EN/SYNC from VBUS is the hub's undervoltage lockout (below). Not synchronized to the frame rate (design section 9, "if the builder can"):
   the MCU that would clock EN/SYNC is powered by this converter (XH-024). Output capacitance
   (Task 15e, the hardware review's I-6): "minimum effective output capacitance 40 uF" (section 6.3;
-  8.2.2.2.3, p.25, three 22 uF in its example), so three 22 uF 10 V X7R 1210 (C110, C111, C148), the
-  first against VOS and PGND (section 10.1); a 100 nF 50 V 0402 (C109, GCM155R71H104KE02D since 2026-12-27; the 16 V part before is under a full pack's 16.8 V) straight across VIN (6) and PGND
+  8.2.2.2.3, p.25, three 22 uF in its example), so three 22 uF 10 V X7R 1210 (C110, C111, C148; soft-ended since 2026-12-27, "Capacitors that may not crack" below), the
+  first against VOS and PGND (section 10.1); a 100 nF 50 V 0402 (C109; the 16 V part before 2026-12-27 is under a full pack's 16.8 V) straight across VIN (6) and PGND
   (4), the input loop's smallest (Task 15f, review 2's N-15; section 10.1, "placed as close as possible
-  to the VIN and PGND pins"). **They are Murata GCM32ER71A226KE12L since XH-058 was read** (its product sheet, 2018-04-09, p.2,
+  to the VIN and PGND pins"). **They were Murata GCM32ER71A226KE12L from XH-058 to 2026-12-27** (its product sheet, 2018-04-09, p.2,
   whose curves name this part): about 21.1 uF at 5 V of bias, and 19.4 of 22.7 uF at 125 C. With -10 %
-  tolerance and that temperature, three keep about 48 uF (ARITH: 3 x 21.1 x 0.9 x 0.85), against 40. The part before,
+  tolerance and that temperature, three kept about 48 uF (ARITH: 3 x 21.1 x 0.9 x 0.85), against 40; the soft-ended ones keep less. The part before,
   GRM32ER71E226KE15L, has no curve in the sheet a distributor holds (2013-03-28); its X5R sibling on the same body loses
   18 % at 5 V and 24 % at a small ripple, which leaves three about 37 uF at the worst: short. The 10 V part holds more
   because its layers are made for this voltage; 5 V is half its rating. L101 is
@@ -771,6 +782,79 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   priority logic, design section 9); the bulk carries the hub through the controllers' turn-off. At
   0.3 A (design section 9's 2 W at 7 V) it falls 1 V in 3 ms (ARITH, 940 uF x 1 V / 0.3 A). Test P1
   measures a swap.
+
+### Capacitors that may not crack
+
+A cracked ceramic capacitor can turn into a resistor that stays hot. Fourteen on the hub sit where nothing on the board ends that: across a battery (C107 to C109, C149, C150) or across +5V0
+(C110, C111, C145, C148, C151, C504 to C506, C1001), whose converter holds 5.1 A. Since 2026-12-27 (the owner's yes: [decisions](../decisions.md)) they are **soft-ended (flexible termination); no substitution by an ordinary type.**
+A soft end makes a crack much less likely; it can't rule one out. What is left: up to **17 W on one battery, 35 W on both** (ARITH: 1 A in each lead at 16.8 V), until the packs are empty or taken out.
+
+| Places | Part | Read | Left, worst of tolerance, temperature and voltage |
+|---|---|---|---|
+| C149, C150, C505, C506 | KEMET C0603X104K5RACTU, 100 nF 50 V X7R 0603 | C1013, 2025-11-03, and its curve | 65 nF at 16.8 V |
+| C145, C151, C1001 | Murata GCJ188R71E105KA01D, 1 µF 25 V X7R 0603 | its sheet, read for another board of the lab | 0.76 µF before voltage; at 5 V UNVERIFIED |
+| C107, C108 | KYOCERA AVX 12105C106K4Z2A, 10 µF 50 V X7R 1210 | sheet of 2025-08-12, with its curve (−31 % at 16.8 V) | 5.3 µF each |
+| C110, C111, C148 | KEMET C1210X226K8RACTU, 22 µF 10 V X7R 1210 | sheet and curve (−21 % at 5 V) | 13.3 µF each |
+| C504 | KEMET C0805X106K8RACTU, 10 µF 10 V X7R 0805 | sheet and curve (−60 % at 5 V) | 3 µF; no chip asks for a value there |
+| C109 | TDK CGA2B3X7R1H104K050BE, 100 nF 50 V X7R 0402 | TDK's soft-termination sheet, 2024-12-09 | 76 nF before voltage, curve UNVERIFIED; TI's own value there is 2.2 nF |
+
+KEMET's sheet gives 3.0 mm of bending for its soft ends, 2.0 mm for its ordinary X7R (C1013, p.14). C107 and C108 grew from 1206 to 1210, since the soft 1206 (KEMET C1206X106K3RACTU) keeps only 23 % at 17 V, 4.6 µF for the two
+by its typical curve, under the 5 asked.
+
+**Distances.** Two rules of thumb, passed on by the lab's coordinator as Murata's and Vishay's: 10 mm, or at least 5, between a ceramic and a screw, an edge or a break-off line. Every one nearer than 5 mm that lies across a supply
+(from its pads; a screw as its 3 mm head):
+
+| Part | Distance, mm | Why it stays, or its remedy |
+|---|---|---|
+| C149, C150 | 1.2 and 1.8, rear edge | **Can't move:** the LM74700-Q1 wants them at its pin, and the free places nearby are for one part only or 2 mm from the battery plug. Soft ends, the lead's 1 A fuse, and no break-off rail on this edge |
+| C107 | 3.0, screw H3 | Part of the converter's input loop. Soft ends |
+| C101, C103 | 3.8 and 4.3, rear edge | Not across a battery: between a pack's plus and the controller's own charge pump, which gives microamperes. No rail on this edge |
+| C128 | 2.6, right edge | −14 V. **The rail there is routed or cut, never snapped** (in the order's notes) |
+| C307 | 3.9, the case's stud H301 | The ADC's +5V_A, behind a regulator that limits its current |
+| `amb` C103, C104, C105, C113 | 3.1, 1.1 (screw H2), 4.3, 1.6 (screw H3) | At most 1 W: the hub's switch gives 150 mA. Panel routed or cut, never snapped |
+| `air` C101 | 1.5, rear edge | Behind 604 ohm or the same switch's limit; panel routed or cut, never snapped |
+
+### What the capacitors keep
+
+Every regulator's and converter's input and output on `hub`, `amb` and `air`, and every chip whose sheet states a smallest value. **Left** is the worst of tolerance, temperature (X7R and X5R 15 %) and the maker's typical curve
+at the real voltage, all at once. Where no curve could be read it says UNVERIFIED and how much the place may still lose to voltage. Sheets as listed at the top; curves read on 2026-12-27.
+
+| Chip, pin | Capacitors | V | Left | Asked | Verdict |
+|---|---|---|---|---|---|
+| U103 TPS62913, input | C107, C108 | 16.8 | 10.6 µF | 5 (pp.4, 26) | holds |
+| U103, output | C110, C111, C148, with C504 | 5.0 | 39.9 + 3 µF; about 46 by the curve at 15 to 70 °C | 40 to 80, 200 in all (pp.4, 25) | **holds, with little to spare** |
+| U101, U102 LM74700-Q1, VCAP | C101, C103, **220 nF since 2026-12-27** | about 13 | 168 nF before voltage | 100 nF (p.5) | may lose 40 % more: UNVERIFIED. The 100 nF before kept 77 |
+| U101, U102, input | C149, C150 | 16.8 | 65 nF | 22 nF (pp.17, 22) | holds |
+| U101, U102, output | C105, C106 | 16.8 | 752 µF (−20 %) | 100 nF (p.17) | holds |
+| U104 TPS65131, INP and INN | C114, C115 | 5.0 | 3.6 µF each before voltage | 4.7 "recommended" (p.14) | nominal value as asked; UNVERIFIED. The start was calculated with it, so it stays |
+| U104, outputs | C121 to C124; C125 to C128 | 14 | not summed, UNVERIFIED | no smallest value; about 12 µF for 10 mV of ripple | the regulators behind take the ripple |
+| U104, VREF, CP, CN | C117, C119, C120 | under 5 | 168, 7.7, 3.6 nF before voltage | 220, 10, 4.7 nF, as nominal values (pp.3, 15) | as asked |
+| U105, U106, U107 TPS7A4901, inputs | C129, C133, C137 | 14 | 2.6 µF | 2.2 (pp.5, 14) | **holds; may lose 15 % more** |
+| U105, U106, outputs | C130, C134 | 12 | 2.9 µF | 2.2 | holds |
+| U107, output | C138 | 5.0 | 6.1 µF | 2.2 | holds |
+| U108 TPS7A3001, input; output | C141; C142 | 14; 12 | 2.6; 2.9 µF | 2.2 (pp.6, 18) | holds |
+| U902 TPS7A4901, input; output | C904; C905 | 14; 5 | 2.6; 6.1 µF | 2.2 | holds |
+| U109 TLV70233, output | C146, C147 | 3.3 | 0.76 µF of C146 alone before voltage | 0.1 (p.13); none at its input | holds |
+| U110 TPS259474L, input | C151 | 5.0 | 0.76 µF before voltage | 0.1 (p.60) | may lose 87 % more |
+| U110, output | C152, with C114, C115 | 5.0 | over 1 µF as long as these keep a tenth | more than 1 (p.61) | holds |
+| U111 TLV809E, supply | C154, **220 nF since 2026-12-27** | 5.0 | 168 nF before voltage | 100 nF "minimum" (p.24) | may lose 40 % more: UNVERIFIED |
+| U1001 TPS2553, input | C1001, **1 µF since 2026-12-27** | 5.0 | 0.76 µF before voltage | 0.1 "or greater" (p.4) | may lose 87 % more |
+| U301 ADS8588S, REFIN/REFOUT | C301, **22 µF since 2026-12-27** | 2.5 | 12.4 µF; typically 18.3 | 10 "minimum" (p.29) | holds. No largest value is named |
+| U301, REFCAP | C302, **22 µF since 2026-12-27** | 4.0 | **8.1 µF at worst** (8.6 with 10 % for temperature); typically 11.9 | 10 "minimum" (p.32) | **typically holds, at worst is short** |
+| U301, REGCAP1, REGCAP2, AVDD, DVDD | C303 to C308, C310 | 5 at most | 0.58 to 0.76 µF | 1 µF as nominal values (pp.51, 52); DVDD at least 0.1 | as asked |
+| U701, U703 INA181, supply | C705, C718, **220 nF since 2026-12-27** | 5.0 | 168 nF before voltage | "at least" 100 nF (p.23) | may lose 40 % more: UNVERIFIED |
+| U201 RP2354A, VREG_VIN and VOUT | C214, C215 | 3.3; 1.1 | nominal | 4.7 µF, as a nominal value (p.413) | as asked |
+| `amb` U102 LP5907, input | C103, **2.2 µF since 2026-12-27**, and C102 | 5.0 | 0.88 µF | 0.7 over all conditions (p.6) | holds. The 1 µF before kept 0.58 |
+| `amb` U102, output | C104, **2.2 µF since 2026-12-27**, and four 100 nF | 3.3 | 1.33 µF; at most 2.9 with everything on +3V3 | 0.7 to 10 (pp.6, 13) | holds |
+| `amb` U104, U105 TLA2024, supply | C106, C107, **220 nF since 2026-12-27** | 3.3 | 168 nF before voltage | "at least" 100 nF (p.24) | may lose 40 % more: UNVERIFIED |
+| `air` U101 HDC3120, supply | C101 | 5.0 at most | 77 nF before voltage | 100 nF X7R "recommended" (p.31) | the part TI names |
+
+The other chips' sheets (TLV3502, TLV9024, OPA2197, OPT4001, PCA9615, MCP4728, THAT 1512, the fiber parts) name 100 nF or 10 nF as the usual part, not as a smallest value left; each has it.
+
+- **New on the same pads, no copper moved:** KEMET C0805C226M8PACTU (22 µF 10 V X5R ±20 % 0805; −17 % at 2.5 V, −46 % at 4.0 V), KEMET C0603C225K8RACTU (2.2 µF 10 V X7R 0603; −48 % at 5 V, −21 % at 3.3 V), Murata GRM188R71H224KAC4D (220 nF 50 V X7R 0603).
+- **The ADC's references settle more slowly.** Its sheet gives 25 ms of turn-on with 10 µF at both pins (p.9). In proportion, 22 µF +20 % takes 66 ms (ARITH; that it goes in proportion is UNVERIFIED). ±14 V stands 18 ms after the start at the latest, +5V_A about 14 ms later: **98 ms in all.**
+  The firmware waits 100 ms, then resets and tries the ADC at least twice, 50 ms apart, and needs two good tries in a row (`firmware/hub/src/selfcheck.rs`): the last reset, which the sheet wants once the references have settled (p.35), comes **150 ms** after the start at the earliest. So no change of the firmware.
+- **The larger VCAP** fills in about 5 ms instead of 2.3 (ARITH); until then the pack's current goes through the MOSFET's body diode, as before.
 
 ## The stand-in's adapter
 
@@ -1019,7 +1103,7 @@ over design section 5.3's 20 us, with no part on the hub to trim; test L4 measur
 - EN from +3V3: "VIH High-level input voltage on EN ... 1.1 V" (p.5), so AMB_5V exists only while
   the MCU's IOVDD does (the RP2350's fault-tolerant pins take 5 V only "provided IOVDD is powered to
   3.3 V", RP2350 datasheet, pin types table). IN: "connect a 0.1uF or greater ceramic capacitor from
-  IN to GND" (p.4).
+  IN to GND" (p.4): 1 uF since 2026-12-27, C1001.
 
 ### The booth's inputs (design section 5.6)
 
@@ -1668,12 +1752,12 @@ its limit. A hub's own figures come from the bench tests (A2, A4, P1).
 - **The pack swap** (`swap_a.cir`, `swap_b.cir`; sheet power whole, at the full estimated load,
   `gen_benches.LOADS`: every part at its data sheet's maximum, the ambient switch at its current
   limits, 0.35 A from a 16.8 V pack, 5.70 W on the bus, 0.04 W of it in the +-14 V converter's switch, which carries 0.49 A): the supplying pack pulled, the other at 14.4 V, the bus
-  falls to 13.853 V and the buck's EN to 1.129 V; at XH-010's 13.2 V, 12.600 V and 1.027 V, against EN's
+  falls to 13.813 V and the buck's EN to 1.125 V; at XH-010's 13.2 V, 12.556 V and 1.023 V, against EN's
   0.93 V maximum falling threshold (SLVSFP4B p.5; Task 15j's divider, before it 0.954 V). No rail moves by 1 %:
   +5V0 4.984 V (the TLV70233 needs 3.675 V, the TPS65131 2.7 V), +3V3 3.300 V (the RP2350's VREG_AVDD
   needs 3.135 V), +14V 13.945 V and -14V -13.978 V (the LDOs need 12.65 V and -12.76 V with their
   600 mV dropouts), +12V_A 12.027 V, +12V_PH 12.028 V, +5V_A 5.056 V, -12V_A -12.156 V. Each pack 0.2
-  ohm inside and 0.44 ohm of fuse and resistor in its cable (case design section 7; without them the bus
+  ohm inside and 1.17 ohm of fuse and resistor in its cable (case design section 7; without them, on the two-cell packs before, the bus
   fell to 7.011 and 6.393 V), and the converters' stand-ins hold their outputs while they have headroom (XH-035).
 - **The booth's faults** (`booth.cir`; sheet booth whole, each cable fault in turn 50 us in, the cable
   at 1 ohm and 500 pF a wire): the times and levels are the table in "The booth's inputs", and no used sample holds a wrong level. The BAT54S and
@@ -1717,6 +1801,14 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 
 | Part number | Maker | Substitute | DigiKey, 2026-12-23 |
 |---|---|---|---|
+| 12105C106K4Z2A | KYOCERA AVX | No | Active, 16,789 (2026-12-27) |
+| C0603C225K8RACTU | KEMET | No | Active, 30,614 (2026-12-27) |
+| C0603X104K5RACTU | KEMET | No | Active, 503,551 (2026-12-27) |
+| C0805C226M8PACTU | KEMET | No | Active, 1,237 (2026-12-27) |
+| C0805X106K8RACTU | KEMET | No | Active, 14,662 (2026-12-27) |
+| C1210X226K8RACTU | KEMET | No | Active, 52,822 (2026-12-27) |
+| CGA2B3X7R1H104K050BE | TDK Corporation | No | Active, 79,320 (2026-12-27) |
+| GCJ188R71E105KA01D | Murata Electronics | No | Active, 317,280 (2026-12-27) |
 | 1512S08-U | THAT Corporation | No | no listing; Farnell and element14 1354163 as THAT1512S08-U (a search extract, their stock not read: UNVERIFIED) |
 | 1N4004GP-E3/73 | Vishay General Semiconductor | No | Active, 14,005 (2026-12-27) |
 | 1N4148W-E3-08 | Vishay General Semiconductor | No | Active, 13,413 (2026-12-27) |
@@ -1748,7 +1840,6 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | ERA-3AEB202V | Panasonic Electronic Components | No | Active, 382,999, read 2026-12-26 |
 | ERA-3AEB1153V | Panasonic Electronic Components | No | Active, 32,537 (2026-12-27) |
 | ESD2CANFD24DBZRQ1 | Texas Instruments | No | Active, 49,178 (2026-12-27) |
-| GCM155R71H104KE02D | Murata Electronics | Yes | Active, about 1.94 million (2026-12-27) |
 | GCM1885C1H101JA16D | Murata Electronics | Yes | Active, 1,515,855 |
 | GCM1885C1H102JA16D | Murata Electronics | Yes | Active, 104,609 |
 | GCM1885C1H222JA16D | Murata Electronics | Yes | Active, 462,132 |
@@ -1760,7 +1851,6 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | GCM188R71H472KA37D | Murata Electronics | Yes | Active, 308,760 |
 | GCM21BR71H105KA03L | Murata Electronics | Yes | Active, 109,691 |
 | GCM31CR71E475KA55K | Murata Electronics | No | Active, 28,770 |
-| GCM32ER71A226KE12L | Murata Electronics | No | not read; LCSC and RS list stock, Future says Active (search extracts, 2026-12-23: UNVERIFIED) |
 | GRM1555C1H150JA01D | Murata Electronics | Yes | Active, 53,245 |
 | GRM155R71C104KA88D | Murata Electronics | Yes | Active, 10,910,223 |
 | GRM188R71H224KAC4D | Murata Electronics | Yes | Active, 60,518 |

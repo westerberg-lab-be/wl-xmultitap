@@ -3,8 +3,6 @@ GCM188R71H104KA57D,hub+amb+air,no,3124452,0,0,Active,21,2026-12-27,any part of i
 EEU-FR1E471,hub,yes,3513,10709,10709,Active,37,2026-12-27,"Newark, the same code"
 GRM31CR71E106KA12L,hub,no,54385,16975,0,Active,17,2026-12-27,"Newark, the same code"
 GRM155R71C104KA88D,hub,no,10496780,0,1004065,Active,17,2026-12-27,"Farnell, the same code"
-GCM155R71H104KE02D,hub,no,1940000,not read,not read,Active,21,2026-12-27,any part of its description
-GCM32ER71A226KE12L,hub,yes,47972,799,799,Active,25,2026-12-27,"Newark, the same code"
 GCM188R71H472KA37D,hub,no,308460,203188,115578,Active,21,2026-12-27,"Newark, the same code"
 GRM21BR71C475KE51L,hub,no,74684,0,26043,Active,17,2026-12-27,"Farnell, the same code"
 C0603C689D5GACTU,hub,no,4324,4685,4685,Active,12,2026-12-27,"Newark, the same code"
@@ -136,3 +134,11 @@ TPS259474LRPWR,hub,yes,40786,not listed,not listed,Active,26,2026-12-27,none: th
 TLV809EC26DBZR,hub,yes,2523,not listed,not listed,Active,26,2026-12-27,"none read: the letter is the delay, 26 the threshold"
 ERA-3AEB202V,hub,yes,382961,65690,63290,Active,83,2026-12-27,any 2 kohm 1 % 0603 of 0.1 W
 STPS30L30DJF-TR,hub,yes,12919,0,0,Active,15,2026-12-27,"none read: what counts is 0.44 V at 15 A, and the land"
+C0603X104K5RACTU,hub,yes,503551,not read,not read,Active,not read,2026-12-27,none read
+GCJ188R71E105KA01D,hub,yes,317280,not read,not read,Active,not read,2026-12-27,none read
+12105C106K4Z2A,hub,yes,16789,not read,not read,Active,not read,2026-12-27,none read
+C1210X226K8RACTU,hub,yes,52822,not read,not read,Active,21,2026-12-27,none read
+C0805X106K8RACTU,hub,yes,14662,not read,not read,Active,25,2026-12-27,none read
+CGA2B3X7R1H104K050BE,hub,yes,79320,not read,not read,Active,not read,2026-12-27,none read
+C0805C226M8PACTU,hub,yes,1237,not read,not read,Active,22,2026-12-27,none read
+C0603C225K8RACTU,amb,yes,30614,not read,not read,Active,38,2026-12-27,none read

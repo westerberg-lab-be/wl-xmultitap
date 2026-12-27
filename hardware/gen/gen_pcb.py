@@ -623,7 +623,7 @@ def power_copper(cu: fanout.Copper, pad: dict) -> list:
     # its other loads: the lockout's divider, U103's second input pin (10) at C108, the test point
     vias("VBUS", [(246.2, 78.7), (238.3, 75.5), (239.1, 75.5), (239.9, 75.5)])
     track("VBUS", "F.Cu", w, (246.2, 78.7), (246.0, 78.5), pad["R107", "1"])
-    track("VBUS", "F.Cu", w, (239.9, 75.5), (237.6, 75.5), (237.05, 76.05), (237.05, 77.45), (237.6, 78.0), (237.6, 78.3), (238.5, 79.2), pad["C108", "1"])
+    track("VBUS", "F.Cu", w, (239.9, 75.5), (236.9, 75.5), (236.33, 76.07), (236.33, 79.0), (237.0, 79.675), pad["C108", "1"])
     track("VBUS", "F.Cu", w, pad["TP101", "1"], (224.5, 105.4))
     # -- each controller: EN, ANODE and the 100 nF, VCAP's capacitor, CATHODE to VBUS, GATE to its MOSFET
     for u, cv, ca, bay in (("U101", "C101", "C149", "A"), ("U102", "C103", "C150", "B")):
@@ -657,7 +657,7 @@ def power_copper(cu: fanout.Copper, pad: dict) -> list:
     track("P_GATE_B", "F.Cu", thin, pad["Q102", "1"], end_b)
     track("P_GATE_A", "In2.Cu", thin, ga, (239.475, 109.2), (237.9, 109.2), (237.5, 109.6), (237.5, 111.2), (237.1, 111.6), (229.9, 111.6), end_a)
     track("P_GATE_B", "In2.Cu", thin, gb, (233.475, 107.9), (229.6, 107.9), (227.3, 110.2), end_b)
-    # -- the bays' own voltage dividers, 9 mA at the most, but a short at one draws 13.5 A until the bay's fuse opens: 1.2 to 1.5 mm wide
+    # -- the bays' own voltage dividers, 9 mA at the most, but a short at one draws 12.7 A until the bay's fuse opens: 1.2 to 1.5 mm wide
     # on In2.Cu all the way, two vias at each end, 0.8 mm at the resistor
     way = 1.5
     vias("BAY_A", [(243.9, 109.2), (219.7, 98.3), (220.5, 98.3)])
@@ -1199,7 +1199,7 @@ def hub_plan(comps):
     # and its NR/SS capacitor straight above pin 8, its pad on the pin's line (Task 15f's first trial
     # left the pin boxed in by C109 and the pins' own joins)
     p.fix("C112", W - 18 + BUCK_NRSS_CAP[0], 82.0 + BUCK_NRSS_CAP[1], BUCK_NRSS_CAP[2])
-    p.fix("C108", W - 19.5, 78.2, 90)             # VBUS pad at U103's pin 10
+    p.fix("C108", W - 19.75, 78.2, 90)            # VBUS pad at U103's pin 10; a 1210 since 2026-12-27, 0.25 mm left to clear C112
     p.fix("C110", W - 18.1, 84.85, 0)             # +5V0 pad under pin 3 (VOS), GND pad under pin 4 (PGND)
     p.fix("C111", W - 22.25, 86.25, 270)          # +5V0 pads up into the output fill, GND pads on a bar
     p.fix("C148", W - 25.5, 86.25, 270)
@@ -1618,6 +1618,15 @@ def hub_plan(comps):
     assert cu.via_ok("P5V0_PG", *vg, *fanout.SMALL_VIA), "U103: no via for PG"
     cu.add_seg("P5V0_PG", "F.Cu", 0.2, pg, vg)
     cu.add_via("P5V0_PG", *vg, *fanout.SMALL_VIA)
+    # and on past C107, whose 1210 land (2026-12-27) took the router's old way: under it on In2.Cu, then up and along to R122
+    up, r122 = (vg[0] + 1.435, vg[1] - 2.25), on("R122", "P5V0_PG")
+    assert cu.via_ok("P5V0_PG", *up, *fanout.SMALL_VIA), "U103: no second via for PG"
+    cu.add_via("P5V0_PG", *up, *fanout.SMALL_VIA)
+    for layer, way in (("In2.Cu", (vg, (up[0], vg[1] - 1.435), up)),
+                       ("F.Cu", (up, (up[0] + 0.7, up[1] - 0.7), (r122[0] - 0.8, up[1] - 0.7), r122))):
+        for a, b in zip(way, way[1:]):
+            assert cu.seg_ok("P5V0_PG", layer, board_rules.TRACK["hub"], a, b), f"P5V0_PG {layer} {a}->{b} does not clear"
+            cu.add_seg("P5V0_PG", layer, board_rules.TRACK["hub"], a, b)
     # Pins boxed in by the capacitors now at their pins (Task 15f's first trial left each open), each
     # laid on F.Cu at the Default width, or the class's, clear by fanout.REG_CLEAR:
     # - each analog regulator's NR pin (6) in under the part and up past pin 8 to its capacitor

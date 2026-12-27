@@ -20,7 +20,7 @@ import numpy as np
 
 FULL_V, MOST_V = 16.8, 17.0      # four cells at 4.20 V; at 4.25 V, a charger 50 mV a cell too high
 PIN_MOST_V, PIN_WORK_V = 18.0, 17.0  # TPS62913 (SLVSFP4B p.4): absolute maximum, and recommended
-CABLE_OHM = 1.0 * 0.95 + 0.0311  # the resistor at -5 % and the cold fuse (case design, section 7)
+CABLE_OHM = 1.0 * 0.95 + 0.123  # the resistor at -5 % and the cold fuse (case design, section 7)
 BAY_F, BULK_F, CERAMIC_F = 100e-9, 940e-6, 20.1e-6
 DIODE_V, DIODE_OHM = 0.6, 0.02   # the MOSFET's body diode; on, 0 V and the same resistance
 
@@ -80,8 +80,10 @@ def main() -> int:
     for uh in (0.1, 1, 3, 10):
         w = max(rise(MOST_V, 0.0, uh * 1e-6, CABLE_OHM, 0.0, 1.0, s * CERAMIC_F, d)[0] for s in (0.25, 0.5, 1.1) for d in (0.0, DIODE_V))
         print(f"    {uh:4g} uH  {w:5.2f} V")
-    v0, a0 = corners(0.0311 + 0.05)
+    v0, a0 = corners(0.123 + 0.05)
     print(f"without the cable's resistor (not allowed; 0.05 ohm of pack): {v0:.2f} V, {a0:.0f} A")
+    v1, a1 = corners(0.05)
+    print(f"and without the fuse, bridged: {v1:.2f} V, {a1:.0f} A")
     return bad
 
 

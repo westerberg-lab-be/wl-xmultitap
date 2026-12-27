@@ -658,7 +658,7 @@ EN_LEAK, PG_LEAK = 160e-9, 500e-9  # IEN,LKG and IPG,LKG, maximum
 EN_PULLDOWN = (500e3, 330e3)  # RPD inside EN/SYNC while the buck is off, typical and minimum
 # The greatest load, every part at its maximum (Task 15j's; the swap bench now draws 5.72 W from the bus, so it is a bound), and what lies between a pack's cells and VBUS (design
 # section 9; hardware/spice/gen_benches.py's LOADS, PACK_R and CABLE_R at their greatest with the FET).
-LOCKOUT_LOAD_W, LOCKOUT_LOOP_R = 6.54, 1.45  # with the add-on board, and 1 ohm in each cable, since the V-mount packs of 2026-12-27
+LOCKOUT_LOAD_W, LOCKOUT_LOOP_R = 6.54, 1.59  # with the add-on board, and 1 ohm and a 1 A fuse in each cable, since the V-mount packs of 2026-12-27
 CELLS, READS_HIGH = 4, 1.032  # in series; the dividers' 1.71 % and +3V3's 1.5 %
 CRITICAL_V = 13.20  # firmware/core/src/battery.rs CRITICAL_IN_USE_MV, the lower of the two
 

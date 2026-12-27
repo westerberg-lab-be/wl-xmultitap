@@ -34,6 +34,7 @@ These hold from the first pack on, and in every session after.
 | Use only the chosen pack, **SWIT PB-M98S** (14.4 V V-mount, 98 Wh), or another V-mount pack measured at **16.8 V or less off its charger**. Never an NP-F, a 26 V or a 28.8 V pack. | The board's 5 V converter is made for 17 V and breaks at 18 V [sheet]. SWIT's page gives no full voltage: 16.8 V is what four lithium cells give, UNVERIFIED until step 3.0. |
 | **Nothing is plugged into a pack while it is in use: neither its D-tap nor its USB socket.** The same holds for the sockets on the plates. | A cable there ties the hub's ground to something else, and the hub must float. The pack's USB converter may also be heard by the microphones (step 4.6). |
 | Use only packs whose maker states over-discharge protection. | The hub stops at 11.05 V, and at the worst only at **10.64 V, 2.66 V a cell** [calc]. Some cells' data sheets allow 2.5 V; others ask 2.75 V or 3.0 V [sheet]. The chosen pack's own cut-off isn't published: UNVERIFIED (XH-010). The hub sees only the whole pack, so one weak cell can be lower. |
+| **A bay reads low with a full pack in it, or a battery lead or the box is warm to the hand: take both packs out, at once,** and don't put them back before the hub has been looked at. | A cracked capacitor on the board can turn into a heater of **up to 17 W on one battery, 35 W on both** [calc], and goes on until the battery is empty or taken out. The capacitors and the 1 A fuses make it unlikely; they can't rule a fire out. |
 | A pack says "low": have a charged pack ready. | "Critical" comes next. How long that takes is not measured yet (XH-162). |
 | **Change a pack as soon as it says "critical", while the other does not.** | The pack that stays in must carry the whole load alone. Near empty it falls so far that the hub stops and stays off. So "critical" comes at **13.60 V** already [calc]. |
 | **Only one pack in the hub: put the fresh pack in the empty bay before you take the old one out.** | Without any pack the hub stops at once. |
@@ -62,7 +63,7 @@ Bench supply with a current limit, its output floating from earth; a second one 
 microamperes. Scope, 200 MHz or more, with short ground springs (the bandwidth is the builder's call: the shortest
 pulse is 27 ns). An electronic load that sinks up to 20 mA (step 5.12). Signal generator to 100 kHz.
 The lab's meter is a **Rigol DM3068**, within a year of its calibration and within 5 °C of its calibration temperature; its case is on the mains.
-A **Rigol DP932E** supply serves the Tilt input (5.1) and the bond test (7.3). Light meter: **Thorlabs PM16-120 with the S120-ST adapter**. SWD debug probe. The stand-in: a Pico 2 on its adapter board. Two 1 mm plastic fibers with
+Two steps want a supply with a fine setting; any lab supply that does this will do: **0 to 5.000 V in steps of 10 mV or finer, a few milliamperes, its output floating, for the Tilt input (5.1); 1 A with the voltage held at 1 V at most, for the bond test (7.3).** Its current limit must be adjustable. Light meter: **Thorlabs PM16-120 with the S120-ST adapter**. SWD debug probe. The stand-in: a Pico 2 on its adapter board. Two 1 mm plastic fibers with
 Versatile Link plugs; two 50/125 µm glass fibers with ST plugs. The harness from J901 to the two booth sockets, and two booth plugs: one that carries a lever, one that carries a button. The sockets stay loose on the bench until the front panel is made. The
 ambient sensor's board and its cable, the air sensor's board and its lead, and the leads of step 5.14. From stage 3: two battery packs and the fused battery cable (XH-073).
 
@@ -392,20 +393,21 @@ Still on the bench supply, 16.8 V and 0.5 A.
 
 **3.1 Check the battery cable** (XH-022, XH-073).
 - *Need:* the cable of the [case design](superpowers/specs/2026-12-20-hub-case-design.md) §7: in each plus lead, at the
-  plate, a 3 A fuse and a **1 Ω** resistor.
+  plate, a **1 A** fuse (Littelfuse 0287001.PXCN) and a **1 Ω** resistor.
 - *Do:* with no pack and no hub, measure each plus lead end to end, plus to minus, and bay to bay. Put a pack on each plate
   and read the voltage and its sign at the plug.
-- *Good:* 0.98 to 1.15 Ω (1 Ω ± 5 % and the cold fuse's 0.031 Ω, plus wire) [calc]. **Under 0.95 Ω, don't plug the cable in:** the resistor is what keeps a full pack's jolt under the 5 V converter's 18 V; without it 20 V are calculated (`hardware/gen/hot_plug.py`). No path from plus to minus.
+- *Good:* 1.07 to 1.25 Ω (1 Ω ± 5 % and the cold fuse's 0.123 Ω, plus wire) [calc]. **Under 1.05 Ω, don't plug the cable in:** the resistor is what holds back a full pack's jolt; without it 85 A are calculated through a transistor that takes 21, and with the fuse bridged too, 23 V at the 5 V converter's 18 (`hardware/gen/hot_plug.py`). No path from plus to minus.
   The pack's plus on J101's pins 1 and 4. The plate's metal joined to neither pole.
-- *If not:* correct it. The hub guards against a reversed pack [sheet: the diode part takes -65 V], but do not test that.
+- *If not:* correct it. About 1.0 Ω: a 3 A fuse is in, take it out. The hub guards against a reversed pack [sheet: the diode part takes -65 V], but do not test that.
 
 **3.2 The first pack goes in.**
 - *Do:* use a full pack (16.8 V or less, step 3.0). Scope the voltage across the 1 Ω resistor with a floating or differential probe, and TP101 on a second channel.
   Plug the lead into J101, then slide the pack on.
-- *Good:* the peak stays under **17 V across the resistor**; 16.9 A is expected at the most [calc], and the transistor takes 21 A
-  [sheet]. **TP101 rises once and never passes 17.0 V** [calc]; 18 V is the converter's end [sheet]. The pack's protection does not trip. The hub starts.
+- *Then:* **20 cold starts on one and the same fuse.** Pack off, wait until TP101 is under 1 V (about a minute [calc]), full pack on again. Measure the lead as in 3.1 before the first and after the last, and note both.
+- *Good:* the peak stays under **17 V across the resistor**; 15.5 A is expected at the most [calc], and the transistor takes 21 A
+  [sheet]. **TP101 rises once and never passes 17.0 V** [calc]; 18 V is the converter's end [sheet]. The pack's protection does not trip. The hub starts, all 20 times, and the lead's resistance stays within 0.05 Ω [call].
 - *If not:* over 21 A, or TP101 over 17.2 V, stop. A pack that trips needs another pack type. The fuse blown: find the short, and change the
-  resistor as well.
+  resistor as well. **No short, and a fuse has opened in the cold starts: stop.** Then 2 A would be the next value, and the owner is asked before one goes in.
 
 **3.3 Stop, rest and drain** (XH-010, XH-090).
 - *Do:* with the hub off, put a microammeter in the pack's plus lead and the pack in. Use a pack at 12.0 to 13.0 V, too low to
@@ -419,7 +421,7 @@ Still on the bench supply, 16.8 V and 0.5 A.
   <seconds> p1.rec`. Pull the supplying pack 100 times, each time putting it back. Vary it: slow, fast, and with
   the other pack at 13.2 to 14.4 V. Scope TP101 for some of them. Then `python3 tools/p1_hot_swap.py p1.rec`.
 - *Good:* PASS: at least 100 changes of bay, no frame lost, no reset [target, §13]. TP101 stays above 11.51 V; the
-  simulation gives 12.60 V with the other pack at 13.2 V and the greatest load [sim].
+  simulation gives 12.56 V with the other pack at 13.2 V and the greatest load [sim].
 - *Also:* with 1.1 V or more between the packs, the bay the hub reports must be the one that carries the current. With less it may be wrong, and the script may
   miss or add a change (XH-160): use packs 1.1 V apart for the count. Look with a clamp meter at equal voltages too, and write down what each carries.
 - *If not:* a reset with TP101 above 11.51 V is not the battery path: scope +5V0 and +3V3. Below it: the bulk capacitors
@@ -498,7 +500,7 @@ From here the hub runs on its packs, joined to the bench by fiber only. No USB c
 ## Stage 5: the other inputs, and P2 (Tasks 20 and 21)
 
 **5.1 A3: the Tilt input.**
-- *Do:* a steady supply of 0 to 5 V on J801, the DM3068 across it on its 20 V range: **the meter is the reference, not the supply's display.** Record `--test a3` while you apply 0.000, 0.125, 0.250, 1.000, 4.000 and
+- *Do:* a steady supply of 0 to 5 V, settable to 10 mV, its current limit at 20 mA, on J801, the DM3068 across it on its 20 V range: **the meter is the reference, not the supply's display.** Record `--test a3` while you apply 0.000, 0.125, 0.250, 1.000, 4.000 and
   5.000 V, each within 10 mV and the last not above 5.000 V, then an open input, at least 1 s each. Write the steps file, with the meter's readings as `volts`. `python3 tools/a3_tilt_dc.py --steps
   steps.json a3.rec`. From the first run take the two readings at 0.125 and 4.000 V, in codes (volts × 32768 / 5),
   each corrected to exactly 0.125 and 4.000 V: add 6553.6 × (0.125 or 4.000 minus the meter's reading).
@@ -775,7 +777,7 @@ case before stage 8.
 - *If not:* fit the upper frame after the board. If that fails too, use the taller case of case design §5.
 
 **7.3 Bond and isolation** (XH-071, XH-059, XH-040, XH-085).
-- *Do:* panel on, all screws in. Set the DP932E to 1 A and at most 1 V, and send the 1 A through each joint: panel copper to case body, at each edge, and at
+- *Do:* panel on, all screws in. Set a bench supply's current limit to 1 A and its voltage to 1 V at most, and send the 1 A through each joint: panel copper to case body, at each edge, and at
   the two short edges where no screw is, and the shells of the three round sockets (lever, button, ambient sensor) to the panel. Read the voltage right at the joint with the DM3068, on leads of its own. Then take
   H301's screw out, all cables off: AGND (TP305) to the case. Put the screw back.
 - *Good:* **10 mV or less** at 1 A everywhere, so 10 mΩ (case design §5). Isolation: open circuit. With the screw back: under 1 Ω. H301's screw has a head of

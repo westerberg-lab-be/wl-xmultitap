@@ -47,8 +47,8 @@ pub const LOW_PCT: u8 = 15;
 /// "Critical" sets at this charge on a measured table, % (§9), or before it at its voltage.
 pub const CRITICAL_PCT: u8 = 5;
 /// "Critical" for a pack that may be resting, mV: 3.40 V a cell [call]. What one must hold to take the whole load at once with
-/// every part at its worst, and the reading 3.2 % high (dividers 1.71 %, +3V3 1.5 %), is 12.73 V with the add-on board. Calculated (11.51 V +
-/// 6.54 W / 11.51 V x 1.45 ohm), for V-mount packs and the 1 ohm in each cable (2026-12-27). The reserve is 0.87 V: 0.04 V is the
+/// every part at its worst, and the reading 3.2 % high (dividers 1.71 %, +3V3 1.5 %), is 12.81 V with the add-on board. Calculated (11.51 V +
+/// 6.54 W / 11.51 V x 1.59 ohm), for V-mount packs and the 1 ohm and 1 A fuse in each cable (2026-12-27). The reserve is 0.79 V: 0.04 V is the
 /// chip's converter at 9 effective bits, 1.0 V its pin's greatest leakage, which nothing holds, and the rest what a pack of more than
 /// the 0.2 ohm assumed takes. Nothing tells the hub that the add-on board is there, so one figure serves for both.
 pub const CRITICAL_MV: u16 = 13_600;

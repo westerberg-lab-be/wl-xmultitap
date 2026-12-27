@@ -25,18 +25,17 @@ fault_long_c = 130.0    # copper in a fault of a minute or more: the least Tg of
 board_c = 105.0         # the laminate anywhere, steady [call]
 analog_drop_mv = 50.0   # greatest copper loss, supply and return, where a sheet gives no tight least supply [call]
 
-[fuse]                  # Littelfuse 0287003.PXCN, 3 A, in each bay's lead, off the board (case design, section 7)
-rating_a = 3.0
-# percent of rating, longest opening time in s. Search extracts of the 287 series' table, 2026-12-25; the 350 % row is also
-# in the case design, read from the sheet of 2024-09-27
+[fuse]                  # Littelfuse 0287001.PXCN, 1 A (3 A until 2026-12-27), in each bay's lead, off the board (case design, section 7)
+rating_a = 1.0
+# percent of rating, longest opening time in s: the ATOF sheet of 2024-09-27, a distributor's copy, read 2026-12-27
 rows = [[110, inf], [135, 600.0], [160, 50.0], [200, 5.0], [350, 0.5]]
-dead_short_a = 13.6     # 16.8 V over 1.23 ohm (case design, section 7); 13.5 A until the V-mount packs of 2026-12-27
-melt_a2s = 7.4          # typical
+dead_short_a = 12.7     # 16.8 V over 1.32 ohm (case design, section 7); 13.6 A with the 3 A fuse
+melt_a2s = 0.4          # typical
 
 [pack]
 critical_v = 12.79      # the pack when "critical" shows at 13.20 V, the reading 3.2 % high (parts.md, "The rails")
 full_v = 16.8
-loop_ohm = 1.45         # pack, cable, fuse, resistor and FET to the bus, at their greatest (tests/test_schematic.py)
+loop_ohm = 1.59         # pack, cable, fuse, resistor and FET to the bus, at their greatest (tests/test_schematic.py)
 lockout_v = 11.51       # the bus voltage that may stop the hub, at the worst corner (parts.md)
 buck_eff = 0.85         # UNVERIFIED (hardware/spice/gen_benches.py)
 boost_eff = 0.75        # UNVERIFIED (the same)
@@ -118,7 +117,7 @@ limit_ma = 2200
 loads = [
   { pins = ["U105.8", "U105.5"], gnd = [], ma = 62.4, need = 13.13, why = "+12V_A's regulator: 12.05 V + 4 % and 0.6 V of dropout (SBVS121E p.6)", from = "+12V_A" },
   { pins = ["U106.8", "U106.5"], gnd = [], ma = 9.9, need = 13.13, why = "+12V_PH's regulator", from = "+12V_PH" },
-  { pins = ["U107.8", "U107.5"], gnd = [], ma = 55.4, need = 5.86, why = "+5V_A's regulator, the add-on included", from = "+5V_A" },
+  { pins = ["U107.8", "U107.5"], gnd = [], ma = 55.5, need = 5.86, why = "+5V_A's regulator, the add-on included", from = "+5V_A" },
 ]
 [hub.rail."-14V"]
 source = ["D102.2"]
@@ -158,7 +157,7 @@ loads = [
   { pins = ["U701.6"], gnd = ["U701.2"], ma = 0.26, need = 2.7, why = "INA181 (parts.md)" },
   { pins = ["U703.6"], gnd = ["U703.2"], ma = 0.26, need = 2.7, why = "INA181" },
   { pins = ["U903.3"], gnd = ["U903.12"], ma = 0.7, need = 1.65, why = "TLV9024" },
-  { pins = ["J601.9"], gnd = ["J601.10"], ma = 30.2, need = 4.75, why = "+addon: its greatest (add-on design, section 2); 4.75 V [call]" },
+  { pins = ["J601.9"], gnd = ["J601.10"], ma = 30.3, need = 4.75, why = "+addon: its greatest (add-on design, section 2); 4.75 V [call]" },
 ]
 [hub.rail.BOOTH_VIN]
 source = ["R914.2"]
@@ -276,9 +275,9 @@ hub = [
   { ref = "U104", mw = 750, ja = 34.1, jb = 12.3, max_c = 125, why = "TPS65131: 3.0 W in at 75 %, the coils' and diodes' share included (SLVS493E p.5)" },
   { ref = "U105", mw = 180, ja = 63.4, jb = 37.1, max_c = 125, why = "TPS7A4901, +12V_A: 62.4 mA, 14.8 to 12.05 V (SBVS121E p.6)" },
   { ref = "U106", mw = 200, ja = 63.4, jb = 37.1, max_c = 125, why = "+12V_PH, both microphones' pins shorted: 70.6 mA" },
-  { ref = "U107", mw = 540, ja = 63.4, jb = 37.1, max_c = 125, why = "+5V_A, the add-on included: 55.4 mA, 14.8 to 5.06 V" },
+  { ref = "U107", mw = 541, ja = 63.4, jb = 37.1, max_c = 125, why = "125 is the absolute maximum (SBVS121E 6.1). +5V_A, the add-on included: 55.5 mA, 14.8 to 5.06 V; 136 mA with a sensor cable of the add-on shorted: parts.md, U107's heat" },
   { ref = "U108", mw = 90, ja = 63.4, jb = 37.1, max_c = 125, why = "TPS7A3001: 31.4 mA (SBVS125D p.6)" },
-  { ref = "U109", mw = 299, ja = 249.2, jb = 85.3, max_c = 125, why = "TLV70233: 157.5 mA, 5.12 to 3.22 V (SLVSAG6D p.4)" },
+  { ref = "U109", mw = 299, ja = 249.2, jb = 85.3, max_c = 125, why = "TLV70233, 125 recommended, 150 at most: 157.5 mA, 5.12 to 3.22 V (SLVSAG6D p.4)" },
   { ref = "U902", mw = 0, ja = 63.4, jb = 37.1, max_c = 125, why = "the lever's regulator: starved when its cable is shorted, 20 mW in use" },
   { ref = "U110", mw = 17, ja = 74.5, jb = 27.6, max_c = 125, why = "TPS259474L: 601 mA squared x 45 mohm (SLVSFC9C p.7, p.9). Since 2026-12-26, before its first solve here" },
   { ref = "U1001", mw = 3, ja = 182.6, jb = 28.9, max_c = 125, why = "TPS2553 in use, 135 mohm (SLVS841G p.5); a shorted cable: it limits and cuts out at 135 degC by itself" },
@@ -306,7 +305,7 @@ reading_high = 1.032
 [low_battery.ohm]
 pack = { typical = 0.20, worst = 0.20, why = "gen_benches.PACK_R, UNVERIFIED: no pack was measured, so no worst is known" }
 resistor = { typical = 1.0, worst = 1.05, why = "AC05 1.0 ohm, 5 % (case design, section 7)" }
-fuse = { typical = 0.0311, worst = 0.0467, why = "typical when cold (Littelfuse ATOF sheet, 2024-09-27, p.2); hot, half as much again [call]" }
+fuse = { typical = 0.123, worst = 0.185, why = "typical when cold (Littelfuse ATOF sheet, 2024-09-27, p.2); hot, half as much again [call]" }
 "cable and contacts" = { typical = 0.030, worst = 0.093, why = "worst: what was left of the repository's 0.79 ohm before 2026-12-27; typical [call]; UNVERIFIED" }
 MOSFET = { typical = 0.027, worst = 0.0405, why = "IRLML0030 at 10 V, its greatest at 25 degC (PD-96278B p.1); hot, half as much again [call]" }
 # worst from power_mesh.py: thinnest copper at 85 degC; typical 0.87 of it: 35 um outside, at 55 degC

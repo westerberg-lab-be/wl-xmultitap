@@ -4035,7 +4035,7 @@
 			(at 101.092 121.92 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "1u"
+		(property "Value" "2.2u"
 			(at 101.092 124.46000000000001 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -4047,11 +4047,11 @@
 			(at 99.06 121.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71E105KA64D"
+		(property "MPN" "C0603C225K8RACTU"
 			(at 99.06 121.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Manufacturer" "KEMET"
 			(at 99.06 121.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4098,7 +4098,7 @@
 			(at 156.972 121.92 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "1u"
+		(property "Value" "2.2u"
 			(at 156.972 124.46000000000001 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -4110,11 +4110,11 @@
 			(at 154.94 121.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71E105KA64D"
+		(property "MPN" "C0603C225K8RACTU"
 			(at 154.94 121.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Manufacturer" "KEMET"
 			(at 154.94 121.92 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4675,7 +4675,7 @@
 			(at 106.172 160.02 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100n"
+		(property "Value" "220n"
 			(at 106.172 162.56 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -4687,7 +4687,7 @@
 			(at 104.14 160.02 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GRM188R71H224KAC4D"
 			(at 104.14 160.02 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4883,7 +4883,7 @@
 			(at 238.252 160.02 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100n"
+		(property "Value" "220n"
 			(at 238.252 162.56 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -4895,7 +4895,7 @@
 			(at 236.22 160.02 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GRM188R71H224KAC4D"
 			(at 236.22 160.02 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

@@ -33,7 +33,7 @@ comparator's rails. The two sockets on the hub's face and J901's pin-out are in 
 
 from __future__ import annotations
 
-from hub_common import Sheet
+from hub_common import SOFT, Sheet
 from sheet_power import C1206, LDO_FP, test_point
 
 TITLE = "booth"
@@ -89,7 +89,7 @@ def current_limited_switch(s: Sheet, out: str, fault: str) -> None:
                                               "4": fault, "2": "GND"},
            "Package_TO_SOT_SMD:SOT-23-6", "U", {"MPN": "TPS2553DBVR"})
     s.r(RILIM, f"{out}_ILIM", "GND", props={"Tolerance": "1%"})
-    s.c("100n", "+5V0", "GND", C0603)  # "a 0.1uF or greater ceramic capacitor from IN to GND" (p.4)
+    s.c("1u", "+5V0", "GND", C0603, SOFT["1u", "0603"])  # "a 0.1uF or greater ceramic capacitor from IN to GND" (p.4)
     s.c("1u", out, "GND", C0805)
     s.r("10k", "+3V3", fault)
 

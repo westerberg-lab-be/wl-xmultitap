@@ -12,7 +12,7 @@ the LED or the 43 ohm (tests/test_schematic.py).
 
 from __future__ import annotations
 
-from hub_common import Sheet
+from hub_common import SOFT, Sheet
 
 TITLE = "edges"
 FILE = "edges.kicad_sch"
@@ -52,12 +52,12 @@ def build(s: Sheet) -> None:
     _channel(s, 1)
     s.newline()
     _channel(s, 2)
-    s.c("10u", "+5V0", "GND", C0805)
+    s.c("10u", "+5V0", "GND", C0805, SOFT["10u", "0805"])
     # Each LED's own 100 nF at its 43 ohm's +5V0 end (Task 15d, XH-050): the comparator switches the
     # LED's 64 to 86 mA in one edge, and this closes that loop at the LED (gen_pcb.py places the
     # resistor, the FET and this capacitor at the LED's pins), not through the +5V0 trace.
-    s.c("100n", "+5V0", "GND", C0603)
-    s.c("100n", "+5V0", "GND", C0603)
+    s.c("100n", "+5V0", "GND", C0603, SOFT["100n", "0603"])
+    s.c("100n", "+5V0", "GND", C0603, SOFT["100n", "0603"])
     # Task 15j (hardware review 5, I-1), last so no reference moves: 100 pF C0G at each comparator's signal
     # input, so an ADC line's edge coupled into the ~6 kohm node divides against 110 pF, not 9.5. It delays the edge by
     # 0.6 us (CALC, parts.md "Edges"); the 2 Mohm's DC hysteresis is unchanged.

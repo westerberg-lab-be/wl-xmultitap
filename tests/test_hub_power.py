@@ -230,7 +230,10 @@ CORNERS = {("GND",): (211.0, 70.0, 217.0, 77.0),                          # D106
            ("+3V3",): (195.5, 67.7, 196.6, 68.6),                           # R124, by C208's via
            ("P14_VIN",): (237.0, 100.0, 238.5, 101.6),                     # U104's two enables
            ("BAY_A", "BAY_B"): (215.5, 97.0, 244.0, 114.0)}                # the ways to the bays' dividers and past their controllers, wider since the second check
-OTHERS = "65e9219dc6990f3bf516d2947a60aca48982425d40741275dc942d997e849c55"
+# New on 2026-12-27, every track and via compared with the board before (5125 of 5282 the same). What else changed: the ambient
+# cable's five lines, TICK_RX, which made room for them, two of GND's vias with their stubs (D1001's and C108's, moved with them), and the
+# soft-ended capacitors' P5V0_EN, P5V0_FB, P5V0_PG and VBUS's 0.5 mm tracks at C108. VBUS's 30 wide vias, the bays' and every other net: unchanged.
+OTHERS = "68e3e600d6d856936a485c6632436831d93c0c93754f630b6743f90e11641437"
 BUTTON_WAY = [(185.4, 72.4), (186.5, 71.3), (187.7, 71.3), (188.4, 70.6), (188.5, 70.6)]
 BUTTON_PINS = {("U201", "29"), ("U901", "2"), ("R911", "2")}
 
@@ -271,7 +274,7 @@ def joined(b, net) -> int:
 
 
 # Each bay's way to its divider: the resistor, where the bay's own copper takes it over (two vias there, two at the resistor). A short at
-# the resistor draws 13.5 A until the bay's fuse opens, 0.5 s at the slowest; 0.5 mm wide it came to 266 degC of 260
+# the resistor draws 12.7 A (13.5 with the 3 A fuse) until the bay's fuse opens, 0.5 s at the slowest; 0.5 mm wide it came to 266 degC of 260
 # (docs/hardware/checks-2026-12.md); what these widths come to is there too.
 BRANCHES = {"BAY_A": ("R101", (243.5, 109.2)), "BAY_B": ("R103", (225.4, 109.2))}
 BRANCH_WIDTH = {"In2.Cu": 1.2, "F.Cu": 0.8}

@@ -2398,7 +2398,7 @@
 			(at 634.4920000000001 50.8 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100n"
+		(property "Value" "220n"
 			(at 634.4920000000001 53.339999999999996 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -2410,7 +2410,7 @@
 			(at 632.46 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GRM188R71H224KAC4D"
 			(at 632.46 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4822,7 +4822,7 @@
 			(at 634.4920000000001 223.52 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100n"
+		(property "Value" "220n"
 			(at 634.4920000000001 226.06 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -4834,7 +4834,7 @@
 			(at 632.46 223.52 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GRM188R71H224KAC4D"
 			(at 632.46 223.52 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

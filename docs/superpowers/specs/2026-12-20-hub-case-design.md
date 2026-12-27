@@ -251,27 +251,33 @@ case at one point, and the openings are small (§5). Being stock or custom chang
 
   | Part | Chosen | Figures (read 2026-12-23) |
   |---|---|---|
-  | Fuse | Littelfuse 0287003.PXCN, ATOF blade, 3 A | 32 V DC, 1000 A; cold 31.1 mΩ, melting I²t 7.4 A²s, both typical (ATOF data sheet, revised 2024-09-27) |
+  | Fuse | **Littelfuse 0287001.PXCN, ATOF blade, 1 A** (3 A until 2026-12-27) | 32 V DC, 1000 A; cold 123 mΩ, melting I²t 0.4 A²s, both typical; −40 to +105 °C (ATOF data sheet, revised 2024-09-27, a distributor's copy, read 2026-12-27) |
   | Holder | Littelfuse 0FHA0001SXJ, in-line, ATO blades | 20 A, 32 V DC, 16 AWG leads, 4 in (FHA series sheet) |
   | Resistor | **Vishay AC05000001008JAC00, 1.0 Ω ± 5 %**, axial cemented wirewound, 7.5 × 18 mm (0.39 Ω, AC03, for the NP-F packs before) | 5 W; its pulse curve was not read (UNVERIFIED; the smaller AC03 takes about 6 J at 0.39 Ω); non-flammable cement (document 28730, 27-Aug-10, a distributor's copy: the maker's page refused every fetch, so a newer issue is UNVERIFIED) |
 
   - **Why:** the first pack into an empty hub charges C105 and C106, 940 µF, through the body diode of
     Q101 or Q102 (IRLML0030, 21 A pulsed at the most, PD-96278B). With 0.25 Ω in the loop that is about
     30 A (ARITH). Nothing but the pack's own protection stood behind a shorted board or a pinched lead.
-  - **Peak:** a pack at 17.0 V over the resistor at −5 % and the fuse alone, 0.981 Ω: **16.9 A at the most, under 21 A even with a pack and wires of no resistance**
-    (`hardware/gen/hot_plug.py`). **The resistor also keeps the 5 V converter alive:** with it the bus never passes the pack's own voltage; without it the cable's inductance would throw it to 20 V, and the converter breaks at 18.
+  - **Peak:** a pack at 17.0 V over the resistor at −5 % and the fuse alone, 1.07 Ω: **15.5 A at the most, under 21 A even with a pack and wires of no resistance**
+    (`hardware/gen/hot_plug.py`). **The resistor also keeps the 5 V converter alive:** with it the bus never passes the pack's own voltage; without it up to 85 A would flow, and with the fuse bridged too the bus would be thrown to 23 V; the converter breaks at 18.
   - **The pulse:** at most ½ × 940 µF × 16.8² = 133 mJ in the resistor, and 0.13 A²s in the
-    fuse, 1.8 % of its 7.4 (ARITH).
-  - **A dead short:** 16.8 V / 1.23 Ω = 13.6 A (as before the change), 4.5 times the fuse's rating: it opens within 0.5 s (its
-    350 % row, 0.08 to 0.5 s). At its typical 7.4 A²s the resistor takes 7.4 J; at the slowest, up to
-    93 J, surely over its pulse limit: replace the resistor whenever the fuse has blown.
-  - **Steady loss:** 1.03 Ω nominal. At the typical 2 W from 14.4 V, 0.14 A: 0.14 V and 0.02 W, 1 %. At every part's maximum at once,
-    6.54 W with the add-on board, 0.47 A: 0.48 V, 0.23 W, 3.5 % (ARITH).
-  - **The lowest battery:** at 5.70 W and a 13.20 V pack the bus stands at 12.60 V and the buck's enable at
-    1.027 V against its 0.930 V maximum turn-off (simulated, `hardware/spice/benches/swap_*.cir`), 10 % to
+    fuse, a third of its typical 0.4 (ARITH, from a 17.0 V pack). Its sheet gives no least figure and no number of such pulses, so bring-up 3.2 tries 20 cold starts on one fuse.
+  - **A dead short:** 16.8 V / 1.32 Ω = 12.7 A, 12.7 times the fuse's rating: it opens within 0.5 s (its
+    last row, 350 %, 0.02 to 0.5 s). At its typical 0.4 A²s the resistor takes 0.4 J; at the slowest, up to
+    81 J, surely over its pulse limit: replace the resistor whenever the fuse has blown.
+  - **Steady loss:** 1.12 Ω nominal. At the typical 2 W from 14.4 V, 0.14 A: 0.16 V and 0.02 W, 1 %. At every part's maximum at once,
+    6.54 W with the add-on board, 0.47 A: 0.53 V, 0.25 W, 3.8 % (ARITH).
+  - **Why 1 A, and what it can't do:** a cracked ceramic across a battery is a heater that a 3 A fuse feeds with up to 45 W. With 1 A it is **17 W on one pack, 35 W on both,** until they are empty or taken out (ARITH). The owner accepted that ([decisions](../../decisions.md)).
+  - **Its voltage:** 32 V DC against 17.0 V at the most.
+  - **It holds the hub's own load (ARITH).** The greatest, 6.54 W with the add-on board on J601 and one pack alone, takes 0.61 A at the lowest bus a hub runs on, 10.64 V. A 1 A fuse at 45 °C holds 0.97 A for ever by its sheet's derating, and the usual rule of 75 % leaves
+    0.73 A: the load passes that only under 9.0 V, and 0.97 A under 6.7 V, where the hub has long stopped itself.
+  - **A lasting cable fault does not open it:** a force or breath sensor's cable shorted on the add-on takes 2.6 W instead of its 0.83, so 8.3 W in all and 0.78 A at 10.64 V, under the 0.97 A the fuse holds; with the chair cells' cable leaking at its switch's limit too, 8.8 W and 0.83 A. The hub goes on. That is over the 75 % rule only on a bus under 11.4 V (12.0 with both), so unplug the cable, and change the pack at "critical".
+  - **If a fuse opens in the cold starts, the value becomes 2 A** (32 W on one pack, 64 W on both), **and the owner is asked again first.**
+  - **The lowest battery:** at 5.70 W and a 13.20 V pack the bus stands at 12.56 V and the buck's enable at
+    1.023 V against its 0.930 V maximum turn-off (simulated, `hardware/spice/benches/swap_*.cir`), 10 % to
     spare. When the hub stops and what starts it again: `docs/hardware/parts.md`, "The rails".
   - **The warnings:** the board reads each bay behind the resistor, so the supplying pack reads low by
-    0.14 V at the typical load and 0.48 V at the greatest. "Low" (14.00 V) and "critical" (13.20 V in use; 13.60 V for a pack that may be resting, design §9) come
+    0.16 V at the typical load and 0.53 V at the greatest. "Low" (14.00 V) and "critical" (13.20 V in use; 13.60 V for a pack that may be resting, design §9) come
     that much early, never late, and a pack's reading rises when the other takes over. Both are
     placeholders (XH-010); test P2 sets them with this cable in place.
   - The fuse is replaced without tools, so each holder is outside the case, under its plate.

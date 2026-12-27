@@ -469,12 +469,17 @@ GROUND_STUB = 0.3
 
 
 def ground_vias(board: str, text: str) -> tuple[str, int]:
-    """The board's text with those of GROUND_VIAS it does not yet hold, and how many that were."""
+    """The board's text with those of GROUND_VIAS it does not yet hold, and how many that were. A via is known by its place, its size
+    and its net, not by its id: rework() gives everything it keeps a new one (found 2026-12-27)."""
     added, pads = [], kicad_pcb.read_placed_pads(text) if board in GROUND_VIAS else {}
+    there = set()
+    for i in _items(text) if board in GROUND_VIAS else ():
+        if _tag(i) == "via" and '(net "GND")' in i and f"(size {fanout.VIA[0]})" in i and f"(drill {fanout.VIA[1]})" in i:
+            there.add(tuple(map(float, re.search(r"\(at ([-\d.]+) ([-\d.]+)\)", i).groups())))
     for (ref, pin), *points in GROUND_VIAS.get(board, ()):
         ids = [str(uuid_mod.uuid5(uuid_mod.NAMESPACE_URL, f"wl-xmultitap/{board}/ground/{ref}.{pin}/{i}"))
                for i in range(len(points) + 1)]
-        if ids[-1] in text:
+        if tuple(map(float, points[-1])) in there:
             continue
         row = [pads[ref, pin], *points]
         for i, (a, b) in enumerate(zip(row, row[1:])):
@@ -638,7 +643,9 @@ def _tag(item: str) -> str:
 
 
 def _bare(item: str) -> str:
-    """An item without its uuids, which count up through the file and so move with any part before it."""
+    """An item without its uuids, which count up through the file and so move with any part before it, and without what KiCad 10
+    writes into each via it saves: capping, covering, plugging and filling, all "no" here."""
+    item = re.sub(r'\s*\((?:capping|filling) no\)|\s*\((?:covering|plugging)\s*\(front no\)\s*\(back no\)\s*\)', "", item)
     return re.sub(r'\s*\(uuid "[^"]*"\)', "", item)
 
 

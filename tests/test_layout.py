@@ -353,6 +353,22 @@ def test_carry_takes_a_part_and_its_nets_and_nothing_else():
         route_pcb.carry(before, before + " ", pcb(new, other), stamp)
 
 
+def test_a_via_kicad_saved_is_still_the_generators():
+    """KiCad 10 writes capping, covering, plugging and filling into each via it saves. A rework that took such a via for the
+    router's threw out every wide via of VBUS (2026-12-27)."""
+    import gen_pcb
+    import route_pcb
+    drawn = '(via\n\t\t(at 1 2)\n\t\t(locked yes)\n\t\t(net "V")\n\t\t(uuid "a")\n\t)'
+    more = '(capping no)\n\t\t(covering\n\t\t\t(front no)\n\t\t\t(back no)\n\t\t)\n\t\t(plugging\n\t\t\t(front no)\n\t\t\t(back no)\n\t\t)\n\t\t(filling no)\n\t\t'
+    saved = drawn.replace('(net "V")', more + '(net "V")').replace('"a"', '"b"')
+    assert route_pcb._bare(saved) == route_pcb._bare(drawn)
+    assert route_pcb._bare(saved.replace("(filling no)", "(filling yes)")) != route_pcb._bare(drawn)
+    # and the finished hub has every via the generator draws on the way from the packs to the converter
+    old, have = (({route_pcb._bare(i) for i in route_pcb._items(t) if route_pcb._tag(i) == "via" and re.search(r'"(VBUS|BAY_[AB])"', i)})
+                 for t in (gen_pcb.build("hub"), (ROOT / "hardware/hub/hub.kicad_pcb").read_text()))
+    assert len(old) > 40 and old <= have, old - have
+
+
 def test_rework_keeps_every_track_the_change_does_not_touch():
     """route_pcb.py --rework puts the routed board's tracks into a changed placement: what the router laid stays, byte for byte
     where it is, but for the nets the generator now draws whole and what touches a new pad or new copper of another net; the
@@ -1962,7 +1978,7 @@ CLAMP_MM = 6.0  # a phantom feed's clamp to the nearest part on its node, copper
 def test_fourth_review_minors():
     """(Review 4's m-1, m-3, m-5, I-1) Only CASE's copper within board_rules.STUD_KEEP of the case stud
     on the outer layers; the PCA9615's cable-side supply (U1002 pin 10) and each mic's INA181 supply
-    (U701, U703 pin 6) with a 100 nF of its own within THIRD_REVIEW_CAP_MM, no capacitor counted
+    (U701, U703 pin 6, 220 nF) with a 100 nF of its own within THIRD_REVIEW_CAP_MM, no capacitor counted
     twice; and each phantom feed's clamp on the analog side, its cathode within CLAMP_MM of the shunt
     or the sense amplifier."""
     b = board("hub")
@@ -1974,11 +1990,11 @@ def test_fourth_review_minors():
     bad += [f"{v['net']} via by H301" for v in b["vias"]
             if v["net"] != "CASE" and math.dist(c, (v["x"], v["y"])) < keep + v["d"] / 2 - 0.01]
     used = set()
-    for ic, pin, net, ground in (("U1002", "10", "AMB_5V", "GND"), ("U701", "6", "+5V_A", "AGND"),
-                                 ("U703", "6", "+5V_A", "AGND")):
+    for ic, pin, net, ground, value in (("U1002", "10", "AMB_5V", "GND", "100n"), ("U701", "6", "+5V_A", "AGND", "220n"),
+                                        ("U703", "6", "+5V_A", "AGND", "220n")):  # 220 nF since 2026-12-27: at least 100 nF left
         p = _pad(ic, pin)
         assert p["net"] == net, (ic, p)
-        near = min((r for r, fp in b["fps"].items() if r.startswith("C") and r not in used and fp["value"] == "100n"
+        near = min((r for r, fp in b["fps"].items() if r.startswith("C") and r not in used and fp["value"] == value
                     and {q["net"] for q in fp["pads"]} == {net, ground}), key=lambda r: _gap(p, _pads_on(r, net)[0]))
         used.add(near)
         d = _gap(p, _pads_on(near, net)[0])

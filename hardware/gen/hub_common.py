@@ -194,7 +194,8 @@ MPN_FORM = re.compile(r"[A-Z0-9][A-Za-z0-9\-/.]*(?: [A-Z0-9]+)?")
 # part names it (read 2026-12-20 and 2026-12-21). The first prefix that matches wins.
 MAKERS = (
     ("GCM", "Murata Electronics"), ("GRM", "Murata Electronics"), ("ZRB", "Murata Electronics"),
-    ("LQM", "Murata Electronics"), ("C0603C", "KEMET"), ("KAM05", "KYOCERA AVX"), ("RC0", "YAGEO"),
+    ("LQM", "Murata Electronics"), ("GCJ", "Murata Electronics"), ("C0603C", "KEMET"), ("C0603X", "KEMET"), ("C0805C", "KEMET"),
+    ("C0805X", "KEMET"), ("C1210X", "KEMET"), ("CGA2B3", "TDK Corporation"), ("12105C", "KYOCERA AVX"), ("KAM05", "KYOCERA AVX"), ("RC0", "YAGEO"),
     ("RC2010", "YAGEO"), ("RC1206", "YAGEO"), ("ERA-", "Panasonic Electronic Components"),
     ("EEE-", "Panasonic Electronic Components"), ("EEU-", "Panasonic Electronic Components"),
     ("ECE-", "Panasonic Electronic Components"), ("HRG3216", "Susumu"),
@@ -232,6 +233,13 @@ def manufacturer(mpn: str) -> str:
 # each rated above its highest net (25 V or 50 V on the +-14 V and pack nets). The two that had no
 # orderable part (the P12 feed resistors and CG) have one since review 3's BL-1, below.
 PASSIVE_SYMBOLS = ("R", "C", "C_Polarized", "L")
+# The ceramic capacitors across a pack or across +5V0 (2026-12-27). One that cracks when the board bends can go on as a soft short, with
+# nothing but the lead's fuse to end it across a pack: so these have flexible ends, and the Note goes to the assembler with the part
+# number. Sheets, dates and capacitances under voltage: docs/hardware/parts.md, "Capacitors that may not crack".
+SOFT_NOTE = "soft-ended (flexible termination); no substitution by an ordinary type"
+SOFT = {(value, size): {"MPN": mpn, "Note": SOFT_NOTE} for value, size, mpn in (
+    ("100n", "0603", "C0603X104K5RACTU"), ("1u", "0603", "GCJ188R71E105KA01D"), ("10u", "0805", "C0805X106K8RACTU"),
+    ("100n 50V", "0402", "CGA2B3X7R1H104K050BE"), ("10u 50V", "1210", "12105C106K4Z2A"), ("22u 10V", "1210", "C1210X226K8RACTU"))}
 _YAGEO = {"Resistor_SMD:R_0603_1608Metric": "RC0603FR-07{}L", "Resistor_SMD:R_0402_1005Metric": "RC0402FR-07{}L"}
 _PRECISE = {("2k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB202V",  # RC0603FR-072KL: none at DigiKey, 2026-12-26
             ("10.2k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB1022V",
@@ -252,9 +260,10 @@ _OTHER_R = {("43", "Resistor_SMD:R_2010_5025Metric"): "RC2010FK-0743RL",
 _CAPS = {
     ("100n", "Capacitor_SMD:C_0603_1608Metric"): "GCM188R71H104KA57D",
     ("100n", "Capacitor_SMD:C_0402_1005Metric"): "GRM155R71C104KA88D",
-    ("100n 50V", "Capacitor_SMD:C_0402_1005Metric"): "GCM155R71H104KE02D",  # on the pack bus, 16.8 V
     ("10n", "Capacitor_SMD:C_0603_1608Metric"): "GCM188R71H103KA37D",
     ("4.7n", "Capacitor_SMD:C_0603_1608Metric"): "GCM188R71H472KA37D",
+    ("2.2u", "Capacitor_SMD:C_0603_1608Metric"): "C0603C225K8RACTU",
+    ("22u", "Capacitor_SMD:C_0805_2012Metric"): "C0805C226M8PACTU",
     ("220n", "Capacitor_SMD:C_0603_1608Metric"): "GRM188R71H224KAC4D",
     ("1u", "Capacitor_SMD:C_0603_1608Metric"): "GCM188R71E105KA64D",
     ("1u", "Capacitor_SMD:C_0805_2012Metric"): "GCM21BR71H105KA03L",
@@ -265,7 +274,6 @@ _CAPS = {
     ("10u", "Capacitor_SMD:C_0805_2012Metric"): "GRM21BZ71C106KE15L",
     ("4.7u 25V", "Capacitor_SMD:C_1206_3216Metric"): "GCM31CR71E475KA55K",
     ("10u 25V", "Capacitor_SMD:C_1206_3216Metric"): "GRM31CR71E106KA12L",
-    ("22u 10V", "Capacitor_SMD:C_1210_3225Metric"): "GCM32ER71A226KE12L",
     ("6.8p", "Capacitor_SMD:C_0603_1608Metric"): "C0603C689D5GACTU",
     ("7.5p", "Capacitor_SMD:C_0603_1608Metric"): "C0603C759D5GACTU",
     ("10p", "Capacitor_SMD:C_0603_1608Metric"): "C0603C100J5GACTU",

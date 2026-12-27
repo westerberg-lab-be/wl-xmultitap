@@ -61,8 +61,9 @@ def build(s: Sheet) -> None:
            {"MPN": "ADS8588SIPMR"})
     # Reference: REFIN/REFOUT 10 uF to REFGND; REFCAPA and REFCAPB shorted, 10 uF to AGND;
     # REGCAP1, REGCAP2 1 uF each (SBAS642A pin functions, pp.5-6).
-    s.c("10u", "ADC_REFIO", "AGND", C0805)
-    s.c("10u", "ADC_REFCAP", "AGND", C0805)
+    # "10 uF (minimum)" at both (pp.29, 32): 22 uF, so that what is left at 2.5 V and at 4.0 V comes to it (parts.md)
+    s.c("22u", "ADC_REFIO", "AGND", C0805)
+    s.c("22u", "ADC_REFCAP", "AGND", C0805)
     # 0402s, so both stand in the row at their pins with REFIO's and REFCAP's (Task 15f, review 2's N-17)
     s.c("1u", "ADC_REGCAP1", "AGND", C0402)
     s.c("1u", "ADC_REGCAP2", "AGND", C0402)

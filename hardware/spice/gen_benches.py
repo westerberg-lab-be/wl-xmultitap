@@ -789,8 +789,8 @@ PACK_FULL_V = 16.8
 PACK_LOW_V = (14.4, 13.2)  # nominal 3.6 V a cell, and XH-010's "critical" placeholder 13.20 V
 PACK_R = 0.2
 # Each bay's cable (case design section 7, hardware review 4, I-3): the 1.0 ohm +5 % resistor and the
-# 3 A fuse's 31.1 mOhm typical cold resistance (Littelfuse ATOF data sheet, 09/27/2024, p.2). (ARITH)
-CABLE_R = 1.0 * 1.05 + 0.0311
+# 1 A fuse's 123 mOhm typical cold resistance (Littelfuse ATOF data sheet, 09/27/2024, p.2). (ARITH)
+CABLE_R = 1.0 * 1.05 + 0.123
 PULL_AT, PULL_AT_S = "2m", 2e-3
 # The buck's EN/SYNC falling threshold at its maximum, so the bench turns it off at the highest bus
 # voltage it could (SLVSFP4B p.5: VL_EN 0.87 0.90 0.93 V).

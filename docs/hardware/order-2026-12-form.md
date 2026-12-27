@@ -18,7 +18,8 @@ STACK-UP. Your standard six-layer build: top / 2116 prepreg 0.1195 mm / layer 2 
 layer 4 / core 0.43 mm / layer 5 / 2116 prepreg 0.1195 mm / bottom.
 
 RAILS. Breakaway rails on the left and right edges only. Connectors overhang the front edge by up to 21 mm, and others stand at the rear
-edge; no rail or panel neighbor there.
+edge; no rail or panel neighbor there. Rout the rails off or cut them with a saw: never snap or break them by hand. A ceramic capacitor
+stands 2.6 mm from the edge.
 
 ASSEMBLY.
 - C707, C708, C709, C720, C721 and C722 are bipolar electrolytics, marked BP on the drawing: no polarity.
@@ -27,6 +28,9 @@ ASSEMBLY.
   and U110 before reflow.
 - The five BNC sockets J801 to J805 are Amphenol RF 31-5431, not 031-5431-10RFX: that one does not fit our front panel.
 - Pack the loose nuts and washers of the five BNC sockets (31-5431) with the boards.
+- Capacitors that must not crack: C107, C108 (12105C106K4Z2A), C109 (CGA2B3X7R1H104K050BE), C110, C111, C148 (C1210X226K8RACTU),
+  C149, C150, C505, C506 (C0603X104K5RACTU), C145, C151, C1001 (GCJ188R71E105KA01D) and C504 (C0805X106K8RACTU). Each is
+  soft-ended (flexible termination); no substitution by an ordinary type.
 - The RP2354A (order code SC1511-A4) stays blank. No programming and no function test.
 
 NO PART IS ON THE BOTTOM SIDE. If your preview or placement file shows one there, please stop and ask us.
@@ -46,7 +50,7 @@ Turnkey assembly, top side: you buy and solder every part on the parts list.
 Immersion gold, 1 oz copper, tented vias. No special via option. Least track and space 0.15 mm, least hole 0.3 mm.
 
 PANEL. Please make the panel: at least 50 x 50 mm, break-away rails along the panel's two longer edges, three fiducials on the rails.
-Sockets open at the board's long edges at both sides; the 7-pin header stands upright: place no tab at a socket's mouth. Send us the panel drawing before
+Rout the boards out or cut them with a saw, never snap them. Sockets open at the board's long edges at both sides; the 7-pin header stands upright: place no tab at a socket's mouth. Send us the panel drawing before
 making it.
 
 ASSEMBLY.
@@ -71,7 +75,7 @@ Turnkey assembly, top side: you buy and solder every part on the parts list.
 Immersion gold, 1 oz copper, tented vias. No special via option. Least track and space 0.15 mm, least hole 0.3 mm.
 
 PANEL. Please make the panel: at least 50 x 50 mm, break-away rails along the panel's two longer edges, three fiducials on the rails: the
-board has none of its own. Place no tab at the sensor's end or at the socket's mouth. Send us the panel drawing before making it.
+board has none of its own. Rout the boards out or cut them with a saw, never snap them. Place no tab at the sensor's end or at the socket's mouth. Send us the panel drawing before making it.
 
 ASSEMBLY. U101 (HDC3120) has an open humidity sensor in its top.
 - No-clean solder paste only. Do not wash this board, no ultrasonic cleaning, no conformal coating, nothing on the sensor's opening.
@@ -88,7 +92,7 @@ Before payment, please tell us for each protected part whether you have a source
 
 ## 4. The protected parts
 
-To paste where PCBWay asks which parts must not change. Maker, part number, board: 68 parts, the lines marked "No" in the three parts lists
+To paste where PCBWay asks which parts must not change. Maker, part number, board: 75 parts, the lines marked "No" in the three parts lists
 (`tests/test_fab.py` holds the two together).
 
 ```text
@@ -112,10 +116,16 @@ JST | SM03B-GHS-TB | amb
 JST | SM03B-SRSS-TB | hub
 JST | SM04B-GHS-TB | amb, air
 JST | SM04B-SRSS-TB | amb
+KEMET | C0603C225K8RACTU | amb
+KEMET | C0603X104K5RACTU | hub
+KEMET | C0805C226M8PACTU | hub
+KEMET | C0805X106K8RACTU | hub
+KEMET | C1210X226K8RACTU | hub
 Kingbright | APT1608EC | hub
+KYOCERA AVX | 12105C106K4Z2A | hub
 Microchip Technology | MCP4728-E/UN | hub
+Murata Electronics | GCJ188R71E105KA01D | hub
 Murata Electronics | GCM31CR71E475KA55K | hub
-Murata Electronics | GCM32ER71A226KE12L | hub
 Murata Electronics | GRM31CR71E106KA12L | hub
 Murata Electronics | LQM21PN1R0MC0D | hub
 Murata Electronics | ZRB15XR61A475ME01D | hub
@@ -126,14 +136,15 @@ onsemi | MBR0520LT1G | hub
 Panasonic Electronic Components | ECE-A1AN471U | hub
 Panasonic Electronic Components | EEU-FR1E471 | hub
 Panasonic Electronic Components | ERA-3AEB1022V | hub
+Panasonic Electronic Components | ERA-3AEB1153V | hub
 Panasonic Electronic Components | ERA-3AEB1472V | hub
 Panasonic Electronic Components | ERA-3AEB151V | hub
 Panasonic Electronic Components | ERA-3AEB202V | hub
-Panasonic Electronic Components | ERA-3AEB1153V | hub
 Raspberry Pi | RP2354A | hub
 STMicroelectronics | STPS30L30DJF-TR | hub
 STMicroelectronics | USBLC6-2SC6 | hub, amb
 Susumu | HRG3216P-3400-B-T1 | hub
+TDK Corporation | CGA2B3X7R1H104K050BE | hub
 TDK Electronics | B82462G4472M000 | hub
 Texas Instruments | ADS8588SIPMR | hub
 Texas Instruments | ESD2CANFD24DBZRQ1 | hub, amb

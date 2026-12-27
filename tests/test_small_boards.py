@@ -391,6 +391,15 @@ def test_the_ground_vias_are_in_the_board():
     import route_pcb
     text = (ROOT / "hardware" / "amb" / "amb.kicad_pcb").read_text(encoding="utf-8")
     assert route_pcb.ground_vias("amb", text) == (text, 0)
+    # Known by place, and each joined to its pin by GROUND_VIAS's own track; a board without one of them is told.
+    b = board("amb")
+    for (ref, pin), *points in route_pcb.GROUND_VIAS["amb"]:
+        p = next(p for p in b["fps"][ref]["pads"] if p["num"] == pin and p["net"] == "GND")
+        row = [(p["x"], p["y"]), *points]
+        for q, r in zip(row, row[1:]):
+            assert ("GND", "F.Cu", route_pcb.GROUND_STUB, {q, r}) in [(n, la, w, {tuple(s), tuple(e)}) for n, la, w, s, e in b["tracks"]], (ref, pin, q, r)
+        via = next(i for i in route_pcb._items(text) if route_pcb._tag(i) == "via" and re.search(rf"\(at {points[-1][0]:g} {points[-1][1]:g}\)", i))
+        assert route_pcb.ground_vias("amb", text.replace(via, ""))[1] == 1, (ref, pin)
 
 
 def test_esd_parts_at_their_connectors(netlists):
