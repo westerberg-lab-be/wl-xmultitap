@@ -8,7 +8,7 @@ Marks: **DATA SHEET**; **ARITH**, calculated (`python3 tools/addon_board.py` pri
 
 - **Two ADS8332 converters** give 16 inputs on J601's one SPI, each converted 6,250 times a second. A command chooses which seven go out as channels 9 to 15, each with the identity of its source.
 - **Only +5V_A and +3V3 are used;** the hub's ±12 V stay off the board. No one shorted sensor cable can pull down a rail of the hub.
-- **Power:** 0.69 W. At a 2 W hub, a pack's 20.0 h become 14.9 h.
+- **Power:** 0.69 W. At a 2 W hub, a pack's 49.0 h become 36.4 h (98 Wh, 2026-12-27).
 - **The clip near the animal is worked out twice** (section 7): A, from the hub; B, on its own battery behind an optocoupler. A qualified person judges; the owner chooses.
 - **The hub's expansion header becomes a keyed one** before the hub is ordered (section 0).
 - **Parts:** $145.11 with A, $193.44 with B, without the bare board, passives, rear panel, cables or sensors.
@@ -50,7 +50,7 @@ chair-cell cable no longer does:** with it +3V3 carries 237 mA, and the formula 
 
 With that short, +5V_A carries at most 135 mA of 150 and its regulator reaches about 116 °C (ARITH). The shared switch costs no accuracy; its price is that one shorted cable makes both sensors not measured.
 
-**Battery** (ARITH, from the design's own "about 20 h" at 2 W, so 40 Wh; with version A): 0.69 W takes a 2 W hub from 20.0 to 14.9 h, and a 1.5 W hub from 26.7 to 18.2 h.
+**Battery** (ARITH, the whole 98 Wh of the pack chosen on 2026-12-27, so a real run is some hours less; with version A): 0.69 W takes a 2 W hub from 49.0 to 36.4 h, and a 1.5 W hub from 65.3 to 44.7 h.
 
 ## 1. The converter
 
@@ -256,7 +256,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
 
 **Peaks:** the clip's own 2.2 µF, on its little board, can give its full supply voltage across 1 kΩ for about 2 ms: 4.1 mA in version A without a fault and 5.6 mA at worst; 3.3 and 5.0 mA in version B. No circuit in the hub can limit that. Other peaks equal the steady values.
 
-**The converter version (MEJ2S0505SC and AMC1311, $20.09) is left out:** it switches at 45 kHz through 4 pF, 5.7 µA for each 5 V of its swing, near electrodes. Its sheet asks for a 10 % load: 53 mA, 1.17 W, leaving 10.4 h. Its barrier passes 0.40 µA at 230 V, 50 Hz, before stray. Its figures are UNVERIFIED. It would need no battery of its own.
+**The converter version (MEJ2S0505SC and AMC1311, $20.09) is left out:** it switches at 45 kHz through 4 pF, 5.7 µA for each 5 V of its swing, near electrodes. Its sheet asks for a 10 % load: 53 mA, 1.17 W, leaving about 25 h. Its barrier passes 0.40 µA at 230 V, 50 Hz, before stray. Its figures are UNVERIFIED. It would need no battery of its own.
 
 ### Hidden first faults, and what a second one then gives
 
@@ -295,7 +295,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
 | Noise at the clip's output, 50 Hz | 6.8 µV | 8.1 µV |
 | Delay at the board; with the box (B ‡) | 1.02 ± 0.03 ms; 1.23 | 1.05 ± 0.03 ms; 1.26 |
 | Parts for the clip's circuit | $1.12 | $49.45, of which $28.07 the holder |
-| Hub's hours at 2 W | 14.9 | 15.3 |
+| Hub's hours at 2 W | 36.4 | 37.5 |
 | Clip's own battery (B ‡) | none | about 350 h, 40 days of 8 h |
 | Each day | Check that no USB cable or charger is on the hub | The same check, for the other sensors; look at the battery flag; unplug the clip after use. About once a month: new alkaline cells and the ohmmeter check |
 | **Cannot cover** | Mains or any other voltage that reaches the hub's ground, by a path listed here or not | A barrier that shorts or weakens between checks. Faults on the animal's side |
@@ -365,7 +365,7 @@ The two after `MPJ-T-F` are version A's; the last ten are version B's.
 **For the owner**
 
 1. **The clip:** A or B, after a qualified person has read section 7.
-2. **Hours:** is about 14.9 h on a pack, instead of 20, enough?
+2. **Hours:** is about 36 h on a pack, instead of 49, enough?
 3. **The rear panel:** may it become a circuit board with seven sockets?
 
 **For the sensors' session:** does the clip give enough signal at 3.1 V? Settled: relative breath temperature, one summed chair force with a dead cell flagged, nothing above 100 Hz, the radar on its own battery.

@@ -1900,7 +1900,7 @@ def test_second_review_minors_at_their_pins():
     near = min(caps, key=lambda r: _gap(pin48, _pads_on(r, "+5V_A")[0]))
     if _gap(pin48, _pads_on(near, "+5V_A")[0]) > ADC_CORNER_MM or not _fcu_joined("+5V_A", pin48, _pads_on(near, "+5V_A")[0]):
         bad.append(f"U301 pin 48: {near} {_gap(pin48, _pads_on(near, '+5V_A')[0]):.2f} mm")
-    small = [r for r, fp in b["fps"].items() if r.startswith("C") and fp["value"] == "100n"
+    small = [r for r, fp in b["fps"].items() if r.startswith("C") and fp["value"].split()[0] == "100n"  # its value names its 50 V too
              and {p["net"] for p in fp["pads"]} == {"VBUS", "GND"}
              and _gap(_pads_on(r, "VBUS")[0], _pad("U103", "6")) <= SMALL_CAP_MM
              and _gap(_pads_on(r, "GND")[0], _pad("U103", "4")) <= SMALL_CAP_MM]

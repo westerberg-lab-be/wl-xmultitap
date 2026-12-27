@@ -24,7 +24,7 @@ import gen_benches  # noqa: E402
 V14, V5 = 13.95, 4.98  # the pre-regulated rails (parts.md, "The rails")
 BUCK_EFF, BOOST_EFF = gen_benches.BUCK_EFF, gen_benches.BOOST_EFF  # UNVERIFIED, the builder's
 HUB_W = (1.5, 2.0)  # the hub's typical load (design section 9), itself an estimate
-PACK_WH = 40.0  # 20 h at 2 W, the design's own figure turned round
+PACK_WH = 98.0  # SWIT PB-M98S, 14.4 V and 6.8 Ah (its maker's page, read 2026-12-27); all of it used: a real run is some hours less
 # What one mA taken from a rail costs at the pack bus, in mW. The LDOs are linear: a mA is a mA before them.
 COST = {"+5V_A": V14 / BOOST_EFF / BUCK_EFF, "+12V_A": V14 / BOOST_EFF / BUCK_EFF, "+3V3": V5 / BUCK_EFF}
 

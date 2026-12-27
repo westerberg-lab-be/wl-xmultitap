@@ -30,14 +30,14 @@ rating_a = 3.0
 # percent of rating, longest opening time in s. Search extracts of the 287 series' table, 2026-12-25; the 350 % row is also
 # in the case design, read from the sheet of 2024-09-27
 rows = [[110, inf], [135, 600.0], [160, 50.0], [200, 5.0], [350, 0.5]]
-dead_short_a = 13.5     # 8.4 V over 0.62 ohm (case design, section 7)
+dead_short_a = 13.6     # 16.8 V over 1.23 ohm (case design, section 7); 13.5 A until the V-mount packs of 2026-12-27
 melt_a2s = 7.4          # typical
 
 [pack]
-critical_v = 6.41       # the pack when "critical" shows, the reading 3 % high (parts.md, "The rails")
-full_v = 8.4
-loop_ohm = 0.79         # pack, cable, fuse, resistor and FET to the bus, at their greatest (tests/test_schematic.py)
-lockout_v = 5.52        # the bus voltage that may stop the hub, at the worst corner (parts.md)
+critical_v = 12.79      # the pack when "critical" shows at 13.20 V, the reading 3.2 % high (parts.md, "The rails")
+full_v = 16.8
+loop_ohm = 1.45         # pack, cable, fuse, resistor and FET to the bus, at their greatest (tests/test_schematic.py)
+lockout_v = 11.51       # the bus voltage that may stop the hub, at the worst corner (parts.md)
 buck_eff = 0.85         # UNVERIFIED (hardware/spice/gen_benches.py)
 boost_eff = 0.75        # UNVERIFIED (the same)
 
@@ -86,17 +86,17 @@ limit_ma = 5100
 loads = [{ pins = ["L101.1"], gnd = [], ma = 1078.0, need = 0.0, why = "all of +5V0" }]
 [hub.rail.VBUS]
 source = ["Q101.3"]
-v = 5.52
+v = 11.51
 fused = true
-loads = [{ pins = ["U103.6", "U103.10"], gnd = ["U103.4", "U103.7"], ma = 1150.0, need = 3.0, why = "TPS62913 VIN at the lowest pack (SLVSFP4B p.4)" }]
+loads = [{ pins = ["U103.6", "U103.10"], gnd = ["U103.4", "U103.7"], ma = 568.0, need = 3.0, why = "TPS62913 VIN at the lowest pack, 6.54 W (SLVSFP4B p.4)" }]
 [hub.rail.BAY_A]
 source = ["J101.1"]
 fused = true
-loads = [{ pins = ["Q101.2"], gnd = [], ma = 1150.0, need = 3.0, why = "the whole hub from bay A" }]
+loads = [{ pins = ["Q101.2"], gnd = [], ma = 568.0, need = 3.0, why = "the whole hub from bay A" }]
 [hub.rail.BAY_B]
 source = ["J101.4"]
 fused = true
-loads = [{ pins = ["Q102.2"], gnd = [], ma = 1150.0, need = 3.0, why = "the whole hub from bay B" }]
+loads = [{ pins = ["Q102.2"], gnd = [], ma = 568.0, need = 3.0, why = "the whole hub from bay B" }]
 [hub.rail.P14_LP]
 source = ["L102.2"]
 limit_ma = 2200         # SLVS493E p.5
@@ -297,17 +297,17 @@ air = []
 # ---------------------------------------------------------------------------------------------------------------------
 # The low-battery sum (hardware/gen/low_battery.py): each piece of the pack's way, ohm, typical and worst. Added 2026-12-26.
 [low_battery]
-stop_v = [5.30, 5.52]        # the bus at which the converter stops (parts.md, "The rails")
-critical_v = [6.60, 6.41]    # the voltage behind a reading of 6.60 V: exact, and 3 % high
+stop_v = [11.05, 11.51]       # the bus at which the converter stops (parts.md, "The rails")
+critical_v = [13.20, 12.79]  # the voltage behind a reading of 13.20 V: exact, and 3.2 % high
 sensed_after = ["pack", "resistor", "fuse", "cable and contacts"]  # the board reads each bay at J101 (R101 to R104)
 watts = { "typical use" = 2.0, "everything on" = 5.72, "everything on, add-on" = 6.54, "everything on, 95 %" = 5.12, "everything on, add-on, 95 %" = 5.85 }  # case design, section 7; the swap bench; 0.82 W more; the last two at the sheet's 95 % instead of 85
-threshold_v = 6.60           # firmware/core/src/battery.rs, CRITICAL_IN_USE_MV; a pack that may be resting has warned from 6.80 V since 2026-12-26
-reading_high = 1.03
+threshold_v = 13.20          # firmware/core/src/battery.rs, CRITICAL_IN_USE_MV; a pack that may be resting warns from 13.60 V
+reading_high = 1.032
 [low_battery.ohm]
 pack = { typical = 0.20, worst = 0.20, why = "gen_benches.PACK_R, UNVERIFIED: no pack was measured, so no worst is known" }
-resistor = { typical = 0.39, worst = 0.4095, why = "AC03 0.39 ohm, 5 % (case design, section 7)" }
+resistor = { typical = 1.0, worst = 1.05, why = "AC05 1.0 ohm, 5 % (case design, section 7)" }
 fuse = { typical = 0.0311, worst = 0.0467, why = "typical when cold (Littelfuse ATOF sheet, 2024-09-27, p.2); hot, half as much again [call]" }
-"cable and contacts" = { typical = 0.030, worst = 0.093, why = "worst: what is left of the repository's 0.79 ohm; typical [call]; UNVERIFIED" }
+"cable and contacts" = { typical = 0.030, worst = 0.093, why = "worst: what was left of the repository's 0.79 ohm before 2026-12-27; typical [call]; UNVERIFIED" }
 MOSFET = { typical = 0.027, worst = 0.0405, why = "IRLML0030 at 10 V, its greatest at 25 degC (PD-96278B p.1); hot, half as much again [call]" }
 # worst from power_mesh.py: thinnest copper at 85 degC; typical 0.87 of it: 35 um outside, at 55 degC
 "bay copper" = { typical = 0.0066, worst = 0.0076, why = "bay B, J101 to Q102; bay A 0.0040. Before the repair of 2026-12-26: 0.0440" }

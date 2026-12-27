@@ -14,7 +14,7 @@ engineering choices, not his, and are not listed here.
 | 2026-12-19 | Not in the hub: the Juicer (its three lines stay separate fibers), the speakers (their own mains receiver), the eye box, the cameras. The hub carries no stimulus and no reward (§2) | In the brainstorm |
 | 2026-12-19 | The microphones are balanced XLR into the hub, with 12 V phantom power in the hub; so the microphones bought must be the Earthworks M23 G2, the only M23 its maker specifies at 12 V (§5.1) | "12 V phantom in hub" |
 | 2026-12-19 | A fixed microphone gain of ×34, so ±5 V clips near 114 dB SPL (§5.1) | "x34, clip ~114 dB" |
-| 2026-12-19 | Two NP-F battery bays, either running the hub, a pack swappable mid-session with no gap; the console shows each pack's charge and warns when low (§9) | "Two bays, hot swap" |
+| 2026-12-19 | Two NP-F battery bays (V-mount since 2026-12-27, below), either running the hub, a pack swappable mid-session with no gap; the console shows each pack's charge and warns when low (§9) | "Two bays, hot swap" |
 | 2026-12-19 | The hub link moves from 5 MBd ST to the 50 MBd Versatile Link pair (Broadcom AFBR-1624Z and AFBR-2624Z) if wl-sync's board can take it; wl-sync made the swap (§4) | "Ask Sync, swap if it fits" |
 | 2026-12-19 | The hub link runs at 25 MBd rather than the 12.5 MBd wl-sync proposed, for headroom for later sensor channels in the same frame (§4) | "Hub link at 25 MBd" |
 | 2026-12-19 | Ambient light is measured in the hub (§5.5) | "ambient light in hub is fine" |
@@ -100,3 +100,7 @@ Asked about replacement parts, the PI answered: "Yes, all eight (Recommended)". 
 
 Asked for someone to compare the network socket with its drawing and to measure the box's place, he answered: "find a way to do it yourself please." Both are
 answered from other sources and by leaving the place open: [check-network-socket.md](hardware/check-network-socket.md), [check-box-place.md](hardware/check-box-place.md).
+
+**The batteries, the same day.** Asked about the hub's packs, the PI chose **"V-mount, adapt the board (Recommended)"**: V-mount camera packs, 14.4 V, in place of NP-F, and only packs of 16.8 V at most when full.
+Then, for all three devices of the lab that run on packs, the pack **SWIT PB-M98S** (98 Wh), on SWIT S-7000S plates. A power socket on the pack is allowed: he tells people to plug nothing in while it is in use.
+The board's order rests on the first pack's measured full voltage (XH-168).

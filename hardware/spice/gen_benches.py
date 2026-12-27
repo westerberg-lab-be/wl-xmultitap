@@ -783,14 +783,14 @@ LOADS = (
     ("+5V_A", 0.52, "INA181 x 2, IQ 260 uA maximum (SBOS793H p.8), on +5V_A since Task 15e (review I-4)"),
     ("+5V_A", 0.7, "the booth's supply divider and a TLV9024 (ARITH; SNOSDA3H p.10)"),
 )
-# The packs, stood in for: two cells in series (XH-010; no NP-F data sheet read). The internal
-# resistance is the builder's figure, UNVERIFIED.
-PACK_FULL_V = 8.4
-PACK_LOW_V = (7.2, 6.6)  # nominal 3.6 V a cell, and XH-010's "critical" placeholder 6.60 V
+# The packs, stood in for: four cells in series, two side by side (SWIT PB-M98S, 14.4 V and 8 cells of 18650 as
+# sellers list it, 2026-12-27). The internal resistance is the builder's figure, UNVERIFIED.
+PACK_FULL_V = 16.8
+PACK_LOW_V = (14.4, 13.2)  # nominal 3.6 V a cell, and XH-010's "critical" placeholder 13.20 V
 PACK_R = 0.2
-# Each bay's cable (case design section 7, hardware review 4, I-3): the 0.39 ohm +5 % resistor and the
+# Each bay's cable (case design section 7, hardware review 4, I-3): the 1.0 ohm +5 % resistor and the
 # 3 A fuse's 31.1 mOhm typical cold resistance (Littelfuse ATOF data sheet, 09/27/2024, p.2). (ARITH)
-CABLE_R = 0.39 * 1.05 + 0.0311
+CABLE_R = 1.0 * 1.05 + 0.0311
 PULL_AT, PULL_AT_S = "2m", 2e-3
 # The buck's EN/SYNC falling threshold at its maximum, so the bench turns it off at the highest bus
 # voltage it could (SLVSFP4B p.5: VL_EN 0.87 0.90 0.93 V).
@@ -834,7 +834,7 @@ def bench_swap(net, rails, pulled: str):
     vecs = " ".join(f"v({node(n)})" for n in watch)
     ctl = ["set wr_singlescale", "set wr_vecnames", "option numdgt=9"]
     for i, low in enumerate(PACK_LOW_V):
-        ctl += [f"alterparam VLOW = {low}", "reset", "tran 1u 10m 0 1u",
+        ctl += [f"alterparam VLOW = {low}", "reset", "tran 2u 40m 0 2u",
                 f"wrdata swap_{pulled.lower()}_{i}.data {vecs} i(Vpack_{pulled}) i(Vpack_{other})"]
     about = [f"Sheet power, the pack swap (design section 9): bay {pulled} supplies (it is the higher pack) and is pulled",
              f"at {PULL_AT}; bay {other} stays, at each of {', '.join(str(v) for v in PACK_LOW_V)} V. To 10 ms.",

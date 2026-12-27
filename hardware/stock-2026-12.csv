@@ -3,6 +3,7 @@ GCM188R71H104KA57D,hub+amb+air,no,3124452,0,0,Active,21,2026-12-27,any part of i
 EEU-FR1E471,hub,yes,3513,10709,10709,Active,37,2026-12-27,"Newark, the same code"
 GRM31CR71E106KA12L,hub,no,54385,16975,0,Active,17,2026-12-27,"Newark, the same code"
 GRM155R71C104KA88D,hub,no,10496780,0,1004065,Active,17,2026-12-27,"Farnell, the same code"
+GCM155R71H104KE02D,hub,no,1940000,not read,not read,Active,21,2026-12-27,any part of its description
 GCM32ER71A226KE12L,hub,yes,47972,799,799,Active,25,2026-12-27,"Newark, the same code"
 GCM188R71H472KA37D,hub,no,308460,203188,115578,Active,21,2026-12-27,"Newark, the same code"
 GRM21BR71C475KE51L,hub,no,74684,0,26043,Active,17,2026-12-27,"Farnell, the same code"
@@ -49,10 +50,9 @@ AOTA-B201610S3R3-101-T,hub,yes,40910,24058,24058,Active,16,2026-12-27,"Newark, t
 LQM21PN1R0MC0D,hub,yes,126626,11690,11690,Active,29,2026-12-27,"Newark, the same code"
 IRLML0030TRPBF,hub,yes,4033,39628,27518,Active,52,2026-12-27,"Newark, the same code"
 RC0603FR-071ML,hub+amb,no,1079926,2683,262947,Active,24,2026-12-27,"Newark, the same code"
-RC0603FR-07390KL,hub,no,32441,4963,0,Active,24,2026-12-27,"Newark, the same code"
 RC0603FR-0752K3L,hub,no,9154,908,0,Active,24,2026-12-27,"Newark, the same code"
 RC0603FR-0710KL,hub+amb,no,429881,1760806,1148416,Active,24,2026-12-27,"Newark, the same code"
-ERA-3AEB4992V,hub,yes,108081,13000,13000,Active,83,2026-12-27,"Newark, the same code"
+ERA-3AEB1153V,hub,yes,32537,not read,not read,Active,83,2026-12-27,none read
 ERA-3AEB1022V,hub,yes,0,0,0,Active,83,2026-12-27,"RG1608P-1022-B-T5, proposed"
 RC0603FR-07100RL,hub,no,1,313438,311642,Active,24,2026-12-27,"Newark, the same code"
 RC0603FR-07909KL,hub,no,59502,2720,2720,Active,24,2026-12-27,"Newark, the same code"
@@ -62,7 +62,6 @@ RC0603FR-071M21L,hub,no,198162,13491,13491,Active,24,2026-12-27,"Newark, the sam
 RC0603FR-0790K9L,hub,no,760000,182,0,Active,24,2026-12-27,"Newark, the same code"
 RC0603FR-0732K4L,hub,no,31920,9540,9540,Active,24,2026-12-27,"Newark, the same code"
 RC0603FR-0793K1L,hub,no,28977,0,0,Active,24,2026-12-27,any part of its description
-RC0603FR-0746K4L,hub,no,465394,11658,11658,Active,24,2026-12-27,"Newark, the same code"
 RC0402FR-0733RL,hub,no,1277314,3713,253585,Active,24,2026-12-27,"Newark, the same code"
 RC0402FR-071KL,hub,no,1948538,70809,28087,Active,24,2026-12-27,"Newark, the same code"
 RC0603FR-071KL,hub+amb,no,915000,3478426,2346675,Active,24,2026-12-27,"Newark, the same code"

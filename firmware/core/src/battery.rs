@@ -1,4 +1,4 @@
-//! The two NP-F bays: each pack's voltage, its charge, and the "low" and "critical" warnings
+//! The two V-mount bays: each pack's voltage, its charge, and the "low" and "critical" warnings
 //! (design §9; the plan's Calls 6 and 10). The report fills slow-word sub-slots 6-9.
 //!
 //! - **Absent:** a bay with no reading, or one below 2.0 V, for half a second ([`GONE_UPDATES`]) is absent: 0 mV, charge
@@ -8,12 +8,12 @@
 //!   (test P2, the plan's Task 21). Until that table is committed the hub runs on [`PROVISIONAL`],
 //!   and every charge reads `0xFF`, unknown (Call 10).
 //! - **"Low", per bay,** sets at 15 % (§9's "near 15 %") and clears at 17 %, so a pack whose reading wanders across
-//!   the threshold does not flap; on the provisional table at 7.00 V and 50 mV above it (Call 10).
+//!   the threshold does not flap; on the provisional table at 14.00 V and 100 mV above it (Call 10).
 //! - **"Critical", per bay,** is in volts, whatever the table: a pack that rests takes the whole load at once when the
 //!   other is pulled, and near empty it then falls so far that the hub stops. So it sets at [`CRITICAL_MV`]. The hub
 //!   cannot see which pack rests, only two voltages; a pack that is alone, or reads [`CLEARLY_ABOVE_MV`] above the other,
 //!   is surely the one in use and sets at [`CRITICAL_IN_USE_MV`]. A measured table adds §9's "near 5 %".
-//!   It comes at the first reading and goes only after [`BACK_UPDATES`] in a row at 6.85 V or more (and 7 %).
+//!   It comes at the first reading and goes only after [`BACK_UPDATES`] in a row at 13.70 V or more (and 7 %).
 //! - **A bay in motion is not judged:** a pack seated or pulled passes every voltage on its way through the sense
 //!   filter ([`SETTLE_UPDATES`]); its voltage and flags stay as they were, for a second at most.
 //! - **A pulled pack forgets its flags:** the pack seated next is judged on its own voltage alone.
@@ -46,45 +46,44 @@ pub const fn bay_bit(bay: usize, flag: u16) -> u16 {
 pub const LOW_PCT: u8 = 15;
 /// "Critical" sets at this charge on a measured table, % (§9), or before it at its voltage.
 pub const CRITICAL_PCT: u8 = 5;
-/// "Critical" for a pack that may be resting, mV: what one must hold to take the whole load at once with every part at its
-/// worst, and the reading 3 % high (dividers 1.45 %, +3V3 1.5 %): 6.67 V with the add-on board, 6.55 V without. Calculated
-/// (5.52 V + 6.54 W / 5.52 V x 0.808 ohm), and **only for the board of the repair of 2026-12-26**, whose wider battery
-/// copper is 18 mohm at the most; with the 124 mohm before it, 6.79 V. The reserve is 0.13 V: 0.02 V is the chip's converter at 9 effective
-/// bits, the rest for its offset, which no sheet gives, and for a pack of more than the 0.2 ohm assumed (0.1 ohm more takes 0.12 V).
-/// Nothing tells the hub that the add-on board is there, so one figure serves for both.
-pub const CRITICAL_MV: u16 = 6800;
-/// "Critical" for a pack surely in use, mV: it carries the load already, and is read behind its fuse and resistor. The
-/// builder's placeholder (XH-010).
-pub const CRITICAL_IN_USE_MV: u16 = 6600;
+/// "Critical" for a pack that may be resting, mV: 3.40 V a cell [call]. What one must hold to take the whole load at once with
+/// every part at its worst, and the reading 3.2 % high (dividers 1.71 %, +3V3 1.5 %), is 12.73 V with the add-on board. Calculated (11.51 V +
+/// 6.54 W / 11.51 V x 1.45 ohm), for V-mount packs and the 1 ohm in each cable (2026-12-27). The reserve is 0.87 V: 0.04 V is the
+/// chip's converter at 9 effective bits, 1.0 V its pin's greatest leakage, which nothing holds, and the rest what a pack of more than
+/// the 0.2 ohm assumed takes. Nothing tells the hub that the add-on board is there, so one figure serves for both.
+pub const CRITICAL_MV: u16 = 13_600;
+/// "Critical" for a pack surely in use, mV, 3.30 V a cell: it carries the load already, and is read behind its fuse and resistor.
+/// The builder's placeholder (XH-010).
+pub const CRITICAL_IN_USE_MV: u16 = 13_200;
 /// A pack that reads this far above the other carries the load, and the other does not, mV [call]:
-/// - **0.20 V, the dividers' error:** 1 Mohm over 390 kohm, 1 % each (`hardware/gen/sheet_power.py`), read 1.45 % high or
-///   1.43 % low, so two equal packs read up to 2.9 % apart, 0.20 V at 6.8 V;
-/// - **0.08 V, sharing:** a pack this far below already gives current: 0.985 A (6.50 W at 6.6 V) through 84.5 mohm
-///   of the bay's copper and MOSFET, before that repair (0.05 V since);
-/// - **0.02 V, reserve.** Tested at the dividers' extremes in `firmware/hub/tests/hub_fw.rs`.
-pub const CLEARLY_ABOVE_MV: u16 = 300;
+/// - **0.46 V, the dividers' error:** 1 Mohm over 180 kohm, 1 % each (`hardware/gen/sheet_power.py`), read 1.71 % high or
+///   1.68 % low, so two equal packs read up to 3.4 % apart, 0.46 V at 13.6 V;
+/// - **0.05 V, sharing:** a pack this far below already gives current: 0.50 A (6.54 W at 13.2 V) through 84.5 mohm
+///   of the bay's copper and MOSFET, before the repair of 2026-12-26 (0.03 V since);
+/// - **0.09 V, reserve.** Tested at the dividers' extremes in `firmware/hub/tests/hub_fw.rs`.
+pub const CLEARLY_ABOVE_MV: u16 = 600;
 /// The time between two updates, ns: the counts below are in updates.
 pub const UPDATE_NS: u64 = 1_000_000;
 /// "Critical" goes after this many good readings in a row: ten seconds [call].
 pub const BACK_UPDATES: u16 = 10_000;
-/// A bay is judged after this many readings at rest: 0.3 s, ten times the sense filter's 28 ms (281 kohm, 100 nF).
+/// A bay is judged after this many readings at rest: 0.3 s, twenty times the sense filter's 15 ms (153 kohm, 100 nF).
 pub const SETTLE_UPDATES: u16 = 300;
 /// A pack is gone once its readings have been missing for this long, half a second [call]: a contact that bounces is back
 /// within tens of milliseconds and one lost reading is one, and a hand needs longer to slide one pack off and the next one on. A
 /// swap quicker than that keeps the old flags until the new pack has been judged. Less than [`RESTLESS_UPDATES`], so that
 /// a quick swap is not judged on its way up.
 pub const GONE_UPDATES: u16 = 500;
-/// A reading this far from the last is a pack being seated or pulled, mV [call]: at 6.8 V a pulled one falls 0.24 V in a
-/// millisecond, and the whole load's step, 0.6 V at most, moves it 0.02 V.
-const MOVING_MV: u16 = 100;
+/// A reading this far from the last is a pack being seated or pulled, mV [call]: at 13.6 V a pulled one falls 0.88 V in a
+/// millisecond, and the whole load's step, 0.7 V at most, moves it 0.05 V.
+const MOVING_MV: u16 = 200;
 /// A bay that has not come to rest for this long is judged as it is: a second [call].
 const RESTLESS_UPDATES: u16 = 1_000;
 const _: () = assert!(GONE_UPDATES + SETTLE_UPDATES < RESTLESS_UPDATES);
 
 /// A flag clears this far past where it set: 2 percentage points, in 0.1 % (Call 10).
 const CLEAR_PAST_X10: u16 = 20;
-/// The same on the provisional table, which has no charge: 50 mV (Call 10).
-const CLEAR_PAST_MV: u16 = 50;
+/// The same on the provisional table, which has no charge: 100 mV (Call 10).
+const CLEAR_PAST_MV: u16 = 100;
 
 /// A voltage-to-charge table for one pack type.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -127,16 +126,14 @@ impl ChargeTable {
 }
 
 /// The warnings until test P2's measured table replaces this one (Call 10; the plan's Task 21):
-/// "critical" at 6.60 V for a pack in use ([`CRITICAL_MV`] is any other's) and "low" at 7.00 V per pack.
+/// "critical" at 13.20 V for a pack in use ([`CRITICAL_MV`] is any other's) and "low" at 14.00 V per pack.
 ///
-/// **UNVERIFIED.** These two voltages are the builder's placeholders, not read from any data
-/// sheet. They assume an NP-F pack is two lithium-ion cells in series (7.2 V nominal, as sellers
-/// list it) and put "low" at 3.50 V a cell and "critical" at 3.30 V a cell, the builder's guess at
-/// where such cells sit late in a light-load discharge. Sony's own NP-F pages could not be read
-/// (HTTP 403, 2026-12-19), so no maker's figure stands behind either voltage: the bench discharge at
-/// the hub's own load (P2) is what replaces them.
+/// **UNVERIFIED.** These two voltages are the builder's placeholders, not read from any data sheet: 3.50 V and 3.30 V a cell
+/// of four in series, the cells of a 14.4 V V-mount pack. SWIT gives no full or cut-off voltage for the PB-M98S
+/// (its page, read 2026-12-27), so no maker's figure stands behind either: the bench discharge at the hub's own load (P2)
+/// is what replaces them.
 pub const PROVISIONAL: ChargeTable = ChargeTable {
-    points: &[(CRITICAL_IN_USE_MV, CRITICAL_PCT), (7000, LOW_PCT)],
+    points: &[(CRITICAL_IN_USE_MV, CRITICAL_PCT), (14_000, LOW_PCT)],
     provisional: true,
 };
 const _: () = assert!(PROVISIONAL.is_valid());

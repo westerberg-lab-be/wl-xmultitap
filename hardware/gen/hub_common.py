@@ -236,7 +236,7 @@ _YAGEO = {"Resistor_SMD:R_0603_1608Metric": "RC0603FR-07{}L", "Resistor_SMD:R_04
 _PRECISE = {("2k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB202V",  # RC0603FR-072KL: none at DigiKey, 2026-12-26
             ("10.2k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB1022V",
             ("14.7k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB1472V",
-            ("49.9k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB4992V",
+            ("115k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB1153V",
             ("150", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB151V",
             # The P12 feed, two in series a leg (Task 15h): Susumu HRG3216P (thin film, 0.1 %, 1.0 W to
             # 70 C, 200 V; Susumu HRG series catalog pp. 31-32, read 2026-12-21), DigiKey "Active", 750 in
@@ -252,6 +252,7 @@ _OTHER_R = {("43", "Resistor_SMD:R_2010_5025Metric"): "RC2010FK-0743RL",
 _CAPS = {
     ("100n", "Capacitor_SMD:C_0603_1608Metric"): "GCM188R71H104KA57D",
     ("100n", "Capacitor_SMD:C_0402_1005Metric"): "GRM155R71C104KA88D",
+    ("100n 50V", "Capacitor_SMD:C_0402_1005Metric"): "GCM155R71H104KE02D",  # on the pack bus, 16.8 V
     ("10n", "Capacitor_SMD:C_0603_1608Metric"): "GCM188R71H103KA37D",
     ("4.7n", "Capacitor_SMD:C_0603_1608Metric"): "GCM188R71H472KA37D",
     ("220n", "Capacitor_SMD:C_0603_1608Metric"): "GRM188R71H224KAC4D",

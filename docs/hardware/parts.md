@@ -346,7 +346,7 @@ filter in its response, and the EQ case above is the budget that decision implie
 - **5 V tolerance** (Table 1673, printed p.1331): FT pins "tolerate voltages up to 5.5 V, provided
   IOVDD is powered to 3.3 V", and "very little current flows into the pin whilst it is below 3.63 V
   and IOVDD is 0 V". USB_PRESENT (GPIO23, FT) sees 3.0 V. GPIO26-29 are "Digital IO / Analogue",
-  not FT: the bay dividers keep them at 2.36 V at 8.4 V (1M/390k, ARITH).
+  not FT: the bay dividers keep them at 2.56 V at 16.8 V (1M/180k, ARITH), 2.64 V at 17.0 V with every tolerance against it.
 - **Watchdog**: the chip's own (section 12.9, printed p.1105), started by firmware (design section 8).
 - **External parts** ("Hardware design with RP2350"): VREG "C6, C7, and C9 - 4.7uF"; "L1 - Abracon
   AOTA-B201610S3R3-101-T"; "R3 - 33 ohm" with "an RC filter of 33 ohm and 4.7 uF" for VREG_AVDD
@@ -634,8 +634,8 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 - **How it starts again: only when the hub loses power.** "Faults which are latched internally can be cleared either by power cycling the part (pulling VIN to 0V) or by
   pulling the EN/UVLO pin voltage below VSD" (p.38), 0.45 V. EN hangs on +5V0 by R125 and R126 (22k over 10k: on at 3.84 V, off at 3.49 V, and EN stays under the 5 V
   its table allows, p.7), so +5V0 under 1.4 V resets it. Both packs out, or a stop by the lockout, does that; the converter doesn't discharge its output (S-CONF at VIN).
-  **For the staff: "Take both battery packs out, wait 10 seconds, then put a full one in,"** after a microphone or the lever, plugged in and left in, has not brought the sensors back (`docs/asks/wl-xcon.md`). At the lightest load it takes 5.0 s at the most (ARITH, `tests/test_hub_power.py::seconds_to_reset`): 1.5 s for VBUS from a full
-  8.4 V to the lockout's lowest 5.1 V, drained by nothing but half the 5 V converter's own current (5 mA typical, SLVSFP4B p.5); then 3.4 s for +5V0, with +3V3's capacitors behind it, down to 1.44 V through the two
+  **For the staff: "Take both battery packs out, wait 10 seconds, then put a full one in,"** after a microphone or the lever, plugged in and left in, has not brought the sensors back (`docs/asks/wl-xcon.md`). At the lightest load it takes 6.3 s at the most (ARITH, `tests/test_hub_power.py::seconds_to_reset`; 5.0 s before the V-mount packs): 2.8 s for VBUS from a full
+  16.8 V to the lockout's lowest 10.6 V, drained by nothing but half the 5 V converter's own current (5 mA typical, SLVSFP4B p.5); then 3.4 s for +5V0, with +3V3's capacitors behind it, down to 1.44 V through the two
   dividers on it alone (21 kohm). Every capacitor is taken whole and 20 % over its name.
   Until then the hub has no +14 V and no -14 V: no analog inputs, no phantom, no lever supply, and no photodiode amplifiers (they run on +12V_A and -12V_A), so the photodiodes' edges, the screen's timing signal, are gone too; the button, the light, the link and the bus work.
 - **What stands between it and a false trip,** since that costs a session its screen timing (ARITH): running, 0.60 A against 1.46 at the least, 2.4 times; starting, 1.32 ms over the limit against 4.6 ms, 3.5 times, and a mean of
@@ -680,7 +680,7 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 
 | Rail | From | Set by | Value |
 |---|---|---|---|
-| VBUS | either bay, ideal diodes | the packs | 6.0-8.4 V (2 cells; UNVERIFIED, XH-010) |
+| VBUS | either bay, ideal diodes | the packs | 11-16.8 V (four cells in series; UNVERIFIED until the first pack is measured, XH-168) |
 | +5V0 | TPS62913, 2.2 MHz | 0.8 V x (1 + 52.3k/10k) | 4.98 V |
 | P14_5V, the +-14 V converter's input | +5V0 through the TPS259474L | its 45 mOhm | +5V0 less 27 mV at the most |
 | +14V | TPS65131 boost | 1.213 V x (1 + 909k/86.6k) | 13.95 V |
@@ -692,29 +692,30 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 | +3V3 | TLV70233 (hub), LP5907 (`amb`) | fixed | 3.3 V |
 
 - **The undervoltage lockout** (Task 15j, hardware review 5's m-4; ARITH, `tests/test_schematic.py::test_the_lockout_stops_below_critical_and_restarts_only_on_a_better_pack`):
-  EN/SYNC from 49.9k over 10.2k, both 0.1 %, on VBUS, and 46.4k from EN to PG. PG is open while +5V0 is good
+  EN/SYNC from 115k over 10.2k, both 0.1 %, on VBUS, and 93.1k from EN to PG (V-mount packs, 2026-12-27; 49.9k and 46.4k for two cells before). PG is open while +5V0 is good
   and low while the buck is off or its output is under 88 to 93 % (p.5, p.20), so it sets the hysteresis:
-  the bus turns the hub **off at 5.30 V typical (5.11 to 5.52), on at 7.14 V typical (6.73 to 7.43)**. The worst cases take
+  the bus turns the hub **off at 11.05 V typical (10.64 to 11.51), on at 13.88 V typical (13.05 to 14.47)**. The worst cases take
   EN's thresholds at their limits (0.87 to 0.93 and 0.97 to 1.04 V), the resistors', EN's 160 nA and PG's 500 nA of leakage,
   and EN's own pull-down while off (500 kOhm, 330 least).
 
   | | Typical | Worst case |
   |---|---|---|
-  | Pack that still carries the greatest load, 5.96 W through 0.79 ohm (5.72 W by the swap bench since 2026-12-26) | 6.19 V | 6.37 V |
-  | A pack that may be resting, when "critical" shows (6.80 V read, the reading 3 % high at worst) | 6.80 V | 6.60 V |
-  | A pack surely in use, or alone (6.60 V read) | 6.60 V | 6.41 V |
-  | Lowest pack a running hub draws its load from, at next to no load | 5.30 V, 2.65 V a cell | 5.11 V, 2.55 V a cell |
-  | What a stopped hub still draws from its pack, at 5.3 V | 175 uA, 4.2 mAh a day | 295 uA, 7.1 mAh a day |
-  | Pack that starts a stopped hub | 7.14 V | 6.73 to 7.43 V |
+  | Pack that still carries the greatest load, 6.54 W with the add-on board, through 1.45 ohm | 11.91 V | 12.33 V |
+  | A pack that may be resting, when "critical" shows (13.60 V read, the reading 3.2 % high at worst) | 13.60 V | 13.18 V |
+  | A pack surely in use, or alone (13.20 V read) | 13.20 V | 12.79 V |
+  | Lowest pack a running hub draws its load from, at next to no load | 11.05 V, 2.76 V a cell | 10.64 V, 2.66 V a cell |
+  | What a stopped hub still draws from its pack, at 11 V | 179 uA, 4.3 mAh a day | 303 uA, 7.3 mAh a day |
+  | Pack that starts a stopped hub | 13.88 V, 3.47 V a cell | 13.05 to 14.47 V |
 
   So "critical" always shows first; the hub stops once and stays off, since a pack that stopped it at the greatest load
-  comes back to at most 6.37 V and the cells' own recovery, against 6.73 V (0.36 V to spare; how far NP-F
+  comes back to at most 12.33 V and the cells' own recovery, against 13.05 V (0.72 V to spare, 0.18 V a cell; how far these
   cells recover is UNVERIFIED, test P2). 2.5 V a cell is taken as the safe least (UNVERIFIED for these packs,
   XH-010): some cells' data sheets allow it, others ask 2.75 V or 3.0 V. **A stopped hub does not let go of its pack.** Its
-  drain (ARITH, from data-sheet currents) is the LM74700-Q1's 80 uA typical and 130 uA greatest, the divider's 91 uA
-  (5.3 V through R107 and R108 with R122, PG being low), the TPS62913's shutdown 0.3 and 70 uA, and the bay's own divider 3.8 uA.
+  drain (ARITH, from data-sheet currents) is the LM74700-Q1's 80 uA typical and 130 uA greatest, the divider's 89 uA, 93 at most
+  (11.05 V through R107 and R108 with R122, PG being low), the TPS62913's shutdown 0.3 and 70 uA, and the bay's own divider 9.4 uA, 9.9 at most.
   C105's and C106's leakage is not in it (their data sheet was not read: UNVERIFIED). Nothing ends it,
-  so the pack comes out after a stop (XH-090; `docs/bring-up.md`, "Battery rules"). The price: **a pack under about 7.1 V (7.43 V at worst) keeps a running hub going but does not start one.**
+  so the pack comes out after a stop (XH-090; `docs/bring-up.md`, "Battery rules"). The price: **a pack under about 13.9 V (14.47 V at worst) keeps a running hub going but does not start one.** That is 3.47 V a cell, against 3.57 V with the two-cell packs: a half-used pack starts it more surely than before. And once it starts, it no longer stops and starts again:
+  in the start-up model (`supply_start.py --packs`) every corner comes up in one go down to 12.6 V, under the lowest voltage that starts it.
   PG and not +5V0 sets it because +5V0 falls slowly after the buck stops, and would hold the lower
   threshold long enough to start it again.
 - **TPS62913** (SLVSFP4B): input 3-17 V (p.4); "VH_EN High-level input-threshold voltage at EN/SYNC
@@ -724,7 +725,7 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   the MCU that would clock EN/SYNC is powered by this converter (XH-024). Output capacitance
   (Task 15e, the hardware review's I-6): "minimum effective output capacitance 40 uF" (section 6.3;
   8.2.2.2.3, p.25, three 22 uF in its example), so three 22 uF 10 V X7R 1210 (C110, C111, C148), the
-  first against VOS and PGND (section 10.1); a 100 nF 0402 (C109) straight across VIN (6) and PGND
+  first against VOS and PGND (section 10.1); a 100 nF 50 V 0402 (C109, GCM155R71H104KE02D since 2026-12-27; the 16 V part before is under a full pack's 16.8 V) straight across VIN (6) and PGND
   (4), the input loop's smallest (Task 15f, review 2's N-15; section 10.1, "placed as close as possible
   to the VIN and PGND pins"). **They are Murata GCM32ER71A226KE12L since XH-058 was read** (its product sheet, 2018-04-09, p.2,
   whose curves name this part): about 21.1 uF at 5 V of bias, and 19.4 of 22.7 uF at 125 C. With -10 %
@@ -1639,8 +1640,8 @@ its limit. A hub's own figures come from the bench tests (A2, A4, P1).
   ("The phantom feed and its sense", above).
 - **The pack swap** (`swap_a.cir`, `swap_b.cir`; sheet power whole, at the full estimated load,
   `gen_benches.LOADS`: every part at its data sheet's maximum, the ambient switch at its current
-  limits, 0.72 A from an 8.4 V pack, 5.72 W on the bus, 0.04 W of it in the +-14 V converter's switch, which carries 0.49 A): the supplying pack pulled, the other at 7.2 V, the bus
-  falls to 6.624 V and the buck's EN to 1.124 V; at XH-010's 6.6 V, 5.960 V and 1.011 V, against EN's
+  limits, 0.35 A from a 16.8 V pack, 5.70 W on the bus, 0.04 W of it in the +-14 V converter's switch, which carries 0.49 A): the supplying pack pulled, the other at 14.4 V, the bus
+  falls to 13.853 V and the buck's EN to 1.129 V; at XH-010's 13.2 V, 12.600 V and 1.027 V, against EN's
   0.93 V maximum falling threshold (SLVSFP4B p.5; Task 15j's divider, before it 0.954 V). No rail moves by 1 %:
   +5V0 4.984 V (the TLV70233 needs 3.675 V, the TPS65131 2.7 V), +3V3 3.300 V (the RP2350's VREG_AVDD
   needs 3.135 V), +14V 13.945 V and -14V -13.978 V (the LDOs need 12.65 V and -12.76 V with their
@@ -1717,8 +1718,9 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | ERA-3AEB1472V | Panasonic Electronic Components | No | Active, 9,322 |
 | ERA-3AEB151V | Panasonic Electronic Components | No | Active, 39,601 |
 | ERA-3AEB202V | Panasonic Electronic Components | No | Active, 382,999, read 2026-12-26 |
-| ERA-3AEB4992V | Panasonic Electronic Components | No | Active, 108,351 |
+| ERA-3AEB1153V | Panasonic Electronic Components | No | Active, 32,537 (2026-12-27) |
 | ESD2CANFD24DBZRQ1 | Texas Instruments | No | Active, 49,178 (2026-12-27) |
+| GCM155R71H104KE02D | Murata Electronics | Yes | Active, about 1.94 million (2026-12-27) |
 | GCM1885C1H101JA16D | Murata Electronics | Yes | Active, 1,515,855 |
 | GCM1885C1H102JA16D | Murata Electronics | Yes | Active, 104,609 |
 | GCM1885C1H222JA16D | Murata Electronics | Yes | Active, 462,132 |
@@ -1784,11 +1786,9 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | RC0603FR-0732K4L | YAGEO | Yes | Active, 32,430 |
 | RC0603FR-07330KL | YAGEO | Yes | Active, 286,263, read 2026-12-25 |
 | RC0603FR-0733KL | YAGEO | Yes | Active, 253,330 |
-| RC0603FR-07390KL | YAGEO | Yes | Active, 34,443 |
 | RC0603FR-073K3L | YAGEO | Yes | Active, 559,597, read 2026-12-25 |
 | RC0603FR-073K74L | YAGEO | Yes | not read: UNVERIFIED |
 | RC0603FR-073K83L | YAGEO | Yes | Active, 94,171 |
-| RC0603FR-0746K4L | YAGEO | Yes | Active, 465,909 |
 | RC0603FR-07470RL | YAGEO | Yes | Active, 1,017,924 |
 | RC0603FR-074K42L | YAGEO | Yes | not read: UNVERIFIED |
 | RC0603FR-074K53L | YAGEO | Yes | not read: UNVERIFIED |
@@ -2068,5 +2068,5 @@ rules are `hardware/gen/board_rules.py`'s, written into its `.kicad_pro` and `.k
   thermal relief, with spokes of 0.5 mm over a gap of 0.5 mm, so that they can be soldered by hand; 1 mm spokes would carry a dead bay short longer, but a sound joint counts every day, and after such a short the board is replaced anyway (`board_rules.py`). The two gate lines run on In2.Cu under the bays'
   strips. The rest of the board was not routed again: `route_pcb.py --rework` kept every other track and via where it was, the analog area
   whole. `tests/test_hub_power.py` holds the widths, the vias, the footprint's lands, the switch and the capacitors.
-- **The NP-F bays.** Both bays reach the hub through one 4-pin JST XH, J101 (1 BAY_A, 2-3 GND, 4
-  BAY_B), the holders' own wiring meeting there; the holder is not chosen (XH-022).
+- **The V-mount bays.** Both bays reach the hub through one 4-pin JST XH, J101 (1 BAY_A, 2-3 GND, 4
+  BAY_B), the plates' own wiring meeting there: SWIT S-7000S (XH-022).

@@ -86,8 +86,8 @@ out, clock from outside (Brain Products BrainAmp MR with its SyncBox; TDT PZ5. M
 
 ## 3. Constraints
 
-- **Inside the shielded booth, on battery.** Sony NP-F-type packs, port-less, or with nothing ever
-  plugged into a seated pack's port: a USB cable bonds the pack's negative to the cable's ground
+- **Inside the shielded booth, on battery.** V-mount packs (the PI, 2026-12-27; NP-F before), with nothing ever
+  plugged into a seated pack's sockets, D-tap or USB: a USB cable bonds the pack's negative to the cable's ground
   (wl-xtilt's grounding note).
 - **The sync box's side is settled** (wl-sync amendment 2 and its rev B checks, 2026-12-19): eight
   TI DAC81404 channels at ±5 V; on link loss every channel is driven to the **−5.0 V sentinel**
@@ -882,16 +882,16 @@ The PI decided on 2026-12-19, through wl-sync, that the monkey's lever and butto
 
 ## 9. Power
 
-- **Decided (PI): "Two bays, hot swap."** Two NP-F slots; either pack runs the hub; a pack can be
+- **Decided (PI): "Two bays, hot swap."** Two battery slots, V-mount since 2026-12-27 ("V-mount, adapt the board"; the pack SWIT PB-M98S, 14.4 V, 98 Wh; NP-F before). **The board takes packs of 16.8 V at most**, which its maker does not state: the first pack is measured before the order rests on it (XH-168). In these slots either pack runs the hub; a pack can be
   swapped mid-session with no gap; the console shows each pack's charge and warns when low.
 - **[call] Ideal-diode OR** of the two bays (an ideal-diode controller per bay, no priority logic),
   with bulk capacitance sized so pulling the supplying pack causes no reset and no missed frame.
   Task 14 simulates the pull at the full estimated load (every part at its data sheet's maximum, the
   booth's supply shorted and the ambient cable's switch at its current limit: LOADW W, far above the typical load below), the other pack at
-  7.2 V and at 6.6 V: each cable's fuse and resistor
+  14.4 V and at 13.2 V: each cable's fuse and resistor
   in place (case design §7): the bus stays above the buck's turn-off threshold and every rail within 1 % (SIMULATION, converters as averaged stand-ins; `docs/hardware/parts.md`, "Simulation").
   Test P1 measures it.
-- **Load:** about 1.5–2 W (ARITH from assumed currents, unmeasured), about 20 h per large pack. The
+- **Load:** about 1.5–2 W (ARITH from assumed currents, unmeasured), so 45 to 49 h on one 98 Wh pack (25 h on a 50 Wh one), and about 15 h at the greatest load. The
   fiber LEDs are a large share; the PD edge LEDs draw only while lit. Test P2 replaces the estimate.
 - **Rails [call]:** switching pre-regulators from the pack bus, then low-noise linear regulators for
   the analog rails; switching frequencies well above the audio band, synchronized to a multiple of
@@ -899,28 +899,27 @@ The PI decided on 2026-12-19, through wl-sync, that the monkey's lever and butto
 - **Reporting:** each bay's voltage measured by the MCU; charge estimated from a voltage table taken
   from a bench discharge at the hub's load (test P2); presence and which bay supplies.
 - **Warnings [call], set from that discharge curve:** "low" near 15 % of a pack, "critical" near 5 %,
-  each per bay; until the curve, "low" at 7.00 V. **"Critical" is also in volts, and stays so with the curve** (2026-12-26): when the pack in use
+  each per bay; until the curve, "low" at 14.00 V. **"Critical" is also in volts, and stays so with the curve** (2026-12-26): when the pack in use
   is pulled or runs out, the resting one takes the whole load at once, and near empty it then falls so far that the hub stops and stays off. So every pack
-  is critical at **6.80 V**, except one that is alone or reads 0.30 V or more above the other, which is surely the one in use: **6.60 V**. With the add-on board the worst case needs 6.67 V, on the battery copper of the repair of 2026-12-26 (calculated); without the add-on board 6.55 V
-  would do, but nothing tells the hub whether it is there (XH-161). The hub measures two voltages and no current, and the two readings can be 0.20 V off
-  against each other, so it cannot say which pack rests; the rule needs no answer. Its price: a pack in use can be called critical 0.20 V early, when both read alike.
-  "Critical" comes at the first reading and goes after ten seconds at 6.85 V or more; a bay is judged once its reading has settled, 0.3 s after a pack goes in.
-  One lost reading or a contact that bounces changes nothing: a pack is gone, and the other alone, only after half a second without a reading. So a pack that falls under 6.80 V
+  is critical at **13.60 V**, except one that is alone or reads 0.60 V or more above the other, which is surely the one in use: **13.20 V**. With the add-on board the worst case needs 12.73 V (calculated), so both hold with room, and one figure for every pack would do (XH-161). The hub measures two voltages and no current, and the two readings can be 0.47 V off
+  against each other, so it cannot say which pack rests; the rule needs no answer. Its price: a pack in use can be called critical 0.40 V early, when both read alike.
+  "Critical" comes at the first reading and goes after ten seconds at 13.70 V or more; a bay is judged once its reading has settled, 0.3 s after a pack goes in.
+  One lost reading or a contact that bounces changes nothing: a pack is gone, and the other alone, only after half a second without a reading. So a pack that falls under 13.60 V
   in the half second after the other is pulled is called critical too, and stays so while it carries the load.
 - **What staff do:** at "low", have a charged pack ready. Change a pack as soon as it says "critical", while the other doesn't. With only one pack in, put the fresh one in the empty bay before taking the old one out. If both say it, pulling either may stop the hub: end or pause the session first, then change
-  both, the one with the lower voltage first. **"Supplying" does not decide it:** when both read within about 0.3 V it can name the wrong pack (XH-160).
-- **The stop.** The hub's own undervoltage lockout is above the packs' protection cut-off. *Task 15j:* the
-  hub turns itself off when its bus falls to 5.30 V (5.11 to 5.52 V worst case), below "critical" at any load,
-  and starts again only on a pack above 7.14 V (6.73 to 7.43 V), so an empty pack cannot make it stop and
+  both, the one with the lower voltage first. **"Supplying" does not decide it:** when both read within about 0.6 V it can name the wrong pack (XH-160).
+- **The stop.** The hub's own undervoltage lockout is meant to lie above the packs' protection cut-off; the chosen pack's is not published (one dealer gives 11 V for V-mount packs, UNVERIFIED), and a pack that cuts off first is safe but stops the hub earlier. *Task 15j:* the
+  hub turns itself off when its bus falls to 11.05 V (10.64 to 11.51 V worst case), below "critical" at any load,
+  and starts again only on a pack above 13.88 V (13.05 to 14.47 V), so an empty pack cannot make it stop and
   start by itself (ARITH; parts.md, "The rails"). A pack too low to start a hub still carries a running
   one. A pack the hub
   cannot read (no voltage) is reported absent.
 - **What the lockout does not do (Task 17; ARITH, `docs/hardware/parts.md`, "The rails"):** a stopped hub still
-  drains its pack, about 175 µA typical and 295 µA at most (4 to 7 mAh a day), and nothing on the board ends it. **So the
-  pack comes out after a stop** (XH-090). The lowest pack the hub runs on is 5.11 V, 2.55 V a cell: some cells' data sheets
+  drains its pack, about 179 µA typical and 303 µA at most (4 to 7 mAh a day), and nothing on the board ends it. **So the
+  pack comes out after a stop** (XH-090). The lowest pack the hub runs on is 10.64 V, 2.66 V a cell: some cells' data sheets
   allow it (2.5 V) and others do not (2.75 V, 3.0 V). So use only packs whose maker states over-discharge
-  protection, and end the session at "critical" (XH-010). A stopped hub may not start under 7.14 V typical,
-  7.43 V at worst: start on a full pack.
+  protection, and end the session at "critical" (XH-010). A stopped hub may not start under 13.88 V typical,
+  14.47 V at worst: start on a full pack.
 
 ## 10. Case and placement
 
@@ -932,7 +931,7 @@ The PI decided on 2026-12-19, through wl-sync, that the monkey's lever and butto
   Either way test L1 checks the link as installed. Connectors on one face: 2 × XLR female (mics), 5 × BNC (Tilt, joystick X,
   joystick Y, PD1, PD2), one locking connector for the ambient sensor cable, two locking booth
   sockets, one for the lever and one for the button (§5.6), 2 Versatile Link ports,
-  2 ST ports; the two NP-F bays reachable without moving the box.
+  2 ST ports; the two V-mount bays reachable without moving the box.
 - **No light toward the animal:** no indicator LEDs on faces the animal or the sensors can see; any
   status light is on the rear and switchable off. The fiber transmitters are enclosed.
 - **Silent:** no fan; no audible coil whine (test B1 listens with the hub's own mics).

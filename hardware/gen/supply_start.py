@@ -64,10 +64,10 @@ def run(p: dict[str, np.ndarray], end: float = 0.045, dt: float = 1e-6, dip: tup
     for k in range(int(end / dt)):
         t = k * dt
         # the 5 V converter: lockout by R107 and R108, 1 ms of delay, 60 us of soft start
-        rise = ~en5 & (vb > 5.95)
+        rise = ~en5 & (vb > 12.40)  # EN alone, 1.01 V x 12.27: PG, which asks for 13.88 V, left out, so a restart comes too easily here
         en5 |= rise
         t5 = np.where(rise, t + 1e-3, t5)
-        drop = en5 & (vb < p.get("stop", z(5.48)))
+        drop = en5 & (vb < p.get("stop", z(11.51)))
         outs += drop
         en5 &= ~drop
         ref = np.where(en5, np.clip((t - t5) / 60e-6, 0, 1) * 4.93, 0.0)
@@ -201,22 +201,22 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.packs:
         print("  at power-on: +3V3 only, 0.16 A beside U110; the lights and the add-on come later, by the firmware")
-        for (what, ohm, stop), pack in itertools.product((("likely", 0.694, 5.33), ("worst", 0.81, 5.48)), (6.4, 6.5, 6.6, 6.73, 6.8, 6.9, 7.0, 7.1, 7.2)):
+        for (what, ohm, stop), pack in itertools.product((("likely", 1.30, 11.05), ("worst", 1.45, 11.51)), (12.6, 12.8, 13.05, 13.2, 13.4, 13.6, 13.88, 14.47)):
             table(f"pack {pack} V, {what} resistance and lockout", run(grid(pack=(pack,), ohm=(ohm,), other=(0.16,), stop=(stop,))))
         return 0
     if a.random:
         rng = np.random.default_rng(1)
-        p = {k: rng.choice(v, 4096) for k, v in CORNERS.items()} | {k: np.full(4096, x) for k, x in dict(pack=8.0, ohm=0.7, other=OTHER["everything on"]).items()}
+        p = {k: rng.choice(v, 4096) for k, v in CORNERS.items()} | {k: np.full(4096, x) for k, x in dict(pack=16.0, ohm=1.3, other=OTHER["everything on"]).items()}
         at = rng.uniform(1.1e-3, 25e-3, 4096)
         table("one dip at random: 1.5 to 3.6 V, 10 us to 10 ms", run(p, end=0.08, dip=(rng.uniform(1.5, 3.6, 4096), at, at + 10 ** rng.uniform(-5, -2, 4096))))
         return 0
     if a.dips:
         for volts, ms in itertools.product((0.0, 2.0, 2.6, 2.8, 3.2, 3.45, 3.6), (0.02, 0.1, 0.5, 3, 15)):
-            p = grid(pack=(8.0,), ohm=(0.7,), other=(OTHER["everything on"],), slope=(1.0,), ilim=(ILIM[0],))
+            p = grid(pack=(16.0,), ohm=(1.3,), other=(OTHER["everything on"],), slope=(1.0,), ilim=(ILIM[0],))
             table(f"+5V0 at {volts} V for {ms} ms", run(p, end=0.025 + ms / 1e3 + 0.03, dip=(volts, 0.025, 0.025 + ms / 1e3)))
         return 0
-    for pack, (what, amps) in itertools.product((6.3, 6.5, 6.73, 7.0, 7.4, 8.4), OTHER.items()):
-        table(f"pack {pack} V, {what}", run(grid(pack=(pack,), ohm=(0.81,), other=(amps,))))
+    for pack, (what, amps) in itertools.product((12.6, 13.05, 13.4, 14.0, 14.8, 16.8), OTHER.items()):
+        table(f"pack {pack} V, {what}", run(grid(pack=(pack,), ohm=(1.45,), other=(amps,))))
     return 0
 
 

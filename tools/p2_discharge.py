@@ -8,7 +8,7 @@ full pack in its bay (`--bay A` or `B`). The bay's voltage is sub-slot 6 or 7 (m
 run's first frame to the last reading with the pack present, and the run must hold the discharge's end,
 which comes in one of two ways:
 
-- **the hub stops** (the pack alone: at its lockout, near 5.30 V, or when the pack cuts off). The frames then
+- **the hub stops** (the pack alone: at its lockout, near 11.05 V, or when the pack cuts off). The frames then
   end, or break off for 0.1 s or more: a hub that starts again waits that long for its ADC's supply before
   its first frame (`firmware/hub/src/selfcheck.rs`, SUPPLY_WAIT_NS). The last reading must say
   "critical", since a pulled fiber looks the same. And the recording must show it went on: frames after

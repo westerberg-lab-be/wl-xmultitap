@@ -29,7 +29,7 @@ check or a bench test can verify.
 | 1 | Where | **Stacked on the eye box, insulated** | On the screen's VESA mount (the PI's first pick, then: "I am worried the VESA mount might not be best. Perhaps it should stack with teh eye box."); beside the eye box on its own bracket; outside the booth |
 | 2 | Enclosure | **Stock extruded aluminum, the same family for the hub and the eye box**; amended 2026-12-21 ("Keep board, wider case"): a stock case of extruded side profiles and flat covers, not a tube (§5) | Stock for the hub only; custom sheet metal for both; a 186 mm-class tube with the connectors split over two panels |
 | 3 | Front panel | **A circuit-board panel** | Aluminum with insulated-body BNCs; aluminum with insulating shoulder washers |
-| 4 | Batteries | **Two slide-on NP-F plates on the outside** | Inside behind a door; a separate holder on a short cable |
+| 4 | Batteries | **Two slide-on plates on the outside**: NP-F then, **V-mount since 2026-12-27** (§7) | Inside behind a door; a separate holder on a short cable |
 | 5 | The sync box | The PI asked for circuit-board panels there too ("same for sync as well if possible"); wl-sync's owner approved them for the sync box on 2026-12-20, in its own Task 17 | — |
 
 The PI asked "Can a stock extruded box be electrically quiet?" The answer, which this design holds the
@@ -226,10 +226,13 @@ case at one point, and the openings are small (§5). Being stock or custom chang
 
 ## 7. Batteries
 
-- **Two standard NP-F slide-on battery plates** fixed on the hub's top face [call: top, because the hub
+- **Two V-mount battery plates, SWIT S-7000S,** for the pack SWIT PB-M98S (the PI, 2026-12-27), fixed on the hub's top face [call: top, because the hub
   is the top of the stack], each wired to the board's J101 through a short cable and a sealed
   grommet. No door and no tools: a pack slides off and on by feel, the other pack carrying the hub
   (design §9).
+- **Room and weight (ESTIMATE, from two dealers' figures and the pack maker's page, 2026-12-27; other dealers give other sizes for the plate: UNVERIFIED):** plate 136 × 102 × 15 mm, 0.26 kg; pack 100 × 74 × 48 mm, 0.51 kg.
+  Side by side on the 360 × 160 mm top they take 272 × 102 mm and stand 63 mm above it, 1.5 kg in all. Each pack slides along its plate to come off: keep 5 cm free that way and a hand's width above.
+- **Nothing is plugged into the pack's or the plate's sockets, D-tap or USB, while the hub is in use** ([bring-up](../../bring-up.md), "Battery rules"). The plate's own D-tap socket is covered or cut off.
 - **The plates' metal [call]:** plates whose contacts are insulated from their mounting; the case does
   not join either pack's negative (the hub floats).
 - **A fuse and a resistor in each bay's + lead [call]** (hardware review 4's I-3), both at the plate, so
@@ -239,32 +242,29 @@ case at one point, and the openings are small (§5). Being stock or custom chang
   |---|---|---|
   | Fuse | Littelfuse 0287003.PXCN, ATOF blade, 3 A | 32 V DC, 1000 A; cold 31.1 mΩ, melting I²t 7.4 A²s, both typical (ATOF data sheet, revised 2024-09-27) |
   | Holder | Littelfuse 0FHA0001SXJ, in-line, ATO blades | 20 A, 32 V DC, 16 AWG leads, 4 in (FHA series sheet) |
-  | Resistor | Vishay AC03000003907JAC00, 0.39 Ω ± 5 %, axial cemented wirewound | 3 W at 40 °C, 2.5 W at 70 °C; single pulse about 15 J per ohm at 0.39 Ω, 6 J (read off the AC03 curve); non-flammable cement (document 28730, 27-Aug-10, a distributor's copy: the maker's page refused every fetch, so a newer issue is UNVERIFIED) |
+  | Resistor | **Vishay AC05000001008JAC00, 1.0 Ω ± 5 %**, axial cemented wirewound, 7.5 × 18 mm (0.39 Ω, AC03, for the NP-F packs before) | 5 W; its pulse curve was not read (UNVERIFIED; the smaller AC03 takes about 6 J at 0.39 Ω); non-flammable cement (document 28730, 27-Aug-10, a distributor's copy: the maker's page refused every fetch, so a newer issue is UNVERIFIED) |
 
   - **Why:** the first pack into an empty hub charges C105 and C106, 940 µF, through the body diode of
     Q101 or Q102 (IRLML0030, 21 A pulsed at the most, PD-96278B). With 0.25 Ω in the loop that is about
     30 A (ARITH). Nothing but the pack's own protection stood behind a shorted board or a pinched lead.
-  - **Peak:** a full pack, 8.4 V, less 0.6 V of diode, over the resistor at −5 % and the fuse alone,
-    0.402 Ω: **19.4 A, under 21 A even with a pack and wires of no resistance**; 13 A with 0.2 Ω more
-    (ARITH). 0.33 Ω would leave 22.6 A in the first case.
-  - **The pulse:** at most ½ × 940 µF × 8.4² = 33 mJ in the resistor, 0.6 % of its 6 J, and 0.08 A²s in the
-    fuse, 1.1 % of its 7.4 (ARITH).
-  - **A dead short:** 8.4 V / 0.62 Ω = 13.5 A, 4.5 times the fuse's rating: it opens within 0.5 s (its
-    350 % row, 0.08 to 0.5 s). At its typical 7.4 A²s the resistor takes 2.9 J; at the slowest, up to
-    36 J, over its pulse curve: replace the resistor whenever the fuse has blown.
-  - **Steady loss:** 0.42 Ω nominal. At the typical 2 W from 7.2 V, 0.28 A: 0.12 V and 0.03 W. At every part's maximum at once,
-    5.96 W, 0.89 A from a 7.2 V pack: 0.37 V, 0.33 W, 5 % (ARITH). **Run time** falls by about 2 % at the
-    typical load, under half an hour of design §9's 20.
-  - **The lowest battery:** at 5.96 W and a 6.60 V pack the bus stands at 5.94 V and the buck's enable at
-    1.009 V against its 0.930 V maximum turn-off (simulated, `hardware/spice/benches/swap_*.cir`), 8 % to
-    spare since Task 15j's divider. That load is far above the typical, where the bus stands about 0.2 V
-    under the pack. When the hub stops and what starts it again: `docs/hardware/parts.md`, "The rails".
+  - **Peak:** a pack at 17.0 V over the resistor at −5 % and the fuse alone, 0.981 Ω: **16.9 A at the most, under 21 A even with a pack and wires of no resistance**
+    (`hardware/gen/hot_plug.py`). **The resistor also keeps the 5 V converter alive:** with it the bus never passes the pack's own voltage; without it the cable's inductance would throw it to 20 V, and the converter breaks at 18.
+  - **The pulse:** at most ½ × 940 µF × 16.8² = 133 mJ in the resistor, and 0.13 A²s in the
+    fuse, 1.8 % of its 7.4 (ARITH).
+  - **A dead short:** 16.8 V / 1.23 Ω = 13.6 A (as before the change), 4.5 times the fuse's rating: it opens within 0.5 s (its
+    350 % row, 0.08 to 0.5 s). At its typical 7.4 A²s the resistor takes 7.4 J; at the slowest, up to
+    93 J, surely over its pulse limit: replace the resistor whenever the fuse has blown.
+  - **Steady loss:** 1.03 Ω nominal. At the typical 2 W from 14.4 V, 0.14 A: 0.14 V and 0.02 W, 1 %. At every part's maximum at once,
+    6.54 W with the add-on board, 0.47 A: 0.48 V, 0.23 W, 3.5 % (ARITH).
+  - **The lowest battery:** at 5.70 W and a 13.20 V pack the bus stands at 12.60 V and the buck's enable at
+    1.027 V against its 0.930 V maximum turn-off (simulated, `hardware/spice/benches/swap_*.cir`), 10 % to
+    spare. When the hub stops and what starts it again: `docs/hardware/parts.md`, "The rails".
   - **The warnings:** the board reads each bay behind the resistor, so the supplying pack reads low by
-    0.12 V at the typical load and 0.37 V at the greatest. "Low" (7.00 V) and "critical" (6.60 V in use; 6.80 V for a pack that may be resting, design §9) come
+    0.14 V at the typical load and 0.48 V at the greatest. "Low" (14.00 V) and "critical" (13.20 V in use; 13.60 V for a pack that may be resting, design §9) come
     that much early, never late, and a pack's reading rises when the other takes over. Both are
     placeholders (XH-010); test P2 sets them with this cable in place.
   - The fuse is replaced without tools, so each holder is outside the case, under its plate.
-- **The plates and the cable** are bought parts chosen in the plan (XH-073); their pinout is checked
+- **The plates** come with open-ended wires (a dealer's word, UNVERIFIED); the cable is made to §7's table (XH-073, XH-117). Their pinout is checked
   against J101 before wiring.
 
 ## 8. What other repositories must do

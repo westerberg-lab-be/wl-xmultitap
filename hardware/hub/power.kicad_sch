@@ -3579,7 +3579,7 @@
 			(at 35.05200000000001 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "NP-F bays"
+		(property "Value" "V-mount bays"
 			(at 35.05200000000001 50.8 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -3595,7 +3595,7 @@
 			(at 33.02 48.26 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Note" "wired to the two NP-F holders' contacts; holder part UNVERIFIED (XH-022)"
+		(property "Note" "wired to the two V-mount plates, SWIT S-7000S, through a fuse and 1 ohm each"
 			(at 33.02 48.26 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3985,7 +3985,7 @@
 			(at 350.012 50.8 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "390k"
+		(property "Value" "180k"
 			(at 350.012 53.339999999999996 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -3997,7 +3997,7 @@
 			(at 347.98 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "RC0603FR-07390KL"
+		(property "MPN" "RC0603FR-07180KL"
 			(at 347.98 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4472,7 +4472,7 @@
 			(at 85.85199999999999 78.74 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "390k"
+		(property "Value" "180k"
 			(at 85.85199999999999 81.28 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -4484,7 +4484,7 @@
 			(at 83.82 78.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "RC0603FR-07390KL"
+		(property "MPN" "RC0603FR-07180KL"
 			(at 83.82 78.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5133,7 +5133,7 @@
 			(at 441.452 116.84 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100n"
+		(property "Value" "100n 50V"
 			(at 441.452 119.38000000000001 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -5145,7 +5145,7 @@
 			(at 439.42 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GRM155R71C104KA88D"
+		(property "MPN" "GCM155R71H104KE02D"
 			(at 439.42 116.84 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -5574,7 +5574,7 @@
 			(at 141.732 162.56 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "49.9k"
+		(property "Value" "115k"
 			(at 141.732 165.1 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -5586,7 +5586,7 @@
 			(at 139.7 162.56 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ERA-3AEB4992V"
+		(property "MPN" "ERA-3AEB1153V"
 			(at 139.7 162.56 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -10402,7 +10402,7 @@
 			(at 421.132 459.74 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "46.4k"
+		(property "Value" "93.1k"
 			(at 421.132 462.28000000000003 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -10414,7 +10414,7 @@
 			(at 419.1 459.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "RC0603FR-0746K4L"
+		(property "MPN" "RC0603FR-0793K1L"
 			(at 419.1 459.74 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

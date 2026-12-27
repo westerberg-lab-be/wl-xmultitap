@@ -658,8 +658,9 @@ EN_LEAK, PG_LEAK = 160e-9, 500e-9  # IEN,LKG and IPG,LKG, maximum
 EN_PULLDOWN = (500e3, 330e3)  # RPD inside EN/SYNC while the buck is off, typical and minimum
 # The greatest load, every part at its maximum (Task 15j's; the swap bench now draws 5.72 W from the bus, so it is a bound), and what lies between a pack's cells and VBUS (design
 # section 9; hardware/spice/gen_benches.py's LOADS, PACK_R and CABLE_R at their greatest with the FET).
-LOCKOUT_LOAD_W, LOCKOUT_LOOP_R = 5.96, 0.79
-CRITICAL_V = 6.60  # firmware/core/src/battery.rs CRITICAL_IN_USE_MV, the lower of the two
+LOCKOUT_LOAD_W, LOCKOUT_LOOP_R = 6.54, 1.45  # with the add-on board, and 1 ohm in each cable, since the V-mount packs of 2026-12-27
+CELLS, READS_HIGH = 4, 1.032  # in series; the dividers' 1.71 % and +3V3's 1.5 %
+CRITICAL_V = 13.20  # firmware/core/src/battery.rs CRITICAL_IN_USE_MV, the lower of the two
 
 
 def _pack_for(bus: float) -> float:
@@ -694,17 +695,17 @@ def test_the_lockout_stops_below_critical_and_restarts_only_on_a_better_pack(net
 
     on = (bus(EN_ON[0], top / tol, par(tol, htol, 0), -EN_LEAK), bus(EN_ON[1], top, par(1, 1, 1 / EN_PULLDOWN[0]), 0),
           bus(EN_ON[2], top * tol, par(1 / tol, 1 / htol, 1 / EN_PULLDOWN[1]), EN_LEAK))
-    # 1. it never stops before "critical" has shown: a pack at rest whose reading, 3 % high at worst, is only
-    #    just above 6.60 V still carries the greatest load put on it at once
+    # 1. it never stops before "critical" has shown: a pack at rest whose reading, 3.2 % high at worst, is only
+    #    just above 13.20 V still carries the greatest load put on it at once
     lowest_running = _pack_for(off[2])
-    assert lowest_running < CRITICAL_V / 1.03, (off, lowest_running)
+    assert lowest_running < CRITICAL_V / READS_HIGH, (off, lowest_running)
     # 2. it never takes a pack under 2.5 V a cell, even at no load (the bus then is the pack)
-    assert off[0] / 2 >= 2.5, off
-    # 3. once off, the pack comes back at most to what stopped it at the greatest load: 0.3 V to spare for
+    assert off[0] / CELLS >= 2.5, off
+    # 3. once off, the pack comes back at most to what stopped it at the greatest load: 0.15 V a cell to spare for
     #    the cells' own recovery
-    assert on[0] - lowest_running >= 0.3, (on, lowest_running)
-    # 4. a pack at its nominal 7.2 V starts a typical hub
-    assert on[1] < 7.2
+    assert on[0] - lowest_running >= 0.15 * CELLS, (on, lowest_running)
+    # 4. a pack at its nominal 14.4 V starts a typical hub with half a volt to spare; the worst one wants 3.62 V a cell
+    assert on[1] < 14.4 - 0.5 and on[2] < 3.65 * CELLS
     text = " ".join((ROOT / "docs" / "hardware" / "parts.md").read_text(encoding="utf-8").split())
     said = "off at {:.2f} V typical ({:.2f} to {:.2f}), on at {:.2f} V typical ({:.2f} to {:.2f})".format(
         off[1], off[0], off[2], on[1], on[0], on[2])
