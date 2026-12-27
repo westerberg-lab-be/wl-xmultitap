@@ -158,6 +158,10 @@ def test_nothing_driven_runs_beneath_a_lead():
     for lead, own in addon_pcb.LEADS.items():
         spots = [(p["x"], p["y"]) for p in pads if p["net"] == lead]
         seen += len(spots)
+        for net, _, x0, y0, x1, y1, _ in laid:  # and every 0.25 mm along its tracks
+            if net == lead:
+                n = math.ceil(math.dist((x0, y0), (x1, y1)) / 0.25) or 1
+                spots += [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) for i in range(n + 1)]
         for net, layer, x0, y0, x1, y1, width in laid:
             if net in ("AGND", lead, *own):
                 continue

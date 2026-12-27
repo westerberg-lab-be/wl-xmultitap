@@ -269,19 +269,20 @@ take = [{ pins = ["J101.3"], rail = "AIR_VDD" }]
 [addon.rail.HUB_5V]
 source = ["J101.9"]
 limit_ma = 230
-loads = [{ pins = ["R218.1"], gnd = [], ma = 108.0, why = "all of +5V_A, through 1 ohm", from = "+5V_A" }]
+loads = [{ pins = ["R218.1"], gnd = [], ma = 111.0, why = "all of +5V_A, through 1 ohm", from = "+5V_A" }]
 [addon.rail.HUB_3V3]
 source = ["J101.8"]
 limit_ma = 300
 loads = [{ pins = ["R219.1"], gnd = [], ma = 83.0, why = "all of +3V3, through 1 ohm", from = "+3V3" }]
 [addon.rail."+5V_A"]
 source = ["R218.2"]
-v = 4.53                # 4.75, what the hub's own entry for J601 asks for there, less 108 mA through 1 ohm here and 1 ohm at the hub (2026-12-28)
+v = 4.528               # 4.75, what the hub's own entry for J601 asks for there, less 111 mA through 1 ohm here and 1 ohm at the hub (2026-12-28)
 limit_ma = 230          # shorted, the hub's TPS7A4901 gives up to 500 mA for a moment, then heats itself off and on: at 170 degC of junction (its
                         # typical cut-off), 37.1 degC/W and 14.84 V no more than 227 mA stays on average (ARITH)
 loads = [
   { pins = ["U104.17"], gnd = ["U104.14", "U104.19", "U104.20"], ma = 7.75, need = 4.5, why = "ADS8332 awake: VA 4.5 V [call], at 7.75 mA (SBAS363E p.11)" },
   { pins = ["U105.17"], gnd = ["U105.14", "U105.19", "U105.20"], ma = 7.75, need = 4.5, why = "the second ADS8332" },
+  { pins = ["U101.3"], gnd = ["U101.1"], ma = 0.01, need = 4.446, why = "TPS3839K50: it resets the converters below 4.446 V at the most (its sheet, by the reviewer, 2026-12-28)" },
   { pins = ["U103.4"], gnd = ["U103.2"], ma = 1.0, need = 4.35, why = "REF3440 and its loads: 4.096 V and 0.25 V of room [call]" },
   { pins = ["U120.4"], gnd = ["U120.2"], ma = 1.0, need = 4.35, why = "the second REF3440" },
   { pins = ["U109.7", "U110.7", "U111.7", "U112.7", "U113.7"], gnd = ["U109.4", "U110.4", "U111.4", "U112.4", "U113.4"], ma = 8.0, need = 4.5, why = "five INA188, 1.6 mA each at most; 4.5 V [call]" },

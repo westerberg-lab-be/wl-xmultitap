@@ -92,13 +92,22 @@ def sensor_short_ma() -> tuple[float, float]:
 
 
 # A leak just under the switch's limit never trips it. The 10 ohm behind the force and pressure switch shows it on input 2.
-SENS_R, SENS_USE, A5_MAX, BAND = 10.0, 3.0 + 5.5, 5.27, 0.05  # ohm; mA in use; +5V_A at most; input 2's valid band (section 1)
+SENS_R, SENS_USE, A5_MIN, A5_MAX = 10.0, 3.0 + 5.5, 5.06 * 0.975, 5.27  # ohm; mA in use; +5V_A at the hub's regulator, least (SBVS121E) and most
+RIBBON_R, IN2_BAND, IN2_ERR = 2.0, (4.70, 5.35), 0.005  # ohm, 1 at each end; input 2's valid band in V [call]; its 1 % divider's error
+FORCE_TOP, PROBE_TOP = 0.98, 0.90  # of input 2: above it a force or pressure signal is on its supply, and the probe is cut (section 4) [call]
 V14_MAX = 14.84  # V: the hub's highest, from its own check's 129 degC at 136 mA and 45 degC (wl-xcon, 2026-12-27)
 
 
 def leak_seen_ma() -> float:
     """The leak (mA) from which input 2 is out of its band on the board that shows it last, one with the highest +5V_A."""
-    return (A5_MAX - 5.06 * (1 - BAND)) / SENS_R * 1e3 - SENS_USE
+    before = A5_MAX - RIBBON_R * addon_load("+5V_A", 2) / 1e3 - SENS_R * SENS_USE / 1e3
+    return (before - IN2_BAND[0] / (1 + IN2_ERR)) / (RIBBON_R + SENS_R) * 1e3
+
+
+def input2_v() -> tuple[float, float]:
+    """What input 2 reads on a healthy board, least and most: the regulator, the ribbon's resistors, the 10 ohm and the divider."""
+    low = A5_MIN - RIBBON_R * addon_load("+5V_A", 2) / 1e3 - SENS_R * SENS_USE / 1e3
+    return low * (1 - IN2_ERR), A5_MAX * (1 + IN2_ERR)
 
 
 def leak_c(ma: float) -> float:

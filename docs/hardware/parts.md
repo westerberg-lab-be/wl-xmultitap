@@ -2089,6 +2089,6 @@ This list names what its order file buys and where each was read.
 | `BAV199LT1G`, fourteen | low-leakage clamps | UNVERIFIED |
 | `GCJ188R71E105KA01D`, `C0603X104K5RACTU`, `12105C106K4Z2A` | 1, 0.1 and 10 uF, soft-ended | once; a second reading is open (XH-171) |
 | `GCM1885C1H220JA16D`, `GCM1885C1H472JA16D` | 22 pF and 4.7 nF, C0G | by class |
-| `CRCW12061R00FKEAHP`, two | 1 ohm 1206, 0.75 W, pulse-rated, in the ribbon's supply wires; the hub has the same | its sheet, by wl-xcon, 2026-12-28 |
+| `CRCW12061R00FKEAHP`, two | 1 ohm 1206, 0.75 W, pulse-rated, in the ribbon's supply wires; the hub gets the same | its sheet, by wl-xcon, 2026-12-28 |
 | `B3B-XH-A`, `B5B-XH-A`, `B6B-XH-A`, `B8B-XH-A`, `B3B-PH-K` | the sensors' headers | UNVERIFIED |
 | `RC0603FR-074R7L`, `RC0603FR-0733RL`, `RC0603FR-074R99L`, `RC0603FR-07200RL`, `RC0603FR-07330RL`, `RC0603FR-073K01L`, `RC0603FR-073K24L`, `RC0603FR-0763K4L`, `RC0603FR-0778K7L`, `RC0603FR-07200KL`, `RC0603FR-07316KL`, `RC0603FR-0710ML`, `RC1206FR-0717R4L`, `RC1206FR-074R7L` | thick-film resistors, 1 % | by series |

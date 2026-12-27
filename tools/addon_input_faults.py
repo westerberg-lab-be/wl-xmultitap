@@ -17,8 +17,8 @@ import tempfile
 from pathlib import Path
 
 EXC, V5, G_R, BRIDGE = 2.39, 5.06, 200.0, 1000.0  # V, V, ohm, ohm (each half of a cell)
-UV_N, RATED_N = 10.2, 490.0  # the design, section 3
-ZERO_MV = 0.75  # a cell's own zero, 0.3 mV/V at 2.5 V [call: cheap cells; test I measures it]
+UV_N, RATED_N = 9.7, 490.0  # the design, section 3
+ZERO_MV = 0.72  # a cell's own zero, 0.3 mV/V at 2.39 V [call: cheap cells; test I measures it]
 STOPS = (0.05, 0.15, 0.25)
 CASES = ("healthy", "plus cut", "minus cut", "both cut", "plus to minus", "plus to supply", "plus to return", "minus to supply", "minus to return")
 
@@ -35,7 +35,7 @@ def output(case: str, newton: float, stop: float, pull_p: float, pull_n: float, 
     lim = f"{V5 / 2} + {V5 / 2 - stop}*tanh((1e4*({{}})-{V5 / 2})/{V5 / 2 - stop})"
     net = f"""* one cell
 Vexc exc 0 {EXC}
-Vret ret 0 0.124
+Vret ret 0 0.119
 Ep ep 0 vol='0.5*(v(exc)+v(ret))+{dv / 2}'
 En en 0 vol='0.5*(v(exc)+v(ret))-{dv / 2}'
 Rp ep p {1e12 if cut_p else BRIDGE / 2}

@@ -430,7 +430,7 @@ def test_a_cut_or_shorted_cell_wire_never_reads_as_a_load(net):
     sys.path.insert(0, str(ROOT / "tools"))
     import addon_input_faults as cf
 
-    low, high = 0.5, 2.9  # the design's limits for a cell's amplifier, V
+    low, high = 0.5, 2.75  # the design's limits for a cell's amplifier, V
     for stop in (cf.STOPS[0], cf.STOPS[-1]):
         a, b = cf.band(stop, **cf.NOW)
         assert low < a - 0.2 and b + 0.2 < high
@@ -438,7 +438,7 @@ def test_a_cut_or_shorted_cell_wire_never_reads_as_a_load(net):
             v = cf.output(case, 100, stop, **cf.NOW)
             assert (not low < v < high) or case == "plus to minus", (case, v)
     # The control: the circuit first drawn hid a cut minus wire.
-    assert low < cf.output("minus cut", 100, cf.STOPS[-1], **cf.BEFORE) < high
+    assert low < cf.output("minus cut", 100, cf.STOPS[-1], **cf.BEFORE) < 2.9  # the limit then
 
 
 OUTPUTS = {"MCP6004": (1, 7, 8, 14), "MCP6001": (1,), "INA188": (1, 6, 8), "TLV3012": (1, 5), "REF3440T": (6,), "ADS8332": (13, 21, 22),
