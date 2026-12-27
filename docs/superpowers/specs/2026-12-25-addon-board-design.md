@@ -238,17 +238,21 @@ Limits are ARITH from data sheets; the readings marked † must be measured firs
 
 **Drawn as if the tip were bare.** The maker calls the IT-18 "totally sheathed" and "isolated", without a figure (its page, read by the sensors' session 2026-12-27), and a sheath can be bitten or worn. So the circuit, and not the sheath, limits the current. The plus wire goes to +5V_A through 3 × 10 MΩ, the minus wire to AGND through 2 × 10 MΩ, and each to the amplifier through 2 × 100 kΩ. No clamp to +5V_A stands on these wires: it would be one more part whose failure feeds them.
 
-| From a bare tip into an animal at the hub's ground (ARITH, +5V_A at 5.27 V) | µA |
-|---|---|
-| In use | 0.18 |
-| One 10 MΩ resistor shorted (input 4 shows it) | 0.26 |
-| +5V_A's regulator failed, 13.95 V | 0.46 |
-| Two 10 MΩ resistors bridged by one drop of solder | 0.53 |
-| The amplifier failed, one input at its supply | 26 |
-| The amplifier failed, both inputs; or +5V_A bridged past one 100 kΩ | 53 |
-| **Hidden first fault:** one 100 kΩ shorted in each wire, then the amplifier failed at both inputs | 105 |
-| +5V_A's regulator failed, then the amplifier | 140 |
-| All of these together | 279 |
+| From a bare tip into an animal at the hub's ground (ARITH, +5V_A at 5.27 V) | As drawn, 2 × 100 kΩ a wire: µA | With 2 × 200 kΩ a wire: µA |
+|---|---|---|
+| In use | 0.18 | 0.18 |
+| One 10 MΩ resistor shorted (input 4 shows it) | 0.26 | 0.26 |
+| +5V_A's regulator failed, 13.95 V | 0.46 | 0.46 |
+| Two 10 MΩ resistors bridged by one drop of solder | 0.53 | 0.53 |
+| The amplifier failed, one input at its supply | 26 | 13 |
+| The amplifier failed, both inputs; or +5V_A bridged past the first resistor of one wire | 53 | 26 |
+| **Hidden first faults:** one resistor shorted in each wire, then the amplifier failed at both inputs (in one wire only: 79 and 40) | 105 | 53 |
+| +5V_A's regulator failed, then the amplifier | 140 | 70 |
+| All of these together | 279 | 140 |
+| **What it costs:** noise in 20 Hz | 16 m°C | 30 m°C |
+| Steady offset, at most | 12 °C | 24 °C |
+
+This is the only copy of the table. Changing between the two columns is a change of four resistors on the same pads, and of the 100 pF between the wires to 47 pF, which keeps the delay. The two resistors of each wire stand 4.4 mm apart, so one drop of solder cannot bridge both.
 
 One shorted 100 kΩ shows nowhere in use: a bench check measures both wires' 200 kΩ.
 
