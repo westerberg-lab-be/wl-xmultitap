@@ -192,7 +192,8 @@ def build(s: Sheet) -> None:
     # A leak under the switch's limit (80 mA) never trips it and heats the hub's regulator: across 10 ohm it takes input 2 out of
     # its band, so that the hub can say "unplug the sensors now". In use the sensors' 9 mA drop 0.09 V, which input 2 divides out.
     b.r("10", "SENS_SW", "SENS_5V")
-    b.c("1u", "SENS_5V", "AGND")
+    # No capacitor on the sockets' side: one of 1 uF there swings to -4 V when a cable is shorted to its shield, and the switch's output
+    # with it to -0.7 V, where -0.3 is its limit (SLVS832D, 7.1; ARITH). The switch's own stands before the resistor.
     b.header("xh", "lever force", ["SENS_5V", "FORCE_SIG", "FORCE_RTN"])
     b.header("xh", "breath pressure", ["SENS_5V", None, "PRESS_SIG", None, "PRESS_RTN"])
     b.esd("FORCE_SIG", "SENS_5V")
@@ -226,7 +227,7 @@ def build(s: Sheet) -> None:
     b.r("4.99", "CELL_RTN", "AGND")
     b.r("100", "CELL_RTN", "CELL_I_M")
     b.c("1u", "CELL_I_M", "AGND")
-    # The sockets hang on CELL_EXC, 3.3 ohm behind the regulator (the resistor stands at the end of this file): input 3 reads there,
+    # The sockets hang on CELL_EXC, 4.7 ohm behind the regulator (the resistor stands at the end of this file): input 3 reads there,
     # what the bridges get.
     # 1 k: the cells' 2.5 V stands before +5V_A does, and then feeds a converter without supply: 1.9 mA at most.
     b.r("1k", "CELL_EXC", "CELL_2V5_M")
@@ -320,9 +321,9 @@ def build(s: Sheet) -> None:
     b.r("100k", "PROBE_SM", "AGND")
     b.esd("PROBE_SH", "PROBE_SH")
     # Between the cells' regulator with its capacitors and the sockets, last too: with nothing here, a supply wire shorted to the shield
-    # swings the regulator's output to -2 V through the cable's inductance; -0.3 V is its limit (SNVS798, 5.1). With 3.3 ohm the lowest
-    # is -0.03 V (3 uH, 0.05 ohm, 0.7 uF; ARITH).
-    b.r("3.3", "CELL_2V5", "CELL_EXC")
+    # swings the regulator's output to -2 V through the cable's inductance; -0.3 V is its limit (SNVS798, 5.1). With 4.7 ohm it
+    # stays at 0 V or more, and at -0.03 V with twice the inductance assumed (6 uH, 0.05 ohm, 0.7 uF; ARITH).
+    b.r("4.7", "CELL_2V5", "CELL_EXC")
     s.newline()
     for net in ("+5V_A", "ADC_VBD", "VREF1", "VREF2", "V2R0", "V1R0", "SENS_5V", "CELL_3V3", "CELL_2V5", "CLIPA_REF", "+3V3",
                 "A5_GOOD", "SENS_I_M", "CELL_I_M", "ADC_CONVST", "ADC_SCLK", "ADC_MOSI", "ADC_CS", "ADC_SDO", "AGND"):

@@ -179,7 +179,7 @@ def test_no_socket_gives_more_than_its_supply(net):
     assert net.at(cell, 5) == "+3V3" and net.at(cell, 4) == "AGND"  # ON is active low
     assert net.at(ldo, 1) == net.at(cell, 1)
     for s in ("chair cells 1 and 2", "chair cells 3 and 4"):
-        assert net.at(net.fn(s), 1) == "CELL_EXC" and net.between("CELL_EXC", net.at(ldo, 5)) == ["3.3"] and net.between(net.at(net.fn(s), 6), "AGND") == ["4.99"]
+        assert net.at(net.fn(s), 1) == "CELL_EXC" and net.between("CELL_EXC", net.at(ldo, 5)) == ["4.7"] and net.between(net.at(net.fn(s), 6), "AGND") == ["4.99"]
         # Plus wires to AGND, minus wires to the sockets' 2.5 V (tools/addon_input_faults.py says why not the other way).
         for pin, end, other in ((2, "AGND", "CELL_EXC"), (3, "CELL_EXC", "AGND"), (4, "AGND", "CELL_EXC"), (5, "CELL_EXC", "AGND")):
             assert net.between(net.at(net.fn(s), pin), end) == ["10M"] and not net.between(net.at(net.fn(s), pin), other)
@@ -413,14 +413,15 @@ def test_no_input_floats_and_every_supply_has_its_capacitors(net):
     assert net.between("ADC_VBD", "AGND") == ["2.2k"] and caps["ADC_VBD"] == ["100n", "100n", "1u", "1u"]
     assert caps["VREF1"] == caps["VREF2"] == ["100n", "100n", "10u"]  # SBAS363E 9.4.1; SBAS804G 9.2.2.1
     assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 1 + 2 + 2 + 5 + 3 + 1  # watcher, references, converters, INA188, MCP6004, MCP6001
-    assert caps["SENS_SW"] == caps["SENS_5V"] == ["1u"] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u", "1u"]  # the LP5907: 0.7 uF at the least, under 10 behind its switch
+    assert caps["SENS_SW"] == ["1u"] and caps["SENS_5V"] == [] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u", "1u"]  # the LP5907: 0.7 uF at the least, under 10 behind its switch
 
 
 def test_a_shorted_cable_overheats_no_resistor(net):
     """80 mA is the most a TPS22943 lets through, for good (SLVS832D p.6); an 0603 takes 0.1 W, a 1206 0.25."""
     for r, d in net.parts.items():
-        if d["value"] in ("17.4", "4.7", "110") and r.startswith("R"):
+        if d["value"] in ("17.4", "4.7", "110") and r.startswith("R") and "CELL_EXC" not in (net.at(r, 1), net.at(r, 2)):
             assert d["footprint"].endswith("R_1206_3216Metric") and d["fields"]["MPN"].startswith("RC1206FR"), r
+    assert 0.080 ** 2 * 4.7 < 0.1 / 2  # the one before the cells' sockets, an 0603
     assert 0.080 ** 2 * 17.4 < 0.25 / 2 and 5.27 ** 2 / 110 < 0.2525
 
 
@@ -465,8 +466,8 @@ def test_a_lead_near_the_animal_may_only_stand_beside_harmless_nets(net):
 
 def test_a_cell_cable_shorted_to_its_shield_leaves_the_regulator_above_its_limit(net):
     """The capacitors' charge swings through the cable's inductance: -0.3 V is the LP5907's least at its output (SNVS798, 5.1)."""
-    def lowest(ohm, farad, henry, wire):
-        v, i, least, dt = 2.5, 0.0, 2.5, 2e-9
+    def lowest(ohm, farad, henry, wire, volts=2.5):
+        v, i, least, dt = volts, 0.0, volts, 2e-9
         for _ in range(20000):
             i += dt * (v - i * (ohm + wire)) / henry
             v -= dt * i / farad
@@ -474,10 +475,12 @@ def test_a_cell_cable_shorted_to_its_shield_leaves_the_regulator_above_its_limit
         return least
 
     ohm = float(net.between("CELL_2V5", "CELL_EXC")[0])
-    corners = [(c, h, w) for c in (0.7e-6, 2.2e-6) for h in (0.3e-6, 3e-6) for w in (0.05, 0.2)]
+    corners = [(c, h, w) for c in (0.7e-6, 2.2e-6) for h in (0.3e-6, 3e-6, 6e-6) for w in (0.05, 0.2)]
     assert min(lowest(ohm, *c) for c in corners) > -0.1
     assert min(lowest(0.0, *c) for c in corners) < -1.5  # the control: as the board stood before its review
-    assert not net.between("CELL_EXC", "AGND", "C")  # no capacitor on the sockets' side, where nothing would damp it
+    # No capacitor on the sockets' side, where nothing would damp it; the same for force and pressure, behind their 10 ohm.
+    assert not net.between("CELL_EXC", "AGND", "C") and not net.between("SENS_5V", "AGND", "C")
+    assert min(lowest(10.0, *c, volts=5.06) for c in ((0.35e-6, 6e-6, 0.05), (1.1e-6, 6e-6, 0.05), (0.35e-6, 0.3e-6, 0.05))) > -0.1
 
 
 def test_every_supply_capacitor_is_soft_ended(net):
