@@ -57,3 +57,14 @@ circuit first. Then take away all power, both packs, and put them back.
 - **Tilt unplugged reads 0 V,** not "not measured". Zero means dead in Tilt's own rules: a live sensor never reads below 0.125 V.
 - **A water film on the button's contact can hide a press,** and a corroded contact can look like a steady one.
 - **A photodiode's event fiber that is out gives missing events,** never wrong ones.
+
+## With the add-on board
+
+Its sensors need link format v1.4 and matching firmware, and neither is finished.
+
+- **"Unplug the force and pressure sensors now"** and **"Unplug the chair cells now"** ask you to act. A cable is damaged and heats a part inside
+  the hub. Pull those plugs at once, and tell whoever looks after the hub before its data are used again.
+- **The chair's weight needs a zero** taken with the chair empty. The console asks a person to confirm that it is empty. The hub never takes a
+  zero by itself, since it can't tell an empty chair from a seated animal after a restart.
+- **One damaged chair cable can hide:** a leak from it to the cable's shield makes the weight read up to 0.5 % low and gives no warning.
+- **The two spare inputs believe anything.** Check yourself what is plugged in there.

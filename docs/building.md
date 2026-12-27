@@ -18,15 +18,18 @@
 6. **First battery,** only after stages 1 and 2 have passed: [stage 3](bring-up.md#stage-3-the-first-battery-and-p1-task-21).
 7. **Microphones and the other inputs:** stages 4 and 5. **Link with wl-sync:** stage 6.
 8. **Put it in its case.** The case is a Takachi AUPE66-36-16 with a circuit-board front panel, described in the
-   [case design](superpowers/specs/2026-12-20-hub-case-design.md). The front panel is not drawn yet and is an order of its own.
-9. **Test it in the booth,** with no animal there: [stage 8](bring-up.md#stage-8-in-the-booth-task-23).
+   [case design](superpowers/specs/2026-12-20-hub-case-design.md). The front panel has a first drawing and is an order of its own,
+   after its parts and the case are [measured](hardware/front-panel-needs.md).
+9. **The add-on board** comes after the hub works alone. Bench tests with its sensors come before its order: see its
+   [design, section 9](superpowers/specs/2026-12-25-addon-board-design.md).
+10. **Test it in the booth,** with no animal there: [stage 8](bring-up.md#stage-8-in-the-booth-task-23).
 
 No animal is in the booth with the hub until every stage has passed.
 
 ## Making the pictures and 3D models
 
     python3 docs/figures/gen_diagrams.py
-    python3 hardware/gen/board_models.py --out model hub amb air standin
+    python3 hardware/gen/board_models.py --out model hub amb air standin addon panel
 
 The second command needs KiCad 10 and build123d, and keeps many processor cores busy. `--list` prints which parts are drawn as plain
 blocks because KiCad has no 3D body for them.
