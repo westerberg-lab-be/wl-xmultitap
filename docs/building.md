@@ -20,7 +20,7 @@
 8. **Put it in its case.** The case is a Takachi AUPE66-36-16 with a circuit-board front panel, described in the
    [case design](superpowers/specs/2026-12-20-hub-case-design.md). The front panel has a first drawing and is an order of its own,
    after its parts and the case are [measured](hardware/front-panel-needs.md).
-9. **The add-on board** comes after the hub works alone. Bench tests with its sensors come before its order: see its
+9. **The add-on board** comes after the hub works alone. Join its ribbon with both packs off. Bench tests with its sensors come before its order: see its
    [design, section 9](superpowers/specs/2026-12-25-addon-board-design.md).
 10. **Test it in the booth,** with no animal there: [stage 8](bring-up.md#stage-8-in-the-booth-task-23).
 

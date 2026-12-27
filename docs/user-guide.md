@@ -66,5 +66,8 @@ Its sensors need link format v1.4 and matching firmware, and neither is finished
   the hub. Pull those plugs at once, and tell whoever looks after the hub before its data are used again.
 - **The chair's weight needs a zero** taken with the chair empty. The console asks a person to confirm that it is empty. The hub never takes a
   zero by itself, since it can't tell an empty chair from a seated animal after a restart.
-- **One damaged chair cable can hide:** a leak from it to the cable's shield makes the weight read up to 0.5 % low and gives no warning.
+- **Take both packs off the hub before you plug in or pull the board's ribbon cable.** Joined live, the board's empty capacitors can drop the hub's
+  3.3 V far enough to restart its processor.
+- **A slightly damaged chair cable can hide:** a small leak from it to the cable's shield makes the weight read a little low, 0.5 % at most, and gives no
+  warning. A larger one also lowers the measured supply of the chair's cells.
 - **The two spare inputs believe anything.** Check yourself what is plugged in there.
