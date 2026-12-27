@@ -16,7 +16,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-EXC, V5, G_R, BRIDGE = 2.5, 5.06, 200.0, 1000.0  # V, V, ohm, ohm (each half of a cell)
+EXC, V5, G_R, BRIDGE = 2.39, 5.06, 200.0, 1000.0  # V, V, ohm, ohm (each half of a cell)
 UV_N, RATED_N = 10.2, 490.0  # the design, section 3
 ZERO_MV = 0.75  # a cell's own zero, 0.3 mV/V at 2.5 V [call: cheap cells; test I measures it]
 STOPS = (0.05, 0.15, 0.25)

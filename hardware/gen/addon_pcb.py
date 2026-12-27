@@ -38,18 +38,22 @@ _CLIP = ("CLIPA_VP", "CLIPA_SIG", "CLIPA_RTN", "CLIPA_LEAD", "CLIPA_BACK", "CLIP
 _PROBE = ("PROBE_P", "PROBE_N", "PROBE_PM", "PROBE_NM", "PROBE_UP1", "PROBE_UP2", "PROBE_DN", "PROBE_SH", "PROBE_SM")
 LEADS = {
     "CLIPA_VP": (*_CLIP, "PULSE_1"), "CLIPA_SIG": _CLIP, "CLIPA_RTN": _CLIP, "CLIPA_LEAD": (*_CLIP, "CLIPA_REF", "PULSE_1"), "CLIPA_BACK": _CLIP,
+    "CLIPA_MID": (*_CLIP, "PULSE_1"),
     "PROBE_P": _PROBE, "PROBE_N": _PROBE, "PROBE_SH": _PROBE, "PROBE_SM": (*_PROBE, "PROBE_NA"),
     "PROBE_PM": (*_PROBE, "PROBE_PA", "PROBE_NA"), "PROBE_NM": (*_PROBE, "PROBE_PA", "PROBE_NA"),
 }
 PROBE_CUT = (72.0, 23.0)  # no +5V_A plane under the probe's leads: left of this x, above this y
 LANE = 1.8  # mm kept free beside the converters' control pins
 LEAD_GAP = 3.0  # the design, section 7
+SHIELD_GAP = 0.5  # the probe's shield to AGND: a bridge there hides, and takes its 200 kohm away
+POUR_GAP = 0.6  # the AGND pour to the probe amplifier's inputs: 2 Gohm of dirt there is about 5 degC
+POURED = ("PROBE_P", "PROBE_N", "PROBE_PA", "PROBE_NA", "PROBE_PM", "PROBE_NM")
 # A capacitor straight across +5V_A or +3V3 can crack into a soft short that only the hub's regulator limits: it stands off
 # the screws, the board's edges and the headers people push plugs onto (courtyard to courtyard, mm).
 CRACK_HOLE, CRACK_EDGE, CRACK_HEADER = 6.0, 5.0, 2.5
 
 board_rules.CLASSES[NAME] = {
-    "RAIL": (0.3, 0.15, ["+5V_A", "+3V3", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_RTN", "FORCE_RTN", "PRESS_RTN", "ADC_VBD", "VREF1", "VREF2"]),
+    "RAIL": (0.3, 0.15, ["HUB_5V", "HUB_3V3", "+5V_A", "+3V3", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_EXC", "CELL_RTN", "FORCE_RTN", "PRESS_RTN", "ADC_VBD", "VREF1", "VREF2"]),
     "GROUND": (0.3, 0.15, ["AGND", "GND"]),
 }
 for table, value in ((board_rules.TRACK, 0.2), (board_rules.HOLE_TO_HOLE, 0.3), (board_rules.ANNULAR, 0.15), (board_rules.OWN_HOLES, []),
@@ -68,7 +72,15 @@ def rules() -> str:
   (constraint clearance (min {LEAD_GAP}mm)))
 """
     return board_rules.dru_text(NAME).replace("gen_hub.py from hardware/gen/board_rules.py", "gen_addon.py from hardware/gen/addon_pcb.py") + f"""
-# The clip's and the probe's leads: nothing within {LEAD_GAP} mm but the nets listed, so that no one bridge gets past a limit.{text}"""
+# The clip's and the probe's leads: nothing within {LEAD_GAP} mm but the nets listed, so that no one bridge gets past a limit.{text}
+(rule "probe shield off AGND"
+  (condition "A.NetName == 'PROBE_SH' && B.NetName == 'AGND'")
+  (constraint clearance (min {SHIELD_GAP}mm)))
+
+(rule "pour off the probe's inputs"
+  (condition "({' || '.join(f"A.NetName == '{n}'" for n in POURED)}) && B.Type == 'Zone'")
+  (constraint clearance (min {POUR_GAP}mm)))
+"""
 
 
 # The lab's four-layer build, wl-sync's: its figures are the board house's to confirm before an order.
@@ -78,14 +90,16 @@ STACKUP = kp.four_layer_stackup(outer_cu=0.035, inner_cu=0.035, prepreg=0.2, cor
 g.NAME_LINE[NAME] = ("wl-xmultitap add-on rev A", 95.0, H - 1.9, 1.5)
 g.SILK[NAME] = (("CLIP: VERSION A OR A MODULE, NEVER BOTH", 34.5, H - 1.9, 1.0), ("CLIP A", 21.6, 12.7, 1.0), ("CLIP MODULE", 45.8, 12.7, 1.0),
                 ("PROBE", 61.0, 12.7, 1.0), ("FORCE", 77.2, 8.4, 1.0), ("PRESSURE", 91.3, 8.4, 1.0), ("CELLS 1 2", 109.2, 8.4, 1.0),
-                ("CELLS 3 4", 128.2, 8.4, 1.0), ("TRIAL", 149.7, 8.4, 1.0), ("HUB J601", 176.0, 31.7, 1.0))
+                ("CELLS 3 4", 128.2, 8.4, 1.0), ("TRIAL", 149.7, 8.4, 1.0), ("HUB J601", 176.0, 31.7, 1.0),
+                ("HUB OFF BEFORE PLUGGING", 177.0, 33.4, 1.0))
 
 # The test points in a row along the bottom edge, each with its name over it: net -> (name, x).
-_ROW = (("AGND", "AGND"), ("GND", "GND"), ("V2R0", "2V0"), ("SENS_5V", "SENS5V"), ("SENS_I_M", "I SENS"), ("+5V_A", "5V A"), ("CELL_3V3", "CELL3V"),
+_ROW = (("AGND", "AGND"), None,  # no test point for the hub's GND: its track ran 147 mm beside AGND, one scratch from joining it
+        ("V2R0", "2V0"), ("SENS_5V", "SENS5V"), ("SENS_I_M", "I SENS"), ("+5V_A", "5V A"), ("CELL_3V3", "CELL3V"),
         ("CELL_2V5", "CELL2V"), ("CELL_I_M", "I CELL"), ("V1R0", "1V0"), ("VREF1", "VREF1"), ("VREF2", "VREF2"), ("ADC_VBD", "VBD"), ("A5_GOOD", "5V OK"), ("+3V3", "3V3"),
         ("ADC_SDO", "SDO"), ("ADC_CONVST", "CONV"), ("ADC_SCLK", "SCLK"), ("ADC_MOSI", "MOSI"), ("ADC_CS", "CS"))
 TEST_Y = 45.1
-TESTS = {"CLIPA_REF": ("A REF", 20.0), **{net: (name, round(60.0 + 5.9 * i, 1)) for i, (net, name) in enumerate(_ROW)}}
+TESTS = {"CLIPA_REF": ("A REF", 20.0), **{net: (name, round(60.0 + 5.9 * i, 1)) for i, (net, name) in ((i, r) for i, r in enumerate(_ROW) if r)}}
 g.SILK[NAME] += tuple((name, x, TEST_Y - 1.75, 0.8) for name, x in TESTS.values())
 
 # The chips and the clip's ladder, each at a place of its own: (x, y, rotation).
@@ -166,6 +180,9 @@ def plan(comps):
             beside(cap, [(net, pin(ic, pad_of(ic, net)))], 5.0)
         p.relax(ic, 0.25, 1)
 
+    # The two resistors in the ribbon's supply wires, beside the header, away from the converters.
+    for rail, hub, y in (("+3V3", "HUB_3V3", 19.8), ("+5V_A", "HUB_5V", 23.4)):
+        p.fix(_by(comps, p, "R", hub, rail), 184.6, y, 0)
     # The converters first: their own capacitors, then the last RC of every input at its pin.
     ref_net = {ic: comps[ic].pads["18"] for ic in ("U104", "U105")}
     for ic, net in ref_net.items():
@@ -215,6 +232,8 @@ def plan(comps):
         p.place_free({ic: region})
         for net, *values in caps:
             cap_at(ic, net, *values)
+    r = _by(comps, p, "R", "CELL_2V5", "CELL_EXC")
+    beside(r, [("CELL_2V5", pin(next(u for u in p.at if comps[u].value == "LP5907MFX-2.5"), "5"))], 8.0)
     # The way back between the grounds stands at the hub header's own ground pins.
     for ref in [r for r in left() if set(comps[r].pads.values()) == {"AGND", "GND"} and r[0] in "CD"]:
         num = next(n for n, m in comps[ref].pads.items() if m == "GND")
@@ -270,7 +289,7 @@ def ground_vias(comps, at, zones) -> fanout.Copper:
     def region_ok(net, x, y, dia):
         r, e = dia / 2, board_rules.EDGE + dia / 2
         return (e <= x <= W - e and e <= y <= H - e
-                and not any(a[0] <= x <= b[0] and a[1] <= y <= b[1] for a, b in kept)
+                and not any(a[0] - r < x < b[0] + r and a[1] - r < y < b[1] + r for a, b in kept)
                 and all((x - hx) ** 2 + (y - hy) ** 2 > (k + r + 0.2) ** 2 for hx, hy, k in holes))
 
     for q in pads:

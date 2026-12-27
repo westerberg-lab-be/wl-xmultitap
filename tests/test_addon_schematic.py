@@ -66,7 +66,7 @@ def net(tmp_path_factory) -> Net:
 
 def path(net: Net, start: str, goal: str, through: str = "R") -> list[str]:
     """The nets from start to goal through series resistors and amplifiers (INA188 in to out, MCP6004 in+ to out)."""
-    stop = {"AGND", "GND", "+5V_A", "+3V3", "CELL_2V5", "SENS_5V", "V2R0", "V0R5", "VREF1", "VREF2"}
+    stop = {"AGND", "GND", "+5V_A", "+3V3", "CELL_2V5", "CELL_EXC", "SENS_5V", "V2R0", "V0R5", "VREF1", "VREF2"}
     amp = {("INA188", "3"): "6", ("INA188", "2"): "6", ("MCP6004", "3"): "1", ("MCP6004", "5"): "7", ("MCP6004", "10"): "8", ("MCP6004", "12"): "14"}
     seen, todo = {start: None}, deque([start])
     while todo:
@@ -179,14 +179,14 @@ def test_no_socket_gives_more_than_its_supply(net):
     assert net.at(cell, 5) == "+3V3" and net.at(cell, 4) == "AGND"  # ON is active low
     assert net.at(ldo, 1) == net.at(cell, 1)
     for s in ("chair cells 1 and 2", "chair cells 3 and 4"):
-        assert net.at(net.fn(s), 1) == net.at(ldo, 5) and net.between(net.at(net.fn(s), 6), "AGND") == ["4.99"]
-        # Plus wires to AGND, minus wires to 2.5 V (tools/addon_input_faults.py says why not the other way).
-        for pin, end, other in ((2, "AGND", "CELL_2V5"), (3, "CELL_2V5", "AGND"), (4, "AGND", "CELL_2V5"), (5, "CELL_2V5", "AGND")):
+        assert net.at(net.fn(s), 1) == "CELL_EXC" and net.between("CELL_EXC", net.at(ldo, 5)) == ["4.7"] and net.between(net.at(net.fn(s), 6), "AGND") == ["4.99"]
+        # Plus wires to AGND, minus wires to the sockets' 2.5 V (tools/addon_input_faults.py says why not the other way).
+        for pin, end, other in ((2, "AGND", "CELL_EXC"), (3, "CELL_EXC", "AGND"), (4, "AGND", "CELL_EXC"), (5, "CELL_EXC", "AGND")):
             assert net.between(net.at(net.fn(s), pin), end) == ["10M"] and not net.between(net.at(net.fn(s), pin), other)
     # No supply net on the trial or the probe socket.
     for s in ("trial", "breath probe"):
         ref = net.fn(s)
-        assert not {n for (r, _), n in net.pins.items() if r == ref} & {"+5V_A", "+3V3", "SENS_5V", "CELL_2V5"}
+        assert not {n for (r, _), n in net.pins.items() if r == ref} & {"+5V_A", "+3V3", "SENS_5V", "CELL_2V5", "CELL_EXC"}
 
 
 def test_neither_version_of_the_clip_is_fitted(net):
@@ -390,7 +390,7 @@ def test_the_dividers_and_the_reference_voltages(net):
     two = adc_net(net, 2)
     assert net.between("SENS_5V", two) == ["1k"] and net.between(two, "AGND") == ["3.01k"] and net.between(two, "AGND", "C") == ["1u"]
     assert 4.096 * (1 + 3.01) / 3.01 > 5.27 * 1.02  # +5V_A at its highest (5.06 V, 2.5 % and its divider's 1 %) is still inside
-    assert net.between(adc_net(net, 3), "CELL_2V5") == ["1k"] and net.between(adc_net(net, 16), net.at(net.fn("chair cells 1 and 2"), 6)) == ["100"]
+    assert net.between(adc_net(net, 3), "CELL_EXC") == ["1k"] and net.between(adc_net(net, 16), net.at(net.fn("chair cells 1 and 2"), 6)) == ["100"]
     for n in (3, 14, 16):
         assert net.between(adc_net(net, n), "AGND", "C") == ["1u"]
     for name, low, volts in (("V2R0", "10k", 2.048), ("V1R0", "3.24k", 1.002)):
@@ -413,14 +413,15 @@ def test_no_input_floats_and_every_supply_has_its_capacitors(net):
     assert net.between("ADC_VBD", "AGND") == ["2.2k"] and caps["ADC_VBD"] == ["100n", "100n", "1u", "1u"]
     assert caps["VREF1"] == caps["VREF2"] == ["100n", "100n", "10u"]  # SBAS363E 9.4.1; SBAS804G 9.2.2.1
     assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 1 + 2 + 2 + 5 + 3 + 1  # watcher, references, converters, INA188, MCP6004, MCP6001
-    assert caps["SENS_SW"] == caps["SENS_5V"] == ["1u"] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u", "1u"]  # the LP5907: 0.7 uF at the least, under 10 behind its switch
+    assert caps["SENS_SW"] == ["1u"] and caps["SENS_5V"] == [] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u", "1u"]  # the LP5907: 0.7 uF at the least, under 10 behind its switch
 
 
 def test_a_shorted_cable_overheats_no_resistor(net):
     """80 mA is the most a TPS22943 lets through, for good (SLVS832D p.6); an 0603 takes 0.1 W, a 1206 0.25."""
     for r, d in net.parts.items():
-        if d["value"] in ("17.4", "4.7", "110") and r.startswith("R"):
+        if d["value"] in ("17.4", "4.7", "110") and r.startswith("R") and "CELL_EXC" not in (net.at(r, 1), net.at(r, 2)):
             assert d["footprint"].endswith("R_1206_3216Metric") and d["fields"]["MPN"].startswith("RC1206FR"), r
+    assert 0.080 ** 2 * 4.7 < 0.1 / 2  # the one before the cells' sockets, an 0603
     assert 0.080 ** 2 * 17.4 < 0.25 / 2 and 5.27 ** 2 / 110 < 0.2525
 
 
@@ -447,10 +448,10 @@ OUTPUTS = {"MCP6004": (1, 7, 8, 14), "MCP6001": (1,), "INA188": (1, 6, 8), "TLV3
 def test_a_lead_near_the_animal_may_only_stand_beside_harmless_nets(net):
     """What the 3 mm rule lets near a lead (addon_pcb.LEADS): no supply, no chip's output, and no amplifier's input pin past both of
     a wire's resistors. The far end of the lead's own single resistor is the exception: a bridge there shorts only that one."""
-    supplies = {"+5V_A", "+3V3", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "ADC_VBD", "VREF1", "VREF2", "V1R0", "V2R0", "CLIPA_FEED", "MOD_5V"}
+    supplies = {"HUB_5V", "HUB_3V3", "+5V_A", "+3V3", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5", "CELL_EXC", "ADC_VBD", "VREF1", "VREF2", "V1R0", "V2R0", "CLIPA_FEED", "MOD_5V"}
     driven = {net.at(u, pin) for part, pins in OUTPUTS.items() for u in net.of(part) for pin in pins}
     inputs = {net.at(u, pin) for u in net.of("INA188") for pin in (2, 3)}
-    middles = {"PROBE_PM", "PROBE_NM", "PROBE_SM", "CLIPA_LEAD", "CLIPA_BACK"}
+    middles = {"PROBE_PM", "PROBE_NM", "PROBE_SM", "CLIPA_LEAD", "CLIPA_BACK", "CLIPA_MID"}
     on_socket = {net.at(net.fn("breath probe"), p) for p in (1, 2, 3)} | {net.at(net.fn("clip, version A"), p) for p in (1, 3, 5)}
     assert set(addon_pcb.LEADS) == on_socket | middles
     for lead, near in addon_pcb.LEADS.items():
@@ -460,7 +461,36 @@ def test_a_lead_near_the_animal_may_only_stand_beside_harmless_nets(net):
             assert lead in middles or other not in inputs, (lead, other)
     # Where a bridge would skip a whole limit, or hide: the clip's reference beside the middle only, the pulse beside the supply only.
     assert {k for k, near in addon_pcb.LEADS.items() if "CLIPA_REF" in near} == {"CLIPA_LEAD"}
-    assert {k for k, near in addon_pcb.LEADS.items() if "PULSE_1" in near} == {"CLIPA_VP", "CLIPA_LEAD"}
+    assert {k for k, near in addon_pcb.LEADS.items() if "PULSE_1" in near} == {"CLIPA_VP", "CLIPA_LEAD", "CLIPA_MID"}
+
+
+def test_a_cell_cable_shorted_to_its_shield_leaves_the_regulator_above_its_limit(net):
+    """The capacitors' charge swings through the cable's inductance: -0.3 V is the LP5907's least at its output (SNVS798, 5.1)."""
+    def lowest(ohm, farad, henry, wire, volts=2.5):
+        v, i, least, dt = volts, 0.0, volts, 2e-9
+        for _ in range(20000):
+            i += dt * (v - i * (ohm + wire)) / henry
+            v -= dt * i / farad
+            least = min(least, v)
+        return least
+
+    ohm = float(net.between("CELL_2V5", "CELL_EXC")[0])
+    corners = [(c, h, w) for c in (0.7e-6, 2.2e-6) for h in (0.3e-6, 3e-6, 6e-6) for w in (0.05, 0.2)]
+    assert min(lowest(ohm, *c) for c in corners) > -0.1
+    assert min(lowest(0.0, *c) for c in corners) < -1.5  # the control: as the board stood before its review
+    # No capacitor on the sockets' side, where nothing would damp it; the same for force and pressure, behind their 10 ohm.
+    assert not net.between("CELL_EXC", "AGND", "C") and not net.between("SENS_5V", "AGND", "C")
+    assert min(lowest(10.0, *c, volts=5.06) for c in ((0.35e-6, 6e-6, 0.05), (1.1e-6, 6e-6, 0.05), (0.35e-6, 0.3e-6, 0.05))) > -0.1
+
+
+def test_a_shorted_ribbon_leaves_this_boards_supplies_above_ground(net):
+    """1 ohm between the header and everything this board has on each supply: no part of it hangs on the ribbon's side."""
+    j = net.fn("hub J601")
+    for pin, hub, rail in ((9, "HUB_5V", "+5V_A"), (8, "HUB_3V3", "+3V3")):
+        assert net.at(j, pin) == hub and net.between(hub, rail) == ["1"]
+        r, = [r for r, _ in net.nets[hub] if not r.startswith("#") and r != j]
+        assert net.parts[r]["footprint"].endswith("R_1206_3216Metric")
+        assert net.parts[r]["fields"]["MPN"] == "CRCW12061R00FKEAHP"  # 0.75 W: the hub's regulator can put 0.74 into it, shorted
 
 
 def test_every_supply_capacitor_is_soft_ended(net):

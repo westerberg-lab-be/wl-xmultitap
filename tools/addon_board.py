@@ -40,7 +40,7 @@ def adc_ma(on: float, nap: float) -> float:
     return nap + (on - nap) * AWAKE
 
 
-EXC_V, BRIDGE_R, CELLS = 2.5, 402.0, 4
+EXC_V, BRIDGE_R, CELLS = 2.39, 402.0, 4  # 2.5 V less 4.7 ohm x 24 mA
 BRIDGES_MA = CELLS * EXC_V / BRIDGE_R * 1e3
 A_RAIL, A_CLAMP, A_FEED = 5.06, 4.096, 300.0  # version A's clip supply: two 150 Ohm into a 4.096 V shunt reference
 A_MA = (A_RAIL - A_CLAMP) / A_FEED * 1e3  # drawn whatever the clip takes
@@ -52,7 +52,7 @@ ADDON = (
     ("+5V_A", 13 * 0.10, 13 * 0.17, "three MCP6004 and the probe's MCP6001"),
     ("+5V_A", 3.0 + 3.8, 3.0 + 5.5, "lever force and breath pressure"),
     ("+5V_A", A_MA, A_MA * 1.15, "the pulse clip, version A"),
-    ("+3V3", BRIDGES_MA, BRIDGES_MA * 1.02 * 402 / 396, "four bridges at 2.5 V"),
+    ("+3V3", BRIDGES_MA, BRIDGES_MA * 1.02 * 402 / 396, "four bridges at 2.39 V"),
     ("+3V3", 0.5 + 1.5, 1.5 + 1.5, "the converters' digital side, and its 2.2 kOhm bleeder"),
 )
 RADAR = ("+3V3", 75.0, 75.0, "the radar, if the hub fed it")

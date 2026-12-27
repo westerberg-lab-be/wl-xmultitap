@@ -231,7 +231,9 @@ def drops(cu: Copper, spec: dict, res: Result, gnd: list[tuple]) -> None:
         if top > lim["rise_c"]:
             res.faults.append(f"{name}: copper {top:.0f} degC over the board, limit {lim['rise_c']:g}")
         src = np.mean([u for p in r["source"] for u in cu.volts(mesh, v, p)])
-        ref = regulator_ground(cu, r["source"][0], spec.get("return", {}).get("nets", ["GND", "AGND"]))
+        ref = return_pin(cu, spec, name)
+        if gnd and ref is None and any(x["gnd"] for x in r["loads"]):
+            res.faults.append(f"{name}: no return pin found for its source, so its loads' way back is not counted")
         for x in r["loads"]:
             fall = max(((src - u) * (1 if total > 0 else -1), p) for p in x["pins"] for u in cu.volts(mesh, v, p))
             rise = 0.0
@@ -248,6 +250,17 @@ def drops(cu: Copper, spec: dict, res: Result, gnd: list[tuple]) -> None:
             if row["margin"] < 0:
                 res.faults.append(f"{name} at {fall[1]}: {-row['margin']:.1f} mV past its limit")
         res.lines.append(f"{name}: {total * 1000:.0f} mA, warmest copper {top:.1f} degC over the board, {len(spots)} places listed")
+
+
+def return_pin(cu: Copper, spec: dict, name: str) -> str | None:
+    """The pin that rail `name` is measured against: its source's own ground, or, behind a resistor, that of the rail that feeds it."""
+    nets, rails, seen = spec.get("return", {}).get("nets", ["GND", "AGND"]), spec["rail"], set()
+    while name and name not in seen:
+        seen.add(name)
+        if ref := regulator_ground(cu, rails[name]["source"][0], nets):
+            return ref
+        name = next((n for n, r in rails.items() if any(x.get("from") == name for x in r["loads"])), None)
+    return None
 
 
 def regulator_ground(cu: Copper, source: str, nets: list[str]) -> str | None:

@@ -31,11 +31,12 @@ The lab's standard order. On PCBWay's quote form:
 | Surface finish | Immersion gold (ENIG) |
 | Via process | Tenting vias |
 | Special options | **None. Never choose "Via in pad" together with "All vias filled with resin and capped"**: the form makes them exclusive |
-| Unique parts; SMD, through-hole | 45 lines; 225 SMD parts (39 lines), 7 through-hole (6 lines) |
+| Unique parts; SMD, through-hole | 47 lines; 227 SMD parts (41 lines), 7 through-hole (6 lines) |
 
 **Assembly notes for the order:**
 
 - Every ceramic capacitor of 0.1 uF, 1 uF and 10 uF is a soft-ended type (flexible termination). An ordinary one is **not** a substitute.
+- **Wash and dry the assembled board; leave no flux residue**, above all round U113 and R159 to R162: the probe's amplifier works there at 200 kohm.
 - The parts of the pulse clip, version A, its watcher, and both clip headers are drawn but **not fitted**, and are on no list.
 
 ## Substitutes

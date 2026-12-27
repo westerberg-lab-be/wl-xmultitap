@@ -3,7 +3,7 @@
     sockets (leads from the rear panel) -> protection -> front ends -> two ADS8332 in a chain -> J601
 
 The design, with every value's reason: docs/superpowers/specs/2026-12-25-addon-board-design.md. `INPUTS` is its table
-of converter inputs (section 2); `SOCKETS` its contact table (section 3), as wired to the board's own headers.
+of converter inputs (section 2); the M12 sockets' contacts stand in section 3, and this board carries headers.
 
 One ground plane, AGND. GND comes only to the header, two diodes and one capacitor: they meet at the hub's star point.
 The clip near the animal is NOT settled here. Version A's parts are drawn and marked "not fitted"; version B, or an
@@ -50,6 +50,8 @@ class Addon:
 
     def r(self, value: str, a: str, b: str, version: str | None = None, size: str = "0603") -> str:
         props = {"MPN": f"RC{size}FR-07{_code(value)}L", "Manufacturer": YAGEO, "Tolerance": "1%"}
+        if value == "1":  # pulse-rated, 0.75 W, the hub's own choice for its end of the ribbon (its sheet read by wl-xcon, 2026-12-28)
+            props = {"MPN": "CRCW12061R00FKEAHP", "Manufacturer": "Vishay Dale", "Tolerance": "1%"}
         if value == "150":  # YAGEO's: none at DigiKey, 2026-12-26 (hub_common._PRECISE)
             props = {"MPN": "ERA-3AEB151V", "Manufacturer": PANASONIC, "Tolerance": "0.1%"}
         if value == "0":
@@ -134,9 +136,9 @@ class Addon:
 def build(s: Sheet) -> None:
     b = Addon(s)
     # --- J601's ribbon. The nets on it carry the hub's names; behind 330 ohm (10 mA into a converter without supply; its sheet gives no such limit, UNVERIFIED) this board's.
-    b.s.part("Connector_Generic", "Conn_02x06_Odd_Even", "hub J601", dict(HEADER), "Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical", "J",
+    b.s.part("Connector_Generic", "Conn_02x06_Odd_Even", "hub J601", {**HEADER, "9": "HUB_5V", "8": "HUB_3V3"}, "Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical", "J",
              {"MPN": "BHR-12-VUA", "Function": "hub J601"})
-    for net in ("+5V_A", "+3V3", "AGND", "GND"):
+    for net in ("HUB_5V", "HUB_3V3", "+5V_A", "+3V3", "AGND", "GND"):
         s.flag(net)
     for hub in ("EXP_CONVST", "EXP_SCLK", "EXP_MOSI", "EXP_CS"):
         b.r("330", hub, hub.replace("EXP_", "ADC_"))
@@ -192,13 +194,14 @@ def build(s: Sheet) -> None:
     # A leak under the switch's limit (80 mA) never trips it and heats the hub's regulator: across 10 ohm it takes input 2 out of
     # its band, so that the hub can say "unplug the sensors now". In use the sensors' 9 mA drop 0.09 V, which input 2 divides out.
     b.r("10", "SENS_SW", "SENS_5V")
-    b.c("1u", "SENS_5V", "AGND")
+    # No capacitor on the sockets' side: one of 1 uF there swings to -4 V when a cable is shorted to its shield, and the switch's output
+    # with it to -0.7 V, where -0.3 is its limit (SLVS832D, 7.1; ARITH). The switch's own stands before the resistor.
     b.header("xh", "lever force", ["SENS_5V", "FORCE_SIG", "FORCE_RTN"])
     b.header("xh", "breath pressure", ["SENS_5V", None, "PRESS_SIG", None, "PRESS_RTN"])
     b.esd("FORCE_SIG", "SENS_5V")
     b.esd("PRESS_SIG", "SENS_5V")
     # Input 14 is the sum of 22.1 ohm x force and 4.7 ohm x pressure: force's return goes through pressure's. A shorted
-    # force cable keeps 80 mA flowing (this switch never lets go): 0.11 W, so a 1206.
+    # force cable just under the switch's limit keeps 80 mA flowing: 0.11 W, so a 1206.
     b.r("17.4", "FORCE_RTN", "PRESS_RTN", size="1206")
     b.r("4.7", "PRESS_RTN", "AGND", size="1206")
     # The monitors have 100 ohm and 1 uF: the converter's own charge, taken 6,250 times a second, then moves them by 0.1 mV.
@@ -226,19 +229,21 @@ def build(s: Sheet) -> None:
     b.r("4.99", "CELL_RTN", "AGND")
     b.r("100", "CELL_RTN", "CELL_I_M")
     b.c("1u", "CELL_I_M", "AGND")
+    # The sockets hang on CELL_EXC, 4.7 ohm behind the regulator (the resistor stands at the end of this file): input 3 reads there,
+    # what the bridges get.
     # 1 k: the cells' 2.5 V stands before +5V_A does, and then feeds a converter without supply: 1.9 mA at most.
-    b.r("1k", "CELL_2V5", "CELL_2V5_M")
+    b.r("1k", "CELL_EXC", "CELL_2V5_M")
     b.c("1u", "CELL_2V5_M", "AGND")
     for a, c in ((1, 2), (3, 4)):
-        b.header("xh", f"chair cells {a} and {c}", ["CELL_2V5", f"CELL{a}_P", f"CELL{a}_N", f"CELL{c}_P", f"CELL{c}_N", "CELL_RTN"])
-    b.esd("CELL_2V5", "CELL_RTN")
+        b.header("xh", f"chair cells {a} and {c}", ["CELL_EXC", f"CELL{a}_P", f"CELL{a}_N", f"CELL{c}_P", f"CELL{c}_N", "CELL_RTN"])
+    b.esd("CELL_EXC", "CELL_RTN")
     for n in (1, 2, 3, 4):
         p, m = f"CELL{n}_P", f"CELL{n}_N"
         b.esd(p, m)
         # Any cut wire takes the amplifier to its low end (tools/addon_input_faults.py); the other way round, a cut minus
         # wire reads 2.6 to 3.0 V, a believable load.
         b.r("10M", p, "AGND")
-        b.r("10M", m, "CELL_2V5")
+        b.r("10M", m, "CELL_EXC")
         b.r("1k", p, f"{p}A")
         b.r("1k", m, f"{m}A")
         b.clamp(f"{p}A")
@@ -317,9 +322,17 @@ def build(s: Sheet) -> None:
     b.r("100k", "PROBE_SH", "PROBE_SM")
     b.r("100k", "PROBE_SM", "AGND")
     b.esd("PROBE_SH", "PROBE_SH")
+    # Between the cells' regulator with its capacitors and the sockets, last too: with nothing here, a supply wire shorted to the shield
+    # swings the regulator's output to -2 V through the cable's inductance; -0.3 V is its limit (SNVS798, 5.1). With 4.7 ohm it
+    # stays at 0 V or more, and at -0.03 V with twice the inductance assumed (6 uH, 0.05 ohm, 0.7 uF; ARITH).
+    b.r("4.7", "CELL_2V5", "CELL_EXC")
+    # In each supply wire of the ribbon, last too: with the ribbon shorted, this board's own capacitors would swing its 5 V to -4.4 V and
+    # its 3.3 V to -3.0 V, where its chips bear -0.3. With 1 ohm both stay at 0 V or more, to 1 uH (ARITH). A 1206, for the pulse: 5 A, some 20 us.
+    b.r("1", "HUB_5V", "+5V_A", size="1206")
+    b.r("1", "HUB_3V3", "+3V3", size="1206")
     s.newline()
     for net in ("+5V_A", "ADC_VBD", "VREF1", "VREF2", "V2R0", "V1R0", "SENS_5V", "CELL_3V3", "CELL_2V5", "CLIPA_REF", "+3V3",
-                "A5_GOOD", "SENS_I_M", "CELL_I_M", "ADC_CONVST", "ADC_SCLK", "ADC_MOSI", "ADC_CS", "ADC_SDO", "AGND", "GND"):
+                "A5_GOOD", "SENS_I_M", "CELL_I_M", "ADC_CONVST", "ADC_SCLK", "ADC_MOSI", "ADC_CS", "ADC_SDO", "AGND"):
         s.part("Connector", "TestPoint", net, {"1": net}, "TestPoint:TestPoint_Pad_D1.5mm", "TP")
     s.note("wl-xmultitap add-on board: the booth's sensors on the hub's J601. Generated by hardware/gen/gen_addon.py.",
            "The clip's version is not chosen: its parts are not fitted, and no board goes near an animal before the owner decides.",

@@ -84,12 +84,15 @@ def test_the_m12_contact_table_shares_supply_and_returns_and_only_the_known_sign
             for pin in re.findall(r"\d", m[1]):
                 pins[int(pin)] = [c.strip() for c in m[2].split("|")]
     assert sorted(pins) == list(range(1, 9)) and all(len(c) == 5 for c in pins.values())
-    assert pins[1] == ["supply, 5 V", "supply, 5 V", "supply, 2.5 V", "empty", "supply, 5 V"]
-    assert all(pins[p] == ["return"] * 5 for p in (4, 6, 8))
+    assert pins[3] == ["supply, 5 V", "supply, 5 V", "supply, 2.4 V", "empty", "supply, 5 V"]
+    assert all(pins[p] == ["return"] * 5 for p in (5, 7, 8))
     sockets = ("force", "pressure", "cells", "trial", "lever")
     signals = {s: {p for p in pins if pins[p][i].startswith("signal")} for i, s in enumerate(sockets)}
-    assert signals == {"force": {7}, "pressure": {2}, "cells": {2, 3, 5, 7}, "trial": {2, 7}, "lever": {5}}
-    assert pins[2][4] == "supply sense" and pins[3][4] == "presence"
+    assert signals == {"force": {1}, "pressure": {2}, "cells": {1, 2, 4, 6}, "trial": {2, 6}, "lever": {6}}
+    assert pins[2][4] == "supply sense" and pins[1][4] == "presence"
+    # The kiosk's front socket has 5 V on 3, an output on 4, an input on 5, ground on 7 and 8 (wl-xarcade): its output may meet
+    # nothing but a cell's passive bridge.
+    assert [s for s in sockets if 4 in signals[s]] == ["cells"]
 
 
 def test_input_14_tells_a_wrong_plug_where_the_signal_would_be_believed():
