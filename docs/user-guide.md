@@ -66,8 +66,11 @@ circuit first. Then take away all power, both packs, and put them back.
 
 Its sensors need link format v1.4 and matching firmware, and neither is finished.
 
-**Don't use it with an animal yet.** A failed part in the hub could put the battery's voltage on the chair's force sensors. A cut-off against that
-is being worked out.
+**Don't use it with an animal yet.** Two things are open, and both must be settled first:
+
+- A failed part in the hub could put the battery's voltage on the chair's force sensors. A cut-off against that is being worked out.
+- If a sensor's insulation is broken, a current could reach the animal even with everything else healthy. How the sensors are insulated and
+  tested isn't decided yet.
 
 - **"Unplug the force and pressure sensors now"** and **"Unplug the chair cells now"** ask you to act. A cable is damaged and heats a part inside
   the hub. **Pull those plugs at once, and don't go on with the session while the message stands.** Tell whoever looks after the hub before its
