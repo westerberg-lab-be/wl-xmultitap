@@ -1439,7 +1439,7 @@ def test_tia_summing_junctions_short_and_guarded():
 
 BUCK_OUT_MM = 1.0    # C110's pads to U103's VOS (pin 3) and PGND (pin 4), copper to copper
 BUCK_CAPS_MM = 8.5   # each 22 uF's P5V0_OUT pad to L101's P5V0_OUT pad, centre to centre
-CLAMP_MM = 12.0      # D107's cathode pad to U112's IN bar, centre to centre: 0.1 V for each nH at 20 A in 0.2 us
+TVS_MM = 12.0        # D107's cathode pad to U112's IN bar, centre to centre: 0.1 V for each nH at 20 A in 0.2 us
 INN_CAP_MM = 3.0     # U104's INN pins (5, 6) to a 4.7 uF's +5V0 pad, copper to copper, across the +5V0 fill they share (C115 stands 2.7 mm off, its GND pad toward PGND)
 NEG_CAP_MM = 5.0     # D102's anode pad to a -14 V capacitor's pad, centre to centre
 
@@ -1459,7 +1459,7 @@ def test_switcher_capacitors_in_their_loops():
         bad.append("C110 not against VOS and PGND")
     lp = _pads_on("L101", "P5V0_OUT")[0]
     k, bar = _pads_on("D107", "P5V0_OUT")[0], _pads_on("U112", "P5V0_OUT")[0]
-    if math.dist((k["x"], k["y"]), (bar["x"], bar["y"])) > CLAMP_MM:
+    if math.dist((k["x"], k["y"]), (bar["x"], bar["y"])) > TVS_MM:
         bad.append("D107 far from U112's IN")
     for r in caps:
         p = _pads_on(r, "P5V0_OUT")[0]

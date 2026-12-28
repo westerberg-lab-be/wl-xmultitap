@@ -104,7 +104,8 @@ SPECS: dict[tuple[str, str], Spec] = {
     ("Regulator_Linear", "TLV70233_SOT23-5"): Spec({"": ["1", "2", "3", "4", "5"]}, "TLV70233_SI", "standin"),
 }
 DIODES = {"1N4004GP": "D_RECT_SI", "1N4148W": "D_SIG_SI", "DFLS160": "D_SCHOTTKY_SI",
-          "MBR0520L": "D_SCHOTTKY_SI", "STPS30L30DJF": "D_SCHOTTKY_SI", "SMBJ12A": "D_TVS12_SI"}
+          "MBR0520L": "D_SCHOTTKY_SI", "STPS30L30DJF": "D_SCHOTTKY_SI", "SMBJ12A": "D_TVS12_SI",
+          "SMCJ17A": "D_TVS17_SI"}
 DIODE_SYMBOLS = ("D", "D_Schottky", "D_Zener")
 TWO_PIN = {("Device", "R"): "R", ("Device", "C"): "C", ("Device", "C_Polarized"): "C", ("Device", "L"): "L"}
 
@@ -315,6 +316,11 @@ def rail_voltages(net: nl.Netlist) -> dict[str, float]:
         for ref in net.refs_of(part):
             rail, v = setpoint(net, ref)
             out[rail] = v
+    for ref in net.refs_of("TPS259474L"):  # a switch: behind the 5 V cut-off (U112) stands the converter's voltage, less a little
+        names = {v: k for k, v in net.parts[ref].pin_names.items()}
+        before, behind = (net.parts[ref].pins[names[n]] for n in ("IN", "OUT"))
+        if before == "P5V0_OUT":
+            out[behind] = out[before]
     for ref in net.refs_of("TPS65131"):
         vp, vn = tps65131_setpoints(net, ref)
         names = {v: k for k, v in net.parts[ref].pin_names.items()}
