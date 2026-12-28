@@ -265,7 +265,7 @@ def test_a_shorted_rail_with_a_neck_known_by_hand(amps):
     name = "air-F_Cu.gtl"
     files |= {name: files[name].replace("M02*", "%LPC*%\n%ADD99R,0.1X2*%\nD99*\nX6550000Y-12000000D03*\nM02*")}
     limits = tomllib.loads(pm.LIMITS.read_text())
-    limits["air"]["rail"]["AIR_VDD"]["limit_ma"] = amps * 1000
+    limits["air"]["rail"]["HDC_VDD"]["limit_ma"] = amps * 1000
     cu, res = pm.Copper("air", files, limits), pm.Result()
     pm.shorts(cu, limits["air"], res, only={"U101.5"})
     s = res.shorts[0]
