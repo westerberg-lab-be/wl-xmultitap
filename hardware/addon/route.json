@@ -55,6 +55,6 @@
       "CHAIN_2"
     ]
   ],
-  "placed_sha256": "4458c1bc6295d9dbf3bf9ba279fb7f40cfad3cffb5f04597433d3f85a8b14581",
+  "placed_sha256": "94e1204b9cf80f9c870afb9688a55b5d09c1747f2b2839f890bd780b9af3ff24",
   "zones_filled_by": "kicad-cli pcb drc --refill-zones --save-board"
 }
