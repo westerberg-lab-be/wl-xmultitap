@@ -601,7 +601,7 @@ From here the hub runs on its packs, joined to the bench by fiber only. No USB c
 - *Good:* the lever and the button read "not measured" all the time, reason 1 or 2, also changing between them. **Never a position and never a press.** (Three things hold BOOTH_FAULT_N low, each enough: the sense contact open, the position contact open, over 0.41 V on the presence contact [calc]. The plug: supply 3, return 5, 7 and 8, force 1, pressure 2.)
 - *If not:* one position or press: stop, and the two plugs get different keys.
 
-**5.6c Before an add-on board is plugged into J601: U107's heat, and the two 1 ohm resistors.** *Only once an add-on board exists; do it with that board still out.*
+**5.6c Before an add-on board is plugged into J601: U107's heat, and the two 1 ohm resistors.** *Only once an add-on board exists; do it with that board still out.* **The add-on isn't used with an animal until the cut-off and the insulation of its sensors are settled.**
 - *First:* step 0.4 found **R602 and R603, 1.0 Ω each** (CRCW12061R00FKEAHP). **Without both, or with a 0 ohm link in one, the add-on isn't plugged in:** a shorted ribbon would pull the hub's supplies 3 to 5 V below ground.
 - *Do:* the case closed, the hub on its highest pack or 16.8 V, a thermocouple on top of U107 (+5V_A, TPS7A4901) and one in the air beside the hub inside the case. Load J601 pin 9 to pin 10 with 68 Ω, 1 W, outside the case, which makes about 100 mA with the hub's 25; when it is steady, with 45 Ω, 1 W: about 136 mA. Current = the
   voltage across R603 over 1.00 Ω, plus 25 mA.
@@ -632,6 +632,8 @@ wl-sync's budget waits on it.
   microphones and the radio devices running and the cable lying beside the others. Again with a 3 m cable, for margin.
 - *Good:* clean edges, each crossing zero once; not one "not measured" on channel 7, the climate or the door in the hour [call].
 - *If not:* load the slow build (`cargo build --release -p xmultitap-fw --features slow-bus --target thumbv8m.main-none-eabihf`, at most 111 kHz) and repeat. If that fails too, make a cable of shielded wire with four twisted pairs, 100 Ω, 26 AWG.
+- **No bus pin above `amb`'s own supply.** *Do:* with the same cable, scope each bus pin of `amb`'s PCA9615 (both wires of each pair) against `amb`'s ground, and `amb`'s own 5 V behind its diode on a second channel. *Good:* no pin stands above that supply at any moment. *Why:* NXP's data sheet asks for it, and `amb`'s supply
+  may be as low as 3.4 V. In the simulation the pins stay below it, but a chip that drives harder than typical isn't covered. *If not:* the ambient cable isn't used until that is settled.
 - *Good for the rest:* channels 3 and 4 follow (no limit in the design; expect some mV). Without its sensor channel 7 reads "not measured",
   reason 1, never 0 lux. Plugged in again under room light, its first measured value is the room's, never 0 lux (XH-114). A whole-frame recording always has a `lost` count: USB is too slow for it.
 - *If not:* the I²C lines or the ambient cable (XH-046).
