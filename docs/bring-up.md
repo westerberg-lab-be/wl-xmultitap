@@ -174,7 +174,7 @@ blank, and this stage tests the power before any chip is asked to work.**
 **1.2b The highest 5 V, so the cut-off never opens by mistake.** On every assembled board (U112; parts.md, "The 5 V cut-off").
 - *Do:* scope TP107 (the 5 V converter's own output) with a ground spring, 0.5 V a division, single shot. Switch the supply on ten times at 14.8 V and ten at 16.8 V. Then, with the hub running, let a load go ten times: 33 Ω, 2 W, from TP102 to TP106, pulled off (150 mA), and ten times 4.7 Ω, 10 W, on for under a second (1.1 A; the supply's limit at 1 A for that, then back to 0.5).
 - *Write down:* the highest peak of each kind. *Good:* **never over 5.35 V.** The cut-off opens from 5.51 V on [sheet]; 5.16 V at the start and 5.32 V at a load let go are calculated.
-- *If not:* the hub may go dark in a session for no fault at all. The board isn't used. Look at C110, C111, C148 and C155 first.
+- *If not:* the hub may cut itself off in a session for no fault at all. Then it restarts by itself, or on some boards stays dark until the packs are out. The board isn't used. Look at C110, C111, C148 and C155 first.
 
 **1.3 Read every rail** at 16.8 V.
 

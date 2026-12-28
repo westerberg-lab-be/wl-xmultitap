@@ -8,6 +8,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hardware" / "gen"))
 import board_read as br  # noqa: E402
 import cutoff as c  # noqa: E402
+import cutoff_start as cs  # noqa: E402
 
 HUB = Path(__file__).resolve().parents[1] / "hardware" / "hub" / "hub.kicad_pcb"
 ONE = dict(l=2.2e-6, floor=0.3, raw=1.0, near=1.0, vov=5.6, ilim=4.4, ohm=0.066, ron=0.0282, load=1.08, v5=5.0, i0=0.0)
@@ -45,3 +46,18 @@ def test_the_peak_and_the_clamp():
 def test_a_cut_off_that_never_opens_is_seen():
     r = c.run(c.corners((99.0,), **(ONE | dict(vov=99.0))), 1.2e-6, 0.5e-6)
     assert not r["open"].any() and r["u109"][0] > 8
+
+
+def test_the_supply_comes_up_at_the_first_try():
+    """The corner with the highest peak, and the same with the cut forced lower: the model can say no."""
+    hard = dict(vset=5.119, kp=15.0, ti=120e-6, lag=1.5e-6, wind=1.0, l=1.76e-6, top=3.7, raw=43e-6, far=24e-6, tss=0.7e-3, base=0.1, pack=12.6)
+    p = {k: np.array([v]) for k, v in hard.items()}
+    r = cs.run(p)
+    assert r["up"][0] and not r["cuts"][0] and 5.2 < r["later"][0] < 5.35
+    r = cs.run(p, vov=5.2)
+    assert r["cuts"][0] and not r["up"][0]  # and it stays open, since 5.119 V is over the least voltage at which it closes
+
+
+def test_the_loops_model_brackets_tis_picture():
+    top = [max(x for _, x in cs.fit(kp * 5 / 3.3)) for kp in cs.CORNERS["kp"]]
+    assert top[1] < 0.08 < top[0]
