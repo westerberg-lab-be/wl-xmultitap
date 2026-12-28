@@ -29,9 +29,11 @@ has been tried on a real unit. Before the first use, a unit must pass the whole 
 Go by "low" and "critical", never by "supplying": when both packs read nearly the same, the hub can name the wrong one. Look again
 after a change, since the pack that stayed in may now read critical.
 
-**If the hub suddenly goes dark, or its box is warm, take both packs out at once.** A failed part can go on heating, and nothing in the hub is
-sure to end that. **If the box was warm, don't put them back:** the hub goes to repair. If it was cool and the packs were charged, put them back
-once. If the hub goes dark again, it goes to repair.
+**If the box is warm, take both packs out at once and don't put them back,** even if the hub still seems to work. A failed part inside may be
+heating, with up to about 20 W (calculated), and nothing in the hub is sure to end that. The hub goes to repair.
+
+**If the hub suddenly goes dark, take both packs out at once.** If the box is cool and the packs were charged, put them back once. If the hub
+goes dark again, it goes to repair.
 
 **If the hub has stopped, take the packs out.** A stopped hub still drains them slowly, and nothing on the board ends that.
 
