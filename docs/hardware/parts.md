@@ -849,6 +849,7 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 A cracked ceramic capacitor can turn into a resistor that stays hot. Fourteen on the hub sit where nothing on the board ends that: across a battery (C107 to C109, C149, C150) or across +5V0
 (C110, C111, C145, C148, C151, C504 to C506, C1001), whose converter holds 5.1 A. Since 2026-12-27 (the owner's yes: [decisions](../decisions.md)) they are **soft-ended (flexible termination); no substitution by an ordinary type.**
 C1006 (AMB_5V) and `air`'s C101 are soft-ended too, though a switch's 150 mA stands before both. A soft end makes a crack much less likely; it can't rule one out. What is left: up to **17 W on one battery, 35 W on both** (ARITH: 1 A in each lead at 16.8 V), until the packs are empty or taken out. **A second way to the same heat:** U103 failing with its upper switch shorted, or R105 open, puts the pack's voltage on +5V0; that kills the 5 V parts and can reach +3V3, an add-on's supply too. Nothing on this board cuts it off (XH-175).
+**A third, that hides:** a partial short or a cracked capacitor on +5V0 that U103 can still feed, under about 4 A. It makes up to **about 20 W** in the faulty part and 3 W in U103 and its coil (ARITH), until the packs are out, and **the hub may go on working and only get warm.**
 
 | Places | Part | Read | Left, worst of tolerance, temperature and voltage |
 |---|---|---|---|
