@@ -1,5 +1,8 @@
 # wl-xmultitap main board: the files for PCBWay
 
+**OLD BOARDS, NOT TO BE ORDERED.** The files in this folder belong to the board of commit `2987a00` (2026-12-27), not to today's. New ones are written once the owner
+has chosen between the two versions of the hub; that takes this line away.
+
 Written by `python3 hardware/gen/gen_fab.py hub` from the committed board and schematic (`--check` says whether
 they are current; `tests/test_fab.py` holds them). **Nothing here has been uploaded, quoted or ordered:
 those steps are the lab's.**
