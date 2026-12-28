@@ -30,7 +30,8 @@ Go by "low" and "critical", never by "supplying": when both packs read nearly th
 after a change, since the pack that stayed in may now read critical.
 
 **If the hub suddenly goes dark, or its box is warm, take both packs out at once.** A failed part can go on heating, and nothing in the hub is
-sure to end that. If the packs were charged and the hub goes dark again after you put them back, don't try a third time: it goes to repair.
+sure to end that. **If the box was warm, don't put them back:** the hub goes to repair. If it was cool and the packs were charged, put them back
+once. If the hub goes dark again, it goes to repair.
 
 **If the hub has stopped, take the packs out.** A stopped hub still drains them slowly, and nothing on the board ends that.
 
