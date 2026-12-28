@@ -39,7 +39,7 @@ These hold from the first pack on, and in every session after.
 | **Nothing metal on an open plate.** | Behind a broken transistor its contacts stay live, up to 16.8 V. |
 | **Don't put in a pack that has run far below 12 V.** | A full pack beside it would charge it through a broken transistor, and a cell that low is a risk by itself. |
 | **A bay reads low with a full pack in it, or a battery lead or the box is warm to the hand: take both packs out, at once,** and don't put them back before the hub has been looked at. | A cracked capacitor on the board can turn into a heater of **up to 17 W on one battery, 35 W on both** [calc], and goes on until the battery is empty or taken out. The capacitors and the 1 A fuses make it unlikely; they can't rule a fire out. |
-| **The hub goes dark suddenly, though no pack was "critical", or the box is warm: take both packs out, at once.** Don't put them back before the hub has been looked at. | The board's 5 V converter (U103) may have failed. Then a pack's voltage, up to 16.8 V, can stand where 5 V belongs: the hub's chips die, perhaps those of the light and door board and of an add-on too. Below about 1 A no fuse opens, and **up to 17 W on one battery, 35 W on both** go on until the battery is empty or taken out [calc]. Nothing on this board ends it (XH-175). A pulled data fiber looks the same on the computer: check it after the packs are out. |
+| **The hub goes dark suddenly, though no pack was "critical", or the box is warm: take both packs out, at once.** Don't put them back before the hub has been looked at. **A hub that comes back after new packs and goes dark again has a dead converter: don't try a third time.** | The board's 5 V converter (U103) may have failed. A cut-off (U112) then takes its voltage off the rest within microseconds [calc], and closes again when the voltage is gone: **so "it starts again" doesn't mean the hub is sound.** After a cut-off U103, U109, U104, U111 and U1001 are replaced, or the board is; until then the hub isn't used. If U112 or its clamp D107 has failed too, up to 16.8 V can stand where 5 V belongs. A pulled data fiber looks the same on the computer: check it after the packs are out. |
 | A pack says "low": have a charged pack ready. | "Critical" comes next. How long that takes is not measured yet (XH-162). |
 | **Change a pack as soon as it says "critical", while the other does not.** | The pack that stays in must carry the whole load alone. Near empty it falls so far that the hub stops and stays off. So "critical" comes at **13.60 V** already [calc]. |
 | **Only one pack in the hub: put the fresh pack in the empty bay before you take the old one out.** | Without any pack the hub stops at once. |
@@ -78,7 +78,7 @@ ambient sensor's board and its cable, the air sensor's board and its lead, and t
 |---|---|---|---|
 | TP106 | GND (digital ground) | TP305 | AGND (analog ground) |
 | TP101 | VBUS, after the battery diodes | TP303 | +5V_A |
-| TP102 | +5V0 | TP304 | +12V_PH, microphone power |
+| TP102; TP107 | +5V0; the 5 V converter's own output, before the cut-off U112 | TP304 | +12V_PH, microphone power |
 | TP103, TP104 | +14V, -14V | TP306 | ADC_CONVST, the ADC's start pulse, after its 33 Ω |
 | TP105 | +3V3 | TP307 to TP311 | ADC_CS, ADC_SCLK, ADC_BUSY, ADC_RESET, ADC_DOUTA |
 | TP201 | +1V1, the MCU's core | TP401, TP402 | TICK_RX, LINK_TX |
@@ -171,11 +171,17 @@ blank, and this stage tests the power before any chip is asked to work.**
 - *If not:* above 0.12 A, switch off and look for the hot part with a thermal camera. If it starts and stops again and
   again, the supply's limit is too low or the rail is overloaded: look at the current on the scope.
 
+**1.2b The highest 5 V, so the cut-off never opens by mistake.** On every assembled board (U112; parts.md, "The 5 V cut-off").
+- *Do:* scope TP107 (the 5 V converter's own output) with a ground spring, 0.5 V a division, single shot. Switch the supply on ten times at 14.8 V and ten at 16.8 V. Then, with the hub running, let a load go ten times: 33 Ω, 2 W, from TP102 to TP106, pulled off (150 mA), and ten times 4.7 Ω, 10 W, on for under a second (1.1 A; the supply's limit at 1 A for that, then back to 0.5).
+- *Write down:* the highest peak of each kind. *Good:* **never over 5.35 V.** The cut-off opens from 5.51 V on [sheet]; 5.16 V at the start and 5.32 V at a load let go are calculated.
+- *If not:* the hub may go dark in a session for no fault at all. The board isn't used. Look at C110, C111, C148 and C155 first.
+
 **1.3 Read every rail** at 16.8 V.
 
 | Point | Good | Where the limits come from |
 |---|---|---|
-| TP102 +5V0 | 4.85 to 5.12 V | [calc], reference and resistor limits |
+| TP107 P5V0_OUT, before the cut-off | 4.85 to 5.12 V | [calc], reference and resistor limits |
+| TP102 +5V0, after it | at most 0.05 V under TP107 | [calc], U112's 45 mΩ at 1.08 A |
 | TP103 +14V | 12.65 to 15.0 V, near 13.95 | below: the +12 V regulators lose headroom; above: the converter's 15 V maximum [sheet] |
 | TP104 -14V | -12.76 to -15.0 V, near -13.98 | the same, negative |
 | TP301 +12V_A, TP304 +12V_PH | 11.65 to 12.45 V | [calc], from the regulator's reference limits [sheet] and 1 % resistors |

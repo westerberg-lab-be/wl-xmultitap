@@ -741,7 +741,8 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 | Rail | From | Set by | Value |
 |---|---|---|---|
 | VBUS | either bay, ideal diodes | the packs | 11-16.8 V (four cells in series; UNVERIFIED until the first pack is measured, XH-168) |
-| +5V0 | TPS62913, 2.2 MHz | 0.8 V x (1 + 52.3k/10k) | 4.98 V |
+| P5V0_OUT, the 5 V converter's own output | TPS62913, 2.2 MHz | 0.8 V x (1 + 52.3k/10k) | 4.98 V |
+| +5V0 | P5V0_OUT through the cut-off U112 | its 45 mOhm | 49 mV less at the most |
 | P14_5V, the +-14 V converter's input | +5V0 through the TPS259474L | its 45 mOhm | +5V0 less 27 mV at the most |
 | +14V | TPS65131 boost | 1.213 V x (1 + 909k/86.6k) | 13.95 V |
 | -14V | TPS65131 inverter | -1.213 V x 1.21M/105k | -13.98 V |
@@ -844,10 +845,39 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
   0.3 A (design section 9's 2 W at 7 V) it falls 1 V in 3 ms (ARITH, 940 uF x 1 V / 0.3 A). Test P1
   measures a swap.
 
+### The 5 V cut-off, U112 and D107 (version 2, branch `hub-cutoff`)
+
+**Why.** If the 5 V converter U103 fails with its upper switch shorted, or R105 opens, a pack's voltage stands on its output. Below about 1 A no fuse opens, and everything on +5V0 dies (XH-175). So a second **TPS259474LRPWR** (SLVSFC9C, the type of U110)
+stands between U103's own output, net **`P5V0_OUT`**, and **+5V0**, which keeps its name and all that hangs on it. Calculated only, `python3 hardware/gen/cutoff.py` (halving its time step changes nothing over 0.01 V) and `tests/test_cutoff.py`; the board's own copper is in it.
+
+- **It opens** over **5.51 to 5.72 V** (R129 37.4 kΩ, R130 10.2 kΩ, 0.1 %; 1.183 to 1.223 V at OVLO, p.9), 1.2 µs after typically; over 3.96 to 4.84 A (R133 750 Ω) once that has lasted 4.6 ms or more; and at once over about twice that. **Overvoltage isn't latched:** it closes again when `P5V0_OUT` falls under 5.02 to 5.21 V.
+- **The peak on +5V0** while it opens, pack at 16.8 V, the worst of all corners. The sheet gives both times, and the fast trip's ratio of 201 %, **as typical values only**; "doubled" is this project's own allowance.
+
+  | U112's times | +5V0 | over 6 V, at 0.1 A and at 1.08 A of load | over 6.5 V | `P5V0_OUT` | +3V3 if U109 shorts at 6 V |
+  |---|---|---|---|---|---|
+  | typical | 5.82 V | never | never | 24.8 V | 3.22 V, U109 lives |
+  | typical, trip at 3 times the limit | 6.01 V | under 1 µs | never | 24.9 V | 4.79 V |
+  | **both doubled** | **6.64 V** | 161 and 13 µs | 25 µs, never | 25.0 V | 5.24 V |
+  | no fast trip, 1.2 µs | 6.28 V | 54 and 4 µs | never | 25.1 V | 5.00 V |
+  | **no fast trip, 2.4 µs: a double failure, NOT covered** **8.00 V** | 504 and 49 µs (over 7 V 237 and 22) | 370 and 36 µs | 25.3 V | 6.04 V |
+
+  What bears what (absolute maximums): U109, U104 behind U110, and the ambient bus chips U1002 6 V; U111 6.5 V; U1001 7 V; U110 28 V. **So at doubled times U109, U104 and U1002 stand over their limit for up to 161 µs.** U103 is dead by then in every row.
+  *The add-on's connector J601* sees +3V3 through 1 Ω: 3.2 V, or the last column if U109 dies shorted in that moment, falling as +5V0 empties. That is over the MCU's 3.63 V, so U201 may die too. *The ambient cable* sees +5V0's peak at most; `amb`'s own supply less, behind 2.2 Ω, the cable and its diode (6 V parts there too).
+- **D107, SMCJ17A-E3/57T** (Vishay 88394, 09-Jan-2024, p.2, read 2026-12-28), across `P5V0_OUT` at U112's input. When U112 opens, L101 still carries up to 31 A; without the diode its energy lifts that net to 31 V, and U112's IN bears 28 (p.7). With it **25.0 V**: greatest breakdown (20.9 V), at 65 °C, the sheet's largest slope,
+  the shorted switch at its lowest resistance. **An exception to the lab's rule** of 15 % under a limit (23.8 V): 11 %. No 17 V type gets there, and a pack alone is 16.8 V. It happens once, when U103 has already failed. The smaller SMBJ17A gave 27.1 V, two of them 25.5. After the peak the diode is off: its stand-off voltage is 17 V, over a full pack.
+  The four 25 V capacitors see up to 25.0 V for some microseconds, then the pack's voltage. *If D107 itself fails short,* it shorts U103's output: U103's current limit and over-temperature stop end that, and the hub stays dark. If U103's switch is shorted as well, a battery fuse opens. *If it fails open,* nothing shows it.
+- **C161, 10 nF at the lockout pin EN/UVLO,** which bears 6.5 V and would see 7.8 V at the peak. OVLO sees 5.4 V.
+- **Never cut by mistake.** `P5V0_OUT` is 5.119 V at most at rest. A load let go lifts it: 5.12 V for a cable of 150 mA, 5.25 V for the ±14 V supply's fault at 3.7 A, 5.32 V for U103's own greatest 5.1 A. TI's picture of 2.4 A let go (SLVSFP4B figure 8-16) gave the model its lag, doubled here.
+  **The smallest margin to the lowest cut is 0.19 V.** At its start U103 needs 0.7 ms at the least (p.20), so about 0.7 A fills its capacitors: 5.16 V. Started in its current limit, with U112 still open: 5.45 V, 0.06 V under the cut. *The corner to know:* cut by mistake with both thresholds at their lowest, it closes only under 5.02 V, so it would stay open until the packs are out. The bench measures this (bring-up 1.2b).
+- **U103's capacitors:** C110, C111, C148 and C155, KEMET C1210X226K3RACTU, 22 µF 25 V X7R 1210, soft ends (specsheet generated 2026-12-28; −37 % at 5 V): 43 µF at the worst, 60 at the most, where TI asks 40 to 80 (SLVSFP4B p.25). Behind U112 stand C157 and C158, 22 µF 10 V.
+- **What it costs:** 45 mΩ at the most, so +5V0's lowest is 4.80 V instead of 4.85; 53 mW in U112.
+- **After a cut-off** U103, U109, U104, U111 and U1001 are replaced, or the board is. It doesn't go back into use because "it starts again".
+- **No second type** is known for U112 (the ...4A restarts by itself; see U110) or for the 25 V capacitor from the sheets held here. Stock not read: XH-174.
+
 ### Capacitors that may not crack
 
 A cracked ceramic capacitor can turn into a resistor that stays hot. Fourteen on the hub sit where nothing on the board ends that: across a battery (C107 to C109, C149, C150) or across +5V0
-(C110, C111, C145, C148, C151, C504 to C506, C1001), whose converter holds 5.1 A. Since 2026-12-27 (the owner's yes: [decisions](../decisions.md)) they are **soft-ended (flexible termination); no substitution by an ordinary type.**
+(C110, C111, C145, C148, C151, C155 to C158, C504 to C506, C1001), whose converter holds 5.1 A. Since 2026-12-27 (the owner's yes: [decisions](../decisions.md)) they are **soft-ended (flexible termination); no substitution by an ordinary type.**
 C1006 (AMB_5V) and `air`'s C101 are soft-ended too, though a switch's 150 mA stands before both. A soft end makes a crack much less likely; it can't rule one out. What is left: up to **17 W on one battery, 35 W on both** (ARITH: 1 A in each lead at 16.8 V), until the packs are empty or taken out. **A second way to the same heat:** U103 failing with its upper switch shorted, or R105 open, puts the pack's voltage on +5V0; that kills the 5 V parts and can reach +3V3, an add-on's supply too. Nothing on this board cuts it off (XH-175).
 
 | Places | Part | Read | Left, worst of tolerance, temperature and voltage |
@@ -855,7 +885,8 @@ C1006 (AMB_5V) and `air`'s C101 are soft-ended too, though a switch's 150 mA sta
 | C149, C150, C505, C506 | KEMET C0603X104K5RACTU, 100 nF 50 V X7R 0603 | C1013, 2025-11-03, and its curve | 65 nF at 16.8 V |
 | C145, C151, C1001, `air` C101 | Murata GCJ188R71E105KA01D, 1 µF 25 V X7R 0603 | its sheet, read for another board of the lab | 0.76 µF before voltage; at 5 V UNVERIFIED |
 | C107, C108 | KYOCERA AVX 12105C106K4Z2A, 10 µF 50 V X7R 1210 | sheet of 2025-08-12, with its curve (−31 % at 16.8 V) | 5.3 µF each |
-| C110, C111, C148, C1006 | KEMET C1210X226K8RACTU, 22 µF 10 V X7R 1210 | sheet and curve (−21 % at 5 V) | 13.3 µF each |
+| C1006, C157, C158 | KEMET C1210X226K8RACTU, 22 µF 10 V X7R 1210 | sheet and curve (−21 % at 5 V) | 13.3 µF each |
+| C110, C111, C148, C155 | KEMET C1210X226K3RACTU, 22 µF 25 V X7R 1210 | specsheet and curve, 2026-12-28 (−37 % at 5 V) | 10.7 µF each |
 | C504 | KEMET C0805X106K8RACTU, 10 µF 10 V X7R 0805 | sheet and curve (−60 % at 5 V) | 3 µF; no chip asks for a value there |
 | C109 | TDK CGA2B3X7R1H104K050BE, 100 nF 50 V X7R 0402 | TDK's soft-termination sheet, 2024-12-09 | 76 nF before voltage, curve UNVERIFIED; TI's own value there is 2.2 nF |
 
@@ -883,7 +914,7 @@ at the real voltage, all at once. Where no curve could be read it says UNVERIFIE
 | Chip, pin | Capacitors | V | Left | Asked | Verdict |
 |---|---|---|---|---|---|
 | U103 TPS62913, input | C107, C108 | 16.8 | 10.6 µF | 5 (pp.4, 26) | holds |
-| U103, output | C110, C111, C148, with C504 | 5.0 | 39.9 + 3 µF; about 46 by the curve at 15 to 70 °C | 40 to 80, 200 in all (pp.4, 25) | **holds, with little to spare** |
+| U103, output | C110, C111, C148, C155 | 5.0 | 43 µF; behind U112 C157 and C158, 27 µF more | 40 to 80, 200 in all (pp.4, 25) | **holds, with little to spare** |
 | U101, U102 LM74700-Q1, VCAP | C101, C103, **220 nF since 2026-12-27** | about 13 | 168 nF before voltage | 100 nF (p.5) | may lose 40 % more: UNVERIFIED. The 100 nF before kept 77 |
 | U101, U102, input | C149, C150 | 16.8 | 65 nF | 22 nF (pp.17, 22) | holds |
 | U101, U102, output | C105, C106 | 16.8 | 752 µF (−20 %) | 100 nF (p.17) | holds |
@@ -1886,6 +1917,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | C0603X104K5RACTU | KEMET | No | Active, 503,551 (2026-12-27) |
 | C0805C226M8PACTU | KEMET | No | Active, 1,237 (2026-12-27) |
 | C0805X106K8RACTU | KEMET | No | Active, 14,662 (2026-12-27) |
+| C1210X226K3RACTU | KEMET | No | new 2026-12-28, stock not read |
 | C1210X226K8RACTU | KEMET | No | Active, 52,822 (2026-12-27) |
 | CGA2B3X7R1H104K050BE | TDK Corporation | No | Active, 79,320 (2026-12-27) |
 | GCJ188R71E105KA01D | Murata Electronics | No | Active, 317,280 (2026-12-27) |
@@ -1920,6 +1952,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | ERA-3AEB1022V | Panasonic Electronic Components | No | Active, no stock figure |
 | ERA-3AEB1472V | Panasonic Electronic Components | No | Active, 9,322 |
 | ERA-3AEB151V | Panasonic Electronic Components | No | Active, 39,601 |
+| ERA-3AEB3742V | Panasonic Electronic Components | No | new 2026-12-28, stock not read |
 | ERA-3AEB202V | Panasonic Electronic Components | No | Active, 382,999, read 2026-12-26 |
 | ERA-3AEB1153V | Panasonic Electronic Components | No | Active, 32,537 (2026-12-27) |
 | ESD2CANFD24DBZRQ1 | Texas Instruments | No | Active, 49,178 (2026-12-27) |
@@ -1963,6 +1996,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | RC0402FR-0710KL | YAGEO | Yes | Active, 11,497,328, read 2026-12-26 |
 | RC0402FR-0727RL | YAGEO | Yes | Active, 396,017 |
 | RC0402FR-0733RL | YAGEO | Yes | Active, 1,397,311 |
+| RC0603FR-07750RL | YAGEO | Yes | new 2026-12-28, stock not read |
 | RC0603FR-07100KL | YAGEO | Yes | Active, no stock figure |
 | RC0603FR-07100RL | YAGEO | Yes | Active, 73,621 |
 | RC0603FR-07105KL | YAGEO | Yes | Active, no stock figure |
@@ -2016,6 +2050,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | SM04B-GHS-TB | JST | No | Active, 31,096, read 2026-12-25 |
 | SM04B-SRSS-TB | JST | No | Active, 223,040, read 2026-12-25 |
 | SMBJ12A-E3/52 | Vishay General Semiconductor | No | Active, 30,655 |
+| SMCJ17A-E3/57T | Vishay General Semiconductor | No | new 2026-12-28, stock not read |
 | SQ2318CES-T1_GE3 | Vishay Siliconix | No | new 2026-12-28, stock not read. Only on our word: SQ2318AES-T1_GE3, from an authorized seller's remaining stock |
 | SRP3212A-2R2M | Bourns | No | Active, 21,452 |
 | STPS30L30DJF-TR | STMicroelectronics | No | Active, 12,919 (15 weeks from the factory), read 2026-12-26 |

@@ -1438,27 +1438,31 @@ def test_tia_summing_junctions_short_and_guarded():
 
 
 BUCK_OUT_MM = 1.0    # C110's pads to U103's VOS (pin 3) and PGND (pin 4), copper to copper
-BUCK_CAPS_MM = 8.5   # each 22 uF's +5V0 pad to L101's +5V0 pad, centre to centre
+BUCK_CAPS_MM = 8.5   # each 22 uF's P5V0_OUT pad to L101's P5V0_OUT pad, centre to centre
+CLAMP_MM = 12.0      # D107's cathode pad to U112's IN bar, centre to centre: 0.1 V for each nH at 20 A in 0.2 us
 INN_CAP_MM = 3.0     # U104's INN pins (5, 6) to a 4.7 uF's +5V0 pad, copper to copper, across the +5V0 fill they share (C115 stands 2.7 mm off, its GND pad toward PGND)
 NEG_CAP_MM = 5.0     # D102's anode pad to a -14 V capacitor's pad, centre to centre
 
 
 def test_switcher_capacitors_in_their_loops():
-    """(Review I-6, I-7) The buck (U103) has three 22 uF on +5V0, the first (C110) against VOS and
+    """(Review I-6, I-7) The buck (U103) has four 22 uF on P5V0_OUT, before its cut-off U112, the first (C110) against VOS and
     PGND, each within BUCK_CAPS_MM of L101's output pad; the boost/inverter (U104) has a 4.7 uF at its
     INN pins and two -14 V capacitors at D102's anode, each capacitor's ground pad with its own via."""
     b = board("hub")
     bad = []
     caps = [r for r, fp in b["fps"].items() if r.startswith("C") and fp["value"].startswith("22u")
-            and {p["net"] for p in fp["pads"]} == {"+5V0", "GND"}]
-    if len(caps) < 3:
+            and {p["net"] for p in fp["pads"]} == {"P5V0_OUT", "GND"}]
+    if len(caps) < 4:
         bad.append(f"buck output capacitors: {caps}")
-    if _gap(_pads_on("C110", "+5V0")[0], _pad("U103", "3")) > BUCK_OUT_MM or \
+    if _gap(_pads_on("C110", "P5V0_OUT")[0], _pad("U103", "3")) > BUCK_OUT_MM or \
             _gap(_pads_on("C110", "GND")[0], _pad("U103", "4")) > BUCK_OUT_MM:
         bad.append("C110 not against VOS and PGND")
-    lp = _pads_on("L101", "+5V0")[0]
+    lp = _pads_on("L101", "P5V0_OUT")[0]
+    k, bar = _pads_on("D107", "P5V0_OUT")[0], _pads_on("U112", "P5V0_OUT")[0]
+    if math.dist((k["x"], k["y"]), (bar["x"], bar["y"])) > CLAMP_MM:
+        bad.append("D107 far from U112's IN")
     for r in caps:
-        p = _pads_on(r, "+5V0")[0]
+        p = _pads_on(r, "P5V0_OUT")[0]
         if math.dist((p["x"], p["y"]), (lp["x"], lp["y"])) > BUCK_CAPS_MM:
             bad.append(f"{r} {math.dist((p['x'], p['y']), (lp['x'], lp['y'])):.1f} mm from L101's output")
     inn = [_pad("U104", n) for n in ("5", "6")]
@@ -1540,7 +1544,7 @@ def test_crystal_and_core_regulator_at_their_pins():
     assert not bad, "\n".join(bad)
 
 
-TEST_POINT_NETS = {"VBUS", "+5V0", "+14V", "-14V", "+12V_A", "-12V_A", "+12V_PH", "+5V_A", "+3V3", "+1V1",
+TEST_POINT_NETS = {"VBUS", "P5V0_OUT", "+5V0", "+14V", "-14V", "+12V_A", "-12V_A", "+12V_PH", "+5V_A", "+3V3", "+1V1",
                    "AGND", "GND", "ADC_CONVST", "ADC_CS", "ADC_SCLK_A", "ADC_BUSY", "ADC_RESET", "ADC_DOUTA",
                    "TICK_RX", "LINK_TX", "PD1_TIA", "PD2_TIA", "BOOTH_5V", "BUTTON_LEVEL", "AMB_5V",
                    "MCU_RUN"}

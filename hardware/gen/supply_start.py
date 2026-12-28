@@ -45,7 +45,7 @@ def grid(**more) -> dict[str, np.ndarray]:
     return dict(zip(axes, rows.T))
 
 
-def run(p: dict[str, np.ndarray], end: float = 0.045, dt: float = 1e-6, dip: tuple | None = None, joined: bool = True, trace=None) -> dict[str, np.ndarray]:
+def run(p: dict[str, np.ndarray], end: float = 0.045, dt: float = 1e-6, dip: tuple | None = None, joined: bool = True, trace=None, cutoff: bool = True) -> dict[str, np.ndarray]:
     """`p`: grid() with `pack` (V), `ohm`, `other` (A). `dip`: +5V0 held at this voltage, from, to. `joined` False: the supervisor away,
     boost and inverter let go together. Returns per corner: up (ms, nan never), over (longest overload, ms), most (A through U110, mean),
     fast (its fast trips), stops (of the TPS65131's lockout), out (the 5 V converter's lockouts), latched, low (least VBUS after the start)."""
@@ -60,10 +60,11 @@ def run(p: dict[str, np.ndarray], end: float = 0.045, dt: float = 1e-6, dip: tup
     over, longest, most, up, low = z(), z(), z(), z(np.nan), z(99)
     fast, stops, outs, fed = z(), z(), z(), z()
     heat, tj = z(), z()
+    g5 = 1 / (1 / 30 + (0.045 if cutoff else 0))  # A/V: the converter's stiffness and, since 2026-12-28, U112 between it and +5V0
     lim5 = 3.55  # least mean output of U103: 3.7 A of peak less half its ripple
     for k in range(int(end / dt)):
         t = k * dt
-        # the 5 V converter: lockout by R107 and R108, 1 ms of delay, 60 us of soft start
+        # the 5 V converter: lockout by R107 and R108, 1 ms of delay, 60 us of soft start (its least is 0.7 ms, SLVSFP4B p.20; 60 us is harder on U110)
         rise = ~en5 & (vb > 12.40)  # EN alone, 1.01 V x 12.27: PG, which asks for 13.88 V, left out, so a restart comes too easily here
         en5 |= rise
         t5 = np.where(rise, t + 1e-3, t5)
@@ -71,7 +72,7 @@ def run(p: dict[str, np.ndarray], end: float = 0.045, dt: float = 1e-6, dip: tup
         outs += drop
         en5 &= ~drop
         ref = np.where(en5, np.clip((t - t5) / 60e-6, 0, 1) * 4.93, 0.0)
-        i5 = np.clip((ref - v5) * 30, 0, np.minimum(lim5, np.maximum(vb - v5, 0) / 0.17))
+        i5 = np.clip((ref - v5) * g5, 0, np.minimum(lim5, np.maximum(vb - v5, 0) / 0.17))
         ib = v5 * i5 / 0.88 / np.maximum(vb, 1)
         vb += dt * ((p["pack"] - vb) / p["ohm"] - ib) / cbus
         # U110

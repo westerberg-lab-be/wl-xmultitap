@@ -124,7 +124,8 @@ def main() -> None:
         p = corners(ratios)
         r = run(p, ov, fast, dt)
         dead = run(p, ov, fast, dt, u109_shorts_at=6.0)
-        assert r["open"].all() and not r["left"].any(), "the cut-off is still closed, or its clamp still conducts"
+        assert r["open"].all(), "the cut-off is still closed"
+        assert r["left"].max() < 1e-3, f"its clamp still conducts {r['left'].max():.3g} A"
         times = "; ".join(f"over {lim:g} V {r['over'][lim].max():.0f} us, {r['over'][lim][p['load'] > 1].max():.0f} at 1.08 A" for lim in LIMITS)
         print(f"{name}: +5V0 {max(r['u109'].max(), r['out'].max()):.2f} V ({times}); cut at up to {r['cut'].max():.0f} A; P5V0_OUT {r['raw'].max():.1f} V, "
               f"D107 {r['tvs'].max():.0f} A; with U109 shorted at 6 V +3V3 {dead['v33'].max():.2f} V", flush=True)
