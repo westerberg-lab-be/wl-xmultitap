@@ -41,7 +41,7 @@ samples out over optical fiber.**
 
 "Being revised" means that parts are still changing before the order: capacitors with soft ends, a plug for the light sensor and the
 size of some fuses. The add-on carries the sensors for force, pulse, breath and the chair's load; bench tests come before its order, and
-its firmware isn't finished. The panel waits for [measurements on received parts](docs/hardware/front-panel-needs.md). The [order page](docs/hardware/order-2026-12.md) lists what is open.
+its firmware isn't finished. **It may not be used with an animal yet:** the design's section 0 says why. The panel waits for [measurements on received parts](docs/hardware/front-panel-needs.md). The [order page](docs/hardware/order-2026-12.md) lists what is open.
 
 ## Documentation
 
