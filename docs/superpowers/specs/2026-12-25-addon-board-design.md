@@ -33,8 +33,11 @@ From `hardware/gen/sheet_panel.py`, `hardware/spice/gen_benches.py` and the desi
 | **On the hub: the cut-off behind its 5 V converter. Recommended as the second layer** | keeps the voltage out altogether, and saves the chips of both boards | its transistor shorted, or its threshold wrong, which stays hidden | the hub's layout (wl-xcon) |
 | Here: a cut-off at contact 8 alone | not enough: by the lines the cells still reach about 7.8 V, 11.7 V by EXP_MISO | – | one chip and 5 to 6 small parts |
 | Here: the same with larger resistors in the lines and a clamp on VBD | also saves this board's chips on a hub without a cut-off | the clamp open, hidden | the above, 5 resistors, a clamp; the link's speed to be measured |
+| (to the first cure) | its input is 3.06 V at the worst (calculated) where the sheet asks for 3.0 (SBVS121E p. 5): **to be measured on the first board** | – | – |
 | Series resistors in the cells' supply | no: they scale the voltage and don't limit it | – | most of the signal |
 | The cells fed from +5V_A | yes | – | no: the hub's regulator would reach 144 °C with the leak accepted below |
+
+No cure here covers lever force and breath pressure if +5V_A itself rises, nor a broken insulation on a healthy supply: only insulation that is tested does.
 
 **OPEN as well: a cut-off does not replace insulation** (2026-12-28, from the hub's reviewer; ARITH, nothing measured). A current through the animal needs a live wire and a second contact with the hub's ground, such as the clip's ground lead or a touched shield. With both, through 1 kΩ:
 
@@ -342,6 +345,8 @@ Numbers only, no preference on safety: a qualified person judges it, and the own
 - **Shield:** to the animal side's ground only, never to AGND or the case.
 
 ### Single faults
+
+**The clip's leads are taken as bare in both tables.** They are insulated by design, so "no fault" means none on the board: any current here already takes one fault, the clip's broken insulation.
 
 Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the hub's ground: the strap, or the electrodes' ground if it is tied to that. **Without such a path the last column is 0.**
 
