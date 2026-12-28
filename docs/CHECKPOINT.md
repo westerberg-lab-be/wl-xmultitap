@@ -2,7 +2,7 @@
 
 One page, rewritten in place at the end of every session. What moved is in `git log`.
 
-## Where the build is (2026-12-27)
+## Where the build is (2026-12-28)
 The design and the plan are approved (2026-12-19), and the build (`build-1`, with the last board pass before the order) is on `main` since
 2026-12-23. **Nothing is ordered, no board exists, and the firmware has never run on a chip.** Nothing has been measured on hardware.
 
@@ -19,7 +19,10 @@ The design and the plan are approved (2026-12-19), and the build (`build-1`, wit
   before, at or after its sample, or if one is missing. Tested on the host only. Firmware built before this must not run with a booth cable.
 - **Old 8-pin booth cables must not be used:** J901 has 9 pins and a new pin-out (parts.md, "The booth connector").
 - **Boards:** the hub (258 × 115 mm, six layers), the ambient sensor's board, the air sensor's and the stand-in's adapter are routed and
-  DRC-clean. Their files for PCBWay are in `hardware/{hub,amb,air,standin}/fab/`.
+  DRC-clean. **The files for PCBWay in `hardware/{hub,amb,air}/fab/` belong to older boards and must not be ordered;** the stand-in's are current.
+- **Two versions of the hub wait for the owner's choice (2026-12-28).** Both have a resistor or a diode in every supply that leaves a board, and 40 V battery
+  transistors ([parts.md](hardware/parts.md), "A supply lead shorted dead"). Version 1 is the branch `order-papers`. Version 2, `hub-cutoff`, adds a cut-off that keeps a
+  pack's voltage off +5V0 when the 5 V converter fails (XH-175). `gen_fab.py` writes the order files once one is chosen.
 - **Booth climate and door (2026-12-25, boards only):** the ambient board's revision B (34 × 50 mm) also reads the door, a spare switch and, on a
   short lead, the air sensor's own small board (12 × 26 mm). It left the hub's board unchanged. **The firmware reads them since 2026-12-25**
   (`core/src/climate.rs`, `hub/src/climate.rs`), in simulation only (XH-125); SLOW_BUS quiets the slow bus for the noise test (XH-121).
