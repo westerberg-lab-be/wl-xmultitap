@@ -190,7 +190,7 @@ loads = [{ pins = ["R1009.1"], gnd = [], ma = 150.0, need = 4.5, why = "the cabl
 [hub.rail.AMB_5V_OUT]   # behind 2.2 ohm since 2026-12-28
 source = ["R1009.2"]
 v = 4.412               # 4.745 V less 150 mA through 2.222 ohm: under the 4.5 V this file asked at the socket until then. It is what it is
-loads = [{ pins = ["J1001.7"], gnd = [], ma = 150.0, need = 4.40, why = "the cable, at the switch's greatest limit; what amb needs with the cable below: 3.55 V, 0.35 V of its Schottky, 0.5 V of cable (ARITH)" }]
+loads = [{ pins = ["J1001.7"], gnd = [], ma = 150.0, need = 4.40, why = "the cable, at the switch's greatest limit; what amb needs with the cable below: 3.55 V, 0.35 V of its Schottky, 0.5 V of cable (ARITH). That is the cable's loss at 110 mA, while this row counts 150: at 150 mA amb would get about 3.39 V, not 3.55, which happens only with the switch at its greatest limit" }]
 [hub.rail."+1V1"]
 source = ["L201.1"]
 loads = [{ pins = ["U201.6", "U201.23", "U201.39"], gnd = [], ma = 130.0, why = "RP2354A's core: 50 mA at 3.3 V through its own converter (ARITH), UNVERIFIED" }]
