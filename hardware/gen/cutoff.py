@@ -41,7 +41,7 @@ CASES = {  # overvoltage path s, fast trip s, its ratio to the limit
     "no fast trip, 1.2 us": (1.2e-6, 1.0, (9.0,)),
     "no fast trip, 2.4 us": (2.4e-6, 1.0, (9.0,)),
 }
-CORNERS = dict(l=(1.76e-6, 2.2e-6, 2.64e-6), floor=(0.15, 0.30), raw=(0.765, 1.10), near=(0.765, 1.10), vov=(5.51, 5.72), ilim=(3.96, 4.84),
+CORNERS = dict(l=(1.76e-6, 2.2e-6, 2.64e-6), floor=(0.15, 0.30), raw=(0.765, 1.10), near=(0.765, 1.10), vov=(5.68, 5.89), ilim=(3.96, 4.84),
                ohm=(0.005 + 0.061, 0.057 + 0.073), ron=(0.0282, 0.045), load=(0.1, 1.08), v5=V5, i0=(0.0, 3.0))
 
 

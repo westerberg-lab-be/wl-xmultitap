@@ -850,28 +850,32 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 **Why.** If the 5 V converter U103 fails with its upper switch shorted, or R105 opens, a pack's voltage stands on its output. Below about 1 A no fuse opens, and everything on +5V0 dies (XH-175). So a second **TPS259474LRPWR** (SLVSFC9C, the type of U110)
 stands between U103's own output, net **`P5V0_OUT`**, and **+5V0**, which keeps its name and all that hangs on it. Calculated only, `python3 hardware/gen/cutoff.py` (halving its time step changes nothing over 0.01 V) and `tests/test_cutoff.py`; the board's own copper is in it.
 
-- **It opens** over **5.51 to 5.72 V** (R129 37.4 kΩ, R130 10.2 kΩ, 0.1 %; 1.183 to 1.223 V at OVLO, p.9), 1.2 µs after typically; over 3.96 to 4.84 A (R133 750 Ω) once that has lasted 4.6 ms or more; and at once over about twice that. **Overvoltage isn't latched:** it closes again when `P5V0_OUT` falls under 5.02 to 5.21 V.
-- **The peak on +5V0** while it opens, pack at 16.8 V, the worst of all corners. The sheet gives both times, and the fast trip's ratio of 201 %, **as typical values only**; "doubled" is this project's own allowance.
+- **It opens** over **5.68 to 5.89 V** (R129 43 kΩ, R130 11.3 kΩ, 0.1 %; 1.183 to 1.223 V at OVLO, p.9), 1.2 µs after typically; over 3.96 to 4.84 A (R133 750 Ω) once that has lasted 21 ms or more (below); and at once over about twice that. **Overvoltage isn't latched:** it closes again when `P5V0_OUT` falls under 5.16 to 5.37 V. That is always over U103's highest, 5.12 V.
+- **The peak on +5V0** while it opens, pack at 16.8 V, the worst of all corners. The sheet gives both times, and the fast trip's ratio of 201 %, **as typical values only**; for the fast trip's time it names three times the limit as its case (p.11), so the first two rows are both the sheet's typical chip. "Doubled" is this project's own allowance.
 
   | U112's times | +5V0 | over 6 V, at 0.1 A and at 1.08 A of load | over 6.5 V | `P5V0_OUT` | +3V3 if U109 shorts at 6 V |
   |---|---|---|---|---|---|
-  | typical | 5.82 V | never | never | 24.8 V | 3.22 V, U109 lives |
-  | typical, trip at 3 times the limit | 6.01 V | under 1 µs | never | 24.9 V | 4.79 V |
-  | **both doubled** | **6.64 V** | 161 and 13 µs | 25 µs, never | 25.0 V | 5.24 V |
-  | no fast trip, 1.2 µs | 6.28 V | 54 and 4 µs | never | 25.1 V | 5.00 V |
-  | **no fast trip, 2.4 µs: a double failure, NOT covered** **8.00 V** | 504 and 49 µs (over 7 V 237 and 22) | 370 and 36 µs | 25.3 V | 6.04 V |
+  | typical, trip at 2 times the limit | 5.84 V | never | never | 24.8 V | 3.22 V, U109 lives |
+  | typical, trip at 3 times the limit | 6.16 V | 33 and 2 µs | never | 25.0 V | 4.88 V |
+  | **both doubled** | **6.77 V** | 196 and 16 µs | 62 and 2 µs | 25.0 V | 5.26 V |
+  | no fast trip, 1.2 µs | 6.48 V | 105 and 9 µs | never | 25.1 V | 5.11 V |
+  | **no fast trip, 2.4 µs: a double failure, NOT covered** | **8.28 V** | 580 and 56 µs (over 7 V 309 and 30) | 443 and 43 µs | 25.4 V | 6.22 V |
 
-  What bears what (absolute maximums): U109, U104 behind U110, and the ambient bus chips U1002 6 V; U111 6.5 V; U1001 7 V; U110 28 V. **So at doubled times U109, U104 and U1002 stand over their limit for up to 161 µs.** U103 is dead by then in every row.
+  **In the slow cases +5V0 passes the 6.0 V that is the absolute maximum of U109, U104 (behind U110) and the ambient bus chip U1002.** U111 bears 6.5 V, U1001 7 V, U110 28 V. No sheet allows a time over a maximum, so **the cut-off limits the damage; it doesn't promise to save these chips.** U103 is dead by then in every row.
   *The add-on's connector J601* sees +3V3 through 1 Ω: 3.2 V, or the last column if U109 dies shorted in that moment, falling as +5V0 empties. That is over the MCU's 3.63 V, so U201 may die too. *The ambient cable* sees +5V0's peak at most; `amb`'s own supply less, behind 2.2 Ω, the cable and its diode (6 V parts there too).
+- **Its timer is longer than U110's:** C159, 47 nF (KEMET C0603X473K5RACTU, soft ends, 50 V X7R; C1013, 2025-11-03, table 1A), 21 to 75 ms, 39 typical (p.10, p.30). With 10 nF it could run out after 4.6 ms while U110 takes up to 16, so an overload of the ±14 V supply could latch the whole hub off.
+  *Heat of an overload that lasts 75 ms:* U103 gives 5.1 A at the most, so U112 makes 1.17 W (45 mΩ). TI's picture shows over 0.5 s to its thermal stop at 1.17 W even at 125 °C around it (figure 6-37, typical), and by its 74.5 °C/W it would settle at about 87 °C over its surroundings if it lasted for ever. D107 doesn't conduct: 17 V stand-off, 5 V there. The copper: never more than in the lasting case, which check E's sums judge.
+  *A lasting short behind U112* is ended by neither timer. A dead one pulls `P5V0_OUT` under 3.49 V and U112's lockout opens within microseconds, then it tries again; its thermal stop, which latches, ends that. One between U112's limit and U103's is cut after 75 ms, not 16. One that U103's own limit holds under 3.96 A goes on until the packs are out, with 10 nF as with 47.
 - **D107, SMCJ17A-E3/57T** (Vishay 88394, 09-Jan-2024, p.2, read 2026-12-28), across `P5V0_OUT` at U112's input. When U112 opens, L101 still carries up to 31 A; without the diode its energy lifts that net to 31 V, and U112's IN bears 28 (p.7). With it **25.0 V**: greatest breakdown (20.9 V), at 65 °C, the sheet's largest slope,
   the shorted switch at its lowest resistance. **An exception to the lab's rule** of 15 % under a limit (23.8 V): 11 %. No 17 V type gets there, and a pack alone is 16.8 V. It happens once, when U103 has already failed. The smaller SMBJ17A gave 27.1 V, two of them 25.5. After the peak the diode is off: its stand-off voltage is 17 V, over a full pack.
   The four 25 V capacitors see up to 25.0 V for some microseconds, then the pack's voltage. *If D107 itself fails short,* it shorts U103's output: U103's current limit and over-temperature stop end that, and the hub stays dark. If U103's switch is shorted as well, a battery fuse opens. *If it fails open,* nothing shows it.
-- **C161, 10 nF at the lockout pin EN/UVLO,** which bears 6.5 V and would see 7.8 V at the peak. OVLO sees 5.4 V.
+- **C161, 10 nF at the lockout pin EN/UVLO,** which bears 6.5 V and would see 7.8 V at the peak. OVLO sees 5.3 V.
 - **Never cut by mistake.** `P5V0_OUT` is 5.119 V at most at rest. A load let go lifts it: 5.12 V for a cable of 150 mA, 5.25 V for the ±14 V supply's fault at 3.7 A, 5.32 V for U103's own greatest 5.1 A. TI's picture of 2.4 A let go (SLVSFP4B figure 8-16) gave the model its lag, doubled here.
-  **The smallest margin to the lowest cut is 0.19 V.** At its start U103 needs 0.7 ms at the least (p.20), so about 0.7 A fills its capacitors. **It comes up at the first try in all of 4,096 corners and never loops** (`python3 hardware/gen/cutoff_start.py`, an averaged model of this project's, its loop fitted to TI's picture; TI's own is encrypted for PSpice): 5.28 V at the most, with the ±14 V converter's start, a cold and worn pack, and half that soft start among them. A short of +14 V that holds U103 in its limit for 0.7 ms and lets go: 5.46 V, 0.05 V under the cut. *What follows a mistaken cut depends on U112's falling threshold alone.* U103 is sound and goes on holding `P5V0_OUT` at its own 4.85 to 5.12 V (4.98 typical); U112 closes under 5.02 to 5.21 V (5.09 typical). **So a typical board closes again by itself within about 0.1 s and the hub restarts, its session broken. Only a board whose converter sits high and whose threshold sits low, 5.02 to 5.12 V, stays dark until the packs are out:** about one in ten, if both were spread evenly over their ranges (ARITH; how they are spread isn't known). The bench measures this (bring-up 1.2b).
+  **0.36 V or more under the lowest cut.** At its start U103 needs 0.7 ms at the least (p.20), so about 0.7 A fills its capacitors. **It comes up at the first try in all of 12,288 corners and never loops** (`python3 hardware/gen/cutoff_start.py`, an averaged model of this project's, its loop fitted to TI's picture; TI's own is encrypted for PSpice): 5.38 V at the most, 0.30 V under the cut. Among them: the ±14 V converter's start, a cold and worn pack, half that soft start, U112's ramp from 0.66 to 3.9 V/ms, U103's limit at 3.2, 3.4 and 5.1 A. A short of +14 V that holds U103 in its limit for 0.7 ms and lets go: 5.43 V, 0.25 V under the cut.
+  *After a cut by mistake it closes again by itself, on every board:* a sound U103 holds at most 5.12 V, and U112 closes under 5.16 V at the least. The hub restarts within about 0.1 s and its session is broken (ARITH).
 - **U103's capacitors:** C110, C111, C148 and C155, KEMET C1210X226K3RACTU, 22 µF 25 V X7R 1210, soft ends (specsheet generated 2026-12-28; −37 % at 5 V): 43 µF at the worst, 60 at the most, where TI asks 40 to 80 (SLVSFP4B p.25). Behind U112 stand C157 and C158, 22 µF 10 V.
 - **What it costs:** 45 mΩ at the most, so +5V0's lowest is 4.80 V instead of 4.85; 53 mW in U112.
-- **After a cut-off** U103, U109, U104, U111 and U1001 are replaced, or the board is. It doesn't go back into use because "it starts again".
+- **After a cut-off by a failed U103,** U103, U109, U104, U111, U1001, U1002, U112 and D107 are replaced, or the board is; the ambient board is checked. It doesn't go back into use because "it starts again".
 - **No second type** is known for U112 (the ...4A restarts by itself; see U110) or for the 25 V capacitor from the sheets held here. Stock not read: XH-174.
 
 ### Capacitors that may not crack
@@ -883,6 +887,7 @@ C1006 (AMB_5V) and `air`'s C101 are soft-ended too, though a switch's 150 mA sta
 | Places | Part | Read | Left, worst of tolerance, temperature and voltage |
 |---|---|---|---|
 | C149, C150, C505, C506 | KEMET C0603X104K5RACTU, 100 nF 50 V X7R 0603 | C1013, 2025-11-03, and its curve | 65 nF at 16.8 V |
+| C159, U112's timer, on no supply | KEMET C0603X473K5RACTU, 47 nF 50 V X7R 0603 | C1013, 2025-11-03, table 1A | 42 nF by its tolerance, at 2.6 V |
 | C145, C151, C1001, `air` C101 | Murata GCJ188R71E105KA01D, 1 µF 25 V X7R 0603 | its sheet, read for another board of the lab | 0.76 µF before voltage; at 5 V UNVERIFIED |
 | C107, C108 | KYOCERA AVX 12105C106K4Z2A, 10 µF 50 V X7R 1210 | sheet of 2025-08-12, with its curve (−31 % at 16.8 V) | 5.3 µF each |
 | C1006, C157, C158 | KEMET C1210X226K8RACTU, 22 µF 10 V X7R 1210 | sheet and curve (−21 % at 5 V) | 13.3 µF each |
@@ -1915,6 +1920,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | 12105C106K4Z2A | KYOCERA AVX | No | Active, 16,789 (2026-12-27) |
 | C0603C225K8RACTU | KEMET | No | Active, 30,614 (2026-12-27) |
 | C0603X104K5RACTU | KEMET | No | Active, 503,551 (2026-12-27) |
+| C0603X473K5RACTU | KEMET | No | new 2026-12-28, stock not read |
 | C0805C226M8PACTU | KEMET | No | Active, 1,237 (2026-12-27) |
 | C0805X106K8RACTU | KEMET | No | Active, 14,662 (2026-12-27) |
 | C1210X226K3RACTU | KEMET | No | new 2026-12-28, stock not read |
@@ -1952,7 +1958,8 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | ERA-3AEB1022V | Panasonic Electronic Components | No | Active, no stock figure |
 | ERA-3AEB1472V | Panasonic Electronic Components | No | Active, 9,322 |
 | ERA-3AEB151V | Panasonic Electronic Components | No | Active, 39,601 |
-| ERA-3AEB3742V | Panasonic Electronic Components | No | new 2026-12-28, stock not read |
+| ERA-3AEB1132V | Panasonic Electronic Components | No | new 2026-12-28, stock not read |
+| ERA-3AEB433V | Panasonic Electronic Components | No | new 2026-12-28, stock not read |
 | ERA-3AEB202V | Panasonic Electronic Components | No | Active, 382,999, read 2026-12-26 |
 | ERA-3AEB1153V | Panasonic Electronic Components | No | Active, 32,537 (2026-12-27) |
 | ESD2CANFD24DBZRQ1 | Texas Instruments | No | Active, 49,178 (2026-12-27) |

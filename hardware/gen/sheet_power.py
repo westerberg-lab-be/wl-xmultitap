@@ -237,8 +237,8 @@ def build(s: Sheet) -> None:
     s.two("D_Schottky", "STPS30L30DJF", SWITCHED, "GND", "wl-xmultitap:D_PowerFLAT_5x6", "D", {"MPN": "STPS30L30DJF-TR"})  # K, A
     # The cut-off (branch hub-cutoff, 2026-12-28), last so no earlier reference moves. U103 with its upper switch shorted, or R105 open, puts
     # the pack's voltage on its output, and no fuse opens below about 1 A. A second TPS259474L (SLVSFC9C) between that and all of +5V0:
-    # - OVLO (2): over 5.51 to 5.72 V it opens, 1.2 us typical (p.9, p.11), and stays open while more than 5.02 to 5.21 V stand there. This isn't
-    #   latched: it starts again when the voltage falls, so a hub that was cut off goes to repair (docs/bring-up.md, "Battery rules").
+    # - OVLO (2): over 5.68 to 5.89 V it opens, 1.2 us typical (p.9, p.11), and closes again under 5.16 to 5.37 V: always over what a sound U103
+    #   holds, 5.12 V, so a mistaken cut ends by itself. This isn't latched, so a hub that was cut off goes to repair (docs/bring-up.md, "Battery rules").
     # - ILM (9): 750 ohm, 3.96 to 4.84 A (p.9), and at once over twice that (typical).
     # - dVdt (7): 1 nF, about 2 V/ms, so U103 starts into its own capacitors first.
     # Its peak behind it: docs/hardware/parts.md, "The 5 V cut-off". PG (3) goes nowhere: when it speaks, the MCU is dead.
@@ -249,12 +249,13 @@ def build(s: Sheet) -> None:
     s.c("100n", RAW, "GND", props=SOFT["100n", "0603"])
     s.c(COUT, "+5V0", "GND", C1210, SOFT[COUT, "1210"])
     s.c(COUT, "+5V0", "GND", C1210, SOFT[COUT, "1210"])
-    s.r("37.4k", RAW, "P5V0_OVLO", props={"Tolerance": "0.1%"})
-    s.r("10.2k", "P5V0_OVLO", "GND", props={"Tolerance": "0.1%"})
+    s.r("43k", RAW, "P5V0_OVLO", props={"Tolerance": "0.1%"})
+    s.r("11.3k", "P5V0_OVLO", "GND", props={"Tolerance": "0.1%"})
     s.r("22k", RAW, "P5V0_UVLO")  # on at 3.84 V, off at 3.49 V, as U110; 5.3 V at the pin with a pack behind a dead U103, of 6.5
     s.r("10k", "P5V0_UVLO", "GND")
     s.r("750", "P5V0_ILIM", "GND")
-    s.c("10n", "P5V0_ITIMER", "GND")  # 8.4 ms over the limit, 4.6 at the least, as U110
+    # 21 to 75 ms over the limit (p.10, p.30), 39 typical: longer than U110's 16, so an overload of the +-14 V opens U110 and leaves the hub on
+    s.c("47n", "P5V0_ITIMER", "GND", props=SOFT["47n", "0603"])
     s.c("1n", "P5V0_DVDT", "GND")
     # When U112 opens, L101 still carries up to 31 A: without a clamp P5V0_OUT rings to 31 V (hardware/gen/cutoff.py), over the 28 its IN
     # bears (SLVSFC9C p.7) and the 25 of the capacitors. SMCJ17A: 17 V stand-off, over a full pack, so it is off again afterwards; 18.9 to

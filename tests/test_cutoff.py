@@ -23,9 +23,11 @@ def test_nothing_but_the_converters_own_parts_stands_before_the_cut_off():
 
 
 def test_the_thresholds_leave_the_supply_room():
-    """OVLO 1.183 to 1.223 V rising (SLVSFC9C p.9), 37.4k over 10.2k, 0.1 % each: over the converter's highest at rest and at a load let go."""
-    ends = [v * (1 + 37.4 * (1 + s * 1e-3) / (10.2 * (1 - s * 1e-3))) for v, s in ((1.183, -1), (1.223, 1))]
-    assert np.allclose(ends, c.CORNERS["vov"], atol=0.02)
+    """OVLO 1.183 to 1.223 V rising (SLVSFC9C p.9), 43k over 11.3k, 0.1 % each: over the converter's highest at rest and at a load let go."""
+    ends = [v * (1 + 43 * (1 + s * 1e-3) / (11.3 * (1 - s * 1e-3))) for v, s in ((1.183, -1), (1.223, 1))]
+    assert np.allclose(ends, c.CORNERS["vov"], atol=0.01) and cs.VOV == c.CORNERS["vov"]
+    back = [v * (1 + 43 * (1 + s * 1e-3) / (11.3 * (1 - s * 1e-3))) for v, s in ((1.076, -1), (1.116, 1))]
+    assert np.allclose(back, cs.VBACK, atol=0.01) and back[0] > c.V5[1]  # a sound converter lets it close again
     both = 4 * 22e-6 * 0.625 * 0.765 + 2 * c.CNEAR * 0.765
     assert c.release(1.5e-6, 5.1, both) < ends[0] - 0.15
     assert abs(c.release(0.7e-6, 2.7, 45e-6, 3.3, 2.2e-6, 0.3) - 3.3 - 0.08) < 0.01  # TI's own picture, SLVSFP4B figure 8-16
@@ -50,7 +52,7 @@ def test_a_cut_off_that_never_opens_is_seen():
 
 def test_the_supply_comes_up_at_the_first_try():
     """The corner with the highest peak, and the same with the cut forced lower: the model can say no."""
-    hard = dict(vset=5.119, kp=15.0, ti=120e-6, lag=1.5e-6, wind=1.0, l=1.76e-6, top=3.7, raw=43e-6, far=24e-6, tss=0.7e-3, base=0.1, pack=12.6)
+    hard = dict(vset=5.119, kp=15.0, ti=120e-6, lag=1.5e-6, wind=1.0, l=1.76e-6, top=3.7, raw=43e-6, far=24e-6, tss=0.7e-3, base=0.1, pack=12.6, rise=3.9e3)
     p = {k: np.array([v]) for k, v in hard.items()}
     r = cs.run(p)
     assert r["up"][0] and not r["cuts"][0] and 5.2 < r["later"][0] < 5.35

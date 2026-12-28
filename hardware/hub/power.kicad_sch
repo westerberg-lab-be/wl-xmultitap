@@ -12157,7 +12157,7 @@
 			(at 454.152 520.7 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "37.4k"
+		(property "Value" "43k"
 			(at 454.152 523.24 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -12169,7 +12169,7 @@
 			(at 452.12 520.7 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ERA-3AEB3742V"
+		(property "MPN" "ERA-3AEB433V"
 			(at 452.12 520.7 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -12224,7 +12224,7 @@
 			(at 510.032 520.7 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "10.2k"
+		(property "Value" "11.3k"
 			(at 510.032 523.24 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -12236,7 +12236,7 @@
 			(at 508.0 520.7 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "ERA-3AEB1022V"
+		(property "MPN" "ERA-3AEB1132V"
 			(at 508.0 520.7 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -12480,7 +12480,7 @@
 			(at 29.972 553.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "10n"
+		(property "Value" "47n"
 			(at 29.972 556.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -12492,11 +12492,15 @@
 			(at 27.94 553.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H103KA37D"
+		(property "MPN" "C0603X473K5RACTU"
 			(at 27.94 553.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
+			(at 27.94 553.72 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "KEMET"
 			(at 27.94 553.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

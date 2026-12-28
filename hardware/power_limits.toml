@@ -73,7 +73,7 @@ loads = [{ pins = ["U112.5"], gnd = [], ma = 1078.0, need = 4.5, why = "the 5 V 
 [hub.rail."+5V0"]       # behind the cut-off
 source = ["U112.6"]
 v = 4.798               # 4.852 less 0.045 ohm x 1078 mA (SLVSFC9C p.9) and 5 mV of copper before it
-limit_ma = 4840         # U112's greatest limit with 750 ohm (SLVSFC9C p.9): over it, 16 ms at most, then it latches off
+limit_ma = 4840         # U112's greatest limit with 750 ohm (SLVSFC9C p.9): over it, 75 ms at most, then it latches off
 loads = [
   { pins = ["U109.1", "U109.3"], gnd = [], ma = 157.5, need = 3.675, why = "TLV70233, 3.3 V and 375 mV: all of +3V3 and its own 2 mA; its return is +3V3's loads'", from = "+3V3" },
   { pins = ["R506.1"], gnd = ["Q501.2"], ma = 85.5, need = 4.70, why = "edge light 1: 60 mA at least through 43.4 ohm at 2.09 V (parts.md)" },
@@ -185,12 +185,12 @@ source = ["R927.2"]
 loads = [{ pins = ["J901.6"], gnd = [], ma = 31.0, why = "the lever's cable, shorted" }]
 [hub.rail.AMB_5V]
 source = ["U1001.6"]
-v = 4.745               # +5V0's lowest less 0.135 ohm x 150 mA and the hub's copper
-loads = [{ pins = ["R1009.1"], gnd = [], ma = 150.0, need = 4.5, why = "the cable, at the switch's greatest limit", from = "AMB_5V_OUT" }]
+v = 4.759               # +5V0's lowest less 0.135 ohm x 110 mA and 24 mV of the hub's copper
+loads = [{ pins = ["R1009.1"], gnd = [], ma = 110.0, need = 4.5, why = "the cable, at amb's own 110 mA (parts.md, its cable budget)", from = "AMB_5V_OUT" }]
 [hub.rail.AMB_5V_OUT]   # behind 2.2 ohm since 2026-12-28
 source = ["R1009.2"]
-v = 4.412               # 4.745 V less 150 mA through 2.222 ohm: under the 4.5 V this file asked at the socket until then. It is what it is
-loads = [{ pins = ["J1001.7"], gnd = [], ma = 150.0, need = 4.40, why = "the cable, at the switch's greatest limit; what amb needs with the cable below: 3.55 V, 0.35 V of its Schottky, 0.5 V of cable (ARITH). That is the cable's loss at 110 mA, while this row counts 150: at 150 mA amb would get about 3.39 V, not 3.55, which happens only with the switch at its greatest limit" }]
+v = 4.514               # 4.759 V less 110 mA through 2.222 ohm. One current on both sides since 2026-12-28: before, 150 mA here stood against a need counted at 110
+loads = [{ pins = ["J1001.7"], gnd = [], ma = 110.0, need = 4.40, why = "amb at its own 110 mA: 3.55 V, 0.35 V of its Schottky, 0.5 V of cable (ARITH). With the switch at its greatest limit, 150 mA, amb would get about 3.38 V, not 3.55" }]
 [hub.rail."+1V1"]
 source = ["L201.1"]
 loads = [{ pins = ["U201.6", "U201.23", "U201.39"], gnd = [], ma = 130.0, why = "RP2354A's core: 50 mA at 3.3 V through its own converter (ARITH), UNVERIFIED" }]
