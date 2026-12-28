@@ -12,6 +12,7 @@ F.Cu and B.Cu, a solid AGND plane on In1.Cu, +5V_A on In2.Cu. No +5V_A plane lie
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -43,6 +44,7 @@ LEADS = {
     "PROBE_PM": (*_PROBE, "PROBE_PA", "PROBE_NA"), "PROBE_NM": (*_PROBE, "PROBE_PA", "PROBE_NA"),
 }
 PROBE_CUT = (72.0, 23.0)  # no +5V_A plane under the probe's leads: left of this x, above this y
+PLACES = HERE / "addon_places.json"  # part -> [x, y, rotation], mm
 LANE = 1.8  # mm kept free beside the converters' control pins
 LEAD_GAP = 3.0  # the design, section 7
 SHIELD_GAP = 0.5  # the probe's shield to AGND: a bridge there hides, and takes its 200 kohm away
@@ -161,102 +163,8 @@ def plan(comps):
     def beside(ref, targets, radius=6.0):
         with_strain(ref, lambda: p.place_near(ref, [[(pad_of(ref, net), at) for net, at in targets]], everywhere, radius=radius))
 
-    strained = [p._cells(b) for b in strain(comps, p)]
-
-    def with_strain(ref, place):
-        """Place a supply's capacitor with the strained places shut to it."""
-        mine = supply_cap(comps[ref])
-        for r0, c0, r1, c1 in strained if mine else ():
-            p.occ[r0:r1, c0:c1] += 1
-        place()
-        for r0, c0, r1, c1 in strained if mine else ():
-            p.occ[r0:r1, c0:c1] -= 1
-
-    def cap_at(ic, net, *values):
-        """The lowest-numbered free capacitors of these values on `net`, at the chip's own pin of it."""
-        p.relax(ic, 0.25, -1)
-        for v in values:
-            cap = min((r for r in left() if r[0] == "C" and comps[r].value == v and set(comps[r].pads.values()) == {net, "AGND"}), key=g._refkey)
-            beside(cap, [(net, pin(ic, pad_of(ic, net)))], 5.0)
-        p.relax(ic, 0.25, 1)
-
-    # The two resistors in the ribbon's supply wires, beside the header, away from the converters.
-    for rail, hub, y in (("+3V3", "HUB_3V3", 19.8), ("+5V_A", "HUB_5V", 23.4)):
-        p.fix(_by(comps, p, "R", hub, rail), 184.6, y, 0)
-    # The converters first: their own capacitors, then the last RC of every input at its pin.
-    ref_net = {ic: comps[ic].pads["18"] for ic in ("U104", "U105")}
-    for ic, net in ref_net.items():
-        cap_at(ic, net, "100n", "10u")
-        cap_at(ic, "+5V_A", "100n")
-        cap_at(ic, "ADC_VBD", "100n", "1u")
-        if ic == "U105":  # VBD's switch, at the capacitors of the converter beside it
-            sw = next(r for r in left() if comps[r].value == "TPS22943" and "ADC_VBD" in comps[r].pads.values())
-            vbd = [pin(q, pad_of(q, "ADC_VBD")) for q in p.at if q[0] == "C" and "ADC_VBD" in comps[q].pads.values() and p.at[q][1] > 27]
-            p.place_near(sw, [[(pad_of(sw, "ADC_VBD"), at)] for at in vbd], everywhere, radius=8.0)
-            cap_at(sw, "+3V3", "1u")
-        # Its reference stands at that 10 uF, before the supply's bulkier capacitor takes the room.
-        ref = next(r for r in left() if comps[r].value == "REF3440T" and net in comps[r].pads.values())
-        big = next(q for q in p.at if q[0] == "C" and comps[q].value == "10u" and net in comps[q].pads.values())
-        p.place_near(ref, [[(pad_of(ref, net), pin(big, pad_of(big, net)))]], everywhere, radius=14.0)
-        cap_at(ref, "+5V_A", "100n")
-        cap_at(ref, net, "100n")
-        cap_at(ic, "+5V_A", "10u")
-    for ic in ref_net:  # a lane for the control lines before the filters close in
-        x0, y0, _, y1 = p._box_of(ic)
-        p.block((x0 - LANE, y0, x0, y1))
-    for ic in ref_net:
-        for num, net in sorted(comps[ic].pads.items(), key=lambda kv: int(kv[0])):
-            if not net.endswith("_F"):
-                continue
-            for kind in "CR":
-                ref = next(r for r in left() if r[0] == kind and net in comps[r].pads.values())
-                beside(ref, [(net, pin(ic, num))], 9.0)
-    for ic in ("U109", "U110", "U111", "U112", "U113", "U114", "U117", "U118", "U119"):
-        cap_at(ic, "+5V_A", "100n")
-        if comps[ic].value == "INA188":
-            rg = next(r for r in left() if r[0] == "R" and any(n.endswith("_RGA") for n in comps[r].pads.values())
-                      and comps[ic].pads["1"] in comps[r].pads.values())
-            beside(rg, [(comps[ic].pads["1"], pin(ic, "1")), (comps[ic].pads["8"], pin(ic, "8"))])
-    # The two sensor switches, each with its input capacitor at its pin.
-    for net, rail, region in (("SENS_SW", "+5V_A", (76.0, 11.0, 96.0, 30.0)), ("CELL_3V3", "+3V3", (134.0, 24.0, 142.0, 34.5))):
-        ic = next(r for r in left() if comps[r].value.startswith("TPS2294") and net in comps[r].pads.values())
-        p.place_free({ic: region})
-        cap_at(ic, rail, "1u")
-        if net == "SENS_SW":
-            cap_at(ic, net, "1u")
-            beside(_by(comps, p, "R", "SENS_SW", "SENS_5V"), [(net, pin(ic, "1"))], 9.0)
-    # The cells' regulator beside their switch, the watcher by the converters, each with its own capacitors.
-    for start, region, caps in (("LP5907", (130.0, 24.0, 146.0, 42.0), (("CELL_3V3", "1u", "1u"), ("CELL_2V5", "1u", "1u"))),
-                                ("TPS3839", (168.0, 32.6, 187.0, 43.0), (("+5V_A", "100n"),))):
-        ic = next(r for r in left() if comps[r].value.startswith(start))
-        p.place_free({ic: region})
-        for net, *values in caps:
-            cap_at(ic, net, *values)
-    r = _by(comps, p, "R", "CELL_2V5", "CELL_EXC")
-    beside(r, [("CELL_2V5", pin(next(u for u in p.at if comps[u].value == "LP5907MFX-2.5"), "5"))], 8.0)
-    # The way back between the grounds stands at the hub header's own ground pins.
-    for ref in [r for r in left() if set(comps[r].pads.values()) == {"AGND", "GND"} and r[0] in "CD"]:
-        num = next(n for n, m in comps[ref].pads.items() if m == "GND")
-        p.place_near(ref, [[(num, pin("J101", "2" if ref[0] == "C" else "4"))]], everywhere, radius=12.0)
-    # Each socket's suppressor at its header; the probe's shield has the narrow place between the headers.
-    p.fix(next(r for r in left() if r[0] == "D" and set(comps[r].pads.values()) == {"PROBE_SH", "AGND"}), 60.0, 9.9, 0)
-    for d in sorted((r for r in left() if comps[r].value == "ESD2CANFD24"), key=g._refkey):
-        nets = [comps[d].pads["1"], comps[d].pads["2"]]
-        j = next(j for j in HEADERS if set(nets) <= set(comps[j].pads.values()))
-        beside(d, [(n, pin(j, pad_of(j, n))) for n in nets], 9.0)
-    clip_ladder(comps, p)
-    probe_ladder(comps, p)
-    watch = next(r for r in left() if comps[r].value == "TLV3012")
-    p.place_free({watch: (2.0, 28.0, 36.0, 43.0)})
-    cap_at(watch, "+3V3", "100n")
-    regions = {}
-    for ref in left():
-        nets = " ".join(sorted(set(comps[ref].pads.values()) - {"AGND", "GND", "+5V_A", "+3V3"}))
-        hit = next((r for pat, r in STRIPS if any(re.search(pat, n) for n in nets.split())), (140.0, 9.5, 187.0, 47.0))
-        regions[ref] = hit
-    for ref in sorted((r for r in regions if supply_cap(comps[r])), key=g._refkey):
-        with_strain(ref, lambda r=ref: p.place_free({r: regions.pop(r)}))
-    p.place_free(regions)
+    # Every part where the wired board has it, so that a change of a few parts moves no other (PLACES); a new part gets its place there.
+    p.keep({r: at for r, at in json.loads(PLACES.read_text()).items() if r in comps})
     assert not set(comps) - set(p.at)
     p.at.update({r: (x, y, 0) for r, (x, y) in {**HOLES, **FIDS}.items()})
     e = board_rules.EDGE

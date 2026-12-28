@@ -16,6 +16,7 @@ from __future__ import annotations
 from addon_lib import LIB
 from hub_common import Sheet
 from sheet_panel import HEADER
+from sheet_power import LDO_FP
 
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 SOT23 = "Package_TO_SOT_SMD:SOT-23"
@@ -218,12 +219,15 @@ def build(s: Sheet) -> None:
     # --- The chair's cells: a switch that retries, 2.5 V, four amplifiers.
     b.u("TPS22941", {"5": "+3V3", "4": "AGND", "2": "AGND", "1": "CELL_3V3", "3": None}, "Package_TO_SOT_SMD:SOT-353_SC-70-5", "TPS22941DCKR", TI)
     b.c("1u", "+3V3", "AGND")  # at each switch's input (SLVS832D 9.1.4)
-    # Two on each side of the regulator: it needs 0.7 uF whatever the temperature and voltage (SNVS798, 5.6), and one of 1 uF
-    # may keep less (0.77 before the voltage takes its part).
+    # Three on each side of the regulator, one of each at the end of this file: it wants 2.2 uF (SBVS121E p.5), and the switch before it
+    # bears 10 uF at most.
     b.c("1u", "CELL_3V3", "AGND")
     b.c("1u", "CELL_3V3", "AGND")
-    b.u("LP5907MFX-2.5", {"1": "CELL_3V3", "2": "AGND", "3": "CELL_3V3", "4": None, "5": "CELL_2V5"}, "Package_TO_SOT_SMD:SOT-23-5",
-        "LP5907MFX-2.5/NOPB", TI, lib="Regulator_Linear")
+    # It bears 36 V (SBVS121E p.5), so that the cells stay at 2.5 V when a failed converter in the hub puts the pack's 16.8 V on +3V3:
+    # the animal sits on them (the design, section 0). 1.194 V x (1 + 11k/10k) = 2.51 V (Equation 2); its divider, the capacitors
+    # of its reference and its feedback, and a third 1 uF on each side stand at the end of this file.
+    b.u("TPS7A4901", {"8": "CELL_3V3", "5": "CELL_3V3", "6": "CELL_NR", "3": None, "7": None, "1": "CELL_2V5", "2": "CELL_FB", "4": "AGND",
+                      "9": "AGND"}, LDO_FP, "TPS7A4901DGNR", TI, lib="wl-xmultitap")
     b.c("1u", "CELL_2V5", "AGND")
     b.c("1u", "CELL_2V5", "AGND")
     b.r("4.99", "CELL_RTN", "AGND")
@@ -330,6 +334,13 @@ def build(s: Sheet) -> None:
     # its 3.3 V to -3.0 V, where its chips bear -0.3. With 1 ohm both stay at 0 V or more, to 1 uH (ARITH). A 1206, for the pulse: 5 A, some 20 us.
     b.r("1", "HUB_5V", "+5V_A", size="1206")
     b.r("1", "HUB_3V3", "+3V3", size="1206")
+    # The rest of the cells' regulator, last so that every other part keeps its number.
+    b.c("1u", "CELL_3V3", "AGND")
+    b.c("1u", "CELL_2V5", "AGND")
+    b.c("10n", "CELL_NR", "AGND")
+    b.c("10n", "CELL_2V5", "CELL_FB")
+    b.r("11k", "CELL_2V5", "CELL_FB")
+    b.r("10k", "CELL_FB", "AGND")
     s.newline()
     for net in ("+5V_A", "ADC_VBD", "VREF1", "VREF2", "V2R0", "V1R0", "SENS_5V", "CELL_3V3", "CELL_2V5", "CLIPA_REF", "+3V3",
                 "A5_GOOD", "SENS_I_M", "CELL_I_M", "ADC_CONVST", "ADC_SCLK", "ADC_MOSI", "ADC_CS", "ADC_SDO", "AGND"):
