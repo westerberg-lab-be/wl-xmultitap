@@ -189,13 +189,13 @@ NOT_BOUGHT = ("TP", "NT", "H")
 # A maker's part number: letters, digits and - / . , and at most one space before a last block (C&K's
 # "KMR211NG LFS" is written so by its maker and by DigiKey). A note ("(UNVERIFIED ...)", "; a harness
 # ...") cannot pass.
-MPN_FORM = re.compile(r"[A-Z0-9][A-Za-z0-9\-/.]*(?: [A-Z0-9]+)?")
+MPN_FORM = re.compile(r"[A-Z0-9][A-Za-z0-9\-/._]*(?: [A-Z0-9]+)?")
 # The maker of each part number, by its prefix, as each maker's own data sheet or DigiKey's record of the
 # part names it (read 2026-12-20 and 2026-12-21). The first prefix that matches wins.
 MAKERS = (
     ("GCM", "Murata Electronics"), ("GRM", "Murata Electronics"), ("ZRB", "Murata Electronics"),
     ("LQM", "Murata Electronics"), ("GCJ", "Murata Electronics"), ("C0603C", "KEMET"), ("C0603X", "KEMET"), ("C0805C", "KEMET"),
-    ("C0805X", "KEMET"), ("C1210X", "KEMET"), ("CGA2B3", "TDK Corporation"), ("12105C", "KYOCERA AVX"), ("KAM05", "KYOCERA AVX"), ("RC0", "YAGEO"),
+    ("C0805X", "KEMET"), ("C1210X", "KEMET"), ("CGA2B3", "TDK Corporation"), ("12105C", "KYOCERA AVX"), ("KAM05", "KYOCERA AVX"), ("RC0", "YAGEO"), ("CRCW1206", "Vishay Dale"),
     ("RC2010", "YAGEO"), ("RC1206", "YAGEO"), ("ERA-", "Panasonic Electronic Components"),
     ("EEE-", "Panasonic Electronic Components"), ("EEU-", "Panasonic Electronic Components"),
     ("ECE-", "Panasonic Electronic Components"), ("HRG3216", "Susumu"),
@@ -207,7 +207,7 @@ MAKERS = (
     ("B82462", "TDK Electronics"), ("DFLS160", "Diodes Incorporated"), ("MBR0520", "onsemi"),
     ("SMBJ12A-E3", "Vishay General Semiconductor"), ("1N4148W-E3", "Vishay General Semiconductor"),
     ("BAT54S-E3", "Vishay General Semiconductor"), ("1N4004GP", "Vishay General Semiconductor"),
-    ("IRLML0030", "Infineon Technologies"), ("MCP4728", "Microchip Technology"), ("NC3FAAH2", "Neutrik"),
+    ("IRLML0030", "Infineon Technologies"), ("SQ2318", "Vishay Siliconix"), ("MCP4728", "Microchip Technology"), ("NC3FAAH2", "Neutrik"),
     ("PCA9615", "NXP Semiconductors"), ("RP2354A", "Raspberry Pi"), ("SC1631", "Raspberry Pi"), ("SRP3212A", "Bourns"),
     ("USBLC6", "STMicroelectronics"), ("STPS30L30", "STMicroelectronics"), ("B4B-XH", "JST"), ("SM03B-SRSS", "JST"), ("BM09B-GHS", "JST"),
     ("SM02B-GHS", "JST"), ("SM03B-GHS", "JST"), ("SM04B-GHS", "JST"), ("SM04B-SRSS", "JST"),
@@ -251,7 +251,12 @@ _PRECISE = {("2k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB202V",  # RC0603F
             # stock on 2026-12-21. A pin driven to -15 V puts 0.52 W in each (ARITH);
             # review 3's 1/4 W RG3216P took that leg's 1.04 W only for its 5 s overload rating.
             ("340", "Resistor_SMD:R_1206_3216Metric"): "HRG3216P-3400-B-T1"}
-_OTHER_R = {("43", "Resistor_SMD:R_2010_5025Metric"): "RC2010FK-0743RL",
+# In series with a supply that leaves the board (2026-12-28; docs/hardware/parts.md, "A supply lead shorted dead"): Vishay CRCW-HP e3,
+# thick film, 1 %, 0.75 W at 70 C, its 1206 bears about 350 W for 10 us (document 20043, 17 March 2026).
+_OTHER_R = {("1", "Resistor_SMD:R_1206_3216Metric"): "CRCW12061R00FKEAHP",
+            ("2.2", "Resistor_SMD:R_1206_3216Metric"): "CRCW12062R20FKEAHP",
+            ("3.3", "Resistor_SMD:R_1206_3216Metric"): "CRCW12063R30FKEAHP",
+            ("43", "Resistor_SMD:R_2010_5025Metric"): "RC2010FK-0743RL",
             # the booth's two (design 5.6): the lever's supply resistor, 0.37 W with its cable shorted (ARITH) of
             # the 2010's 0.75; the button's pull-up, 0.15 W at -15 V of the 1206's 0.25
             ("390", "Resistor_SMD:R_2010_5025Metric"): "RC2010FK-07390RL",

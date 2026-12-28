@@ -11,10 +11,11 @@
     "0.1"
   ],
   "routed_first": [],
-  "placed_sha256": "2649946ccbbb637e43251149022bf4efa9b3f23976af9a014d4e45307f4d7edf",
+  "placed_sha256": "6b448f2a2aba72436cca001ee1ae1e91f7272dd02e9d9617746db938404f602d",
   "zones_filled_by": "kicad-cli pcb drc --refill-zones --save-board",
   "reworked_from": [
     "112e87e41412de730794a4245c5e26c28be4d91ab61df307f75e3945b4e26b7f",
-    "dcaf877cd512f0f1f143ac0dc3f082d8c9e512e786199521103b3b1a9f5f2ea3"
+    "dcaf877cd512f0f1f143ac0dc3f082d8c9e512e786199521103b3b1a9f5f2ea3",
+    "2649946ccbbb637e43251149022bf4efa9b3f23976af9a014d4e45307f4d7edf"
   ]
 }

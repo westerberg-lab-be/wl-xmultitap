@@ -10,7 +10,7 @@ numbers or footprint do not match the data sheet as read:
   copied kicad_sch.py's flattener cannot read past (it counts parentheses inside quotes);
 - AFBR-1624Z, AFBR-2624Z: the library's (Fiber_Optic) names the housing pins "HP" and has no
   footprint; these carry the data sheet's names and KiCad's AFBR-16xxZ footprint;
-- IRLML0030: the library's derives from Q_NMOS_GSD in a way the copied kicad_sch.py cannot flatten,
+- IRLML0030, SQ2318CES: the library's derives from Q_NMOS_GSD in a way the copied kicad_sch.py cannot flatten,
   and Device:Q_NMOS numbers its pins "D", "G", "S", which match no SOT-23 pad.
 - (Task 13) OPA2197, INA181, THAT 1512: the library's name their pins "+", "-", "~" or "", or type
   the 1512's Ref pin, an input, as an output; these carry the data sheets' names and types. One
@@ -194,6 +194,14 @@ IRLML0030 = Part(
     right=(_n("3", "D", PAS), _n("2", "S", PAS)),
 )
 
+# --- Vishay SQ2318CES, document 62470, S22-1013 Rev. A (12-Dec-2022) p.1: G 1, S 2, D 3 (SOT-23).
+SQ2318CES = Part(
+    "SQ2318CES", "Q", "Package_TO_SOT_SMD:SOT-23", "N-channel MOSFET 40 V 7 A, VGS +-20 V, avalanche-rated, SOT-23",
+    "Vishay 62470 Rev. A p.1",
+    left=(_n("1", "G", IN),),
+    right=(_n("3", "D", PAS), _n("2", "S", PAS)),
+)
+
 # --- TI OPA2197, SBOS737C (January 2016, revised March 2018), D (SOIC-8), "Pin Functions: OPA2197 and
 # OPA4197" p.4. One unit: both amplifiers and the supplies.
 OPA2197 = Part(
@@ -292,7 +300,7 @@ HDC3120 = Part(
     right=(_n("1", "RH", OUT), _n("4", "TEMP", OUT), None, _n("8", "GND", PI), _n("9", "EP", PAS)),
 )
 
-PARTS = (ADS8588S, TPS65131, TPS7A4901, TPS7A3001, TLV3502, TLV9024, AFBR_1624Z, AFBR_2624Z, HFBR_1414TZ, HFBR_2412TZ, IRLML0030,
+PARTS = (ADS8588S, TPS65131, TPS7A4901, TPS7A3001, TLV3502, TLV9024, AFBR_1624Z, AFBR_2624Z, HFBR_1414TZ, HFBR_2412TZ, IRLML0030, SQ2318CES,
          OPA2197, THAT1512, INA181, TPS2553, TPS259474L, TLV809E, LM74700DDF, ESD2CANFD24, OPT4001,
          TLA2024, HDC3120)
 

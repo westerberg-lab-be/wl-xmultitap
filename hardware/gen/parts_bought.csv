@@ -28,6 +28,9 @@ C0805X106K8RACTU,KEMET,"10 uF +-10 % 10V X7R 0805, soft-ended (flexible terminat
 C1210X226K8RACTU,KEMET,"22 uF +-10 % 10V X7R 1210, soft-ended (flexible termination); no substitution by an ordinary type",No
 CGA2B3X7R1H104K050BE,TDK Corporation,"0.1 uF +-10 % 50V X7R 0402, soft-ended (flexible termination); no substitution by an ordinary type",No
 CHS-01TB,Nidec Components,Dip Switch SPST 1 Position Surface Mount Slide (Standard) Actuator 100mA 6VDC,No
+CRCW12061R00FKEAHP,Vishay Dale,"1 ohm +-1 % 0.75 W 1206, thick film, pulse-proof",No
+CRCW12062R20FKEAHP,Vishay Dale,"2.2 ohm +-1 % 0.75 W 1206, thick film, pulse-proof",No
+CRCW12063R30FKEAHP,Vishay Dale,"3.3 ohm +-1 % 0.75 W 1206, thick film, pulse-proof",No
 DFLS160-7,Diodes Incorporated,Schottky diode 60 V 1 A PowerDI123,No
 ECE-A1AN471U,Panasonic Electronic Components,"470 uF +-20 % 10 V bipolar aluminum electrolytic, radial 10 x 16 mm, 5.0 mm pitch",No
 EEU-FR1E471,Panasonic Electronic Components,"470 uF +-20 % 25 V aluminum electrolytic, radial 10 mm, 5.0 mm pitch",No
@@ -130,6 +133,7 @@ SM03B-SRSS-TB,JST,"Connector Header Surface Mount, Right Angle 3 position 0.039"
 SM04B-GHS-TB,JST,"Connector Header Surface Mount, Right Angle 4 position 0.049"" (1.25mm)",No
 SM04B-SRSS-TB,JST,"Connector Header Surface Mount, Right Angle 4 position 0.039"" (1.00mm)",No
 SMBJ12A-E3/52,Vishay General Semiconductor,"TVS diode, unidirectional, 12 V standoff, 13.3 to 14.7 V breakdown, 600 W, SMB (DO-214AA)",No
+SQ2318CES-T1_GE3,Vishay Siliconix,"N-Channel 40 V 7 A MOSFET, avalanche-rated 13 A, SOT-23; no substitute without asking: the avalanche rating matters",No
 SRP3212A-2R2M,Bourns,2.2 uH Shielded Inductor 4 A 73mOhm Max 1210 Flat Wire,No
 STPS30L30DJF-TR,STMicroelectronics,"Schottky diode 30 V 30 A, PowerFLAT 5x6, one diode; 0.44 V at most at 15 A",No
 TLA2024IRUGR,Texas Instruments,"ADC 12-bit, 4 inputs, I2C, X2QFN-10 1.5 x 2 mm",No

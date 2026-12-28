@@ -1068,7 +1068,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
-	(global_label "+3V3"
+	(global_label "EXP_3V3"
 		(shape bidirectional)
 		(at 40.64 53.339999999999996 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -1078,7 +1078,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
-	(global_label "+5V_A"
+	(global_label "EXP_5V_A"
 		(shape bidirectional)
 		(at 27.940000000000005 55.879999999999995 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -1305,10 +1305,144 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
+	(symbol
+		(lib_id "Device:R")
+		(at 281.94 50.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "37b366e1-92f7-5325-9a19-9d818f9e47f8")
+		(property "Reference" "R602"
+			(at 283.972 50.8 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "1"
+			(at 283.972 53.339999999999996 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 281.94 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 281.94 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "CRCW12061R00FKEAHP"
+			(at 281.94 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Tolerance" "1%"
+			(at 281.94 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "Vishay Dale"
+			(at 281.94 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "34c27716-9d01-524c-9a40-7c1a6d67ac4d"))
+		(pin "2" (uuid "d00a0290-1866-553e-a5f9-961df0336876"))
+		(instances
+			(project "hub"
+				(path "/464ff346-7c81-5d5a-a79b-837d2370e7be/8a2bf8bd-d24e-5a87-921a-382bb693782c"
+					(reference "R602") (unit 1)
+				)
+			)
+		)
+	)
+	(global_label "+3V3"
+		(shape bidirectional)
+		(at 281.94 46.989999999999995 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "ae369148-493e-5056-92b4-0c69676b0c4b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 281.94 46.989999999999995 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(global_label "EXP_3V3"
+		(shape bidirectional)
+		(at 281.94 54.61 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "06b4c7c4-4a75-5156-b3b4-8990349b5f07")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 281.94 54.61 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 337.82 50.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a55fefd8-ed6e-5f4a-9d6e-d1b8a2bb5402")
+		(property "Reference" "R603"
+			(at 339.852 50.8 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "1"
+			(at 339.852 53.339999999999996 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 337.82 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 337.82 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "CRCW12061R00FKEAHP"
+			(at 337.82 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Tolerance" "1%"
+			(at 337.82 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "Vishay Dale"
+			(at 337.82 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "c8f9e8c4-1174-5f52-963f-6d85ee3b6708"))
+		(pin "2" (uuid "72f45e0c-463f-52f6-b982-a6302f3fd8e9"))
+		(instances
+			(project "hub"
+				(path "/464ff346-7c81-5d5a-a79b-837d2370e7be/8a2bf8bd-d24e-5a87-921a-382bb693782c"
+					(reference "R603") (unit 1)
+				)
+			)
+		)
+	)
+	(global_label "+5V_A"
+		(shape bidirectional)
+		(at 337.82 46.989999999999995 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "24811578-a933-55ca-ac00-6f9a1e7e3fa4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 337.82 46.989999999999995 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(global_label "EXP_5V_A"
+		(shape bidirectional)
+		(at 337.82 54.61 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "07e14a2e-0ae8-577c-9527-b01731204ffd")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 337.82 54.61 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
 	(text "Rear status LED: on the rear face only; its switch opens its return, so off is dark whatever the firmware does."
 		(at 25.4 81.28 0)
 		(effects (font (size 1.27 1.27)))
-		(uuid "34c27716-9d01-524c-9a40-7c1a6d67ac4d")
+		(uuid "97a8bc0f-c47c-5100-a513-73bf2d3c2e6a")
 	)
 	(embedded_fonts no)
 )

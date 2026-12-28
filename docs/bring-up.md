@@ -34,7 +34,12 @@ These hold from the first pack on, and in every session after.
 | Use only the chosen pack, **SWIT PB-M98S** (14.4 V V-mount, 98 Wh), or another V-mount pack measured at **16.8 V or less off its charger**. Never an NP-F, a 26 V or a 28.8 V pack. | The board's 5 V converter is made for 17 V and breaks at 18 V [sheet]. SWIT's page gives no full voltage: 16.8 V is what four lithium cells give, UNVERIFIED until step 3.0. |
 | **Nothing is plugged into a pack while it is in use: neither its D-tap nor its USB socket.** The same holds for the sockets on the plates. | A cable there ties the hub's ground to something else, and the hub must float. The pack's USB converter may also be heard by the microphones (step 4.6). |
 | Use only packs whose maker states over-discharge protection. | The hub stops at 11.05 V, and at the worst only at **10.64 V, 2.66 V a cell** [calc]. Some cells' data sheets allow 2.5 V; others ask 2.75 V or 3.0 V [sheet]. The chosen pack's own cut-off isn't published: UNVERIFIED (XH-010). The hub sees only the whole pack, so one weak cell can be lower. |
+| **With one pack in, the empty bay must show as empty. If it shows a battery, stop using the hub: a transistor is broken.** Check it at room temperature, on the computer: the pack in bay A alone, then in bay B alone. The hub must run on each. **Before first use, once a month, and always after a short on a battery lead.** | Each pack alone tests the *other* bay's transistor. Shorted through, it puts almost the same voltage as the real pack on the empty bay (sub-slots 6 to 8 show two packs); failed open, the hub doesn't run on its own bay. The hub itself has no display and gives no warning yet. |
+| **A new, full pack that reads absent: stop.** A fuse has opened; test the transistors before a new fuse goes in. | With both packs in, a broken transistor lets one pack charge the other through both fuses. |
+| **Nothing metal on an open plate.** | Behind a broken transistor its contacts stay live, up to 16.8 V. |
+| **Don't put in a pack that has run far below 12 V.** | A full pack beside it would charge it through a broken transistor, and a cell that low is a risk by itself. |
 | **A bay reads low with a full pack in it, or a battery lead or the box is warm to the hand: take both packs out, at once,** and don't put them back before the hub has been looked at. | A cracked capacitor on the board can turn into a heater of **up to 17 W on one battery, 35 W on both** [calc], and goes on until the battery is empty or taken out. The capacitors and the 1 A fuses make it unlikely; they can't rule a fire out. |
+| **The hub goes dark suddenly, though no pack was "critical", or the box is warm: take both packs out, at once.** Don't put them back before the hub has been looked at. | The board's 5 V converter (U103) may have failed. Then a pack's voltage, up to 16.8 V, can stand where 5 V belongs: the hub's chips die, perhaps those of the light and door board and of an add-on too. Below about 1 A no fuse opens, and **up to 17 W on one battery, 35 W on both** go on until the battery is empty or taken out [calc]. Nothing on this board ends it (XH-175). A pulled data fiber looks the same on the computer: check it after the packs are out. |
 | A pack says "low": have a charged pack ready. | "Critical" comes next. How long that takes is not measured yet (XH-162). |
 | **Change a pack as soon as it says "critical", while the other does not.** | The pack that stays in must carry the whole load alone. Near empty it falls so far that the hub stops and stays off. So "critical" comes at **13.60 V** already [calc]. |
 | **Only one pack in the hub: put the fresh pack in the empty bay before you take the old one out.** | Without any pack the hub stops at once. |
@@ -116,7 +121,8 @@ pins 2 and 3 minus, pin 4 bay B plus.
 - *Do:* the two booth cables and the harness, wire by wire, against both tables in parts.md ("The booth connector"). Pin numbers here and below are J901's; the first table gives
   each one's contact in its plug. Button's plug: J901's pins 1 to 3. Lever's: 4 and 6 to 9. With both cables plugged into the harness and the harness off J901: pin 3 to pin 8. Each microphone cable: pin 1 to the plug's shell. The harness (XH-079): pin 5 empty, two
   sleeved bundles, the lever's M12 contacts 5, 7 and 8 joined, 4 empty. The battery lead against J101's pins above (XH-022); **its plug must reach J101 and not J1001**, the ambient cable's 7-pole header of the same family: with force it might go in, and the pack would destroy the bus parts of both boards.
-  The ambient cable with both its leads, plug to plug, against the table in parts.md ("PCA9615"): pins 2 to 7 straight through, pin 1 empty at both ends.
+  The ambient cable with both its leads, plug to plug, against the table in parts.md ("PCA9615"): pins 2 to 7 straight through, pin 1 empty at both ends. **The hub's panel connector has sockets, `amb`'s has pins** (parts.md, "The booth connector").
+  **Each battery lead is under 1 m, its two wires twisted or side by side** (the case design, §7), and each 1 Ω resistor sits in a sleeve and can't touch a pack.
 - *Good:* 3 to 8 open, and pin 1 to shell open. Either join would tie two grounds together a second time
   (parts.md, "Grounding and the case"). Every harness wire goes to its own number.
 - *Then the booth's devices, still cold, both cables plugged into the harness, the harness off J901, meter on its housing* [calc, 1 % parts]:
@@ -135,6 +141,11 @@ pins 2 and 3 minus, pin 4 bay B plus.
 - *And look:* the button's two resistors sit **on the terminals of its normally closed contact**, not further down the cable. The button's three wires and the lever's five are in **two cables, each with its own jacket, shield and plug** (parts.md, "The two booth cables"). Neither plug goes into the other's
   socket: try it. One jacket for all eight: do not use the cable.
 - *If not:* rewire it before it meets the hub.
+
+**0.4 The five resistors that must not be 0 ohm, and one diode** (2026-12-28). *Do it with 0.2.*
+- *Do:* no power. Measure across each resistor itself, the leads' own ohms taken off (meter's relative key): on the hub **R602 and R603, R927 and R1009**; on `air` R101; and with the diode range D107 on `amb`.
+- *Good:* R602, R603 1.0 Ω; R927 3.3 Ω; R1009 2.2 Ω; `air` R101 10 Ω, each within 0.2 Ω [call]. The diode conducts one way only, 0.15 to 0.35 V (UNVERIFIED), its bar where the drawing has it.
+- *If not:* a 0 ohm link looks the same and works, until a cable is shorted: then a chip's supply swings 3 to 5 V below ground (parts.md, "A supply lead shorted dead"). Change it.
 
 ---
 
@@ -228,6 +239,7 @@ blank, and this stage tests the power before any chip is asked to work.**
 - *If not:* current into a supply: a diode part or its transistor (U101, Q101 or U102, Q102) is wrong. Off.
 
 **1.8 Leave it on for 30 minutes** at 16.8 V.
+- *Do also:* measure the 3.3 V regulator U109's top with a thermal camera or a small probe, and the room beside it; again in stage 5 with everything plugged in. *Expected:* under 95 °C in a closed case at 45 °C; with the later add-on board 106 °C is calculated against its 125.
 - *Good:* rails unchanged. No part too hot to touch (the length and the limit are the builder's call, UNVERIFIED).
   Note the warmest part with a thermal camera (XH-089).
 - *If not:* switch off and find why before the MCU runs.
@@ -387,26 +399,35 @@ Still on the bench supply, 16.8 V and 0.5 A.
 **Only when stage 1 passed whole and stage 2 has a working link.** Read the battery rules again.
 
 **3.0 Measure the first pack before it comes near a hub** (XH-168). *The board's order rests on this figure.*
-- *Do:* charge it full with its own charger. Take it off, wait a minute, and read its voltage at the V-mount contacts, then after an hour. Read which contact is plus.
-- *Good:* **16.8 V or less.** Write down the figure, the pack's number and the charger.
-- *If not:* over 16.9 V: do not use the pack, and say so before any board is ordered or powered from it. The other device that uses this pack measures the same, and its cut-off, its hours at 0.1 A and its ripple: compare.
+- *Need:* any good meter, 0.3 % or better. Its data sheet gives its greatest error: so many percent of the reading plus so many digits.
+- *Do:* charge it full with its own charger. Take it straight off, connect nothing, wait a minute, and read its voltage at the V-mount contacts. Read which contact is plus. **For each new kind of pack again.**
+- *Good:* **the reading plus the meter's greatest error at that reading is 16.9 V or less.** Write down the reading, the meter's type, the pack's number and the charger.
+
+  | A meter good to | Good up to a reading of |
+  |---|---|
+  | 0.05 % + 1 digit of 10 mV | 16.88 V |
+  | 0.3 % + 1 digit | 16.83 V |
+  | 0.5 % + 2 digits | 16.79 V: a pack at 16.8 V would just miss |
+- *If not:* try a better meter once. Still over: do not use the pack, and say so before any board is ordered or powered from it. The other device that uses this pack measures the same, and its cut-off, its hours at 0.1 A and its ripple: compare.
 
 **3.1 Check the battery cable** (XH-022, XH-073).
 - *Need:* the cable of the [case design](superpowers/specs/2026-12-20-hub-case-design.md) §7: in each plus lead, at the
   plate, a **1 A** fuse (Littelfuse 0287001.PXCN) and a **1 Ω** resistor.
 - *Do:* with no pack and no hub, measure each plus lead end to end, plus to minus, and bay to bay. Put a pack on each plate
   and read the voltage and its sign at the plug.
-- *Good:* 1.07 to 1.25 Ω (1 Ω ± 5 % and the cold fuse's 0.123 Ω, plus wire) [calc]. **Under 1.05 Ω, don't plug the cable in:** the resistor is what holds back a full pack's jolt; without it 85 A are calculated through a transistor that takes 21, and with the fuse bridged too, 23 V at the 5 V converter's 18 (`hardware/gen/hot_plug.py`). No path from plus to minus.
+- *And look:* **each lead under 1 m, its two wires twisted or side by side; and read the "1" on each fuse.** The meter can't tell a 3 A fuse from a 1 A one: with a resistor at +5 % it gives about 1.08 Ω, inside "good".
+- *Good:* 1.07 to 1.25 Ω (1 Ω ± 5 % and the cold fuse's 0.123 Ω, plus wire) [calc]. **Under 1.05 Ω, don't plug the cable in:** the resistor is what holds back a full pack's jolt; without it 85 A are calculated through a transistor that takes 28, and with the fuse bridged too, 23 V at the 5 V converter's 18 (`hardware/gen/hot_plug.py`). No path from plus to minus.
   The pack's plus on J101's pins 1 and 4. The plate's metal joined to neither pole.
-- *If not:* correct it. About 1.0 Ω: a 3 A fuse is in, take it out. The hub guards against a reversed pack [sheet: the diode part takes -65 V], but do not test that.
+- *If not:* correct it. The hub guards against a reversed pack [sheet: the diode part takes -65 V], but do not test that.
 
 **3.2 The first pack goes in.**
 - *Do:* use a full pack (16.8 V or less, step 3.0). Scope the voltage across the 1 Ω resistor with a floating or differential probe, and TP101 on a second channel.
   Plug the lead into J101, then slide the pack on.
 - *Then:* **20 cold starts on one and the same fuse.** Pack off, wait until TP101 is under 1 V (about a minute [calc]), full pack on again. Measure the lead as in 3.1 before the first and after the last, and note both.
-- *Good:* the peak stays under **17 V across the resistor**; 15.5 A is expected at the most [calc], and the transistor takes 21 A
+- *Good:* the peak stays under **17 V across the resistor**; 15.5 A is expected at the most [calc], and the transistor takes 28 A
   [sheet]. **TP101 rises once and never passes 17.0 V** [calc]; 18 V is the converter's end [sheet]. The pack's protection does not trip. The hub starts, all 20 times, and the lead's resistance stays within 0.05 Ω [call].
-- *If not:* over 21 A, or TP101 over 17.2 V, stop. A pack that trips needs another pack type. The fuse blown: find the short, and change the
+- *Then the transistors, at room temperature:* a pack in bay A alone, then in bay B alone. The hub runs on each, and the empty bay's pin of J101 stays under 2 V (1.2 V is the most a sound transistor's leak gives [calc]); on the computer it shows as empty. ("Battery rules".)
+- *If not:* over 28 A, or TP101 over 17.2 V (the first pack, an empty hub), stop. A bay that shows a battery it doesn't have: its transistor is broken; change Q101 and U101, or Q102 and U102, **both of the pair:** the short can put 16.8 V between two pins of the LM74700 that take 15 [sheet], and pull the bay to -61 to -65 V, where the part's limit is -65 [calc]. A pack that trips needs another pack type. The fuse blown: find the short, and change the
   resistor as well. **No short, and a fuse has opened in the cold starts: stop.** Then 2 A would be the next value, and the owner is asked before one goes in.
 
 **3.3 Stop, rest and drain** (XH-010, XH-090).
@@ -420,7 +441,7 @@ Still on the bench supply, 16.8 V and 0.5 A.
   microphone test plugs (4.1), light on both photodiodes. Record: `python3 tools/standin.py record --test p1 <port>
   <seconds> p1.rec`. Pull the supplying pack 100 times, each time putting it back. Vary it: slow, fast, and with
   the other pack at 13.2 to 14.4 V. Scope TP101 for some of them. Then `python3 tools/p1_hot_swap.py p1.rec`.
-- *Good:* PASS: at least 100 changes of bay, no frame lost, no reset [target, §13]. TP101 stays above 11.51 V; the
+- *Good:* PASS: at least 100 changes of bay, no frame lost, no reset [target, §13]. **TP101 never passes 17.5 V:** with one full pack in, up to 17.1 V is expected when the other goes in [calc]; over 17.5 V stop. TP101 stays above 11.51 V; the
   simulation gives 12.56 V with the other pack at 13.2 V and the greatest load [sim].
 - *Also:* with 1.1 V or more between the packs, the bay the hub reports must be the one that carries the current. With less it may be wrong, and the script may
   miss or add a change (XH-160): use packs 1.1 V apart for the count. Look with a clamp meter at equal voltages too, and write down what each carries.
@@ -575,6 +596,20 @@ From here the hub runs on its packs, joined to the bench by fiber only. No USB c
   Five outputs share BOOTH_FAULT_N, so a low line does not say which pulled it. **Pin 4 open reads "not measured" from the presence pin alone**, so for the
   fourth comparator scope BOOTH_FAULT_N itself (U903 pin 13): it must go low.
 
+**5.6b The add-on's plug in the lever's socket.** *Only once an add-on board and its force sensor exist.*
+- *Do:* put the force sensor's M12 plug into the lever's socket, record 20 s with `--test a6`, and take it out.
+- *Good:* the lever and the button read "not measured" all the time, reason 1 or 2, also changing between them. **Never a position and never a press.** (Three things hold BOOTH_FAULT_N low, each enough: the sense contact open, the position contact open, over 0.41 V on the presence contact [calc]. The plug: supply 3, return 5, 7 and 8, force 1, pressure 2.)
+- *If not:* one position or press: stop, and the two plugs get different keys.
+
+**5.6c Before an add-on board is plugged into J601: U107's heat, and the two 1 ohm resistors.** *Only once an add-on board exists; do it with that board still out.*
+- *First:* step 0.4 found **R602 and R603, 1.0 Ω each** (CRCW12061R00FKEAHP). **Without both, or with a 0 ohm link in one, the add-on isn't plugged in:** a shorted ribbon would pull the hub's supplies 3 to 5 V below ground.
+- *Do:* the case closed, the hub on its highest pack or 16.8 V, a thermocouple on top of U107 (+5V_A, TPS7A4901) and one in the air beside the hub inside the case. Load J601 pin 9 to pin 10 with 68 Ω, 1 W, outside the case, which makes about 100 mA with the hub's 25; when it is steady, with 45 Ω, 1 W: about 136 mA. Current = the
+  voltage across R603 over 1.00 Ω, plus 25 mA.
+- *Write down:* the air's temperature, the load in mA, +14 V, the minutes until the top moves by less than 1 °C in 5 minutes, the top's temperature. **Junction = top + 3.7 °C/W × P**, with P = (+14 V − 5.0 V) × load (TI SBVS121E, ψJT), about 1.2 W, so 4 to 5 °C over the top. **Heat resistance = (junction − air) / P.**
+- *Good:* 63.4 °C/W or less, TI's figure, which 125 to 129 °C at 45 °C of air were calculated with. 125 °C is the part's absolute maximum: **stop at 115 °C on the top.**
+- *If not* (more than 63.4 °C/W): **the add-on's leak of up to 80 mA is no longer accepted, and the add-on isn't used** until that is settled. Tell the owner.
+- *After any short on the add-on's ribbon:* before data is trusted, check the converters on **both** boards against a known voltage, the hub's ADC (5.1, 5.6, 5.9) and the add-on's own. Each may be damaged and still convert.
+
 **5.7 The comparator during the lockout** (XH-086). No test in the repository covers this rule.
 - *Do:* default settings. From an arbitrary-waveform generator into the lever input: 1.0 V, then 3.0 V for 1 ms, 2.0 V for
   1 ms, 2.4 V for 20 ms, then 1.0 V. Record `--test a6`.
@@ -593,7 +628,7 @@ wl-sync's budget waits on it.
 **5.9 The joystick inputs and the ambient sensor.**
 - *Do:* 0, 2.5 and 5 V on J802 and J803; read whole frames with `python3 tools/standin.py record <port> 1 all.rec`. Unplug
   the ambient sensor, then plug it in again.
-- **The ambient cable at its real length** (XH-170; it has no twisted pairs; parts.md, "PCA9615"). *Do:* with the final cable, sockets and leads, scope each pair's difference at both PCA9615s; then record whole frames for an hour with the lever, the
+- **The ambient cable at its real length,** 5 m at most, best plugged in with the hub off (live, `amb`'s supply gets 4.8 V at most of the 6 it bears [calc]) (XH-170; it has no twisted pairs; parts.md, "PCA9615"). *Do:* with the final cable, sockets and leads, scope each pair's difference at both PCA9615s; then record whole frames for an hour with the lever, the
   microphones and the radio devices running and the cable lying beside the others. Again with a 3 m cable, for margin.
 - *Good:* clean edges, each crossing zero once; not one "not measured" on channel 7, the climate or the door in the hour [call].
 - *If not:* load the slow build (`cargo build --release -p xmultitap-fw --features slow-bus --target thumbv8m.main-none-eabihf`, at most 111 kHz) and repeat. If that fails too, make a cable of shielded wire with four twisted pairs, 100 Ω, 26 AWG.
@@ -762,6 +797,7 @@ case before stage 8.
 **7.1 Measure the case and the connectors** (XH-084, XH-085, XH-039).
 - *Do:* on the case: the front datum, the opening's height and center, the inside height. On real parts: the BNC's body and flat, the
   three round sockets, and their plugs side by side with a BNC between fingers (XH-104).
+- *Do, with the button's socket and plug in a printed panel at their drawn height:* the nut's corners end 0.4 mm under the opening's upper edge, and the plug's body is drawn 0.85 mm above it. If the plug touches the case, the button's hole moves down, as far as the gaps to its neighbors allow (case design §6).
 - *Do, by hand, before any metal or panel is cut:* push the button's 3-pole M8 plug into the 8-pole M8 socket, and the ambient cable's 8-pole plug into the button's 3-pole socket, turning each gently. **Neither may go in far enough to touch a
   contact** (a meter from pin to contact). Then mount one ambient socket in a scrap of the 2.4 mm panel, with and without a 1.6 mm FR4 ring behind it: Phoenix's drawing is unclear on the thickness.
 - *Good:* the panel's rear face 3.5 mm behind the case's outer front; the opening from 13.2 to 45.8 mm above the cover's inside; 59 mm inside; the

@@ -756,6 +756,146 @@
 		)
 		(embedded_fonts no)
 	)
+(symbol "Device:R"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R"
+			(at 0 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at -1.778 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "R_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "R_0_1"
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
 	)
 	(symbol
 		(lib_id "Connector_Generic_MountingPin:Conn_01x04_MountingPin")
@@ -889,7 +1029,7 @@
 			)
 		)
 	)
-	(global_label "AIR_VDD"
+	(global_label "HDC_VDD"
 		(shape input)
 		(at 88.9 45.72 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -993,7 +1133,7 @@
 			)
 		)
 	)
-	(global_label "AIR_VDD"
+	(global_label "HDC_VDD"
 		(shape bidirectional)
 		(at 200.66000000000003 45.72 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -1003,7 +1143,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
-	(global_label "AIR_VDD"
+	(global_label "HDC_VDD"
 		(shape bidirectional)
 		(at 200.66000000000003 48.26 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -1096,7 +1236,7 @@
 			(at 283.972 50.8 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "100n"
+		(property "Value" "1u"
 			(at 283.972 53.339999999999996 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -1108,7 +1248,11 @@
 			(at 281.94 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "GCM188R71H104KA57D"
+		(property "MPN" "GCJ188R71E105KA01D"
+			(at 281.94 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Note" "soft-ended (flexible termination); no substitution by an ordinary type"
 			(at 281.94 50.8 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -1126,7 +1270,7 @@
 			)
 		)
 	)
-	(global_label "AIR_VDD"
+	(global_label "HDC_VDD"
 		(shape bidirectional)
 		(at 281.94 46.989999999999995 0)
 		(effects (font (size 1.27 1.27)) (justify left))
@@ -1146,15 +1290,78 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)
+	(symbol
+		(lib_id "Device:R")
+		(at 337.82 50.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0676862a-4466-563b-8ce0-8ab22d5e73cb")
+		(property "Reference" "R101"
+			(at 339.852 50.8 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10"
+			(at 339.852 53.339999999999996 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 337.82 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 337.82 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "RC0603FR-0710RL"
+			(at 337.82 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 337.82 50.8 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "10dc06a7-bc60-57eb-9f52-d90c0790dd8b"))
+		(pin "2" (uuid "e54b6ed4-3202-5501-a9b2-9cdc0aa5e379"))
+		(instances
+			(project "air"
+				(path "/717feee4-183e-5b25-9fae-141de13e131d"
+					(reference "R101") (unit 1)
+				)
+			)
+		)
+	)
+	(global_label "AIR_VDD"
+		(shape bidirectional)
+		(at 337.82 46.989999999999995 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "d6eeff6a-b230-5e76-a73a-7fa5944bc789")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 337.82 46.989999999999995 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(global_label "HDC_VDD"
+		(shape bidirectional)
+		(at 337.82 54.61 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "3421fa2d-4817-5733-b7c7-16426fa5866c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 337.82 54.61 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
 	(text "wl-xmultitap air sensor: HDC3120 on a lead from the ambient board, in the animal's air and out of its reach."
 		(at 25.4 81.28 0)
 		(effects (font (size 1.27 1.27)))
-		(uuid "10dc06a7-bc60-57eb-9f52-d90c0790dd8b")
+		(uuid "792e12b7-c8cd-52f9-b3ef-33493d0ac0d5")
 	)
 	(text "Never wash or coat this board. Generated by hardware/gen/gen_hub.py."
 		(at 25.4 86.36 0)
 		(effects (font (size 1.27 1.27)))
-		(uuid "e54b6ed4-3202-5501-a9b2-9cdc0aa5e379")
+		(uuid "d2f44762-cea1-56f1-a87e-457c16b593a7")
 	)
 	(sheet_instances
 		(path "/" (page "1"))

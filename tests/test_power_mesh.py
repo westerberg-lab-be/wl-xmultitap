@@ -124,7 +124,7 @@ def _inside(poly, x, y):
 
 
 def test_a_track_of_the_hub_by_a_sum_of_its_pieces():
-    """One result by another way: BOOTH_5V's 31 mA from U902.1 to J901.6, length over width of its tracks and its barrels, a
+    """One result by another way: BOOTH_5V's 31 mA from U902.1 to R927.1, length over width of its tracks and its barrels, a
     network of a few dozen resistors from the board file."""
     text = (ROOT / "hardware/hub/hub.kicad_pcb").read_text()
     um, near = {"F.Cu": 33.4, "B.Cu": 33.4}, {}
@@ -154,7 +154,7 @@ def test_a_track_of_the_hub_by_a_sum_of_its_pieces():
             x, y = map(float, re.search(rf"at {num} {num}", b).groups())
             d = float(re.search(rf"drill {num}", b)[1])
             join(("F.Cu", x, y), ("B.Cu", x, y), rho * 1.449 / (math.pi * (d + 0.018) * 0.018))
-    at = {p: min((k for k in near if k[0] == "F.Cu"), key=lambda k: math.hypot(k[1] - cu.pads[p][0].x, k[2] + cu.pads[p][0].y)) for p in ("U902.1", "J901.6")}
+    at = {p: min((k for k in near if k[0] == "F.Cu"), key=lambda k: math.hypot(k[1] - cu.pads[p][0].x, k[2] + cu.pads[p][0].y)) for p in ("U902.1", "R927.1")}
     for p in pads:  # tracks that meet on a pad
         on = [k for k in near if k[0] in p.layers and _inside(p.poly, k[1], -k[2])]
         for k in on[1:]:
@@ -166,9 +166,9 @@ def test_a_track_of_the_hub_by_a_sum_of_its_pieces():
             net[ids[k], ids[k]] += 1 / r
             net[ids[k], ids[n]] -= 1 / r
     push = np.zeros(len(ids))
-    push[ids[at["U902.1"]]], push[ids[at["J901.6"]]] = 0.031, -0.031
+    push[ids[at["U902.1"]]], push[ids[at["R927.1"]]] = 0.031, -0.031
     v = np.linalg.lstsq(net, push, rcond=None)[0]
-    hand = (v[ids[at["U902.1"]]] - v[ids[at["J901.6"]]]) * 1000
+    hand = (v[ids[at["U902.1"]]] - v[ids[at["R927.1"]]]) * 1000
     res = pm.Result()
     pm.drops(cu, {"rail": {"BOOTH_5V": cu.limits["hub"]["rail"]["BOOTH_5V"]}}, res, [])
     assert res.drops[0]["fall"] == pytest.approx(hand, rel=0.05)
@@ -179,11 +179,25 @@ def test_the_small_boards_pass(name):
     assert pm.check(name).faults == []
 
 
+def test_a_rail_behind_a_resistor_still_counts_its_way_back():
+    """The add-on's supplies begin behind 1 ohm (2026-12-28), a part without a ground pin: their loads' return read 0.00 mV."""
+    class Pads:
+        def __init__(self, **nets):
+            self.pads = {k.replace("_", ".", 1): [type("P", (), {"net": v})] for k, v in nets.items()}
+
+    cu = Pads(J101_9="HUB", J101_10="AGND", R1_1="HUB", R1_2="+5V", R2_1="ALONE")
+    spec = {"return": {"nets": ["AGND"]}, "rail": {
+        "HUB": {"source": ["J101.9"], "loads": [{"pins": ["R1.1"], "gnd": [], "from": "+5V"}]},
+        "+5V": {"source": ["R1.2"], "loads": []}, "ALONE": {"source": ["R2.1"], "loads": []}}}
+    assert pm.return_pin(cu, spec, "+5V") == pm.return_pin(cu, spec, "HUB") == "J101.10"
+    assert pm.return_pin(cu, spec, "ALONE") is None  # and drops() makes that a fault
+
+
 def test_the_lockout_counts_the_boards_own_copper():
-    """11.51 V at the bus and 6.54 W: 12.413 V of pack by tests/test_schematic.py's 1.59 ohm, and 0.568 A more volts for each ohm of copper."""
+    """11.51 V at the bus and 6.54 W: 12.419 V of pack by tests/test_schematic.py's 1.60 ohm, and 0.568 A more volts for each ohm of copper."""
     limits = tomllib.loads(pm.LIMITS.read_text())
     need, margin = pm.lockout(limits, 6.54, 0.0)
-    assert need == pytest.approx(12.413, abs=1e-3) and margin == pytest.approx(0.377, abs=1e-3)
+    assert need == pytest.approx(12.419, abs=1e-3) and margin == pytest.approx(0.371, abs=1e-3)
     assert pm.lockout(limits, 6.54, 0.1)[1] == pytest.approx(margin - 0.0568, abs=1e-3)
 
 

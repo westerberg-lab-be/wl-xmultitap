@@ -579,6 +579,10 @@
         "pattern": "BOOTH_5V"
       },
       {
+        "netclass": "ASUPPLY",
+        "pattern": "BOOTH_5V_OUT"
+      },
+      {
         "netclass": "GROUND",
         "pattern": "GND"
       },
@@ -661,6 +665,18 @@
       {
         "netclass": "RAIL",
         "pattern": "AMB_5V"
+      },
+      {
+        "netclass": "RAIL",
+        "pattern": "AMB_5V_OUT"
+      },
+      {
+        "netclass": "RAIL",
+        "pattern": "EXP_3V3"
+      },
+      {
+        "netclass": "RAIL",
+        "pattern": "EXP_5V_A"
       },
       {
         "netclass": "RAIL",

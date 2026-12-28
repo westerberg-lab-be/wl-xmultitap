@@ -89,6 +89,9 @@ def test_the_air_sensor(netlists):
     conv = _converters(net)["0x49"]
     at_amb = {_filter(net, conv, p, bi.AIR_FILTER): r
               for p, r in (("4", "temperature"), ("5", "humidity"), ("6", "supply"))} | {"GND": "ground"}
+    (ohm, lead), = [(v, far) for _, v, far in _resistors(air, air.net_of(hdc, "5")) if far != "GND"]  # its own on the supply's wire (2026-12-28)
+    assert ohm == 10
+    at_air[lead] = "supply"
     order = [at_amb[net.net_of(j, str(i))] for i in range(1, 5)]
     assert order == [at_air[air.net_of(ja, str(i))] for i in range(1, 5)]
     for a, b in zip(order, order[1:]):
@@ -104,8 +107,8 @@ def test_the_air_sensor(netlists):
     # HEAT_EN to ground: the heater would warm the air it reads (SNAS758A p.5)
     assert {air.net_of(hdc, p) for p in ("2", "3", "7", "8", "9")} == {"GND"}
     assert air.net_of(hdc, "6") == air.net_of(hdc, "5")
-    # "the only component": the sensor's 100 nF, and its connector (SNAS758A section 8.4.1)
-    assert sorted(d["part"] for d in air.parts.values()) == ["C", "Conn_01x04_MountingPin", "HDC3120"]
+    # "the only component": the sensor's 100 nF, its connector (SNAS758A section 8.4.1) and the 10 ohm in its supply
+    assert sorted(d["part"] for d in air.parts.values()) == ["C", "Conn_01x04_MountingPin", "HDC3120", "R"]
 
 
 def test_the_spare_bus_connector_is_off_the_bus(netlists):
@@ -173,8 +176,11 @@ def test_shorts_and_faults_stay_within_the_parts():
 # What each drawn resistor may dissipate for as long as it likes, by its part number (YAGEO RC series; Susumu's 1 W HRG in the
 # microphones' feed has its own test, test_schematic.test_phantom_feed_matches_parts_md), and each supply at its most.
 RATED = {"RC0402": 0.063, "RC0603": 0.1, "RC1206": 0.25, "RC2010FK": 0.75}
-SUPPLY = {"+3V3": 3.37, "AMB_5V": 5.25, "SENS_5V": 5.25, "+12V_A": 12.4, "BOOTH_5V": 5.45, "BOOTH_5V_SENSE": 5.45,
+SUPPLY = {"+3V3": 3.37, "AMB_5V": 5.25, "AMB_5V_OUT": 5.25, "SENS_5V": 5.25, "SENS_5V_IN": 5.25, "+12V_A": 12.4, "BOOTH_5V": 5.45, "BOOTH_5V_OUT": 5.45, "BOOTH_5V_SENSE": 5.45,
           "AIR_VDD": 3.37, "BUS_3V3": 3.37}
+# A lead's own series resistor (2026-12-28) sees not its supply's volts but the current its supply gives into a short, A: the TPS2553's
+# greatest limit, the 390 ohm before the lever's regulator, amb's 220 ohm.
+LIMITED = {"AMB_5V": 0.150, "BOOTH_5V": 0.0325, "HDC_VDD": 0.016}
 
 
 def _power(net, ref: str, volts: float) -> tuple[float, float]:
@@ -197,6 +203,12 @@ def test_a_shorted_lead_overheats_no_resistor(name, netlists):
         most = max((SUPPLY.get(w, 0.0) for w in wires), default=0.0)
         for w in wires - grounds:
             for ref, _, far in _resistors(net, w):
+                if far in LIMITED and net.parts[ref]["value"] in ("2.2", "3.3", "10"):
+                    seen.add(ref)
+                    p, rated = LIMITED[far] ** 2 * ohms(net.parts[ref]["value"]) * 1.01, 0.1  # any of them, the 0603's rating
+                    if p > rated:
+                        bad.append(f"{ref} on {j} ({w}): {p:.3f} W of {rated}")
+                    continue
                 volts = SUPPLY.get(far, most if far in grounds else 0.0)
                 if not volts:
                     continue

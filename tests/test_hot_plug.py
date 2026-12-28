@@ -9,6 +9,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hardware" / "gen"))
 import hot_plug as hp  # noqa: E402
 
+PULSE_A = 28.0  # SQ2318CES, pulsed drain current: Vishay 62470, S22-1013 Rev. A, 12-Dec-2022, p.1
+
 
 def test_a_ringing_loop_known_by_hand():
     """10 uH, 20.1 uF and 0.3 ohm, no bulk, no diode drop: a series RLC overshoots by exp(-pi z / sqrt(1 - z^2)).
@@ -28,13 +30,13 @@ def test_the_first_current_by_hand():
 
 def test_the_converters_pin_stays_inside_its_limits():
     volts, amps = hp.corners(hp.CABLE_OHM)
-    assert volts <= hp.PIN_WORK_V + 0.01 and amps < 21.0  # IRLML0030's pulse, PD-96278B
+    assert volts <= hp.PIN_WORK_V + 0.01 and amps < PULSE_A
 
 
 def test_the_cables_resistor_is_what_does_it():
     """The check can fail: without the resistor the current passes the transistor's pulse, and with the fuse bridged too the
     converter's pin passes its greatest."""
     volts, amps = hp.corners(0.123 + 0.05)
-    assert volts < hp.PIN_MOST_V and amps > 21.0
+    assert volts < hp.PIN_MOST_V and amps > PULSE_A
     volts, amps = hp.corners(0.05)
-    assert volts > hp.PIN_MOST_V and amps > 21.0
+    assert volts > hp.PIN_MOST_V and amps > PULSE_A

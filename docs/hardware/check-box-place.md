@@ -22,7 +22,7 @@ The box's position makes no difference to its electronics: it has no fan and no 
 |---|---|---|
 | Light-spot cables from the screen (PD1, PD2) | up to about **6 m**; shorter is quieter | simulated with 1 nF, about 6 m of cable (`hardware/spice/gen_benches.py`) |
 | Lever and button cables | up to about **5 m** | 500 pF at most to the shield ([parts.md](parts.md), "The booth's inputs") |
-| Light sensor's network cable | keep under **3 m** † | not calculated |
+| Ambient sensor's M8 cable | keep under **3 m** †, never over **5 m** | its bus calculated to 3 m; plugged in live to 5 m, `amb` gets 4.8 V at most of 6 ([parts.md](parts.md), "A supply lead shorted dead") |
 | Fibers, from the hub to the sync box | **5 m** in all, the part outside the booth included | the light budget (design §3) |
 | Microphone, tilt and joystick cables | **3 m** † | not calculated; test B1 listens in place |
 | Hum | **30 cm** † from power supplies, motors and the speakers' receiver; not beside the eye-camera box's power entry | aluminum does not stop low-frequency magnetic fields; only distance does. Test B1 measures it |

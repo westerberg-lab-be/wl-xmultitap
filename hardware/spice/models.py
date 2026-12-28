@@ -91,6 +91,7 @@ NOT_USED = {
     "TPS65131": "TI's product page lists no simulation model",
     "TLV70233": "not searched for: a stand-in that follows its input and dropout is all the swap bench needs",
     "IRLML0030": "no model found on Infineon's pages by search (UNVERIFIED that none exists)",
+    "SQ2318CES": "not searched for: the stand-in meets the data sheet's on-resistance, threshold and capacitances",
     "ADS8588S": "TI's TINA-TI Transient Spice Model (SBAM312) is an encrypted TINA library; its IBIS model "
                 "(SBAM310) is digital I/O only",
     "ESD2CANFD24": "not searched for: the stand-in is the data sheet's capacitance and leakage, which is all a bench "

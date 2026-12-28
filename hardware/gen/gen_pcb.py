@@ -340,6 +340,8 @@ NAME_LINE = {
 }
 # The small boards' other silkscreen lines: each lead's name beside its connector, and the rest of the air board's name.
 SILK = {
+    # either side of the bays' connector: a longer lead's inductance lifts a pack's peak past U103's 18 V (case design section 7)
+    "hub": (("BATTERY LEADS", 251.4, 105.2, 1.0), ("< 1 m, TWISTED", 249.8, 113.95, 1.0)),
     "amb": (("AIR", 3.4, 19.3, 1.0), ("SPARE BUS", 5.4, 40.3, 1.0), ("DOOR", 30.8, 16.5, 1.0), ("SPARE SW", 29.2, 26.6, 1.0)),
     "air": (("wl-xmultitap", 6.0, 17.2, 0.8),),
 }
@@ -968,6 +970,14 @@ LATE_PADS = {"PG": {"1": "P5V0_EN", "2": "P5V0_PG"}, "+12V_PH backfeed": {"1": "
              "-12V_A backfeed": {"1": "-12V_A", "2": "-14V"}, "-12V_A clamp": {"1": "AGND", "2": "-12V_A"}}
 
 
+# In series with each supply that leaves the hub, and the 22 uF at the ambient cable's switch (2026-12-28; docs/hardware/parts.md, "A
+# supply lead shorted dead"). Pin 1 of each resistor is the hub's side. J601's stand outside its shroud, +5V_A's on the analog half; the
+# capacitor beside U1001's other two.
+LEAD_PARTS = {"R602": (162.8, 76.9, 90), "R603": (145.0, 73.03, 0), "R927": (151.93, 25.2, 90), "R1009": (196.3, 22.9, 90),
+              "C1006": (198.9, 33.4, 270),
+              "D902": (155.0, 25.0, 0), "D903": (149.0, 25.5, 270)}  # these two only stay where they were, beside R927
+
+
 def late_parts(comps) -> dict[str, str]:
     """The role of each part reviews 4 and 5 added: the feeds' clamps, U1002's 100 nF, MCU_RUN's test pad."""
     out = {}
@@ -1292,6 +1302,8 @@ def hub_plan(comps):
     put(sheet(6), rect(split + 8, H - 16, 202, H))
     put(sheet(1), rect(208, 58, W, H))
     p.keep(json.loads(KEPT_PLACES.read_text()))
+    for ref, at in LEAD_PARTS.items():
+        p.fix(ref, *at)
     p.fix("U903", *BOOTH_WINDOWS)
     # Each ESD part at its connector first (the connectors are fixed), then the ICs, then each
     # decoupling capacitor at its IC's pin, then the rest.
@@ -1978,7 +1990,7 @@ def hub_plan(comps):
     for q in sorted(pads, key=lambda q: (q.ref not in fine, _refkey(q.ref), q.num)):
         if not q.smd or q.net not in planes or q.ref == "U201" and q.num in ("61",):
             continue
-        if (q.ref, q.num) in done or q.ref == "R124":  # R124: by C208's via (fault_line)
+        if (q.ref, q.num) in done or q.ref in ("R124", "R603"):  # by C208's via (fault_line); drawn with the leads below
             continue
         if q.ref == "U201" and (joined.get(int(q.num), "").startswith("via inside") or int(q.num) in escaped):
             continue  # joined inside the ring, or by the fan-out
@@ -2020,6 +2032,28 @@ def hub_plan(comps):
     for a, b in zip(leg, leg[1:]):
         assert cu.seg_ok("AGND", "B.Cu", 0.4, a, b), (a, b)
         cu.add_seg("AGND", "B.Cu", 0.4, a, b)
+    # The leads' own resistors (LEAD_PARTS), drawn so that nothing else moves: the add-on's two supplies on B.Cu, round pin 6's track and the
+    # +14 V beside them, clear of NT302's bridge; the lever's from its regulator to R927, and from it to the header by the pad of its ESD
+    # part, each only as far into R927's pads as x 151.35, where the split's rule area begins.
+    rail, r2, r3, r9 = board_rules.CLASSES["hub"]["RAIL"][0], pad["R602", "2"], pad["R603", "2"], pad["R927", "2"]
+    p8, p9, up3, up5 = pad["J601", "8"], pad["J601", "9"], (r2[0] - 1.4, r2[1] + 0.16), (r3[0] + 1.2, r3[1])
+    r3a = (pad["R603", "1"][0], 72.9)  # +5V_A's via: 0.5 mm clear of the +14 V track at y 74
+    p6, d1 = pad["J901", "6"], pad["D903", "1"]
+    c2, c6 = pad["C1002", "1"], pad["C1006", "1"]
+    for net, x, y in (("EXP_3V3", *up3), ("EXP_5V_A", *up5), ("+5V_A", r3a[0] - 1.0125, r3a[1])):
+        assert cu.via_ok(net, x, y, board_rules.VIA, board_rules.VIA_DRILL), f"{net} via at {(x, y)}"
+        cu.add_via(net, x, y, board_rules.VIA, board_rules.VIA_DRILL)
+    for net, layer, pts in (
+            ("EXP_3V3", "F.Cu", [r2, (up3[0] + 0.16, r2[1]), up3]),
+            ("EXP_3V3", "B.Cu", [up3, (up3[0] - 2.5, up3[1] + 2.5), (p8[0] + 1.28, up3[1] + 2.5), p8]),
+            ("EXP_5V_A", "F.Cu", [r3, up5]), ("+5V_A", "F.Cu", [r3a, (r3a[0] - 1.0125, r3a[1])]),
+            ("EXP_5V_A", "B.Cu", [up5, (up5[0] + up5[1] - 72.25, 72.25), (149.0, 72.25), (150.25, 71.0), (154.3, 71.0), (156.6, 73.3), (156.6, 75.59), p9]),
+            ("AMB_5V", "F.Cu", [c2, (c6[0] - c2[1] + c6[1], c2[1]), c6]),
+            ("BOOTH_5V", "F.Cu", [(149.3, 27.6), (150.3, 27.6), (151.2, 26.7)]),
+            ("BOOTH_5V_OUT", "F.Cu", [p6, (p6[0], d1[1] + d1[0] - p6[0]), d1]), ("BOOTH_5V_OUT", "F.Cu", [(p6[0], r9[1]), (151.2, r9[1])])):
+        for a, b in zip(pts, pts[1:]):
+            assert cu.seg_ok(net, layer, rail, a, b), f"{net} on {layer} from {a} to {b}"
+            cu.add_seg(net, layer, rail, a, b)
     # each of the booth header's signal pins its own straight way out, laid before the router runs (the
     # RP2354A's too in Task 15c's trial 5 left 11 of its connections open: its fan-out is the router's)
     boxed = fanout.escapes(cu, [q for q in pads if q.ref == "J901"])
@@ -2149,6 +2183,7 @@ def amb_plan(comps):
                         (bus, ("C113", "R121", "R122", "R120")), (low, ("R107", "R108", "R109"))):
         for ref in refs:
             p.place_free({ref: where if p._best(ref, where) else room})
+    p.fix("D107", 5.4, 17.3, 180)  # the supply's Schottky (2026-12-28), last so that nothing moves: its cathode toward the board
     assert not set(comps) - set(p.at)
     p.at.update({r: (x, y, 0) for r, (x, y) in {**AMB_HOLES, **AMB_FID}.items()})
     e = board_rules.EDGE
@@ -2178,6 +2213,7 @@ def air_plan(comps):
     p.fix("J101", W / 2, 3.25, 180)
     p.fix("U101", W / 2, H - 3.0, 0)
     p.fix("C101", 9.2, H - 2.7, 90)
+    p.fix("R101", 7.875, 8.0, 270)  # the supply's 10 ohm (2026-12-28), in its track, behind the plug and far from the sensor
     holes = _bare_holes(p, AIR_HOLES, AIR_HOLE_KEEP)
     holes += [_no_via(x - s * len(t) / 2, y - s / 2 - 0.2, x + s * len(t) / 2, y + s / 2 + 0.2, f"text {t}")
               for t, x, y, s in (NAME_LINE["air"], *SILK["air"])]
@@ -2190,8 +2226,9 @@ def air_plan(comps):
     for net, layer, pts in (
             ("AIR_T", "F.Cu", [(4.125, 5.1), (4.125, 8.1), (5.5, 9.475), (5.5, 14.4), (3.6, 16.3), (3.6, 23.75), (4.85, 23.75)]),
             ("AIR_RH", "F.Cu", [(6.625, 5.1), (6.625, 8.0), (6.0, 8.625), (6.0, 14.6), (4.2, 16.4), (4.2, 22.25), (4.85, 22.25)]),
-            ("AIR_VDD", "F.Cu", [(7.875, 5.1), (7.875, 8.0), (6.5, 9.375), (6.5, 14.4), (8.1, 16.0), (8.1, 23.75), (7.15, 23.75)]),
-            ("AIR_VDD", "F.Cu", [(7.15, 23.75), (7.15, 23.25)]), ("AIR_VDD", "F.Cu", [(8.1, 23.75), (8.45, 24.1), (9.2, 24.075)]),
+            ("AIR_VDD", "F.Cu", [(7.875, 5.1), (7.875, 7.175)]),
+            ("HDC_VDD", "F.Cu", [(7.875, 8.825), (6.5, 10.2), (6.5, 14.4), (8.1, 16.0), (8.1, 23.75), (7.15, 23.75)]),
+            ("HDC_VDD", "F.Cu", [(7.15, 23.75), (7.15, 23.25)]), ("HDC_VDD", "F.Cu", [(8.1, 23.75), (8.45, 24.1), (9.2, 24.075)]),
             ("GND", "F.Cu", [(5.375, 5.1), (5.375, 6.9)]),
             ("GND", "F.Cu", [(4.85, 22.75), (6.0, 22.75)]), ("GND", "F.Cu", [(4.85, 23.25), (6.0, 23.25)]),
             ("GND", "F.Cu", [(7.15, 22.75), (6.0, 22.75)]), ("GND", "F.Cu", [(7.15, 22.25), (6.65, 22.75)]),

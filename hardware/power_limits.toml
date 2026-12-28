@@ -35,7 +35,7 @@ melt_a2s = 0.4          # typical
 [pack]
 critical_v = 12.79      # the pack when "critical" shows at 13.20 V, the reading 3.2 % high (parts.md, "The rails")
 full_v = 16.8
-loop_ohm = 1.59         # pack, cable, fuse, resistor and FET to the bus, at their greatest (tests/test_schematic.py)
+loop_ohm = 1.60         # pack, cable, fuse, resistor and FET to the bus, at their greatest (tests/test_schematic.py)
 lockout_v = 11.51       # the bus voltage that may stop the hub, at the worst corner (parts.md)
 buck_eff = 0.85         # UNVERIFIED (hardware/spice/gen_benches.py)
 boost_eff = 0.75        # UNVERIFIED (the same)
@@ -58,8 +58,13 @@ loads = [
   { pins = ["U901.3"], gnd = ["U901.12"], ma = 4.0, need = 1.65, why = "TLV9024 and the button's loop (SNOSDA3H p.6)" },
   { pins = ["R211.1", "R212.1"], gnd = ["U201.61"], ma = 1.4, need = 0.0, why = "I2C pull-ups" },
   { pins = ["U1002.1"], gnd = ["U1002.5"], ma = 0.1, need = 2.3, why = "PCA9615 VDD(A), 16 uA (Rev. 2, read 2026-12-25)" },
-  { pins = ["J601.8"], gnd = ["J601.2", "J601.4"], ma = 27.3, need = 3.135, why = "+addon: its greatest (add-on design, section 2); 3.135 V [call]" },
+  { pins = ["R602.1"], gnd = [], ma = 27.3, need = 3.135, why = "+addon: all of EXP_3V3", from = "EXP_3V3" },
 ]
+[hub.rail.EXP_3V3]      # behind 1 ohm since 2026-12-28 (parts.md, "A supply lead shorted dead")
+source = ["R602.2"]
+v = 3.193               # 3.221 V less 27.3 mA through 1.01 ohm
+limit_ma = 860
+loads = [{ pins = ["J601.8"], gnd = ["J601.2", "J601.4"], ma = 27.3, need = 3.135, why = "+addon: its greatest (add-on design, section 2); 3.135 V [call]" }]
 [hub.rail."+5V0"]
 source = ["L101.2"]
 v = 4.852               # parts.md, "LED current"
@@ -82,7 +87,7 @@ loads = [
 [hub.rail.P5V0_SW]
 source = ["U103.2"]
 limit_ma = 5100
-loads = [{ pins = ["L101.1"], gnd = [], ma = 1078.0, need = 0.0, why = "all of +5V0" }]
+loads = [{ pins = ["L101.1"], gnd = [], ma = 1078.0, need = 0.0, why = "all of +5V0", from = "+5V0" }]
 [hub.rail.VBUS]
 source = ["Q101.3"]
 v = 11.51
@@ -91,11 +96,11 @@ loads = [{ pins = ["U103.6", "U103.10"], gnd = ["U103.4", "U103.7"], ma = 568.0,
 [hub.rail.BAY_A]
 source = ["J101.1"]
 fused = true
-loads = [{ pins = ["Q101.2"], gnd = [], ma = 568.0, need = 3.0, why = "the whole hub from bay A" }]
+loads = [{ pins = ["Q101.2"], gnd = [], ma = 568.0, need = 3.0, why = "the whole hub from bay A", from = "VBUS" }]
 [hub.rail.BAY_B]
 source = ["J101.4"]
 fused = true
-loads = [{ pins = ["Q102.2"], gnd = [], ma = 568.0, need = 3.0, why = "the whole hub from bay B" }]
+loads = [{ pins = ["Q102.2"], gnd = [], ma = 568.0, need = 3.0, why = "the whole hub from bay B", from = "VBUS" }]
 [hub.rail.P14_LP]
 source = ["L102.2"]
 limit_ma = 2200         # SLVS493E p.5
@@ -157,18 +162,30 @@ loads = [
   { pins = ["U701.6"], gnd = ["U701.2"], ma = 0.26, need = 2.7, why = "INA181 (parts.md)" },
   { pins = ["U703.6"], gnd = ["U703.2"], ma = 0.26, need = 2.7, why = "INA181" },
   { pins = ["U903.3"], gnd = ["U903.12"], ma = 0.7, need = 1.65, why = "TLV9024" },
-  { pins = ["J601.9"], gnd = ["J601.10"], ma = 30.3, need = 4.75, why = "+addon: its greatest (add-on design, section 2); 4.75 V [call]" },
+  { pins = ["R603.1"], gnd = [], ma = 30.3, need = 4.75, why = "+addon: all of EXP_5V_A", from = "EXP_5V_A" },
 ]
+[hub.rail.EXP_5V_A]     # behind 1 ohm, as EXP_3V3
+source = ["R603.2"]
+v = 4.826               # 4.857 V less 30.3 mA through 1.01 ohm
+limit_ma = 500
+loads = [{ pins = ["J601.9"], gnd = ["J601.10"], ma = 30.3, need = 4.75, why = "+addon: its greatest (add-on design, section 2); 4.75 V [call]" }]
 [hub.rail.BOOTH_VIN]
 source = ["R914.2"]
 loads = [{ pins = ["U902.8", "U902.5"], gnd = [], ma = 31.0, why = "the lever's regulator, its cable shorted" }]
 [hub.rail.BOOTH_5V]
 source = ["U902.1"]
+loads = [{ pins = ["R927.1"], gnd = [], ma = 31.0, why = "the lever's cable, shorted", from = "BOOTH_5V_OUT" }]
+[hub.rail.BOOTH_5V_OUT] # behind 3.3 ohm; the comparators watch this side (pin 7), 103 mV lower at 31 mA
+source = ["R927.2"]
 loads = [{ pins = ["J901.6"], gnd = [], ma = 31.0, why = "the lever's cable, shorted" }]
 [hub.rail.AMB_5V]
 source = ["U1001.6"]
 v = 4.80                # +5V0's lowest less 0.135 ohm x 150 mA and the hub's copper
-loads = [{ pins = ["J1001.7"], gnd = [], ma = 150.0, need = 4.5, why = "the cable, at the switch's greatest limit; 4.5 V at the socket [call]" }]
+loads = [{ pins = ["R1009.1"], gnd = [], ma = 150.0, need = 4.5, why = "the cable, at the switch's greatest limit", from = "AMB_5V_OUT" }]
+[hub.rail.AMB_5V_OUT]   # behind 2.2 ohm since 2026-12-28
+source = ["R1009.2"]
+v = 4.467               # 4.80 V less 150 mA through 2.222 ohm: under the 4.5 V this file asked at the socket until then. It is what it is
+loads = [{ pins = ["J1001.7"], gnd = [], ma = 150.0, need = 4.40, why = "the cable, at the switch's greatest limit; what amb needs with the cable below: 3.55 V, 0.35 V of its Schottky, 0.5 V of cable (ARITH)" }]
 [hub.rail."+1V1"]
 source = ["L201.1"]
 loads = [{ pins = ["U201.6", "U201.23", "U201.39"], gnd = [], ma = 130.0, why = "RP2354A's core: 50 mA at 3.3 V through its own converter (ARITH), UNVERIFIED" }]
@@ -222,9 +239,14 @@ return = "J101.2"
 watts = { "swap bench" = 5.72, "bound" = 5.96, "add-on" = 6.54 }
 bays = { "bay A" = ["J101.1", "Q101.2", "Q101.3"], "bay B" = ["J101.4", "Q102.2", "Q102.3"] }
 
-[amb.rail.SENS_5V]
+[amb.rail.SENS_5V_IN]
 source = ["J101.7"]
-v = 4.30                # 4.80 V at the hub less 0.5 V of cable, 110 mA through 4.5 ohm [call]; the cable's length is not fixed
+v = 4.056               # 4.80 V less 110 mA through the hub's 2.222 ohm, less 0.5 V of cable, 110 mA through 4.5 ohm [call]; the cable's length is not fixed
+limit_ma = 150          # the hub's switch
+loads = [{ pins = ["D107.2"], gnd = [], ma = 110.0, need = 3.9, why = "the Schottky: all of SENS_5V, 3.55 V and 0.35", from = "SENS_5V" }]
+[amb.rail.SENS_5V]
+source = ["D107.1"]
+v = 3.706               # less 0.35 V of the Schottky: 0.300 at most at 0.1 A and 25 degC (MBR0520LT1/D Rev. 7), and room for the cold [call]
 limit_ma = 150          # the hub's switch
 loads = [
   { pins = ["U102.1", "U102.3"], gnd = [], ma = 57.0, need = 3.55, why = "LP5907, 3.3 V and 250 mV: all of +3V3 below", from = "+3V3" },
@@ -253,11 +275,16 @@ source = ["R120.2"]
 loads = [{ pins = ["J105.2"], gnd = [], ma = 28.0, why = "the spare bus, shorted" }]
 [amb.return]
 nets = ["GND"]
-take = [{ pins = ["J101.4"], rail = "SENS_5V" }]
+take = [{ pins = ["J101.4"], rail = "SENS_5V_IN" }]
 
 [air.rail.AIR_VDD]
 source = ["J101.1"]
 v = 3.127               # 3.234 V less 0.48 mA through 222 ohm
+limit_ma = 15
+loads = [{ pins = ["R101.1"], gnd = [], ma = 0.48, need = 1.62, why = "all of HDC_VDD", from = "HDC_VDD" }]
+[air.rail.HDC_VDD]
+source = ["R101.2"]
+v = 3.122               # less 0.48 mA through 10.1 ohm
 limit_ma = 15
 loads = [{ pins = ["U101.5"], gnd = ["U101.9"], ma = 0.48, need = 1.62, why = "HDC3120 (SNAS758A p.6, p.7, read 2026-12-25)" }]
 [air.return]
@@ -282,7 +309,7 @@ hub = [
   { ref = "U110", mw = 17, ja = 74.5, jb = 27.6, max_c = 125, why = "TPS259474L: 601 mA squared x 45 mohm (SLVSFC9C p.7, p.9). Since 2026-12-26, before its first solve here" },
   { ref = "U1001", mw = 3, ja = 182.6, jb = 28.9, max_c = 125, why = "TPS2553 in use, 135 mohm (SLVS841G p.5); a shorted cable: it limits and cuts out at 135 degC by itself" },
   { ref = "U301", mw = 125, ja = 46.0, jb = 19.6, max_c = 125, why = "ADS8588S: 24 mA at 5.2 V (SBAS642A p.8); its working range ends at 125 degC of air, the junction at 150" },
-  { ref = "Q101", mw = 80, ja = 100, jb = 100, max_c = 150, why = "IRLML0030: 1.15 A squared x 40 mohm x 1.5 when hot; 100 degC/W, UNVERIFIED" },
+  { ref = "Q101", mw = 80, ja = 166, jb = 166, max_c = 175, why = "SQ2318CES: at most 0.98 A squared x 36 mohm x 2 when hot is 69 (62470 Rev. A p.2); 80 kept. 166 degC/W on a square inch (p.1)" },
   { ref = "R506", mw = 314, ja = 145, jb = 145, max_c = 155, why = "43 ohm 2010, 0.75 W at 70 degC: 145 degC/W from full rating at 70 to none at 155, an upper bound (its sheet's derating UNVERIFIED)" },
   { ref = "R511", mw = 314, ja = 145, jb = 145, max_c = 155, why = "the same" },
   { ref = "R914", mw = 375, ja = 145, jb = 145, max_c = 155, why = "390 ohm 2010, the lever's cable shorted" },
@@ -307,7 +334,7 @@ pack = { typical = 0.20, worst = 0.20, why = "gen_benches.PACK_R, UNVERIFIED: no
 resistor = { typical = 1.0, worst = 1.05, why = "AC05 1.0 ohm, 5 % (case design, section 7)" }
 fuse = { typical = 0.123, worst = 0.185, why = "typical when cold (Littelfuse ATOF sheet, 2024-09-27, p.2); hot, half as much again [call]" }
 "cable and contacts" = { typical = 0.030, worst = 0.093, why = "worst: what was left of the repository's 0.79 ohm before 2026-12-27; typical [call]; UNVERIFIED" }
-MOSFET = { typical = 0.027, worst = 0.0405, why = "IRLML0030 at 10 V, its greatest at 25 degC (PD-96278B p.1); hot, half as much again [call]" }
+MOSFET = { typical = 0.0252, worst = 0.050, why = "SQ2318CES at 10 V (62470 Rev. A p.2): typical at 25 degC, greatest at 125" }
 # worst from power_mesh.py: thinnest copper at 85 degC; typical 0.87 of it: 35 um outside, at 55 degC
 "bay copper" = { typical = 0.0066, worst = 0.0076, why = "bay B, J101 to Q102; bay A 0.0040. Before the repair of 2026-12-26: 0.0440" }
 "VBUS copper" = { typical = 0.0088, worst = 0.0101, why = "Q102 to the converter's sense, R107; from Q101 0.0098. Before the repair: 0.0801" }

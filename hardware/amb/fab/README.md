@@ -28,7 +28,7 @@ The lab's standard order. On PCBWay's quote form:
 | Surface finish | Immersion gold (ENIG) |
 | Via process | Tenting vias |
 | Special options | **None. Never choose "Via in pad" together with "All vias filled with resin and capped"**: the form makes them exclusive. This board needs neither: no routed via stands in a pad (`tests/test_layout.py`) |
-| Unique parts; SMD, through-hole | 22 lines; 49 SMD parts (21 lines), 1 through-hole (1 lines) |
+| Unique parts; SMD, through-hole | 23 lines; 50 SMD parts (22 lines), 1 through-hole (1 lines) |
 
 **The panel is PCBWay's to make**; no panel file is sent. Its pages, read 2026-12-25: "Min panel for assembly can be 50*50mm", "usually there are 3
 fiducial marks in each panel", 1.0 mm with a 1.7 mm mask opening "in the middle of edge rails" ("Panel Requirements for Assembly"); rails "at the
@@ -40,6 +40,7 @@ upright: place no tab at a socket's mouth. Send us the panel drawing before maki
 
 - The light sensor U103 (OPT4001, 0.5 mm pitch) looks up through its clear package: no coating, label or flux residue on it.
 - U104 and U105 (TLA2024, X2QFN, 0.5 mm pitch, no leads to see): ask for an X-ray or a photograph from the side.
+- D107 is a Schottky diode in the cable's 5 V: its cathode as on `amb-assembly.pdf`. Turned, the board stays dark.
 - R121 and R122 are drawn but **not fitted**, and are on no list.
 - One of these goes with each hub, with one air sensor's board (`hardware/air/fab/`), an order line of its own.
 

@@ -66,11 +66,11 @@ CLASSES = {
         # P14_VIN is the TPS65131's own supply, fed from +5V0 through R109's 100 ohms (Task 15b): at
         # 10 mA it would drop 1 V there, so it carries milliamperes, and a rail's width is its pins'.
         "RAIL": (0.25, 0.15, ["+3V3", "+1V1", "MCU_VREG_LX", "EDGE1_A", "EDGE1_K", "EDGE2_A", "EDGE2_K",
-                             "AMB_5V", "LINK_VCCR", "LINK_VCCT", "P14_VIN"]),
+                             "AMB_5V", "AMB_5V_OUT", "EXP_3V3", "EXP_5V_A", "LINK_VCCR", "LINK_VCCT", "P14_VIN"]),
         # The analog supplies (Task 15b): a rail's width, a class of their own so the analog area's
         # rule (below) can let them in and keep every digital rail out.
         "ASUPPLY": (0.25, 0.15, ["+12V_A", "-12V_A", "+5V_A", "+12V_PH", "MIC1_PH", "MIC2_PH",
-                                "BOOTH_VIN", "BOOTH_5V"]),
+                                "BOOTH_VIN", "BOOTH_5V", "BOOTH_5V_OUT"]),
         # The analog signals: the mics', the photodiodes', the joystick's, the lever's and Tilt's
         # chains from their connectors to the ADC's inputs, and the ADC's own reference and
         # regulator pins. At the Default width; tests/test_layout.py holds this list to the board's
@@ -102,7 +102,7 @@ CLASSES = {
         "SENSE": (TRACK["hub"], 0.15, ["MIC1_PHI_OUT", "MIC2_PHI_OUT", "BOOTH_FAULT_N"]),
     },
     "amb": {
-        "RAIL": (0.3, 0.15, ["SENS_5V", "+3V3"]),
+        "RAIL": (0.3, 0.15, ["SENS_5V", "SENS_5V_IN", "+3V3"]),
         "GROUND": (0.4, 0.15, ["GND"]),
     },
     "air": {

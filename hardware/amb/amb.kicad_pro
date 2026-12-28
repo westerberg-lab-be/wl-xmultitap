@@ -116,6 +116,10 @@
       },
       {
         "netclass": "RAIL",
+        "pattern": "SENS_5V_IN"
+      },
+      {
+        "netclass": "RAIL",
         "pattern": "+3V3"
       }
     ]

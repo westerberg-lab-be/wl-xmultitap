@@ -87,6 +87,7 @@ SPECS: dict[tuple[str, str], Spec] = {
     ("wl-xmultitap", "TPS7A3001"): Spec({"": ["9", "5", "2", "8", "3", "6", "7", "1", "4"]}, "TPS7A3001_TRANS",
                                    "maker:tps7a3001"),
     ("wl-xmultitap", "IRLML0030"): Spec({"": ["3", "1", "2"]}, "IRLML0030_SI", "standin"),
+    ("wl-xmultitap", "SQ2318CES"): Spec({"": ["3", "1", "2"]}, "SQ2318CES_SI", "standin"),
     ("wl-xmultitap", "HFBR-1414TZ"): Spec({"": ["2", "3"]}, "HFBR1414_SI", "standin"),
     ("wl-xmultitap", "ESD2CANFD24"): Spec({"": ["1", "2", "3"]}, "ESD2CANFD24_SI", "standin"),
     ("wl-xmultitap", "TLV9024"): Spec({"1": ["5", "4", "3", "12", "2"], "2": ["7", "6", "3", "12", "1"],

@@ -233,7 +233,9 @@ CORNERS = {("GND",): (211.0, 70.0, 217.0, 77.0),                          # D106
 # New on 2026-12-27, every track and via compared with the board before (5125 of 5282 the same). What else changed: the ambient
 # cable's five lines, TICK_RX, which made room for them, two of GND's vias with their stubs (D1001's and C108's, moved with them), and the
 # soft-ended capacitors' P5V0_EN, P5V0_FB, P5V0_PG and VBUS's 0.5 mm tracks at C108. VBUS's 30 wide vias, the bays' and every other net: unchanged.
-OTHERS = "68e3e600d6d856936a485c6632436831d93c0c93754f630b6743f90e11641437"
+# Again on 2026-12-28, for the resistors in the supplies' leads: only AMB_5V, BOOTH_5V, EXP_3V3, EXP_5V_A, their far sides, +5V_A at R603,
+# a little of EXP_MISO, and one via each of +3V3 and GND.
+OTHERS = "e3e555cc2a4a20b51d4d7ae9d744fceccb6e35b11bf93fd96d8ae51e5cb0e00c"
 BUTTON_WAY = [(185.4, 72.4), (186.5, 71.3), (187.7, 71.3), (188.4, 70.6), (188.5, 70.6)]
 BUTTON_PINS = {("U201", "29"), ("U901", "2"), ("R911", "2")}
 

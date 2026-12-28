@@ -27,7 +27,7 @@ C0603C100J5GACTU,hub,no,238912,58449,58449,Active,22,2026-12-27,"Newark, the sam
 GCM1885C1H332JA16D,hub,no,42113,4677,4677,Active,21,2026-12-27,"Newark, the same code"
 GCM21BR71H105KA03L,hub,no,107244,11845,11845,Active,21,2026-12-27,"Newark, the same code"
 DFLS160-7,hub,yes,14646,0,not read,Active,44,2026-12-27,none
-MBR0520LT1G,hub,yes,27966,1385,0,Active,63,2026-12-27,"Newark, the same code"
+MBR0520LT1G,hub+amb,yes,27966,1385,0,Active,63,2026-12-27,"Newark, the same code"
 SMBJ12A-E3/52,hub,yes,30655,4426,3415,Active,16,2026-12-27,"Newark, the same code"
 APT1608EC,hub,yes,433438,not listed,not listed,Active,7,2026-12-27,none
 ESD2CANFD24DBZRQ1,hub+amb,yes,49178,not listed,not listed,Active,26,2026-12-27,none
@@ -74,7 +74,7 @@ RC0603FR-07100KL,hub,no,0,3901,0,Active,24,2026-12-27,"Newark, the same code"
 ERA-3AEB1472V,hub,yes,9252,3830,3830,Active,83,2026-12-27,"Newark, the same code"
 RC0603FR-072ML,hub,no,66432,39668,39668,Active,24,2026-12-27,"Newark, the same code"
 RC2010FK-0743RL,hub,no,0,not listed,not listed,Active,24,2026-12-27,any part of its description
-RC0603FR-0710RL,hub,no,18805,510,0,Active,24,2026-12-27,"Newark, the same code"
+RC0603FR-0710RL,hub+air,no,18805,510,0,Active,24,2026-12-27,"Newark, the same code"
 HRG3216P-3400-B-T1,hub,yes,750,not listed,not listed,Active,20,2026-12-27,none
 ERA-3AEB151V,hub,yes,39391,5019,5019,Active,83,2026-12-27,"Newark, the same code"
 RC0603FR-072K15L,hub,no,2134,1949,0,Active,24,2026-12-27,"Newark, the same code"
@@ -135,10 +135,14 @@ TLV809EC26DBZR,hub,yes,2523,not listed,not listed,Active,26,2026-12-27,"none rea
 ERA-3AEB202V,hub,yes,382961,65690,63290,Active,83,2026-12-27,any 2 kohm 1 % 0603 of 0.1 W
 STPS30L30DJF-TR,hub,yes,12919,0,0,Active,15,2026-12-27,"none read: what counts is 0.44 V at 15 A, and the land"
 C0603X104K5RACTU,hub,yes,503551,not read,not read,Active,not read,2026-12-27,none read
-GCJ188R71E105KA01D,hub,yes,317280,not read,not read,Active,not read,2026-12-27,none read
+GCJ188R71E105KA01D,hub+air,yes,317280,not read,not read,Active,not read,2026-12-27,none read
 12105C106K4Z2A,hub,yes,16789,not read,not read,Active,not read,2026-12-27,none read
 C1210X226K8RACTU,hub,yes,52822,not read,not read,Active,21,2026-12-27,none read
 C0805X106K8RACTU,hub,yes,14662,not read,not read,Active,25,2026-12-27,none read
 CGA2B3X7R1H104K050BE,hub,yes,79320,not read,not read,Active,not read,2026-12-27,none read
 C0805C226M8PACTU,hub,yes,1237,not read,not read,Active,22,2026-12-27,none read
 C0603C225K8RACTU,amb,yes,30614,not read,not read,Active,38,2026-12-27,none read
+CRCW12061R00FKEAHP,hub,yes,not read,not read,not read,not read,not read,2026-12-28,none read
+CRCW12062R20FKEAHP,hub,yes,not read,not read,not read,not read,not read,2026-12-28,none read
+CRCW12063R30FKEAHP,hub,yes,not read,not read,not read,not read,not read,2026-12-28,none read
+SQ2318CES-T1_GE3,hub,yes,not read,not read,not read,not read,not read,2026-12-28,"none; SQ2318AES-T1_GE3 only from an authorized seller's remaining stock, on our word"

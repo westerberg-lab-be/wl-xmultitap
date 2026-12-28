@@ -55,7 +55,7 @@ CONNECTOR = {
     "3": "GND",  # the button's return
     "4": "BOOTH_LEVER_PRES",  # joined to pin 8's wire at the lever's sensor
     "5": None,  # spare: the split runs under it
-    "6": "BOOTH_5V",  # the lever sensor's supply
+    "6": "BOOTH_5V_OUT",  # the lever sensor's supply, behind LEAD_R
     "7": "BOOTH_5V_SENSE",  # joined to pin 6's wire at the lever's sensor
     "8": "AGND",  # the lever's return
     "9": "LEVER_POS",  # its position, 10 to 90 % of its supply
@@ -73,6 +73,7 @@ BUTTON_SERIES, BUTTON_ACROSS = "732", "5.9k"  # at the switch: in series with it
 BUTTON_STRING = ("1.24k", "3.74k", "3.74k", "1.24k")  # +3V3 to GND: 7/8, 1/2, 1/8
 # The lever's supply: TPS7A49, VOUT = 1.194 V x (1 + R1/R2) (SBVS121E Equation 2): 4.97 V
 LEVER_FEED = "390"
+LEAD_R = "3.3"  # between the supply's capacitor and its wire: a lead shorted dead can't pull U902 below ground (parts.md)
 LEVER_R1, LEVER_R2 = "31.6k", "10k"
 LEVER_PULLDOWN = "6.8k"  # the position's load, so a broken wire falls out of its window (sheet "analog")
 LEVER_STRING = ("1.4k", "8.66k", "8.66k", "1.4k")  # the sensed supply to AGND: 93 %, 50 %, 7 %
@@ -127,7 +128,7 @@ def build(s: Sheet) -> None:
             "Function": "booth: lever and button"})
     # ESD at the connector: the digital pins' to GND, the lever's to AGND.
     for a, b, g in (("BOOTH_BUTTON_PRES", "BOOTH_BUTTON", "GND"), ("BOOTH_LEVER_PRES", None, "GND"),
-                    ("BOOTH_5V", "BOOTH_5V_SENSE", "AGND"), ("LEVER_POS", None, "AGND")):
+                    ("BOOTH_5V_OUT", "BOOTH_5V_SENSE", "AGND"), ("LEVER_POS", None, "AGND")):
         s.part("wl-xmultitap", "ESD2CANFD24", "ESD2CANFD24", {"1": a, "2": b, "3": g}, SOT23, "D",
                {"MPN": "ESD2CANFD24DBZRQ1"})
     s.newline()
@@ -184,3 +185,5 @@ def build(s: Sheet) -> None:
            "BOOTH_FAULT_N: the lever, position or supply, channel 8 reason 2. Each stays low about 20 us after its fault.")
     test_point(s, "BOOTH_5V")  # a bring-up test point (Task 15e, review M-7)
     test_point(s, "BUTTON_LEVEL")  # for bring-up step A6: the button's level against its three thresholds
+    # 2026-12-28, last so no reference moves (parts.md, "A supply lead shorted dead"). The sense wire (pin 7) joins the supply behind it.
+    s.r(LEAD_R, "BOOTH_5V", "BOOTH_5V_OUT", R1206, P1)

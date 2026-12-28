@@ -86,7 +86,7 @@ FREEROUTING_JAR_SHA256 = "a2929fe37767a71d119f52ac99a1615a9aa2b0538742fa514ddafd
 # halves apart; trial 10, taking them before the supplies, left +14V no way through).
 # Last, the booth's comparators (the booth pass): U901's and U903's 0.65 mm pins, taken with the rest, were
 # boxed in by it (five of that trial's six open nets; the sixth, MIC1_SKP, goes with them).
-FIRST = {"hub": [["+14V", "-14V", "+5V_A", "+12V_A", "-12V_A"],
+FIRST = {"hub": [["+14V", "-14V", "+5V_A", "EXP_5V_A", "+12V_A", "-12V_A"],
                  ["ADC_BUSY", "ADC_CS", "ADC_DOUTA", "ADC_DOUTB", "ADC_FRSTDATA", "ADC_RESET", "ADC_SCLK", "ADC_SCLK_A",
                   "CONVST", "ADC_CONVST", "BOOTH_FAULT_N", "CASE", "MIC1_PHI_OUT", "MIC2_PHI_OUT"],
                  ["BUTTON_LEVEL", "BUTTON_V78", "BUTTON_V12", "BUTTON_V18", "BUTTON_N", "BUTTON_FAULT_N", "LEVER_PRESENT_N",

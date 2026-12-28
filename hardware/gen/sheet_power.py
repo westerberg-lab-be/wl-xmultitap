@@ -2,7 +2,7 @@
 pre-regulators and the low-noise linear regulators (design section 9). Values and their sources are
 in docs/hardware/parts.md ("Power"); the arithmetic is there too.
 
-    bay A, bay B -> LM74700-Q1 + IRLML0030 each -> VBUS (11-16.8 V, the pack bus)
+    bay A, bay B -> LM74700-Q1 + SQ2318CES each -> VBUS (11-16.8 V, the pack bus)
     VBUS -> TPS62913 buck, 2.2 MHz fixed, on above about 13.9 V, off below 11.0 V -> +5V0
     +5V0 -> TPS259474L electronic fuse, 1.67 A, latches off -> P14_5V; a TLV809E lets the boost start after the inverter
     P14_5V -> TPS65131 boost and inverter, power save off -> +14V, -14V
@@ -58,8 +58,8 @@ def _bay(s: Sheet, bay: str) -> None:
            {"5": pack, "8": "VBUS", "6": f"P_GATE_{bay}", "4": f"P_VCAP_{bay}", "1": pack, "2": "GND", "3": None, "7": None},
            "wl-xmultitap:DDF0008A", "U", {"MPN": "LM74700QDDFRQ1"})
     s.c("220n", f"P_VCAP_{bay}", pack)  # VCAP to ANODE, 0.1 uF minimum (SNOSD17G p.5): 100 nF keeps 0.077
-    s.part("wl-xmultitap", "IRLML0030", "IRLML0030", {"1": f"P_GATE_{bay}", "2": pack, "3": "VBUS"},
-           "Package_TO_SOT_SMD:SOT-23", "Q", {"MPN": "IRLML0030TRPBF"})
+    s.part("wl-xmultitap", "SQ2318CES", "SQ2318CES", {"1": f"P_GATE_{bay}", "2": pack, "3": "VBUS"},
+           "Package_TO_SOT_SMD:SOT-23", "Q", {"MPN": "SQ2318CES-T1_GE3", "Note": "no substitute without asking: the avalanche rating matters"})
     # The pack's own voltage, read by GPIO26/27 (ADC0/1, not 5 V tolerant): 16.8 V reads 2.56 V.
     s.r("1M", pack, f"{pack}_SENSE")
     s.r("180k", f"{pack}_SENSE", "GND")

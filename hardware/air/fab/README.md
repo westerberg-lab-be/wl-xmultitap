@@ -28,7 +28,7 @@ The lab's standard order. On PCBWay's quote form:
 | Surface finish | Immersion gold (ENIG) |
 | Via process | Tenting vias |
 | Special options | **None. Never choose "Via in pad" together with "All vias filled with resin and capped"**: the form makes them exclusive. This board needs neither: no routed via stands in a pad (`tests/test_layout.py`) |
-| Unique parts; SMD, through-hole | 3 lines; 3 SMD parts (3 lines), 0 through-hole (0 lines) |
+| Unique parts; SMD, through-hole | 4 lines; 4 SMD parts (4 lines), 0 through-hole (0 lines) |
 
 An order line of its own, not a panel with the ambient board: a plain rectangle, so nothing has to be broken off beside the
 sensor.

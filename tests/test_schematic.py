@@ -555,12 +555,12 @@ def test_every_analog_connector_is_protected(netlists):
                         continue
                     elif part == "TestPoint":  # a bare pad for a probe (Task 15e, M-7): no part to harm
                         continue
-                    elif name == "BOOTH_5V" and part in ("TPS7A4901", "D_Schottky"):
+                    elif name == "BOOTH_5V_OUT" and part in ("TPS7A4901", "D_Schottky"):
                         # The lever's supply: the regulator's own output and feedback, and the diode past its
                         # body diode to an input fed through 390 ohm (sheet_booth.py).
                         assert func in ("OUT", "FB", "A", "K"), f"{name}: {ref} {func}"
-                    elif part == "D_Schottky":  # the feed's clamp from AGND (review 4, I-1), nothing else
-                        assert func == "K" and _two(net, ref, p) == "AGND", f"{name}: {ref} {func} on {here}"
+                    elif part == "D_Schottky":  # a clamp from ground: the feed's (review 4, I-1), the ambient cable's
+                        assert func == "K" and _two(net, ref, p) in GROUNDS, f"{name}: {ref} {func} on {here}"
                     elif part == "TPS2553":
                         assert func == "OUT", f"{name}: {ref} {func}"  # the current-limited supply itself
                     elif part == "INA181":
@@ -658,7 +658,7 @@ EN_LEAK, PG_LEAK = 160e-9, 500e-9  # IEN,LKG and IPG,LKG, maximum
 EN_PULLDOWN = (500e3, 330e3)  # RPD inside EN/SYNC while the buck is off, typical and minimum
 # The greatest load, every part at its maximum (Task 15j's; the swap bench now draws 5.72 W from the bus, so it is a bound), and what lies between a pack's cells and VBUS (design
 # section 9; hardware/spice/gen_benches.py's LOADS, PACK_R and CABLE_R at their greatest with the FET).
-LOCKOUT_LOAD_W, LOCKOUT_LOOP_R = 6.54, 1.59  # with the add-on board, and 1 ohm and a 1 A fuse in each cable, since the V-mount packs of 2026-12-27
+LOCKOUT_LOAD_W, LOCKOUT_LOOP_R = 6.54, 1.60  # with the add-on board, and 1 ohm and a 1 A fuse in each cable, since the V-mount packs of 2026-12-27
 CELLS, READS_HIGH = 4, 1.032  # in series; the dividers' 1.71 % and +3V3's 1.5 %
 CRITICAL_V = 13.20  # firmware/core/src/battery.rs CRITICAL_IN_USE_MV, the lower of the two
 
@@ -871,6 +871,8 @@ def test_the_lever_is_ratiometric_and_its_window_follows_its_own_supply(netlists
     net = netlists["hub"]
     supply, sense = _booth_net(net, "lever supply"), _booth_net(net, "lever supply sense")
     assert _booth_net(net, "lever return") == "AGND"
+    ((ohm, supply),) = [(v, far) for _, v, far in _resistors(net, supply)]  # behind the lead's own resistor (2026-12-28)
+    assert ohm == 3.3
     (ldo,) = [r for r, _, f, _ in _on(net, supply, "TPS7A4901") if f == "OUT"]
     pins = {name: num for num, (name, _) in net.pins_of(ldo).items()}
     vin = net.net_of(ldo, pins["IN"])
@@ -971,7 +973,84 @@ def test_the_expansion_header_is_keyed_and_carries_no_12_v(netlists):
     pins = {str(n): net.net_of("J601", str(n)) for n in range(1, 13)}
     assert pins.pop("11").startswith("unconnected-")
     assert pins == {"1": "EXP_CONVST", "2": "GND", "3": "EXP_SCLK", "4": "GND", "5": "EXP_MOSI", "6": "EXP_MISO", "7": "EXP_CS",
-                    "8": "+3V3", "9": "+5V_A", "10": "AGND", "12": "AGND"}
+                    "8": "EXP_3V3", "9": "EXP_5V_A", "10": "AGND", "12": "AGND"}
+
+
+# A supply that leaves on a lead, and what keeps a lead shorted dead from pulling its chips below ground (parts.md, "A supply lead shorted
+# dead"): board, the regulator's or switch's net, the lead's net, the ohms between, the part number, and the lead's connector.
+LEADS = (("hub", "+5V_A", "EXP_5V_A", 1.0, "CRCW12061R00FKEAHP", "J601"), ("hub", "+3V3", "EXP_3V3", 1.0, "CRCW12061R00FKEAHP", "J601"),
+         ("hub", "BOOTH_5V", "BOOTH_5V_OUT", 3.3, "CRCW12063R30FKEAHP", "J901"), ("hub", "AMB_5V", "AMB_5V_OUT", 2.2, "CRCW12062R20FKEAHP", "J1001"),
+         ("air", "HDC_VDD", "AIR_VDD", 10.0, None, "J101"))
+
+
+def _lead_faults(nets) -> list[str]:
+    bad = []
+    for board, inside, lead, value, mpn, plug in LEADS:
+        net = nets[board]
+        both = {inside, lead}
+        ways = [(ref, v) for ref, v, far in _resistors(net, lead) if far == inside]
+        if len(ways) != 1 or ways[0][1] != value or mpn and net.parts[ways[0][0]]["fields"]["MPN"] != mpn:
+            bad.append(f"{board} {lead}: {ways} for {value} ohm")
+        # every capacitor and every chip stands behind the resistor; on the lead's side only the plug and its ESD part
+        on_lead = {ref for ref, *_ in net.nets[lead]} - {r for r, _ in ways}
+        bad += [f"{board} {ref} on the bare lead {lead}" for ref in sorted(on_lead)
+                if ref != plug and net.parts[ref]["part"] != "ESD2CANFD24"]
+        bad += [f"{board} {ref} bridges {inside} and {lead}" for ref in on_lead - {plug}
+                if both <= {net.net_of(ref, p) for p in net.pins_of(ref)}]
+        if not any(net.parts[r]["part"] == "C" for r, *_ in net.nets[inside]):
+            bad.append(f"{board} {inside}: no capacitor behind the resistor")
+    hub, amb = nets["hub"], nets["amb"]
+    held = [hub.parts[r]["fields"]["MPN"] for r, *_ in hub.nets["AMB_5V"] if hub.parts[r]["value"] == "22u 10V"]
+    if held != ["C1210X226K8RACTU"]:
+        bad.append(f"hub: the 22 uF at the ambient cable's switch: {held}")
+    air = nets["air"]
+    if [air.parts[r]["value"] for r, *_ in air.nets["HDC_VDD"] if air.parts[r]["part"] == "C"] != ["1u"]:
+        bad.append("air: not the one 1 uF at the sensor")
+    series = [(r, p) for r, p, _, _ in amb.nets["SENS_5V_IN"] if amb.parts[r]["part"] == "D_Schottky"]
+    if [(p, _two(amb, r, p)) for r, p in series] != [("2", "SENS_5V")]:
+        bad.append(f"amb: the diode in the cable's 5 V is {series}")
+    on_plug = {amb.parts[r]["part"] for r, *_ in amb.nets["SENS_5V_IN"]}
+    if not on_plug <= {"Conn_01x07", "D_Schottky", "ESD2CANFD24"}:
+        bad.append(f"amb: {sorted(on_plug)} on the bare cable")
+    return bad
+
+
+def test_every_supply_lead_has_its_cure(netlists):
+    assert _lead_faults(netlists) == []
+
+
+def test_the_expansion_headers_two_resistors(netlists):
+    """The add-on isn't plugged in without them (docs/bring-up.md, 5.6c): CRCW12061R00FKEAHP before J601's pins 8 and 9. Either one gone,
+    or swapped for another part, is seen."""
+    import copy
+
+    def held(net):
+        return {pin: [net.parts[r]["fields"].get("MPN") for r, *_ in net.nets[net.net_of("J601", pin)] if net.parts[r]["part"] == "R"]
+                for pin in ("8", "9")}
+    hub = netlists["hub"]
+    want = {"8": ["CRCW12061R00FKEAHP"], "9": ["CRCW12061R00FKEAHP"]}
+    assert held(hub) == want
+    for pin in want:
+        n = copy.deepcopy(hub)
+        name = n.net_of("J601", pin)
+        n.nets[name] = [row for row in n.nets[name] if n.parts[row[0]]["part"] != "R"]
+        assert held(n) != want, pin
+
+
+def test_the_leads_check_sees_a_cure_left_out(netlists):
+    """The resistor bridged, a capacitor before it, and the diode turned round are each seen."""
+    import copy
+    n = copy.deepcopy(netlists)
+    hub = n["hub"]
+    cap = next(row for row in hub.nets["AMB_5V"] if hub.parts[row[0]]["part"] == "C")
+    hub.nets["AMB_5V_OUT"].append(cap)
+    assert any(cap[0] in b for b in _lead_faults(n))
+    n = copy.deepcopy(netlists)
+    n["hub"].nets["EXP_5V_A"] = [r for r in n["hub"].nets["EXP_5V_A"] if not r[0].startswith("R")]
+    assert any("EXP_5V_A" in b for b in _lead_faults(n))
+    n = copy.deepcopy(netlists)
+    n["amb"].nets["SENS_5V_IN"] = [(r, "1" if n["amb"].parts[r]["part"] == "D_Schottky" else p, *q) for r, p, *q in n["amb"].nets["SENS_5V_IN"]]
+    assert any("diode in the cable" in b for b in _lead_faults(n))
 
 
 # --------------------------------------------------------------------------------------------------
@@ -980,9 +1059,9 @@ def test_the_expansion_header_is_keyed_and_carries_no_12_v(netlists):
 
 # The boards PCBWay assembles (the order is 5 boards, 1 assembled, of each): their BOM as kicad-cli writes it.
 ORDERED = {"hub": HUB, "amb": AMB, "air": AIR, "standin": STANDIN}
-# A part number as its maker writes it: letters, digits, - / . and at most one space before a last block
+# A part number as its maker writes it: letters, digits, - / . _ and at most one space before a last block
 # (C&K's "KMR211NG LFS"). A note in the field ("(UNVERIFIED, ...)", "; a harness ...") cannot pass.
-MPN_FORM = re.compile(r"[A-Z0-9][A-Za-z0-9\-/.]*(?: [A-Z0-9]+)?")
+MPN_FORM = re.compile(r"[A-Z0-9][A-Za-z0-9\-/._]*(?: [A-Z0-9]+)?")
 # On the board but bought by no one: a bare test pad, a net tie, the case stud, a fiducial.
 NOT_BOUGHT = re.compile(r"^(TP|NT|H|FID)\d+$")
 

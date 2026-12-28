@@ -24,7 +24,10 @@ footprint's pads, so a symbol, a footprint and this page cannot disagree silentl
 | Edge transmitter x2 | Broadcom | HFBR-1414TZ | AV02-0176EN (PDF dated 2025-06-18) | edges |
 | Edge receiver x2 | Broadcom | HFBR-2412TZ | AV02-0176EN | adapter |
 | Ideal diode x2 | Texas Instruments | LM74700QDDFRQ1 | SNOSD17G, October 2017, revised December 2020 | power |
-| N-FET x4 | Infineon | IRLML0030TRPBF | PD-96278B, 02/29/12 | power, edges |
+| N-FET x2, fiber LEDs | Infineon | IRLML0030TRPBF | PD-96278B, 02/29/12 | edges |
+| N-FET x2, battery switches, 40 V | Vishay Siliconix | SQ2318CES-T1_GE3 | 62470, S22-1013 Rev. A, 12-Dec-2022 | power |
+| Resistors in the supply leads, 1, 2.2 and 3.3 ohm, 1206 | Vishay Dale | CRCW12061R00FKEAHP, CRCW12062R20FKEAHP, CRCW12063R30FKEAHP | CRCW-HP, 20043, 17-Mar-2026 | panel, booth, ambient |
+| Schottky, 20 V 0.5 A | onsemi | MBR0520LT1G | MBR0520LT1/D, Rev. 7 | booth, mics, ambient, amb |
 | Buck | Texas Instruments | TPS62913RPUR | SLVSFP4B, August 2020, revised March 2021 | power |
 | Boost and inverter | Texas Instruments | TPS65131RGER | SLVS493E, March 2004, revised April 2022 | power |
 | Positive LDO x4 | Texas Instruments | TPS7A4901DGNR | SBVS121E, August 2010, revised May 2015 | power, booth |
@@ -131,7 +134,7 @@ None fails. "Covers" means the pad reaches past the part's terminal on every sid
 | PowerFLAT 5x6, one diode | STPS30L30DJF, DS8955 Rev 2 p.6 | cathode 4.6 x 4.1 with four fingers, anodes 0.65 x 1.25 at 1.27, 6.7 overall | drawn to it (`hub_lib.py`) | the maker's; the middle fingers' width by scale |
 | SMB | Vishay SMB outline | its land | 2.5 x 2.3 at 4.3 c-c | good |
 | DO-204AL, axial | 1N4004GP | lead 0.71 to 0.86 | hole 1.1 | good |
-| SOT-23 | BAT54S, IRLML0030; ESD2CANFD24 (TI DBZ0003A) | 1.3 x 0.6 at 2.1 c-c | 1.475 x 0.6 at 1.88 | good: longer toward the body |
+| SOT-23 | BAT54S, IRLML0030, SQ2318CES; ESD2CANFD24 (TI DBZ0003A) | 1.3 x 0.6 at 2.1 c-c | 1.475 x 0.6 at 1.88 | good: longer toward the body |
 | SOT-23-5, -6 | TI DBV; USBLC6-2SC6 | 1.1 x 0.6 at 2.6 c-c | 1.325 x 0.6 at 2.27 | good |
 | SOT-23-8 | TLV3502, 4211034/C | 1.1 x 0.45 at 2.6 c-c, pitch 0.65 | 1.325 x 0.5 at 2.27 | good |
 | SOIC-8, TSSOP-14, LQFP-64, VQFN-HR-10 | TI D0008A, PW0014A, PM0064A, RPU0010A | their examples | the same within 0.1 | good |
@@ -178,8 +181,8 @@ header with +12 V on pin 11 and -12 V on pin 12; a plug one column off put an ad
 | 1 | EXP_CONVST | 2 | GND |
 | 3 | EXP_SCLK | 4 | GND |
 | 5 | EXP_MOSI | 6 | EXP_MISO |
-| 7 | EXP_CS | 8 | +3V3 |
-| 9 | +5V_A | 10 | AGND |
+| 7 | EXP_CS | 8 | EXP_3V3: +3V3 through 1 ohm (R602) |
+| 9 | EXP_5V_A: +5V_A through 1 ohm (R603) | 10 | AGND |
 | 11 | **not connected** | 12 | AGND, by its own via and track |
 
 - **Part:** Adam Tech BHR-12-VUA ($0.61, 4,442 at DigiKey, Active, 18 weeks from the maker, 2026-12-25). Drawing BHR-XX-VUA, released 2004-11-16, one sheet:
@@ -197,6 +200,7 @@ header with +12 V on pin 11 and -12 V on pin 12; a plug one column off put an ad
   (T812 sheet), and the header's inside 20.32 x 6.35 mm. Its key is 3.80 mm wide in the 4.50 mm slot. Adam Tech's FCS-12-SG (19.94 mm long) fits as well; its drawing dropped the strain relief in 2009.
 - **Height:** header, socket and strain relief are 30 mm at the most, one on top of the other (9.10 + 7.0 + 13.55, ARITH; mated it is less), and the top cover is 40 mm above the board
   (case design section 5: 59 - 18.55 mm). Nothing overhangs the header's own outline but the ribbon.
+- **The ribbon to an add-on is 0.3 m long at the most** (2026-12-28). The two 1 ohm resistors were chosen for a loop of up to 1 µH, and still hold at 2: "A supply lead shorted dead", below.
 - **The key only helps a cable made right.** Buzz a new cable out, pin 1 to pin 1, before an add-on goes on it (bring-up 1.3).
 
 ## ADC: TI ADS8588S
@@ -509,9 +513,8 @@ to chassis GND" (note 3); the receiver's pin 4 "recommended to signal GND" (note
 ### IRLML0030 (Infineon PD-96278B)
 
 p.1: "VDS 30 V", "VGS Max +-20 V", "RDS(on) max 27 mOhm (@VGS = 10V)", "40 mOhm (@VGS = 4.5V)",
-pins "G 1", "S 2", "3 D". p.2: "VGS(th) Gate Threshold Voltage 1.3 1.7 2.3 V". The ideal diodes need
-it: LM74700-Q1's "MOSFET max VGS rating GATE to ANODE 15 V" minimum (SNOSD17G p.5). The edges drive
-its gate from a 3.3 V comparator: 1.0 V above the largest threshold.
+pins "G 1", "S 2", "3 D". p.2: "VGS(th) Gate Threshold Voltage 1.3 1.7 2.3 V". The edges drive
+its gate from a 3.3 V comparator: 1.0 V above the largest threshold. Until 2026-12-28 the two battery switches Q101 and Q102 were this part too; now they are SQ2318CES ("Power", below).
 
 ### TLV3502 (SBOS321E)
 
@@ -566,6 +569,64 @@ supply is more than a few inches away, and a pack's lead is).
 | 6 | GATE | the FET's gate |
 | 7 | NC | unconnected |
 | 8 | CATHODE | VBUS |
+
+### Q101 and Q102, the battery switches: SQ2318CES-T1_GE3 (Vishay 62470, S22-1013 Rev. A, 12-Dec-2022)
+
+**No substitute without asking: the avalanche rating matters.** Pins 1 gate, 2 source, 3 drain (p.1), as the IRLML0030's before, on the same SOT-23 land: gate on U101's or U102's GATE, source at the pack (ANODE), drain at VBUS (CATHODE).
+
+- **Why it changed (2026-12-28).** A battery lead shorted dead at the hub pulls the bay to ground faster than the LM74700-Q1 can open the transistor (0.45 to 1 us). The transistor then sees 33 to 41 V (calculated); the IRLML0030 is rated 30 V, with no avalanche figure in its sheet.
+- **This type:** 40 V, gate ±20 V, 28 A pulsed, one avalanche pulse of 13 A and 8.4 mJ, 175 degC (p.1). At most 31 mohm at 10 V and 36 at 4.5 V, 50 hot at 125 degC; threshold 1.5 to 2.5 V, where the LM74700-Q1's sheet asks 2 to 2.5 at most; leakage at most 1 uA, 50 at 125 degC (p.2). The cold start's 15.9 A is inside its 28.
+- **Not SQ2318AES-T1_GE3,** which the calculations were made with: Vishay's own search page says of it "End of Life September-2024 - Alternative Device: SQ2318CES" (vishay.com, read 2026-12-28). It may come in only from an authorized seller's remaining stock, and only after asking. Order codes: "-T1_GE3" is the one to buy; "-T1_BE3" is made at another site (Vishay 79771 Rev. A, 09-Nov-2020).
+- **What is worse than the AES:** the body diode's drop, typically 0.85 V against 0.80 (at most 1.2 both), its lasting current 2.7 A against 3.8, and the pulse 28 A against 32. Thermal resistance is the same, 166 degC/W to the air and 50 to the drain's leg.
+- **What it does not cover** (calculated, the transfer curves extended past the sheet: UNVERIFIED): in a dead short the current in avalanche is **30 to 59 A against the 13 it is rated for, over in less than a microsecond**; the energy stays at least 6 times under the rating. It should survive such a short at the hub's usual load. **With its gate fully on (a load over about 1 A) it probably would not.** A failed one is found by the test of [bring-up](../bring-up.md), "Battery rules".
+- **If one has failed, its LM74700-Q1 is replaced with it:** a transistor shorted through can put 16.8 V between GATE and ANODE, and that sheet allows 15.
+- **In a dead short the bay's own wire goes below ground too:** -50 V or above in the usual cases, **-61 to -65 V with the gate fully on, right at the -65 V of the LM74700-Q1's ANODE.** So after such a short the two are replaced together.
+- **U103's input in the worst moments** (simulated by the reviewer, with the copper's own inductance; it takes 17 V in use and 18 V at the most):
+
+  | What happens | Highest at VIN |
+  |---|---|
+  | A 16.8 V pack plugged in live | 17.04 V; 17.4 with both 470 uF missing |
+  | A shorted battery lead lets go at 15.7 A, 470 uF new | 17.9 V; 19.0 for 4 ns in the corner with the least copper |
+  | the same, both 470 uF old and cold, 8 uH of lead | 18.3 V |
+  | the same, one missing and the other old | 20.2 V |
+  | the same, both missing | 23.3 V |
+
+  Up to 0.5 V of it is ringing for some nanoseconds between the capacitors and the pin, if the short opens within about 20 ns. **Whether nanoseconds over 18 V harm the chip is UNVERIFIED.** What keeps it away: a lead under 1 m with its wires together, and only packs measured at 16.8 V or less.
+- **C109 must never be left out** (100 nF straight across U103's VIN and ground): without it the pin sees 19.1 V instead of 17.9 to 19.0. `tests/test_lead_shorts.py` holds it.
+- **No clamp was added.** A diode that doesn't conduct at 17 V begins only at 18.9 V, too late for the 5 V converter's 18; a 100 uF polymer capacitor would hold it but is one more part across the battery that could short.
+
+### A supply lead shorted dead
+
+**2026-12-28.** When a lead that carries a supply is shorted at its far end, its inductance and the board's capacitors ring, and the supply swings **below ground** for a few microseconds. Most of these chips allow only -0.3 V. Five leads did, by calculation; each has its cure at the plug, with every capacitor behind it.
+
+| Lead | Before | Cure | Lowest now; with twice the lead's inductance | In use |
+|---|---|---|---|---|
+| Expansion header, +5V_A | -4.5 V | R603, 1 ohm | not below 0; not below 0 | 1 mV less for each mA |
+| Expansion header, +3V3 | -3.0 V | R602, 1 ohm | not below 0; not below 0 | the same |
+| Lever's 5 V | -4.5 V | R927, **3.3 ohm** | not below 0; not below 0 | 33 mV at 10 mA; the hub senses behind it |
+| Ambient cable's 5 V, hub's end | -4.9 V | R1009, 2.2 ohm, and C1006, 22 uF on the switch's side | not below 0; not below 0 | 0.24 V at 110 mA |
+| the same, `amb`'s end | -4.9 V | D107, MBR0520L, **in series** | blocked, not below 0 | 0.35 V |
+| Air sensor's supply, `air` | -3.1 V | R101, 10 ohm, 0603, and C101, 1 uF instead of 100 nF | not below 0; not below 0 | 4 mV at 0.37 mA |
+
+All simulated (`hardware/gen/lead_shorts.py`, ngspice, the chips' own diodes left out; "Before" is another simulation of the boards as they were); nothing measured. Limit: -0.3 V.
+
+- **The capacitors behind the resistors must keep what was calculated with; a substitute that keeps less is refused** (`tests/test_lead_shorts.py`). *BOOTH_5V, C905:* **6.1 uF at the least**, which is what GRM31CR71E106KA12L (10 uF nominal) keeps at 5 V, with tolerance and temperature. With 2.2 ohm it held 0.00 V at 8 uH but only -0.236 V at 16 uH; so R927 is 3.3 ohm.
+  *AMB_5V, C1006:* 8 uF at the least; it keeps 13.3 (KEMET's curve for C1210X226K8RACTU, -21 % at 5 V). *`air`, C101:* 0.7 uF; 0.76 before voltage, at 3.3 V UNVERIFIED; with 0.54 it still doesn't go below 0 (the reviewer's simulation).
+- **R927 at 3.3 ohm:** a lasting short takes 31 mA through R914's 390 ohm, 3 mW in R927. The plug then has 4.94 V typically at 10 mA, the lever's greatest load, and 4.79 V at the lowest (ARITH: the regulator 1.5 % low and its divider 1.5 %, less 33 mV); below 4.5 V the hub says "not measured". Pin 7 senses behind R927, so the lever's reading doesn't shift.
+- **Not taken: a Schottky from ground at the ambient plug,** drawn earlier on 2026-12-28. Its own drop at 1.6 A still let U1001's output to -0.44 V in a finer simulation.
+- **C1006 and the switch U1001** (TPS2553, SLVS841G; ARITH). *Start:* at its lowest limit, 110 mA, it fills 25.5 uF in 1.2 ms; with `amb` taking 66 mA and its own 5 uF to fill, about 3.5 ms. FAULT waits 3 to 11 ms (p.7), so at the worst AMB_FAULT_N dips once at power-up; the switch doesn't latch, and nothing is lost. *+5V0 falls first:* in a
+  normal stop, at 12 V/ms, 0.3 A flow back through the switch, 0.03 V. If +5V0 is shorted dead, C1006 empties through it in about 3 us, 0.3 mJ, some tens of amperes, until the switch opens under 2.4 V or after 4 ms (section 8.3.2). The sheet names no greatest reverse current for that; its own circuits carry 120 and 150 uF there, five times as much. UNVERIFIED.
+
+- **`amb`'s cable budget:** 4.30 V were left there at 110 mA; less 0.24 and 0.35 V it is **3.71 V against the 3.55 its 3.3 V regulator needs.** The light and air sensors run behind that regulator and see no change. At the hub's socket it is 4.47 V at the switch's greatest limit, 150 mA; `hardware/power_limits.toml` states that figure.
+- **The bus with unequal supplies:** `amb`'s PCA9615 now has up to 1.4 V less than the hub's. Simulated (`hardware/gen/bus_supplies.py`): a resting line still reads 0.33 V or more and a driven one 0.39 V or more, against the 0.2 V a receiver needs, 1.5 and 3 m, 0.25 V of ground drop and 1 % parts; no pin passes 3.5 V.
+- **What a person sees while a lead is shorted:** *ambient cable:* light, climate and door "not measured", reason 2, and AMB_FAULT_N low; it comes back by itself. *Lever:* lever and button "not measured". *Expansion ribbon:* +5V_A or +3V3 falls, and the hub stops or marks every analog channel. *Air lead:* humidity and temperature "not measured".
+- **After a shorted ribbon, somebody checks the ADC's readings before trusting the data:** a known voltage on each input (bring-up 5.1, 5.6, 5.9). The ADC may be damaged and still convert. **The add-on's own converter too:** it hangs on the same ribbon.
+- **Without R602 and R603 the add-on isn't plugged in** (bring-up 5.6c).
+- **Plugging the ambient cable in while the hub runs** takes `amb`'s supply to 4.8 V at the most, of 6, with up to 5 m of cable (simulated by the reviewer of these cures, with 0.7 to 1.1 uH a meter, an estimate from the wires' size: UNVERIFIED). So the cable is 5 m at most; plugging it in with the hub off is good practice, not a need of this chip.
+- **The parts.** CRCW1206-HP: 0.75 W at 70 degC on enough copper, about 350 W for 10 us (20043, its curve read by eye), where 25 W are calculated. A regulator at its limit leaves at most 0.74 W in R602 (+3V3) and 0.25 W in R603, and shuts itself down for heat well before; 0.05 W in R1009, 0.003 in R927. MBR0520LT1G (D107): at most 0.30 V at 0.1 A and 25 degC.
+- **What may replace them:** the 1, 2.2 and 3.3 ohm only another 1206 thick film of 0.5 W or more whose sheet gives a pulse curve, on our word; never a 0 ohm link, which looks alike: bring-up 0.4 measures each. The 10 ohm: any 0603, 1 %. MBR0520LT1G: on our word only.
+- **D107 has a direction.** Turned, it leaves `amb` dark and destroys nothing (ARITH).
+- **In front of J1001** the nut and the wires of the light's socket lie over the board: nothing stands there, and only a flat part ever may.
 
 ### The +-14 V converter's switch, TPS259474L (SLVSFC9C)
 
@@ -710,7 +771,7 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 
   | | Typical | Worst case |
   |---|---|---|
-  | Pack that still carries the greatest load, 6.54 W with the add-on board, through 1.59 ohm | 11.99 V | 12.41 V |
+  | Pack that still carries the greatest load, 6.54 W with the add-on board, through 1.60 ohm | 12.00 V | 12.42 V |
   | A pack that may be resting, when "critical" shows (13.60 V read, the reading 3.2 % high at worst) | 13.60 V | 13.18 V |
   | A pack surely in use, or alone (13.20 V read) | 13.20 V | 12.79 V |
   | Lowest pack a running hub draws its load from, at next to no load | 11.05 V, 2.76 V a cell | 10.64 V, 2.66 V a cell |
@@ -787,14 +848,14 @@ Until later on 2026-12-26 it was a TPS2553-1 at 1.2 A; the review of the order f
 
 A cracked ceramic capacitor can turn into a resistor that stays hot. Fourteen on the hub sit where nothing on the board ends that: across a battery (C107 to C109, C149, C150) or across +5V0
 (C110, C111, C145, C148, C151, C504 to C506, C1001), whose converter holds 5.1 A. Since 2026-12-27 (the owner's yes: [decisions](../decisions.md)) they are **soft-ended (flexible termination); no substitution by an ordinary type.**
-A soft end makes a crack much less likely; it can't rule one out. What is left: up to **17 W on one battery, 35 W on both** (ARITH: 1 A in each lead at 16.8 V), until the packs are empty or taken out.
+C1006 (AMB_5V) and `air`'s C101 are soft-ended too, though a switch's 150 mA stands before both. A soft end makes a crack much less likely; it can't rule one out. What is left: up to **17 W on one battery, 35 W on both** (ARITH: 1 A in each lead at 16.8 V), until the packs are empty or taken out. **A second way to the same heat:** U103 failing with its upper switch shorted, or R105 open, puts the pack's voltage on +5V0; that kills the 5 V parts and can reach +3V3, an add-on's supply too. Nothing on this board cuts it off (XH-175).
 
 | Places | Part | Read | Left, worst of tolerance, temperature and voltage |
 |---|---|---|---|
 | C149, C150, C505, C506 | KEMET C0603X104K5RACTU, 100 nF 50 V X7R 0603 | C1013, 2025-11-03, and its curve | 65 nF at 16.8 V |
-| C145, C151, C1001 | Murata GCJ188R71E105KA01D, 1 µF 25 V X7R 0603 | its sheet, read for another board of the lab | 0.76 µF before voltage; at 5 V UNVERIFIED |
+| C145, C151, C1001, `air` C101 | Murata GCJ188R71E105KA01D, 1 µF 25 V X7R 0603 | its sheet, read for another board of the lab | 0.76 µF before voltage; at 5 V UNVERIFIED |
 | C107, C108 | KYOCERA AVX 12105C106K4Z2A, 10 µF 50 V X7R 1210 | sheet of 2025-08-12, with its curve (−31 % at 16.8 V) | 5.3 µF each |
-| C110, C111, C148 | KEMET C1210X226K8RACTU, 22 µF 10 V X7R 1210 | sheet and curve (−21 % at 5 V) | 13.3 µF each |
+| C110, C111, C148, C1006 | KEMET C1210X226K8RACTU, 22 µF 10 V X7R 1210 | sheet and curve (−21 % at 5 V) | 13.3 µF each |
 | C504 | KEMET C0805X106K8RACTU, 10 µF 10 V X7R 0805 | sheet and curve (−60 % at 5 V) | 3 µF; no chip asks for a value there |
 | C109 | TDK CGA2B3X7R1H104K050BE, 100 nF 50 V X7R 0402 | TDK's soft-termination sheet, 2024-12-09 | 76 nF before voltage, curve UNVERIFIED; TI's own value there is 2.2 nF |
 
@@ -847,7 +908,7 @@ at the real voltage, all at once. Where no curve could be read it says UNVERIFIE
 | `amb` U102 LP5907, input | C103, **2.2 µF since 2026-12-27**, and C102 | 5.0 | 0.88 µF | 0.7 over all conditions (p.6) | holds. The 1 µF before kept 0.58 |
 | `amb` U102, output | C104, **2.2 µF since 2026-12-27**, and four 100 nF | 3.3 | 1.33 µF; at most 2.9 with everything on +3V3 | 0.7 to 10 (pp.6, 13) | holds |
 | `amb` U104, U105 TLA2024, supply | C106, C107, **220 nF since 2026-12-27** | 3.3 | 168 nF before voltage | "at least" 100 nF (p.24) | may lose 40 % more: UNVERIFIED |
-| `air` U101 HDC3120, supply | C101 | 5.0 at most | 77 nF before voltage | 100 nF X7R "recommended" (p.31) | the part TI names |
+| `air` U101 HDC3120, supply | C101, **1 µF since 2026-12-28** | 5.0 at most | 0.76 µF before voltage | 100 nF X7R "recommended" (p.31) | holds, over what TI names |
 
 The other chips' sheets (TLV3502, TLV9024, OPA2197, OPT4001, PCA9615, MCP4728, THAT 1512, the fiber parts) name 100 nF or 10 nF as the usual part, not as a smallest value left; each has it.
 
@@ -1100,6 +1161,7 @@ over design section 5.3's 20 us, with no part on the hub to trim; test L4 measur
 - "FAULT deglitch ... FAULT assertion or de-assertion due to overcurrent condition 3 7.5 11 ms" (p.7);
   "The FAULT open-drain output is asserted (active low) during an overcurrent, overtemperature, or
   reverse-voltage condition" (p.15). 10 kOhm to +3V3; "Continuous FAULT sink current ... 10 mA" (p.5).
+- Behind OUT, since 2026-12-28, R1009 and, on the switch's side, C1006 ("A supply lead shorted dead"): AMB_5V is the switch's side, AMB_5V_OUT the plug's.
 - EN from +3V3: "VIH High-level input voltage on EN ... 1.1 V" (p.5), so AMB_5V exists only while
   the MCU's IOVDD does (the RP2350's fault-tolerant pins take 5 V only "provided IOVDD is powered to
   3.3 V", RP2350 datasheet, pin types table). IN: "connect a 0.1uF or greater ceramic capacitor from
@@ -1191,7 +1253,7 @@ with the supply dead, at 11.6 ms, 1.8 us earlier.
 **+-15 V on a wire** (ARITH): the button's 2.2 kOhm takes 8.3 mA, 152 mW of its 250; the other comparator inputs and the MCU's pins stand
 behind 10 kOhm, the sense divider behind 1.4 kOhm (10.5 mA, 0.15 W, a 1206), each with a BAT54S to its own chip's rails (Vishay 86410 Rev. 1.1). A +15 V on the supply wire raises
 BOOTH_VIN through D908, a MBR0520L, past the regulator's body diode, about at the 0.3 V its OUT may stand over its IN. **-15 V on the supply wire is not
-covered:** U902's OUT is rated -0.3 to 33 V against its GND (SBVS121E), and nothing clamps BOOTH_5V below ground. Nothing in the booth's cable makes
+covered:** U902's OUT is rated -0.3 to 33 V against its GND (SBVS121E), and nothing clamps BOOTH_5V below ground; R927's 3.3 ohm (2026-12-28) is for a shorted lead, not for this. Nothing in the booth's cable makes
 15 V, so this limits what a bench may connect to pin 6, not the cable's own faults. Design section 5.6 asks +-15 V of the position input, which stands it.
 
 #### Pins: TLV9024
@@ -1222,7 +1284,7 @@ comparator at most, output 125 mV at 4 mA (p.9); delay 100 ns falling, 150 ns ri
 2026-12-27 all outside connectors for wires are round, M12 or M8, and none is an RJ45 (the PI: "Change both"): the lever's was a Hirose HR30 and is now an M12, and the ambient
 sensor's cable has a third round socket beside them ("PCA9615", below). **Nothing is ordered.** Read in makers' sheets and at sellers on 2026-12-23 (button) and 2026-12-27:
 
-| | Button, 3 wires | Lever, 5 wires | Ambient sensor, 6 wires |
+| | Button, 3 wires | Lever, 5 wires | Ambient sensor, 6 wires (the hub's end) |
 |---|---|---|---|
 | Panel socket | Tensility 54-00296: M8, A-coded, 3 poles, solder cups; $5.23 | Phoenix 1419690 (SACC-DSI-M12FS-8CON-M16/0,5): M12, A-coded, 8 poles, 0.5 m leads of 24 AWG; $25.18 | Phoenix 1424229 (SACC-DSI-M8FS-8CON-M10/0,5): M8, 8 poles, 0.5 m leads of 26 AWG; $32.19 |
 | Cable | Banner BFW-M8M3-4X plug: 3 pins, screw terminals; $24.00 | Attend M12-8P00-2427004: 2 m, plug to open end, 8 x 24 AWG, foil and braid on the plug's shell; 38.33 pounds. By hand: Phoenix 1511857, screw terminals, shielded | Phoenix 1404135: 1.5 m, plug to socket, shielded; $67.36 |
@@ -1231,7 +1293,22 @@ sensor's cable has a third round socket beside them ("PCA9615", below). **Nothin
 | Behind the 2.4 mm panel | 7.6 mm, cups included (ARITH) | 2 mm, a seal, and the leads' bend | UNVERIFIED |
 | Shell | on the case; it is on no contact | on the case, with the cable's shield | on the case, with the cable's shield |
 
-Prices and stock of the Phoenix parts are from RSP Supply ("normally in stock"), the Attend cable's from DigiKey (51). No part has been held in the hand.
+**The ambient sensor's own end has pins, not sockets: Phoenix 1424230** (SACC-DSI-M8MS-8CON-M8/0,5; M8, A-coded, 8 pins, from the rear in a Ø8.1 mm hole with a flat nut, 0.5 m leads of 26 AWG, 30 V, 1.5 A, unshielded). The cable 1404135 has a plug at
+one end and a socket at the other, so two 1424229 would not have taken it. **The end that carries the 5 V, the hub's, keeps the female contacts,** so no bare pin is ever live. Its sheet was read from two sellers' copies on 2026-12-28 (prints of 2018-08-29 and 25 Feb 2025); Phoenix's own page refused. "Max. 3,4"
+at the hole is probably the panel's thickness: UNVERIFIED. Contact by contact, both seen from the front with the key at the bottom, the two are mirror images, as they must be:
+
+| Contact | 1424230, pins | 1424229, sockets |
+|---|---|---|
+| 1 | lower left | lower right |
+| 2 | lower right | lower left |
+| 3 | right | left |
+| 4 | upper right | upper left |
+| 5 | top | top |
+| 6 | upper left | upper right |
+| 7 | left | right |
+| 8 | center | center |
+
+Prices and stock of the Phoenix parts (not 1424230's: not read) are from RSP Supply ("normally in stock"), the Attend cable's from DigiKey (51). No part has been held in the hand.
 
 - **The panel's thickness.** It stays as planned, 2.4 mm, with a bare 1.6 mm FR4 ring behind the ambient socket as an option (4.0 mm in all). **One socket is tried in a scrap of the panel before the panel is
   ordered** ([bring-up](../bring-up.md), 7.1).
@@ -1286,7 +1363,7 @@ that can move. The ambient socket's leads are 26 AWG and are crimped into the XH
 | 3 | button return | `GND` |
 | 4 | lever presence | `BOOTH_LEVER_PRES` |
 | 5 | spare | - |
-| 6 | lever supply | `BOOTH_5V` |
+| 6 | lever supply | `BOOTH_5V_OUT` |
 | 7 | lever supply sense | `BOOTH_5V_SENSE` |
 | 8 | lever return | `AGND` |
 | 9 | lever position | `LEVER_POS` |
@@ -1351,8 +1428,10 @@ booth cable's drawing marks it. Since 2026-12-23 each return has its own plug.
 - Terminations (p.9): "R2 is 120 Ohm, R1 is 600 Ohm. The parallel combination yields a termination of
   100 Ohm" for 5 V and Cat 5; R1 is drawn 604 ohm (E96), from VDD(B) to D+ and from D- to ground, at
   both ends of both pairs.
-- **The cable, since 2026-12-27:** a shielded M8 cable, 8 poles, between two round sockets, each on a short lead into a **JST XH header, B7B-XH-A**, on its board: J1001 at the hub, J101 on `amb`. No RJ45: a
+- **The cable, since 2026-12-27:** a shielded M8 cable, 8 poles, between two round panel connectors, **the hub's with sockets (Phoenix 1424229), `amb`'s with pins (Phoenix 1424230)**, each on a short lead into a **JST XH header, B7B-XH-A**, on its board: J1001 at the hub, J101 on `amb`. No RJ45: a
   network switch, above all one that feeds 24 or 48 V into its cable, can no longer meet the hub.
+
+  Contact numbers are the same at both ends ("The booth connector" has the check). The leads' colors are tied to no contact: ring them out.
 
   | M8 contact | Header pin | Signal |
   |---|---|---|
@@ -1365,10 +1444,11 @@ booth cable's drawing marks it. Since 2026-12-23 each return has its own plug.
   | 4 and 8 | 7 | 5 V |
 
   Each pair lies on two contacts side by side with ground beside it, in the socket as in the header. **Header pin 1 is CASE at the hub and is not wired:** the shield reaches the case at the socket. A wire there would be a second way, and
-  the isolation test (bring-up 7.3) would fail through it. At `amb` pin 1 is open, and the socket's shell there touches nothing.
+  the isolation test (bring-up 7.3) would fail through it. At `amb` pin 1 is open, and the shell of the connector there touches nothing.
 - **This cable has no twisted pairs** (none was found with them), and NXP asks for them. One way takes about 7.5 ns in 1.5 m (ARITH) of a bit's 3,000, so edges and echoes are no matter; what is lost is protection
   against noise that reaches a pair's two wires unequally. **Bring-up 5.9 tests it at its real length.** If it fails, the firmware has a slow build (`--features slow-bus`, at most 111 kHz), and after that comes a hand-made cable
   with four twisted pairs.
+- **The two chips' supplies differ** by up to 1.4 V since 2026-12-28, and the bus still reads right: "A supply lead shorted dead".
 - **The 4-pole battery plug (J101 of the hub) must never be pushed into this 7-pole header:** the pack's volts would destroy both boards' bus parts. The battery lead is cut so that its plug reaches J101 and not J1001, about 110 mm further across the board
   (bring-up 0.3).
 
@@ -1831,6 +1911,9 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | C0603C689D5GACTU | KEMET | Yes | Active, 4,324 |
 | C0603C759D5GACTU | KEMET | Yes | Active, 6,507 |
 | CHS-01TB | Nidec Components | No | Active, 55,222 |
+| CRCW12061R00FKEAHP | Vishay Dale | No | new 2026-12-28, stock not read |
+| CRCW12062R20FKEAHP | Vishay Dale | No | new 2026-12-28, stock not read |
+| CRCW12063R30FKEAHP | Vishay Dale | No | new 2026-12-28, stock not read |
 | DFLS160-7 | Diodes Incorporated | No | Active, 14,646 (2026-12-27) |
 | ECE-A1AN471U | Panasonic Electronic Components | No | Active, 454 |
 | EEU-FR1E471 | Panasonic Electronic Components | No | Active, 3,670 |
@@ -1933,6 +2016,7 @@ The Pico 2 (SC1631) is bought by the lab and plugged into the stand-in's sockets
 | SM04B-GHS-TB | JST | No | Active, 31,096, read 2026-12-25 |
 | SM04B-SRSS-TB | JST | No | Active, 223,040, read 2026-12-25 |
 | SMBJ12A-E3/52 | Vishay General Semiconductor | No | Active, 30,655 |
+| SQ2318CES-T1_GE3 | Vishay Siliconix | No | new 2026-12-28, stock not read. Only on our word: SQ2318AES-T1_GE3, from an authorized seller's remaining stock |
 | SRP3212A-2R2M | Bourns | No | Active, 21,452 |
 | STPS30L30DJF-TR | STMicroelectronics | No | Active, 12,919 (15 weeks from the factory), read 2026-12-26 |
 | TLA2024IRUGR | Texas Instruments | No | Active, 2,302, read 2026-12-25 |

@@ -28,7 +28,7 @@ The lab's standard order. On PCBWay's quote form:
 | Surface finish | Immersion gold (ENIG) |
 | Via process | Tenting vias |
 | Special options | **None. Never choose "Via in pad" together with "All vias filled with resin and capped"**: the form makes them exclusive. This board needs neither: no routed via stands in a pad (`tests/test_layout.py`), and the vias under the power ICs' and the MCU's exposed pads are the makers' own open thermal vias |
-| Unique parts; SMD, through-hole | 131 lines; 369 SMD parts (120 lines), 26 through-hole (11 lines) |
+| Unique parts; SMD, through-hole | 135 lines; 374 SMD parts (124 lines), 26 through-hole (11 lines) |
 
 **Stack-up**, in the order's notes: PCBWay's six-layer build, the first entry of its page "Multi-layer
 laminated structure" (read 2026-12-20): F.Cu / 2116 prepreg 0.1195 mm / In1 / core 0.43 mm / In2 / 7628
@@ -46,8 +46,10 @@ the board.
 - R812 and R817 are drawn but **not fitted**, and are on no list.
 - Pin 1 or the cathode of every directional part is on `hub-assembly.pdf`. Ask for photographs of D101 to D106
   and U110 before reflow: a reversed one shorts a rail.
+- **Q101 and Q102 are Vishay SQ2318CES-T1_GE3: no substitute without asking,** the avalanche rating matters. R602, R603 (1 ohm), R1009 (2.2 ohm) and R927 (3.3 ohm) are pulse-proof, never 0 ohm links (`docs/hardware/parts.md`, "A supply lead shorted dead").
 - The five BNCs are Amphenol RF 31-5431, at DigiKey, **not 031-5431-10RFX**, which does not fit the front panel. Pack their loose nuts and washers with the boards.
-- **C107 to C111, C145, C148 to C151, C504 to C506 and C1001 are soft-ended (flexible termination); no substitution by an ordinary type:** nothing on the board switches a crack off (`docs/hardware/parts.md`, "Capacitors that may not crack").
+- **C107 to C111, C145, C148 to C151, C504 to C506, C1001 and C1006 are soft-ended (flexible termination); no substitution by an ordinary type:** nothing on the board switches a crack off (`docs/hardware/parts.md`, "Capacitors that may not crack").
+- **C109 must never be left out:** without it the 5 V converter U103 can see more than it bears.
 - The RP2354A is Raspberry Pi's order code SC1511-A4. It arrives blank; the lab loads it. No function test.
 
 ## Substitutes

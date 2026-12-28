@@ -584,7 +584,7 @@
 		)
 		(embedded_fonts no)
 	)
-(symbol "wl-xmultitap:IRLML0030"
+(symbol "wl-xmultitap:SQ2318CES"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -596,7 +596,7 @@
 				)
 			)
 		)
-		(property "Value" "IRLML0030"
+		(property "Value" "SQ2318CES"
 			(at -5.08 -6.35 0)
 			(effects
 				(font
@@ -613,7 +613,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "Infineon PD-96278B p.1"
+		(property "Datasheet" "Vishay 62470 Rev. A p.1"
 			(at 0 -11.43 0)
 			(hide yes)
 			(effects
@@ -622,7 +622,7 @@
 				)
 			)
 		)
-		(property "Description" "N-channel MOSFET 30 V 5.3 A, VGS +-20 V, SOT-23"
+		(property "Description" "N-channel MOSFET 40 V 7 A, VGS +-20 V, avalanche-rated, SOT-23"
 			(at 0 0 0)
 			(hide yes)
 			(effects
@@ -631,7 +631,7 @@
 				)
 			)
 		)
-		(symbol "IRLML0030_0_1"
+		(symbol "SQ2318CES_0_1"
 			(rectangle
 				(start -5.08 2.54)
 				(end 5.08 -5.08)
@@ -644,7 +644,7 @@
 				)
 			)
 		)
-		(symbol "IRLML0030_1_1"
+		(symbol "SQ2318CES_1_1"
 			(pin input line
 				(at -7.62 0 0)
 				(length 2.54)
@@ -3836,7 +3836,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:IRLML0030")
+		(lib_id "wl-xmultitap:SQ2318CES")
 		(at 228.6 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -3848,7 +3848,7 @@
 			(at 230.632 45.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "IRLML0030"
+		(property "Value" "SQ2318CES"
 			(at 230.632 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -3860,11 +3860,15 @@
 			(at 228.6 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "IRLML0030TRPBF"
+		(property "MPN" "SQ2318CES-T1_GE3"
 			(at 228.6 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Infineon Technologies"
+		(property "Note" "no substitute without asking: the avalanche rating matters"
+			(at 228.6 45.72 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "Vishay Siliconix"
 			(at 228.6 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -4323,7 +4327,7 @@
 		)
 	)
 	(symbol
-		(lib_id "wl-xmultitap:IRLML0030")
+		(lib_id "wl-xmultitap:SQ2318CES")
 		(at 660.4 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4335,7 +4339,7 @@
 			(at 662.432 45.72 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "IRLML0030"
+		(property "Value" "SQ2318CES"
 			(at 662.432 48.26 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -4347,11 +4351,15 @@
 			(at 660.4 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "MPN" "IRLML0030TRPBF"
+		(property "MPN" "SQ2318CES-T1_GE3"
 			(at 660.4 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Manufacturer" "Infineon Technologies"
+		(property "Note" "no substitute without asking: the avalanche rating matters"
+			(at 660.4 45.72 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "Vishay Siliconix"
 			(at 660.4 45.72 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

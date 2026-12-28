@@ -98,6 +98,23 @@ Dbody S D D_BODY_SI
 .ends IRLML0030_SI
 
 * ---------------------------------------------------------------------------------------------
+* SQ2318CES: STAND-IN. Ports D G S (KiCad pins 3, 1, 2). Vishay 62470 Rev. A p.1-2: VGS(th) 2.0 V typical;
+* RDS(on) 31 mOhm max at VGS = 10 V and 36 mOhm max at 4.5 V, both met exactly by a level-1 channel with
+* KP 55 A/V^2 and 28.7 mOhm in series (ARITH, as above); Ciss 494 pF, Crss 34 pF, Coss 82 pF (p.2, VDS
+* 20 V); body diode VSD 0.848 V typical at 5.4 A (p.2). Leaves out: the capacitances' voltage dependence,
+* temperature, avalanche.
+.subckt SQ2318CES_SI D G S
+M1 Di G S S NCH2_SI L=1u W=1u
+Rd D Di 0.0287
+Cgs G S 460p
+Cgd G D 34p
+Cds D S 48p
+Dbody S D D_BODY2_SI
+.model NCH2_SI NMOS(Level=1 VTO=2.0 KP=55)
+.model D_BODY2_SI D(Is=1e-12 N=1.0 Rs=0.015)
+.ends SQ2318CES_SI
+
+* ---------------------------------------------------------------------------------------------
 * LM74700-Q1 ideal diode controller: STAND-IN. Ports: VCAP, GND, EN, CATHODE, GATE, ANODE (pins 4, 2, 1, 8,
 * 6, 5 of the DDF package; gen_benches.SPECS; SNOSD17G). EN is tied to ANODE on the hub, so always enabled.
 * Models (SNOSD17G pp.6-7, the least drive the table allows): the gate amplifier regulating

@@ -583,7 +583,8 @@ ANALOG_SIGNAL = re.compile(
     r"|JOY[XY]_(IN|BUF_IN)|LEVER_(POS|BUF_IN)|TILT_(IN|BUF_IN|BUF)"
     r"|BOOTH_(5V_SENSE|FB|NR|VIN_LOW)|LEVER_(LEVEL|V93|V50|V07)|SUPPLY_V(MAX|MIN)"  # the lever's supply and windows
     r"|ADC_(MIC[12]|PD[12]|JOYX|JOYY|LEVER|TILT|REFCAP|REFIO|REGCAP[12]))$")
-ANALOG_SUPPLIES = {"+12V_A", "-12V_A", "+5V_A", "+12V_PH", "MIC1_PH", "MIC2_PH", "BOOTH_VIN", "BOOTH_5V"}
+ANALOG_SUPPLIES = {"+12V_A", "-12V_A", "+5V_A", "+12V_PH", "MIC1_PH", "MIC2_PH", "BOOTH_VIN", "BOOTH_5V",
+                   "BOOTH_5V_OUT", "EXP_5V_A"}  # the last two behind their leads' resistors
 ANALOG_GROUNDS = {"AGND", "CASE"}
 ANALOG_SHEETS = {"mics.kicad_sch", "analog.kicad_sch"}
 

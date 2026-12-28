@@ -174,7 +174,7 @@ case at one point, and the openings are small (§5). Being stock or custom chang
   it. **This settles XH-040.**
 - **The three round sockets, the lever's, the button's and the ambient sensor's, are joined to the case** (ruling of 2026-12-27): a ring of bare, gold-plated copper round the hole on the inside face, as wide as the
   socket's metal, and the socket screwed down on it, 10 mΩ or less. The lever's and the ambient cable's shields arrive on the plugs' metal and end here, at the hub's end only. No
-  signal and no return is on any of the three shells; the button's shield goes to its own return and not to its plug's metal.
+  signal and no return is on any of the three shells. **The button's differs on purpose: only its shell is on the case, its shield goes to GND (pin 3) in its own plug.** Don't "correct" it: a shield joined to that shell would tie GND to the case a second time.
 - **Cut-outs** (Task 15f; each from its maker's drawing, the panel 2.4 mm against each one's limit):
 
   | Connector | Board position | Panel cut-out | Panel limit | Source |
@@ -213,7 +213,7 @@ case at one point, and the openings are small (§5). Being stock or custom chang
   All ARITH, from the nuts' real sizes for lever and button; the ambient socket's 16 mm and the plugs' widths (20, 14 and 13 mm) are allowances, UNVERIFIED:
   - between any two sockets' metal at least 2 mm, a thin nut driver's wall [call]; between their plugs, and between one's plug and the other's nut, at least 0.5 mm. The sockets are screwed down with the panel off the case, so a tool also has the whole outside;
   - **the whole length stays free of tall parts:** 13 mm deep behind the lever and the button. Behind the light sensor's socket the header J1001 begins at 9.7 mm, and that socket stands wholly above the header's plug (28.35 mm with the plug's 9.8, from memory, UNVERIFIED), so its wires bend over the plug and the plug is pulled upward;
-  - each stands between the board's face (18.55 mm) and the opening's upper edge (45.65 mm); the button's nut ends 0.9 mm under it;
+  - each stands between the board's face (18.55 mm) and the opening's upper edge (45.65 mm); the button's nut ends 0.9 mm under it, but only **0.4 mm over its corners,** and its plug's body, as drawn, reaches 0.85 mm above that edge. Try it in bring-up 7.1; if it touches, lower the button as far as the gaps to its neighbors allow;
   - try all three plugs, with a BNC beside them, on a printed panel before the real one is ordered.
   **The XLRs' PUSH tabs** (hardware review 5's I-3; Neutrik's drawing gives no dimension, so scaled from
   its own 19.5 mm, UNVERIFIED on a part): each stands in front of the panel, 6.8 mm before its rear face,
@@ -256,21 +256,27 @@ case at one point, and the openings are small (§5). Being stock or custom chang
   |---|---|---|
   | Fuse | **Littelfuse 0287001.PXCN, ATOF blade, 1 A** (3 A until 2026-12-27) | 32 V DC, 1000 A; cold 123 mΩ, melting I²t 0.4 A²s, both typical; −40 to +105 °C (ATOF data sheet, revised 2024-09-27, a distributor's copy, read 2026-12-27) |
   | Holder | Littelfuse 0FHA0001SXJ, in-line, ATO blades | 20 A, 32 V DC, 16 AWG leads, 4 in (FHA series sheet) |
+  | The lead itself | plus and minus of one pack | **under 1 m, its two wires twisted or side by side** (printed on the board beside J101) |
   | Resistor | **Vishay AC05000001008JAC00, 1.0 Ω ± 5 %**, axial cemented wirewound, 7.5 × 18 mm (0.39 Ω, AC03, for the NP-F packs before) | 5 W; its pulse curve was not read (UNVERIFIED; the smaller AC03 takes about 6 J at 0.39 Ω); non-flammable cement (document 28730, 27-Aug-10, a distributor's copy: the maker's page refused every fetch, so a newer issue is UNVERIFIED) |
 
   - **Why:** the first pack into an empty hub charges C105 and C106, 940 µF, through the body diode of
-    Q101 or Q102 (IRLML0030, 21 A pulsed at the most, PD-96278B). With 0.25 Ω in the loop that is about
+    Q101 or Q102 (SQ2318CES, 28 A pulsed at the most, Vishay 62470; until 2026-12-28 IRLML0030, 21 A). With 0.25 Ω in the loop that is about
     30 A (ARITH). Nothing but the pack's own protection stood behind a shorted board or a pinched lead.
-  - **Peak:** a pack at 17.0 V over the resistor at −5 % and the fuse alone, 1.07 Ω: **15.5 A at the most, under 21 A even with a pack and wires of no resistance**
+  - **Peak:** a pack at 17.0 V over the resistor at −5 % and the fuse alone, 1.07 Ω: **15.5 A at the most, under 28 A even with a pack and wires of no resistance**
     (`hardware/gen/hot_plug.py`). **The resistor also keeps the 5 V converter alive:** with it the bus never passes the pack's own voltage; without it up to 85 A would flow, and with the fuse bridged too the bus would be thrown to 23 V; the converter breaks at 18.
-  - **The pulse:** at most ½ × 940 µF × 16.8² = 133 mJ in the resistor, and 0.13 A²s in the
-    fuse, a third of its typical 0.4 (ARITH, from a 17.0 V pack). Its sheet gives no least figure and no number of such pulses, so bring-up 3.2 tries 20 cold starts on one fuse.
+  - **The pulse:** at most ½ × 940 µF × 16.8² = 133 mJ in the resistor, and 0.155 A²s in the
+    fuse, **39 % of its typical 0.4** (ARITH: capacitors at +20 %, 1128 µF, a 17.0 V pack, 1.07 Ω). **So the fuses are wearing parts: keep spares.** Its sheet gives no least figure and no number of such pulses, so bring-up 3.2 tries 20 cold starts on one fuse.
   - **A dead short:** 16.8 V / 1.32 Ω = 12.7 A, 12.7 times the fuse's rating: it opens within 0.5 s (its
     last row, 350 %, 0.02 to 0.5 s). At its typical 0.4 A²s the resistor takes 0.4 J; at the slowest, up to
     81 J, surely over its pulse limit: replace the resistor whenever the fuse has blown.
+  - **The lead under 1 m, its two wires twisted or side by side** (2026-12-28). A short on a lead that clears by itself throws the bus up by what the wires' inductance holds. With several meters of loose wire (8 µH) and worn, cold 470 µF capacitors the 5 V converter's pin passes its 18 V for
+    about 5 µs, 18.3 V (calculated; one of the two missing 20.2). Under 1 m, wires together, it stays at about 17.9. The board's print beside J101 says so.
+  - **A sleeve or cover on each 1 Ω resistor, and no touching the pack:** with a failed battery transistor (below) each can make 0.4 to 2 W for an hour or two and get too hot to hold.
+  - **Q101 and Q102 may fail in a dead short of a lead** (calculated; parts.md, "Q101 and Q102, the battery switches"). A failed one joins the two packs and shows nowhere but on the empty bay, on the computer: the hub has no display. The test, once a month and after every short, is in [bring-up](../../bring-up.md), "Battery rules".
+    **Nothing metal on an open plate:** behind a failed transistor its contacts stay live at up to 16.8 V, through that bay's fuse and resistor.
   - **Steady loss:** 1.12 Ω nominal. At the typical 2 W from 14.4 V, 0.14 A: 0.16 V and 0.02 W, 1 %. At every part's maximum at once,
     6.54 W with the add-on board, 0.47 A: 0.53 V, 0.25 W, 3.8 % (ARITH).
-  - **Why 1 A, and what it can't do:** a cracked ceramic across a battery is a heater that a 3 A fuse feeds with up to 45 W. With 1 A it is **17 W on one pack, 35 W on both,** until they are empty or taken out (ARITH). The owner accepted that ([decisions](../../decisions.md)).
+  - **Why 1 A, and what it can't do:** a cracked ceramic across a battery is a heater that a 3 A fuse feeds with up to 45 W. With 1 A it is **17 W on one pack, 35 W on both,** until they are empty or taken out (ARITH). The owner accepted that ([decisions](../../decisions.md)). **Staff rule: hub suddenly dark, or box warm: both packs out at once** ([bring-up](../../bring-up.md), "Battery rules"; XH-175).
   - **Its voltage:** 32 V DC against 17.0 V at the most.
   - **It holds the hub's own load (ARITH).** The greatest, 6.54 W with the add-on board on J601 and one pack alone, takes 0.61 A at the lowest bus a hub runs on, 10.64 V. A 1 A fuse at 45 °C holds 0.97 A for ever by its sheet's derating, and the usual rule of 75 % leaves
     0.73 A: the load passes that only under 9.0 V, and 0.97 A under 6.7 V, where the hub has long stopped itself.
