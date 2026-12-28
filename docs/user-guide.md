@@ -75,6 +75,8 @@ Its sensors need link format v1.4 and matching firmware, and neither is finished
 - **"Unplug the force and pressure sensors now"** and **"Unplug the chair cells now"** ask you to act. A cable is damaged and heats a part inside
   the hub. **Pull those plugs at once, and don't go on with the session while the message stands.** Tell whoever looks after the hub before its
   data are used again.
+- **Plug in the force sensor or the pressure sensor, not both,** until the bench test has shown that they can share a supply. A damaged cable on one
+  could otherwise harm the other.
 - **The chair's weight needs a zero** taken with the chair empty. The console asks a person to confirm that it is empty. The hub never takes a
   zero by itself, since it can't tell an empty chair from a seated animal after a restart.
 - **Take both packs off the hub before you plug in or pull the board's ribbon cable.** Joined live, the board's empty capacitors can drop the hub's
