@@ -205,7 +205,7 @@ MAKERS = (
     ("ABM8-", "Abracon"), ("AOTA-", "Abracon"), ("AFBR-", "Broadcom"), ("HFBR-", "Broadcom"),
     ("APT1608", "Kingbright"), ("31-5431", "Amphenol RF"), ("B7B-XH", "JST"),
     ("B82462", "TDK Electronics"), ("DFLS160", "Diodes Incorporated"), ("MBR0520", "onsemi"),
-    ("SMBJ12A-E3", "Vishay General Semiconductor"), ("1N4148W-E3", "Vishay General Semiconductor"),
+    ("SMBJ12A-E3", "Vishay General Semiconductor"), ("SMCJ17A-E3", "Vishay General Semiconductor"), ("1N4148W-E3", "Vishay General Semiconductor"),
     ("BAT54S-E3", "Vishay General Semiconductor"), ("1N4004GP", "Vishay General Semiconductor"),
     ("IRLML0030", "Infineon Technologies"), ("SQ2318", "Vishay Siliconix"), ("MCP4728", "Microchip Technology"), ("NC3FAAH2", "Neutrik"),
     ("PCA9615", "NXP Semiconductors"), ("RP2354A", "Raspberry Pi"), ("SC1631", "Raspberry Pi"), ("SRP3212A", "Bourns"),

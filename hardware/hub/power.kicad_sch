@@ -12594,31 +12594,157 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:D_Zener")
+		(at 142.24 548.64 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d137c566-900e-538a-b9e8-cad1c0f175b5")
+		(property "Reference" "D107"
+			(at 144.27200000000002 548.64 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "SMCJ17A"
+			(at 144.27200000000002 551.18 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Diode_SMD:D_SMC"
+			(at 142.24 548.64 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 142.24 548.64 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "SMCJ17A-E3/57T"
+			(at 142.24 548.64 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "Vishay General Semiconductor"
+			(at 142.24 548.64 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "9dc16cb6-a482-502c-bfa8-d19b51b58965"))
+		(pin "2" (uuid "d030f496-d42b-559b-ba76-3c6e71a0dabd"))
+		(instances
+			(project "hub"
+				(path "/464ff346-7c81-5d5a-a79b-837d2370e7be/adef9221-c71a-555a-baa7-1dba7df1943b"
+					(reference "D107") (unit 1)
+				)
+			)
+		)
+	)
+	(global_label "P5V0_OUT"
+		(shape bidirectional)
+		(at 138.43 548.64 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "7983e930-bc1d-515f-8c1e-36f2e4ce9215")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 138.43 548.64 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 146.05 548.64 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "877280ed-19f3-5a7b-8834-1e0f0b9513bc")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 146.05 548.64 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 203.2 553.72 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d22d569b-13a0-59df-9c83-6e0974389216")
+		(property "Reference" "C161"
+			(at 205.232 553.72 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10n"
+			(at 205.232 556.26 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 203.2 553.72 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" ""
+			(at 203.2 553.72 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "MPN" "GCM188R71H103KA37D"
+			(at 203.2 553.72 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Manufacturer" "Murata Electronics"
+			(at 203.2 553.72 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(pin "1" (uuid "9ae51286-3b3f-51f2-9ac3-e28cbf6c8af0"))
+		(pin "2" (uuid "79b5f5db-1624-506d-83f6-8639cf10e19d"))
+		(instances
+			(project "hub"
+				(path "/464ff346-7c81-5d5a-a79b-837d2370e7be/adef9221-c71a-555a-baa7-1dba7df1943b"
+					(reference "C161") (unit 1)
+				)
+			)
+		)
+	)
+	(global_label "P5V0_UVLO"
+		(shape bidirectional)
+		(at 203.2 549.9100000000001 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "7334355e-8b65-5a72-be38-265a9e5e3046")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 203.2 549.9100000000001 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 203.2 557.53 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "330ff4ea-052e-5acb-80ec-3684f6cba52b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 203.2 557.53 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+	)
+	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 139.7 548.64 0)
+		(at 259.08 548.64 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "d030f496-d42b-559b-ba76-3c6e71a0dabd")
+		(uuid "f8de052f-0e73-58ae-b488-6c7eb745de85")
 		(property "Reference" "TP107"
-			(at 141.732 548.64 0)
+			(at 261.11199999999997 548.64 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "P5V0_OUT"
-			(at 141.732 551.18 0)
+			(at 261.11199999999997 551.18 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 139.7 548.64 0)
+			(at 259.08 548.64 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" ""
-			(at 139.7 548.64 0)
+			(at 259.08 548.64 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(pin "1" (uuid "9dc16cb6-a482-502c-bfa8-d19b51b58965"))
+		(pin "1" (uuid "52e95e34-9fa7-56ec-bfa5-1619d16d00a8"))
 		(instances
 			(project "hub"
 				(path "/464ff346-7c81-5d5a-a79b-837d2370e7be/adef9221-c71a-555a-baa7-1dba7df1943b"
@@ -12629,11 +12755,11 @@
 	)
 	(global_label "P5V0_OUT"
 		(shape bidirectional)
-		(at 139.7 548.64 0)
+		(at 259.08 548.64 0)
 		(effects (font (size 1.27 1.27)) (justify left))
-		(uuid "d137c566-900e-538a-b9e8-cad1c0f175b5")
+		(uuid "3e21b925-0b05-507b-a95d-9dc60087aa95")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 139.7 548.64 0)
+			(at 259.08 548.64 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 	)

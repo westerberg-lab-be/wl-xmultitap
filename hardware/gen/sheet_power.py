@@ -256,4 +256,9 @@ def build(s: Sheet) -> None:
     s.r("750", "P5V0_ILIM", "GND")
     s.c("10n", "P5V0_ITIMER", "GND")  # 8.4 ms over the limit, 4.6 at the least, as U110
     s.c("1n", "P5V0_DVDT", "GND")
+    # When U112 opens, L101 still carries up to 31 A: without a clamp P5V0_OUT rings to 31 V (hardware/gen/cutoff.py), over the 28 its IN
+    # bears (SLVSFC9C p.7) and the 25 of the capacitors. SMCJ17A: 17 V stand-off, over a full pack, so it is off again afterwards; 18.9 to
+    # 20.9 V at 1 mA, 27.6 V at 54.3 A (Vishay 88394, 09-Jan-2024, p.2, read 2026-12-28).
+    s.two("D_Zener", "SMCJ17A", RAW, "GND", "Diode_SMD:D_SMC", "D", {"MPN": "SMCJ17A-E3/57T"})  # K, A
+    s.c("10n", "P5V0_UVLO", "GND")  # holds the pin under its 6.5 V while the peak lasts: it would see 7.8 at 25 V
     test_point(s, RAW)

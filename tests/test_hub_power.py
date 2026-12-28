@@ -235,7 +235,7 @@ CORNERS = {("GND",): (211.0, 70.0, 217.0, 77.0),                          # D106
 # soft-ended capacitors' P5V0_EN, P5V0_FB, P5V0_PG and VBUS's 0.5 mm tracks at C108. VBUS's 30 wide vias, the bays' and every other net: unchanged.
 # Again on 2026-12-28, for the resistors in the supplies' leads: only AMB_5V, BOOTH_5V, EXP_3V3, EXP_5V_A, their far sides, +5V_A at R603,
 # a little of EXP_MISO, and one via each of +3V3 and GND. On the branch hub-cutoff only +5V0, P5V0_OUT, U112's own nets and GND's vias.
-OTHERS = "311511626bbe5475067c607813df2864b38da5c0165d03d36631983f5a5d34be"
+OTHERS = "959b4f15bc18865841c65bf2b12972d5e58622ffc999c305639b31a5cf42a449"
 BUTTON_WAY = [(185.4, 72.4), (186.5, 71.3), (187.7, 71.3), (188.4, 70.6), (188.5, 70.6)]
 BUTTON_PINS = {("U201", "29"), ("U901", "2"), ("R911", "2")}
 

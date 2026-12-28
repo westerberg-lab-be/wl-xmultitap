@@ -136,6 +136,7 @@ SM03B-SRSS-TB,JST,"Connector Header Surface Mount, Right Angle 3 position 0.039"
 SM04B-GHS-TB,JST,"Connector Header Surface Mount, Right Angle 4 position 0.049"" (1.25mm)",No
 SM04B-SRSS-TB,JST,"Connector Header Surface Mount, Right Angle 4 position 0.039"" (1.00mm)",No
 SMBJ12A-E3/52,Vishay General Semiconductor,"TVS diode, unidirectional, 12 V standoff, 13.3 to 14.7 V breakdown, 600 W, SMB (DO-214AA)",No
+SMCJ17A-E3/57T,Vishay General Semiconductor,"TVS diode, unidirectional, 17 V standoff, 18.9 to 20.9 V breakdown, 1500 W, SMC (DO-214AB)",No
 SQ2318CES-T1_GE3,Vishay Siliconix,"N-Channel 40 V 7 A MOSFET, avalanche-rated 13 A, SOT-23; no substitute without asking: the avalanche rating matters",No
 SRP3212A-2R2M,Bourns,2.2 uH Shielded Inductor 4 A 73mOhm Max 1210 Flat Wire,No
 STPS30L30DJF-TR,STMicroelectronics,"Schottky diode 30 V 30 A, PowerFLAT 5x6, one diode; 0.44 V at most at 15 A",No

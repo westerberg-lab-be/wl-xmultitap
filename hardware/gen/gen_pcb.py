@@ -574,7 +574,7 @@ POWER_PLACES = {"U101": (239.6, 110.0, 90), "C101": (242.1, 110.0, 90), "C149": 
                 "U112": (232.0, 61.0, 180), "C155": (231.4, 80.3, 90), "C156": (230.1, 64.05, 180), "C157": (229.7, 55.2, 90),
                 "C158": (233.5, 55.2, 90), "R129": (235.3, 62.0, 90), "R130": (235.3, 59.02, 90), "R131": (237.0, 62.0, 90),
                 "R132": (237.0, 59.02, 90), "R133": (228.6, 60.9, 180), "C159": (228.6, 62.4, 180), "C160": (228.6, 59.4, 180),
-                "TP107": (229.4, 66.3, 0)}
+                "TP107": (229.4, 66.3, 0), "D107": (222.6, 63.6, 90), "C161": (238.7, 59.02, 90)}
 
 
 # The nets whose every track power_copper draws: route_pcb.rework takes the router's own out.
@@ -765,7 +765,13 @@ def cutoff_copper(cu: fanout.Copper, pad: dict, count: int) -> list:
     vias("GND", [(230.32, 60.38), (233.65, 60.05)], small)
     track("GND", "F.Cu", thin, u("8"), (230.32, u("8")[1]), (230.32, 60.38))
     track("GND", "F.Cu", thin, (232.725, 60.05), (233.65, 60.05))
-    track("P5V0_OUT", "F.Cu", w, pad["TP107", "1"], (232.0, 66.3))
+    track("P5V0_UVLO", "F.Cu", thin, pad["R132", "1"], pad["C161", "1"])
+    # D107, the clamp of U112's IN: 3 mm wide from its cathode through TP107 into the rail; its anode on eight vias
+    k, a = pad["D107", "1"], pad["D107", "2"]
+    track("P5V0_OUT", "F.Cu", 3.0, k, (232.7, k[1]))
+    track("P5V0_OUT", "F.Cu", w, pad["TP107", "1"], (pad["TP107", "1"][0], k[1]))
+    track("GND", "F.Cu", 2.0, (a[0] - 2.6, a[1]), (a[0] + 2.6, a[1]))
+    vias("GND", [(a[0] + x, a[1] + y) for x in (-2.8, 2.8) for y in (-1.05, -0.35, 0.35, 1.05)], small)
     return zones
 
 
