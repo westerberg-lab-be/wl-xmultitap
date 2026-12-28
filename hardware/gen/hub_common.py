@@ -239,11 +239,13 @@ PASSIVE_SYMBOLS = ("R", "C", "C_Polarized", "L")
 SOFT_NOTE = "soft-ended (flexible termination); no substitution by an ordinary type"
 SOFT = {(value, size): {"MPN": mpn, "Note": SOFT_NOTE} for value, size, mpn in (
     ("100n", "0603", "C0603X104K5RACTU"), ("1u", "0603", "GCJ188R71E105KA01D"), ("10u", "0805", "C0805X106K8RACTU"),
-    ("100n 50V", "0402", "CGA2B3X7R1H104K050BE"), ("10u 50V", "1210", "12105C106K4Z2A"), ("22u 10V", "1210", "C1210X226K8RACTU"))}
+    ("100n 50V", "0402", "CGA2B3X7R1H104K050BE"), ("10u 50V", "1210", "12105C106K4Z2A"), ("22u 10V", "1210", "C1210X226K8RACTU"),
+    ("22u 25V", "1210", "C1210X226K3RACTU"))}
 _YAGEO = {"Resistor_SMD:R_0603_1608Metric": "RC0603FR-07{}L", "Resistor_SMD:R_0402_1005Metric": "RC0402FR-07{}L"}
 _PRECISE = {("2k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB202V",  # RC0603FR-072KL: none at DigiKey, 2026-12-26
             ("10.2k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB1022V",
             ("14.7k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB1472V",
+            ("37.4k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB3742V",
             ("115k", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB1153V",
             ("150", "Resistor_SMD:R_0603_1608Metric"): "ERA-3AEB151V",
             # The P12 feed, two in series a leg (Task 15h): Susumu HRG3216P (thin film, 0.1 %, 1.0 W to

@@ -25,6 +25,7 @@ C0603C759D5GACTU,KEMET,7.5 pF +-0.5pF 50V C0G 0603 (C0G required),Yes
 C0603X104K5RACTU,KEMET,"0.1 uF +-10 % 50V X7R 0603, soft-ended (flexible termination); no substitution by an ordinary type",No
 C0805C226M8PACTU,KEMET,"22 uF +-20 % 10V X5R 0805, chosen for its capacitance under voltage",No
 C0805X106K8RACTU,KEMET,"10 uF +-10 % 10V X7R 0805, soft-ended (flexible termination); no substitution by an ordinary type",No
+C1210X226K3RACTU,KEMET,"22 uF +-10 % 25V X7R 1210, soft-ended (flexible termination); no substitution by an ordinary type",No
 C1210X226K8RACTU,KEMET,"22 uF +-10 % 10V X7R 1210, soft-ended (flexible termination); no substitution by an ordinary type",No
 CGA2B3X7R1H104K050BE,TDK Corporation,"0.1 uF +-10 % 50V X7R 0402, soft-ended (flexible termination); no substitution by an ordinary type",No
 CHS-01TB,Nidec Components,Dip Switch SPST 1 Position Surface Mount Slide (Standard) Actuator 100mA 6VDC,No
@@ -39,6 +40,7 @@ ERA-3AEB1153V,Panasonic Electronic Components,115 kohm +-0.1 % 0.1 W 0603 Automo
 ERA-3AEB1472V,Panasonic Electronic Components,14.7 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
 ERA-3AEB151V,Panasonic Electronic Components,150 ohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
 ERA-3AEB202V,Panasonic Electronic Components,2 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
+ERA-3AEB3742V,Panasonic Electronic Components,37.4 kohm +-0.1 % 0.1 W 0603 Automotive AEC-Q200 Thin Film,No
 ESD2CANFD24DBZRQ1,Texas Instruments,"TVS diode, 2 lines, 24 V standoff, 2.5 pF, SOT-23-3 (TI SLVSFW5D)",No
 GCJ188R71E105KA01D,Murata Electronics,"1 uF +-10 % 25V X7R 0603, soft-ended (flexible termination); no substitution by an ordinary type",No
 GCM1885C1H101JA16D,Murata Electronics,100 pF +-5 % 50V C0G 0603 (C0G required),Yes
@@ -121,6 +123,7 @@ RC0603FR-078K66L,YAGEO,"8.66 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-07909KL,YAGEO,"909 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-0790K9L,YAGEO,"90.9 kohm +-1 % 0.1 W 0603, thick film",Yes
 RC0603FR-0793K1L,YAGEO,"93.1 kohm +-1 % 0.1 W 0603, thick film",Yes
+RC0603FR-07750RL,YAGEO,750 ohm +-1 % 0.1 W 0603 Thick Film,Yes
 RC1206FR-071K4L,YAGEO,"1.4 kohm +-1 % 0.25 W 1206, thick film",Yes
 RC1206FR-072K2L,YAGEO,"2.2 kohm +-1 % 0.25 W 1206, thick film",Yes
 RC2010FK-07390RL,YAGEO,"390 ohm +-1 % 0.75 W 2010, thick film",Yes

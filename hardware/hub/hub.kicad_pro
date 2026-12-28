@@ -608,6 +608,10 @@
       },
       {
         "netclass": "POWER",
+        "pattern": "P5V0_OUT"
+      },
+      {
+        "netclass": "POWER",
         "pattern": "+5V0"
       },
       {

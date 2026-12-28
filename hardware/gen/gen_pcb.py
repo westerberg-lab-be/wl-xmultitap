@@ -567,7 +567,14 @@ POWER_PLACES = {"U101": (239.6, 110.0, 90), "C101": (242.1, 110.0, 90), "C149": 
                 "U110": (226.0, 71.65, 180), "C151": (228.3, 74.85, 0), "R123": (222.6, 71.55, 180), "R124": (195.45, 68.45, 0),
                 "C152": (222.2, 76.7, 180), "C153": (222.6, 73.05, 180), "R125": (228.76, 72.55, 90), "R126": (230.22, 72.55, 270),
                 "R127": (226.0, 69.35, 0), "R128": (229.0, 69.35, 0), "U111": (219.6, 78.6, 0), "C154": (222.3, 79.425, 270),
-                "D106": (216.6, 73.7, 180)}
+                "D106": (216.6, 73.7, 180),
+                # the 5 V cut-off (branch hub-cutoff, 2026-12-28), in the free room north of C106's can: IN toward U103, OUT away from it;
+                # its two capacitors at OUT, the four parts of its two dividers right, its limit, timer and ramp left, as U110's stand; and
+                # U103's fourth output capacitor beside L101, its test pad beside the way
+                "U112": (232.0, 61.0, 180), "C155": (231.4, 80.3, 90), "C156": (230.1, 64.05, 180), "C157": (229.7, 55.2, 90),
+                "C158": (233.5, 55.2, 90), "R129": (235.3, 62.0, 90), "R130": (235.3, 59.02, 90), "R131": (237.0, 62.0, 90),
+                "R132": (237.0, 59.02, 90), "R133": (228.6, 60.9, 180), "C159": (228.6, 62.4, 180), "C160": (228.6, 59.4, 180),
+                "TP107": (229.4, 66.3, 0)}
 
 
 # The nets whose every track power_copper draws: route_pcb.rework takes the router's own out.
@@ -673,7 +680,7 @@ def power_copper(cu: fanout.Copper, pad: dict) -> list:
     track("BAY_B", "In2.Cu", way, (225.4, 108.75), (217.0, 100.35), (217.0, 98.15))
     track("BAY_B", "F.Cu", 0.8, (217.0, 98.15), (217.0, 98.75), pad["R103", "1"])
     # -- the +-14 V converter's switch: +5V0 from L101's output pad, P14_5V to L102, C114 and C115
-    zone_on("+5V0", "F.Cu", [(226.1, 73.05), (234.4, 73.05), (234.4, 81.2), (231.7, 81.2), (231.7, 76.2), (226.1, 76.2)])
+    zone_on("+5V0", "F.Cu", [(226.1, 73.05), (231.2, 73.05), (231.2, 77.9), (229.2, 77.9), (229.2, 76.2), (226.1, 76.2)])
     zone_on("P14_5V", "F.Cu", [(224.3, 73.05), (225.9, 73.05), (225.9, 76.4), (228.95, 76.4), (228.95, 77.9), (222.6, 77.9), (222.6, 75.5),
                                (224.3, 75.5)])
     vias("P14_5V", [(x, y) for x in (225.9, 226.7, 227.5, 228.3) for y in (76.75, 77.5)])
@@ -705,6 +712,60 @@ def power_copper(cu: fanout.Copper, pad: dict) -> list:
     track("P14_5V", "F.Cu", w, c115, (234.5, 103.4))
     track("P14_5V", "In2.Cu", w, (234.5, 103.4), (234.5, 103.9), (233.8, 104.6))
     track("P14_5V", "F.Cu", w, (233.8, 104.6), (234.3, 104.6), r109)
+    zones += cutoff_copper(cu, pad, len(zones))
+    return zones
+
+
+def cutoff_copper(cu: fanout.Copper, pad: dict, count: int) -> list:
+    """The 5 V cut-off's copper (branch hub-cutoff, 2026-12-28).
+
+        L101, C110, C111, C148, C155 -- P5V0_OUT, F.Cu, under C106's can -- U112 -- +5V0, F.Cu with C157 and C158 -- vias --
+        B.Cu, a column down to U110's zone, U109 and the old way under the +-14 V converter; the trunk to the edges and the booth
+        starts at C157 and C158
+    """
+    zones = []
+
+    def zone_on(net, layer, pts):
+        zones.append((net, layer, pts, f"{net} cut-off {layer} {len(zones)}", 20 + count + len(zones)))
+
+    def track(net, layer, width, *pts):
+        for a, b in zip(pts, pts[1:]):
+            assert cu.seg_ok(net, layer, width, a, b), f"{net} {layer} {a}->{b} does not clear"
+            cu.add_seg(net, layer, width, a, b)
+
+    def vias(net, points, size=(board_rules.VIA, board_rules.VIA_DRILL)):
+        for x, y in points:
+            assert cu.via_ok(net, x, y, *size), f"{net}: no room for a via at ({x}, {y})"
+            cu.add_via(net, x, y, *size)
+
+    small, w, thin = board_rules.SMALL_VIA, board_rules.CLASSES["hub"]["POWER"][0], board_rules.TRACK["hub"]
+    bar, u = board_rules.NECKS["hub"]["POWER", "U112"], (lambda n: pad["U112", n])
+    zone_on("P5V0_OUT", "F.Cu", [(231.45, 62.5), (237.7, 62.5), (237.7, 63.7), (234.6, 64.6), (234.6, 82.4), (233.3, 82.4), (233.3, 77.9),
+                                 (231.45, 77.9), (231.45, 64.7), (230.4, 64.7), (230.4, 63.4), (231.45, 63.4)])
+    track("P5V0_OUT", "F.Cu", 2.0, pad["C155", "1"], (232.3, 84.6))
+    zone_on("+5V0", "F.Cu", [(224.2, 56.2), (235.1, 56.2), (235.1, 57.8), (234.1, 57.8), (234.1, 59.45), (230.6, 59.45), (230.6, 58.4),
+                             (224.2, 58.4)])
+    vias("+5V0", [(x, y) for x in (224.8, 225.6, 226.4, 227.2) for y in (56.6, 57.3, 58.0)])
+    zone_on("+5V0", "B.Cu", [(224.2, 56.0), (234.4, 56.0), (234.4, 92.8), (230.0, 92.8), (230.0, 86.0), (229.7, 86.0), (229.7, 80.0), (229.7, 60.5),
+                             (224.2, 60.5)])
+    vias("+5V0", [(x, y) for x in (230.1, 230.9) for y in (75.95, 76.7, 77.45)])
+    vias("+5V0", [(229.97, 83.05), (230.2, 87.0)])
+    track("+5V0", "F.Cu", w, (229.97, 83.05), pad["U109", "3"])
+    track("+5V0", "F.Cu", w, (230.2, 87.0), pad["C145", "1"])
+    track("+5V0", "F.Cu", w, (231.6, 57.6), (231.6, 50.5), (233.7, 48.4), (233.7, 26.7))
+    for net, n, way in (("P5V0_OUT", "5", 1), ("+5V0", "6", -1)):
+        track(net, "F.Cu", bar, (u(n)[0], 61.0), (u(n)[0], 61.0 + 2.0 * way))
+    left, right = u("9")[0], u("2")[0]
+    track("P5V0_OVLO", "F.Cu", thin, u("2"), (pad["R129", "2"][0], u("2")[1]), pad["R129", "2"], pad["R130", "1"])
+    en = (232.9, 61.775)
+    track("P5V0_UVLO", "F.Cu", thin, en, (233.25, 62.12), (236.2, 62.12), (pad["R131", "2"][0], 61.42), pad["R132", "1"])
+    track("P5V0_ILIM", "F.Cu", thin, u("9"), (229.75, left and u("9")[1]), pad["R133", "1"])
+    track("P5V0_ITIMER", "F.Cu", thin, (231.1, 61.775), (230.0, 61.775), pad["C159", "1"])
+    track("P5V0_DVDT", "F.Cu", thin, (231.275, 60.05), (230.75, 60.05), (230.5, 59.8), (229.8, 59.8), pad["C160", "1"])
+    vias("GND", [(230.32, 60.38), (233.65, 60.05)], small)
+    track("GND", "F.Cu", thin, u("8"), (230.32, u("8")[1]), (230.32, 60.38))
+    track("GND", "F.Cu", thin, (232.725, 60.05), (233.65, 60.05))
+    track("P5V0_OUT", "F.Cu", w, pad["TP107", "1"], (232.0, 66.3))
     return zones
 
 
@@ -776,7 +837,7 @@ def switcher_fills(at) -> list:
         ("P5V0_SW", rel("U103", rect(-3.8, -0.05, -0.7, 0.55))),
         ("VBUS", rel("U103", [(0.9, -0.55), (3.7, -0.55), (3.7, 0.05), (2.0, 0.05), (2.0, -0.16), (0.9, -0.16)])),
         ("VBUS", rel("U103", rect(-1.0, -2.75, -0.55, -0.95))),
-        ("+5V0", rel("U103", rect(-8.85, 0.68, -0.55, 3.0))),
+        ("P5V0_OUT", rel("U103", rect(-8.85, 0.68, -0.55, 3.0))),
         # Task 15e (review I-6): the output capacitors under it, the first (C110) with its ground pad
         # at PGND (pin 4) by its own fill, the other two (C111, C148) on a ground bar of their own.
         ("GND", rel("U103", rect(0.45, 0.6, 1.95, 3.0))),

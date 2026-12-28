@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-V5 = 4.852                       # V, +5V0's lowest (parts.md)
+V5 = 4.798                       # V, +5V0's lowest (parts.md)
 CIN = 9.4e-6                     # F, C114 and C115
 CPOS, CNEG = 48.8e-6, 28.8e-6    # F, on +14V and -14V, their names' sum
 IPOS, INEG = 0.1277, 0.0314      # A, the rails' greatest loads (power_limits.toml)

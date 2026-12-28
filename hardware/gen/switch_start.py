@@ -38,7 +38,7 @@ LATCH_MS = (3.0, 7.5, 11.0)  # SLVS841G p.7, least, typical, most
 @dataclass(frozen=True)
 class Start:
     ios: float = 1.188         # A, the switch's least limit: 1200 mA at 20.0 kohm, 1 % more ohms (SLVS841G p.7)
-    v5: float = 4.852          # V, +5V0's lowest (parts.md)
+    v5: float = 4.798          # V, +5V0's lowest (parts.md)
     ron: float = 0.135         # ohm, the switch's greatest (p.6)
     cin: float = 9.4e-6        # F, C114 and C115
     cpos: float = 48.8e-6      # F, C121 to C124, C129, C133, C137: their names' sum

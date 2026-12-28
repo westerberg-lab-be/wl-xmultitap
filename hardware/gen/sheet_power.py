@@ -32,6 +32,10 @@ C1210 = "Capacitor_SMD:C_1210_3225Metric"
 # number loses 21 % at 5 V (its specification sheet, p.2, generated 2026-12-26), 17.4 uF; with -10 % tolerance and a further 13 % at a
 # ripple of almost nothing (p.3), three keep about 41 uF (ARITH; parts.md; XH-058).
 COUT = "22u 10V"
+# U103's own output, before its cut-off U112 (branch hub-cutoff, 2026-12-28): the pack's voltage stands here if U103 fails with its upper
+# switch shorted, so its capacitors bear 25 V. Everything else hangs on +5V0, behind U112.
+RAW = "P5V0_OUT"
+COUT_RAW = "22u 25V"
 # The boost's and the inverter's rectifiers (Task 15e, review M-9): the inverter's sees VIN + |VNEG|,
 # 5 + 14 = 19 V, against the MBRM120's 20 V. DFLS160 (Diodes Inc., DS30548 Rev. 10-2, November 2026;
 # DFLS140 until 2026-12-27, out of stock): 60 V VRRM and 1.0 A IF(AV) (p.2), PowerDI123, the large pad the cathode (p.4, "Suggested Pad
@@ -89,16 +93,16 @@ def build(s: Sheet) -> None:
 
     # TPS62913 buck to +5V0. S-CONF to VIN: 2.2 MHz, no spread spectrum, no sync (SLVSFP4B Table 7-1).
     s.part("Regulator_Switching", "TPS62913", "TPS62913",
-           {"6": "VBUS", "1": "P5V0_EN", "2": "P5V0_SW", "3": "+5V0", "4": "GND", "5": "P5V0_PG",
+           {"6": "VBUS", "1": "P5V0_EN", "2": "P5V0_SW", "3": RAW, "4": "GND", "5": "P5V0_PG",
             "7": "GND", "8": "P5V0_NRSS", "9": "P5V0_FB", "10": "VBUS"},
            "Package_DFN_QFN:Texas_RPU0010A_VQFN-HR-10_2x2mm_P0.5mm", "U", {"MPN": "TPS62913RPUR"})
     s.c("10u 50V", "VBUS", "GND", C1210, SOFT["10u 50V", "1210"])
     s.c("10u 50V", "VBUS", "GND", C1210, SOFT["10u 50V", "1210"])
     s.c("100n 50V", "VBUS", "GND", "Capacitor_SMD:C_0402_1005Metric", SOFT["100n 50V", "0402"])  # across VIN and PGND (gen_pcb, N-15)
-    s.l("2.2u", "P5V0_SW", "+5V0", "wl-xmultitap:L_Bourns_SRP3212A")  # Bourns' own layout (hub_lib)
-    s.c(COUT, "+5V0", "GND", C1210, SOFT[COUT, "1210"])
-    s.c(COUT, "+5V0", "GND", C1210, SOFT[COUT, "1210"])
-    s.r("52.3k", "+5V0", "P5V0_FB")  # VOUT = 0.8 V x (1 + 52.3k/10k) = 4.98 V (ARITH)
+    s.l("2.2u", "P5V0_SW", RAW, "wl-xmultitap:L_Bourns_SRP3212A")  # Bourns' own layout (hub_lib)
+    s.c(COUT_RAW, RAW, "GND", C1210, SOFT[COUT_RAW, "1210"])
+    s.c(COUT_RAW, RAW, "GND", C1210, SOFT[COUT_RAW, "1210"])
+    s.r("52.3k", RAW, "P5V0_FB")  # VOUT = 0.8 V x (1 + 52.3k/10k) = 4.98 V (ARITH)
     s.r("10k", "P5V0_FB", "GND")
     s.c("4.7n", "P5V0_NRSS", "GND")
     # EN/SYNC as the hub's undervoltage lockout (Task 15j, hardware review 5's m-4; V-mount packs since 2026-12-27; ARITH in
@@ -106,7 +110,7 @@ def build(s: Sheet) -> None:
     # 14.47): PG, low until +5V0 is up, sets the third resistor (the sheet's last) across the lower one.
     s.r("115k", "VBUS", "P5V0_EN", props={"Tolerance": "0.1%"})
     s.r("10.2k", "P5V0_EN", "GND", props={"Tolerance": "0.1%"})
-    s.flag("+5V0")
+    s.flag(RAW)
     s.newline()
 
     # TPS65131 boost (+14V) and inverter (-14V), after SLVS493E Figure 8-1 without Q1 (BSW open),
@@ -183,7 +187,7 @@ def build(s: Sheet) -> None:
     s.newline()
     # Added in Task 15e, last so no earlier reference moves: the buck's third output capacitor (I-6)
     # and the digital side's rails' test points (M-7). The fiducials are the board's own (gen_pcb.py).
-    s.c(COUT, "+5V0", "GND", C1210, SOFT[COUT, "1210"])
+    s.c(COUT_RAW, RAW, "GND", C1210, SOFT[COUT_RAW, "1210"])
     for net in ("VBUS", "+5V0", "+14V", "-14V", "+3V3", "GND"):
         test_point(s, net)
     # Task 15j (hardware review 5), last so no earlier reference moves.
@@ -231,3 +235,25 @@ def build(s: Sheet) -> None:
     # U110's OUT stands 0.3 V (SLVSFC9C p.7). The sheet asks for this diode, output to ground, "physically close to the OUT pins" (p.60).
     # It holds 0.45 V (hardware/gen/short_undershoot.py).
     s.two("D_Schottky", "STPS30L30DJF", SWITCHED, "GND", "wl-xmultitap:D_PowerFLAT_5x6", "D", {"MPN": "STPS30L30DJF-TR"})  # K, A
+    # The cut-off (branch hub-cutoff, 2026-12-28), last so no earlier reference moves. U103 with its upper switch shorted, or R105 open, puts
+    # the pack's voltage on its output, and no fuse opens below about 1 A. A second TPS259474L (SLVSFC9C) between that and all of +5V0:
+    # - OVLO (2): over 5.51 to 5.72 V it opens, 1.2 us typical (p.9, p.11), and stays open while more than 5.02 to 5.21 V stand there. This isn't
+    #   latched: it starts again when the voltage falls, so a hub that was cut off goes to repair (docs/bring-up.md, "Battery rules").
+    # - ILM (9): 750 ohm, 3.96 to 4.84 A (p.9), and at once over twice that (typical).
+    # - dVdt (7): 1 nF, about 2 V/ms, so U103 starts into its own capacitors first.
+    # Its peak behind it: docs/hardware/parts.md, "The 5 V cut-off". PG (3) goes nowhere: when it speaks, the MCU is dead.
+    s.c(COUT_RAW, RAW, "GND", C1210, SOFT[COUT_RAW, "1210"])  # the fourth: 40 uF at U103 at the worst (SLVSFP4B p.4)
+    s.part("wl-xmultitap", "TPS259474L", "TPS259474L",
+           {"1": "P5V0_UVLO", "2": "P5V0_OVLO", "3": None, "4": "GND", "5": RAW, "6": "+5V0", "7": "P5V0_DVDT", "8": "GND",
+            "9": "P5V0_ILIM", "10": "P5V0_ITIMER"}, "wl-xmultitap:RPW0010A", "U", {"MPN": "TPS259474LRPWR"})
+    s.c("100n", RAW, "GND", props=SOFT["100n", "0603"])
+    s.c(COUT, "+5V0", "GND", C1210, SOFT[COUT, "1210"])
+    s.c(COUT, "+5V0", "GND", C1210, SOFT[COUT, "1210"])
+    s.r("37.4k", RAW, "P5V0_OVLO", props={"Tolerance": "0.1%"})
+    s.r("10.2k", "P5V0_OVLO", "GND", props={"Tolerance": "0.1%"})
+    s.r("22k", RAW, "P5V0_UVLO")  # on at 3.84 V, off at 3.49 V, as U110; 5.3 V at the pin with a pack behind a dead U103, of 6.5
+    s.r("10k", "P5V0_UVLO", "GND")
+    s.r("750", "P5V0_ILIM", "GND")
+    s.c("10n", "P5V0_ITIMER", "GND")  # 8.4 ms over the limit, 4.6 at the least, as U110
+    s.c("1n", "P5V0_DVDT", "GND")
+    test_point(s, RAW)
