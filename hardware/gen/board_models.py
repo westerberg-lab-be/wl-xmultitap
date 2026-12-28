@@ -7,11 +7,14 @@ KiCad's own library gives most bodies. A part it has none for gets a plain body:
 drawing, as high as BODIES says and where that comes from. These are for looking at, not for measuring. No maker's own 3D file is
 used or needed. The files are kept small enough for GitHub's viewer: shapes of one color are joined, the round copper of tracks, vias and
 pads is drawn with fewer corners, and the STL holds the board and its parts without the copper. A part with neither a body nor an entry here stops the script, so that nothing goes missing unseen.
+
+It needs the packages of pyproject.toml's `models` extra: pip install ".[models]"
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -21,6 +24,7 @@ import tempfile
 from pathlib import Path
 
 HARDWARE = Path(__file__).resolve().parents[1]
+NEEDS = ("build123d", "trimesh", "fast_simplification", "PIL", "numpy")  # asked for before the long export, not after it
 BOARDS = ("hub", "amb", "air", "standin", "addon", "panel")
 # KiCad's own bodies: its variable where that is set (another computer), else the Mac's KiCad.
 SHARED = Path(os.environ.get("KICAD10_3DMODEL_DIR", "/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels"))
@@ -214,6 +218,8 @@ def main(argv=None) -> int:
         return 0
     if a.out is None:
         ap.error("--out or --list")
+    if missing := [n for n in NEEDS if importlib.util.find_spec(n) is None]:
+        ap.error(f"this Python lacks {', '.join(missing)}: pip install \".[models]\"")
     a.out.mkdir(parents=True, exist_ok=True)
     for name in a.boards:
         make(name, a.out, "basic" if a.draft else "high", not a.models_only)
