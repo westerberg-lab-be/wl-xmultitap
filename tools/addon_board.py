@@ -352,7 +352,7 @@ def barrier_ua(c: float, v: float = MAINS_V, f: float = MAINS_HZ) -> float:
 # --- Parts (one board; DigiKey, one piece, USD, read 2026-12-25; the design's section 10 is held to this list) ------
 PARTS = (
     ("ADS8332IPW", 2, 23.02), ("INA188IDR", 5, 5.01), ("MCP6004-I/ST", 3, 0.53), ("REF3440TIDBVR", 2, 4.32),
-    ("TPS22943DCKR", 1, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("LP5907MFX-2.5/NOPB", 1, 0.89),
+    ("TPS22943DCKR", 1, 1.41), ("TPS3839K50DBZR", 1, 0.53), ("TPS7A4901DGNR", 1, 3.68),
     ("BAV199LT1G", 14, 0.16),
     ("BHR-12-VUA", 1, 0.61), ("FCS-12-SG", 2, 0.43), ("HR30-6R-6S(71)", 1, 11.76),
     ("MPJ-T-F", 1, 5.71),

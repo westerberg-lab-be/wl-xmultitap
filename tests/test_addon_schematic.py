@@ -175,11 +175,14 @@ def test_no_socket_gives_more_than_its_supply(net):
     assert net.between(net.at(f, 3), net.at(p, 5)) == ["17.4"] and net.between(net.at(p, 5), "AGND") == ["4.7"]
     assert not net.between(net.at(f, 3), "AGND") and net.between(net.at(f, 3), adc_net(net, 14)) == ["100"]
     cell, = [u for u in net.of("TPS22941") if u != sens]
-    ldo, = net.of("LP5907MFX-2.5")
+    ldo, = net.of("TPS7A4901")
     assert net.at(cell, 5) == "+3V3" and net.at(cell, 4) == "AGND"  # ON is active low
-    assert net.at(ldo, 1) == net.at(cell, 1)
+    assert net.at(ldo, 8) == net.at(ldo, 5) == net.at(cell, 1)
+    # 36 V at its input (SBVS121E p.5) keeps the pack's voltage off the cells, and so off the animal, when the hub's converter fails.
+    a, b = net.between(net.at(ldo, 1), net.at(ldo, 2)), net.between(net.at(ldo, 2), "AGND")
+    assert (a, b) == (["11k"], ["10k"]) and 2.45 < 1.176 * 2.1 and 1.212 * 2.1 < 2.56  # its reference's limits (p.6)
     for s in ("chair cells 1 and 2", "chair cells 3 and 4"):
-        assert net.at(net.fn(s), 1) == "CELL_EXC" and net.between("CELL_EXC", net.at(ldo, 5)) == ["4.7"] and net.between(net.at(net.fn(s), 6), "AGND") == ["4.99"]
+        assert net.at(net.fn(s), 1) == "CELL_EXC" and net.between("CELL_EXC", net.at(ldo, 1)) == ["4.7"] and net.between(net.at(net.fn(s), 6), "AGND") == ["4.99"]
         # Plus wires to AGND, minus wires to the sockets' 2.5 V (tools/addon_input_faults.py says why not the other way).
         for pin, end, other in ((2, "AGND", "CELL_EXC"), (3, "CELL_EXC", "AGND"), (4, "AGND", "CELL_EXC"), (5, "CELL_EXC", "AGND")):
             assert net.between(net.at(net.fn(s), pin), end) == ["10M"] and not net.between(net.at(net.fn(s), pin), other)
@@ -266,7 +269,7 @@ CHIP_PINS = {
     "TPS3839DBZ": [{1: "AGND", 2: "A5_GOOD", 3: "+5V_A"}],  # SBVS193D
     "TPS22943": [{1: "ADC_VBD", 2: "AGND", 3: "-", 4: "A5_GOOD", 5: "+3V3"}],
     "TPS22941": [{1: "SENS_SW", 2: "AGND", 3: "-", 4: "AGND", 5: "+5V_A"}, {1: "CELL_3V3", 2: "AGND", 3: "-", 4: "AGND", 5: "+3V3"}],  # SLVS832D
-    "LP5907MFX-2.5": [{1: "CELL_3V3", 2: "AGND", 3: "CELL_3V3", 4: "-", 5: "CELL_2V5"}],
+    "TPS7A4901": [{1: "CELL_2V5", 2: "CELL_FB", 3: "-", 4: "AGND", 5: "CELL_3V3", 6: "CELL_NR", 7: "-", 8: "CELL_3V3", 9: "AGND"}],
     "REF3440T": [{1: "-", 2: "AGND", 3: "-", 4: "+5V_A", 5: "-", 6: "VREF1"}, {1: "-", 2: "AGND", 3: "-", 4: "+5V_A", 5: "-", 6: "VREF2"}],  # SBAS804G, Figure 5-2
     "ADS8332": [{8: "ADC_RESET_N", 10: "ADC_SCLK", 11: "ADC_CS", 12: "ADC_MOSI", 14: "AGND", 15: "ADC_CONVST", 16: "ADC_VBD",
                  17: "+5V_A", 18: ref, 19: "AGND", 20: "AGND", 23: "AGND"} for ref in ("VREF1", "VREF2")],
@@ -413,7 +416,7 @@ def test_no_input_floats_and_every_supply_has_its_capacitors(net):
     assert net.between("ADC_VBD", "AGND") == ["2.2k"] and caps["ADC_VBD"] == ["100n", "100n", "1u", "1u"]
     assert caps["VREF1"] == caps["VREF2"] == ["100n", "100n", "10u"]  # SBAS363E 9.4.1; SBAS804G 9.2.2.1
     assert caps["+5V_A"].count("10u") == 3 and caps["+5V_A"].count("100n") == 1 + 2 + 2 + 5 + 3 + 1  # watcher, references, converters, INA188, MCP6004, MCP6001
-    assert caps["SENS_SW"] == ["1u"] and caps["SENS_5V"] == [] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u", "1u"]  # the LP5907: 0.7 uF at the least, under 10 behind its switch
+    assert caps["SENS_SW"] == ["1u"] and caps["SENS_5V"] == [] and caps["CELL_3V3"] == caps["CELL_2V5"] == ["1u"] * 4  # the TPS7A4901: 2.2 to 10 uF on each side (SBVS121E p.5), 3.06 left of four
 
 
 def test_a_shorted_cable_overheats_no_resistor(net):
@@ -442,7 +445,7 @@ def test_a_cut_or_shorted_cell_wire_never_reads_as_a_load(net):
 
 
 OUTPUTS = {"MCP6004": (1, 7, 8, 14), "MCP6001": (1,), "INA188": (1, 6, 8), "TLV3012": (1, 5), "REF3440T": (6,), "ADS8332": (13, 21, 22),
-           "TPS22943": (1,), "TPS22941": (1,), "LP5907MFX-2.5": (5,), "TPS3839DBZ": (2,)}
+           "TPS22943": (1,), "TPS22941": (1,), "TPS7A4901": (1,), "TPS3839DBZ": (2,)}
 
 
 def test_a_lead_near_the_animal_may_only_stand_beside_harmless_nets(net):
@@ -475,9 +478,9 @@ def lowest(ohm, farad, henry, wire, volts=2.5, dt=2e-9):
 
 
 def test_a_cell_cable_shorted_to_its_shield_leaves_the_regulator_above_its_limit(net):
-    """The capacitors' charge swings through the cable's inductance: -0.3 V is the LP5907's least at its output (SNVS798, 5.1)."""
+    """The capacitors' charge swings through the cable's inductance: -0.3 V is the TPS7A4901's least at its output (SBVS121E p.5)."""
     ohm = float(net.between("CELL_2V5", "CELL_EXC")[0])
-    corners = [(c, h, w) for c in (0.7e-6, 2.2e-6) for h in (0.3e-6, 3e-6, 6e-6) for w in (0.05, 0.2)]
+    corners = [(c, h, w) for c in (0.7e-6, 2.2e-6, 4.4e-6) for h in (0.3e-6, 3e-6, 6e-6) for w in (0.05, 0.2)]
     assert min(lowest(ohm, *c) for c in corners) > -0.1
     assert min(lowest(0.0, *c) for c in corners) < -1.5  # the control: as the board stood before its review
     # The step is fine enough (another board's check passed wrongly on a coarse one, 2026-12-28): half of it moves nothing by 5 mV.
@@ -513,6 +516,8 @@ def test_every_supply_capacitor_is_soft_ended(net):
             seen += 1
             assert d["fields"]["MPN"] == soft[d["value"]] and d["fields"]["Termination"].startswith("soft"), ref
             assert d["footprint"].endswith("1210_3225Metric" if d["value"] == "10u" else "0603_1608Metric"), ref
+        elif nets == {"CELL_2V5", "CELL_FB"}:  # cracked, it makes the regulator give its 1.2 V and no more, behind 10 k: input 3 shows it
+            assert net.between("CELL_FB", "AGND") == ["10k"]
         else:
             assert not nets & {"+5V_A", "+3V3", "ADC_VBD", "VREF1", "VREF2", "SENS_SW", "SENS_5V", "CELL_3V3", "CELL_2V5"}, (ref, nets)
     assert seen > 30

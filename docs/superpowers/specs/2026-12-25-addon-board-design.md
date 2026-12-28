@@ -302,7 +302,7 @@ What is acceptable is for the qualified person to say (section 7). The table lea
 
 ## 6. Bridges and radar
 
-**Bridges:** 2.5 V from their own low-noise LP5907 on **+3V3**, through 4.7 Ω, so 2.39 V at the sockets: 23.8 mA, 139 mW. **The 4.7 Ω protects the regulator** (the layout's review, 2026-12-27): with nothing there, a supply wire shorted to the cable's shield lets the capacitors swing its output to about −2 V, where its sheet allows −0.3 V (SNVS798, 5.1); now it stays at 0 V or more, and at −0.03 V with twice the inductance assumed (ARITH: 3 µH, 0.05 Ω at the least, 0.7 to 2.2 µF). Input 3 reads behind it, at the sockets, so the weight divides it out. For the same reason the force and pressure sockets have no capacitor of their own behind their 10 Ω: 1 µF there would swing the switch's output to about −0.7 V, −0.3 allowed (SLVS832D, 7.1). At 5 V from +5V_A they would take 49.8 mA and 1,089 mW, and the hub's hours at 2 W would fall to 11.0. The noise, 15 mN, allows it.
+**Bridges:** 2.5 V from their own TPS7A4901 on **+3V3**, which bears 36 V and so keeps the pack's voltage off the cells when the hub's converter fails (section 0). In use its input is 3.06 V at the least, where 3.0 is asked for: to be measured on the first board. It starts in 14 ms (10 nF at NR/SS). If its upper divider resistor (R220) opens or it shorts through, the cells get its input, about 3.2 V, and input 3 shows it. Through 4.7 Ω, so 2.39 V at the sockets: 23.8 mA, 139 mW. **The 4.7 Ω protects the regulator** (the layout's review, 2026-12-27): with nothing there, a supply wire shorted to the cable's shield lets the capacitors swing its output to about −2 V, where its sheet allows −0.3 V (SBVS121E p. 5); now it stays at 0 V or more, and at −0.03 V with twice the inductance assumed (ARITH: 3 µH, 0.05 Ω at the least, 0.7 to 4.4 µF). Input 3 reads behind it, at the sockets, so the weight divides it out. For the same reason the force and pressure sockets have no capacitor of their own behind their 10 Ω: 1 µF there would swing the switch's output to about −0.7 V, −0.3 allowed (SLVS832D, 7.1). At 5 V from +5V_A they would take 49.8 mA and 1,089 mW, and the hub's hours at 2 W would fall to 11.0. The noise, 15 mN, allows it.
 
 **Radar:** its trial runs from a battery and regulator of its own (settled), with its amplifier at the radar; the board gives it two inputs.
 
@@ -440,7 +440,7 @@ Steady mA through 1 kΩ; "hub ground" means a second path from the animal to the
 
   | Where | Asked for by the sheet | Fitted | Left before voltage | May lose to voltage |
   |---|---|---|---|---|
-  | LP5907 in (3.3 V) and out (2.5 V) | 0.7 µF at the least, 10 at the most on the output, over all conditions (5.6) | 2 × 1 µF, 25 V each side | 1.53 µF | 54 % |
+  | The cells' TPS7A4901, in (3.3 V) and out (2.5 V) | 2.2 to 10 µF (SBVS121E p. 5) | 4 × 1 µF, 25 V each side | 3.06 µF | 28 % |
   | REF3440 out and ADS8332 REF+ (4.1 V), each pair | 0.1 to 10 µF, and 10 µF "required" | 10 µF, 50 V, and 2 × 100 nF | 7.8 µF | no least value after losses is given; at the most 11 µF new, before voltage takes its part, as in TI's own circuit (9.2.2.1) |
   | ADS8332, VBD (3.3 V) | 10 µF recommended | 1 µF, 25 V, and 100 nF, each | 0.77 µF | no least value is given; small on purpose (section 1) |
   | TPS22941 and TPS22943 out, before the 10 Ω of SENS_5V, and VBD | 0.1 µF | 1 µF or more, at the switch | 0.77 µF | 87 % |
@@ -476,7 +476,6 @@ The two after `MPJ-T-F` are version A's; the last ten are version B's.
 | `REF3440TIDBVR` | 2 | 4.32 | 3,862 |
 | `TPS22943DCKR` | 1 | 1.41 | 18,255 |
 | `TPS3839K50DBZR` | 1 | 0.53 | 1,829 |
-| `LP5907MFX-2.5/NOPB` | 1 | 0.89 | 13,955 |
 | `BAV199LT1G` | 14 | 0.16 | 422,504 |
 | `BHR-12-VUA` | 1 | 0.61 | 4,442 |
 | `FCS-12-SG` | 2 | 0.43 | 10,266 |
@@ -495,7 +494,7 @@ The two after `MPJ-T-F` are version A's; the last ten are version B's.
 | `BX0013/1` | 1 | 28.07 | 120 |
 | `LR6XWA/BXU` | 3 | 0.49 | 895,891 |
 
-**Common $105.33; A adds $1.12, total $106.45; B adds $49.45, total $154.78.** UNVERIFIED: every figure of the HCNR201, MEJ2S0505SC, suppressor, BAV199, zeners, fuse, VO617A, BSS84, holder and connectors. **The five M12 sockets come on top:** about $126 at $25.18 each (Phoenix 1419690, RSP Supply's page, 2026-12-27; not yet a lab standard). `TPS22941DCKR` (two), `ESD2CANFD24DBZRQ1` (ten), `MCP6001T-I/OT` and `B3B-PH-K` (one each), the JST XH headers and the Phoenix MC 1,5 headers for the clip were not looked up at DigiKey. Version A's one suppressor and the parts of its watch are not in the sums; nor is version B's own small board. Not priced: bare board, passives, rear panel, mating plugs, cables, assembly.
+**Common $108.12; A adds $1.12, total $109.24; B adds $49.45, total $157.57** (the cells' TPS7A4901 is in the common part, and B has one more). UNVERIFIED: every figure of the HCNR201, MEJ2S0505SC, suppressor, BAV199, zeners, fuse, VO617A, BSS84, holder and connectors. **The five M12 sockets come on top:** about $126 at $25.18 each (Phoenix 1419690, RSP Supply's page, 2026-12-27; not yet a lab standard). `TPS22941DCKR` (two), `ESD2CANFD24DBZRQ1` (ten), `MCP6001T-I/OT` and `B3B-PH-K` (one each), the JST XH headers and the Phoenix MC 1,5 headers for the clip were not looked up at DigiKey. Version A's one suppressor and the parts of its watch are not in the sums; nor is version B's own small board. Not priced: bare board, passives, rear panel, mating plugs, cables, assembly.
 
 ## 11. Open questions
 
